@@ -1,8 +1,5 @@
 <template>
-  <div
-    data-slot="form-skeleton"
-    :class="cn('max-w-(--measure-form,40rem) space-y-6', props.class)"
-  >
+  <div data-slot="form-skeleton" :class="cn('max-w-(--measure-form,40rem) space-y-6', props.class)">
     <!-- Section Question & Intro -->
     <div class="space-y-2 border-b border-border pb-4">
       <Skeleton class="h-6 w-52" />
@@ -11,25 +8,15 @@
 
     <!-- Form Fields -->
     <div class="space-y-5">
-      <div
-        v-for="n in fields"
-        :key="n"
-        class="space-y-1.5"
-      >
+      <div v-for="n in fields" :key="n" class="space-y-1.5">
         <!-- Field label -->
-        <Skeleton
-          class="h-4"
-          :style="{ width: `${80 + ((n * 19) % 50)}px` }"
-        />
+        <Skeleton class="h-4" :style="{ width: `${80 + ((n * 19) % 50)}px` }" />
 
         <!-- Input box -->
         <div class="h-10 w-full rounded-md border u-control-ground" />
 
         <!-- Hint -->
-        <Skeleton
-          class="h-3"
-          :style="{ width: `${140 + ((n * 23) % 80)}px` }"
-        />
+        <Skeleton class="h-3" :style="{ width: `${140 + ((n * 23) % 80)}px` }" />
       </div>
     </div>
 

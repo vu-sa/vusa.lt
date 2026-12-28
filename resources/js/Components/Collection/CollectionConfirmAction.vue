@@ -15,7 +15,7 @@
     :description="dialog?.description"
     :confirm-label="dialog?.confirmLabel ?? ''"
     :destructive="dialog?.destructive"
-    @update:open="open => !open && emit('cancel')"
+    @update:open="(open) => !open && emit('cancel')"
     @confirm="emit('confirm')"
   />
 </template>
@@ -39,10 +39,14 @@ const emit = defineEmits<{
 const kept = shallowRef<KeptRecord | null>(null);
 const keptOpen = ref(false);
 
-watch(() => props.dialog?.keepsHistory, (record) => {
-  if (!record) return;
-  kept.value = record;
-  keptOpen.value = true;
-}, { immediate: true });
-watch(keptOpen, isOpen => !isOpen && emit('cancel'));
+watch(
+  () => props.dialog?.keepsHistory,
+  (record) => {
+    if (!record) return;
+    kept.value = record;
+    keptOpen.value = true;
+  },
+  { immediate: true },
+);
+watch(keptOpen, (isOpen) => !isOpen && emit('cancel'));
 </script>

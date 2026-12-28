@@ -1,7 +1,8 @@
 export const DOCUMENT_COLLECTION = 'documents';
 export const DOCUMENT_ACTIVE_FILTER = 'is_active:=true';
 export const DOCUMENT_BROWSE_SORT = 'document_date:desc,created_at:desc';
-export const DOCUMENT_FACET_BY = 'content_type,tenant_shortname,language,document_date,is_in_effect';
+export const DOCUMENT_FACET_BY =
+  'content_type,tenant_shortname,language,document_date,is_in_effect';
 
 export const DOCUMENT_QUERY_FIELDS = {
   query_by: 'title,summary,content_type,document_year,document_date_formatted',

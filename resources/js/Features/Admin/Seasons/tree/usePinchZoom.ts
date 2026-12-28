@@ -2,7 +2,11 @@ import { computed, reactive, ref, type Ref } from 'vue';
 
 export const ZOOM = { min: 1, max: 3, step: 0.5 } as const;
 
-export interface ZoomView { scale: number; x: number; y: number }
+export interface ZoomView {
+  scale: number;
+  x: number;
+  y: number;
+}
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -10,10 +14,22 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
  * Keeps a view scaled about a screen point and never panned past the frame's edges, with the
  * transform origin at the frame's top-left corner.
  */
-export function zoomAbout(view: ZoomView, scale: number, focus: { x: number; y: number }, frame: { width: number; height: number }): ZoomView {
+export function zoomAbout(
+  view: ZoomView,
+  scale: number,
+  focus: { x: number; y: number },
+  frame: { width: number; height: number },
+): ZoomView {
   const next = clamp(scale, ZOOM.min, ZOOM.max);
   const ratio = next / view.scale;
-  return clampView({ scale: next, x: focus.x - (focus.x - view.x) * ratio, y: focus.y - (focus.y - view.y) * ratio }, frame);
+  return clampView(
+    {
+      scale: next,
+      x: focus.x - (focus.x - view.x) * ratio,
+      y: focus.y - (focus.y - view.y) * ratio,
+    },
+    frame,
+  );
 }
 
 export function clampView(view: ZoomView, frame: { width: number; height: number }): ZoomView {
@@ -38,9 +54,11 @@ export function usePinchZoom(frame: Ref<HTMLElement | null>, canPan: () => boole
   /** True from the moment a second finger lands until every finger is up, so no tap fires mid-pinch. */
   const gesturing = ref(false);
   let start: { distance: number; mid: { x: number; y: number }; view: ZoomView } | null = null;
-  let pan: { id: number; from: { x: number; y: number }; view: ZoomView; moved: boolean } | null = null;
+  let pan: { id: number; from: { x: number; y: number }; view: ZoomView; moved: boolean } | null =
+    null;
 
-  const box = () => frame.value?.getBoundingClientRect() ?? { left: 0, top: 0, width: 0, height: 0 };
+  const box = () =>
+    frame.value?.getBoundingClientRect() ?? { left: 0, top: 0, width: 0, height: 0 };
   const local = (event: { clientX: number; clientY: number }) => {
     const rect = box();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
@@ -49,7 +67,12 @@ export function usePinchZoom(frame: Ref<HTMLElement | null>, canPan: () => boole
 
   const pinch = () => {
     const [a, b] = [...pointers.values()];
-    return a && b ? { distance: Math.hypot(a.x - b.x, a.y - b.y), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } } : null;
+    return a && b
+      ? {
+          distance: Math.hypot(a.x - b.x, a.y - b.y),
+          mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+        }
+      : null;
   };
 
   const endGesture = () => {
@@ -60,7 +83,13 @@ export function usePinchZoom(frame: Ref<HTMLElement | null>, canPan: () => boole
   };
 
   const onPointerDown = (event: PointerEvent) => {
-    if (pan === null && pointers.size === 0 && view.scale > 1.001 && canPan() && (event.pointerType !== 'mouse' || event.button === 0)) {
+    if (
+      pan === null &&
+      pointers.size === 0 &&
+      view.scale > 1.001 &&
+      canPan() &&
+      (event.pointerType !== 'mouse' || event.button === 0)
+    ) {
       pan = { id: event.pointerId, from: local(event), view: { ...view }, moved: false };
     }
     if (event.pointerType !== 'touch') {
@@ -112,9 +141,23 @@ export function usePinchZoom(frame: Ref<HTMLElement | null>, canPan: () => boole
       return;
     }
     const rect = box();
-    const scaled = zoomAbout(start.view, start.view.scale * current.distance / start.distance, start.mid, rect);
+    const scaled = zoomAbout(
+      start.view,
+      (start.view.scale * current.distance) / start.distance,
+      start.mid,
+      rect,
+    );
     // The two fingers' midpoint carries the tree along as they move together.
-    set(clampView({ ...scaled, x: scaled.x + current.mid.x - start.mid.x, y: scaled.y + current.mid.y - start.mid.y }, rect));
+    set(
+      clampView(
+        {
+          ...scaled,
+          x: scaled.x + current.mid.x - start.mid.x,
+          y: scaled.y + current.mid.y - start.mid.y,
+        },
+        rect,
+      ),
+    );
   };
 
   const onPointerUp = (event: PointerEvent) => {

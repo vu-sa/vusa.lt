@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { defineComponent, h, nextTick, ref } from 'vue';
 
 import { Drawer, DrawerContent, DrawerTitle } from '@/Components/ui/drawer';
@@ -11,20 +11,40 @@ const open = ref(true);
 const mountSheet = (side: 'bottom' | 'right', accept = true) => {
   open.value = true;
 
-  return mount(defineComponent({
-    setup: () => () => h(Sheet, { 'open': open.value, 'onUpdate:open': (value: boolean) => { open.value = accept ? value : true; } }, () =>
-      h(SheetContent, { side }, () => h(SheetTitle, () => 'Filtrai'))),
-  }), { attachTo: document.body });
+  return mount(
+    defineComponent({
+      setup: () => () =>
+        h(
+          Sheet,
+          {
+            open: open.value,
+            'onUpdate:open': (value: boolean) => {
+              open.value = accept ? value : true;
+            },
+          },
+          () => h(SheetContent, { side }, () => h(SheetTitle, () => 'Filtrai')),
+        ),
+    }),
+    { attachTo: document.body },
+  );
 };
 
 const grip = () => document.querySelector<HTMLElement>('[data-slot="sheet-handle"]')!;
 const sheet = () => document.querySelector<HTMLElement>('[role="dialog"]')!;
 
-async function pull(distance: number, duration = 1000, { rest = 0, liftedBy = 1 } = {}): Promise<void> {
+async function pull(
+  distance: number,
+  duration = 1000,
+  { rest = 0, liftedBy = 1 } = {},
+): Promise<void> {
   Object.defineProperty(sheet(), 'offsetHeight', { value: 600, configurable: true });
   const fire = (type: string, clientY: number, timeStamp: number, pointerId = 1) => {
     const event = new MouseEvent(type, { bubbles: true, clientY, button: 0 });
-    Object.defineProperties(event, { isPrimary: { value: true }, pointerId: { value: pointerId }, timeStamp: { value: timeStamp } });
+    Object.defineProperties(event, {
+      isPrimary: { value: true },
+      pointerId: { value: pointerId },
+      timeStamp: { value: timeStamp },
+    });
     grip().dispatchEvent(event);
   };
 
@@ -119,10 +139,22 @@ describe('SheetHandle', () => {
 
   it('closes a drawer too', async () => {
     open.value = true;
-    wrapper = mount(defineComponent({
-      setup: () => () => h(Drawer, { 'open': open.value, 'onUpdate:open': (value: boolean) => { open.value = value; } }, () =>
-        h(DrawerContent, () => h(DrawerTitle, () => 'Veiksmai'))),
-    }), { attachTo: document.body });
+    wrapper = mount(
+      defineComponent({
+        setup: () => () =>
+          h(
+            Drawer,
+            {
+              open: open.value,
+              'onUpdate:open': (value: boolean) => {
+                open.value = value;
+              },
+            },
+            () => h(DrawerContent, () => h(DrawerTitle, () => 'Veiksmai')),
+          ),
+      }),
+      { attachTo: document.body },
+    );
     await nextTick();
     await pull(150);
     expect(open.value).toBe(false);

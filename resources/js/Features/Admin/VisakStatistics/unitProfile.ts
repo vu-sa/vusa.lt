@@ -9,7 +9,10 @@ import type { StatisticsComparison } from './types';
 const icons = { met: UsersRound, aligned: CircleCheck, filled: Puzzle, active: UserRoundCheck };
 
 /** One unit's rates beside the average of all and its own last term. */
-export function unitProfile({ rates, averages, previous }: StatisticsComparison, votes: VoteCounts): Rate[] {
+export function unitProfile(
+  { rates, averages, previous }: StatisticsComparison,
+  votes: VoteCounts,
+): Rate[] {
   const total = votesTotal(votes);
 
   return (['met', 'aligned', 'filled', 'active'] as const).map((key) => {
@@ -21,7 +24,7 @@ export function unitProfile({ rates, averages, previous }: StatisticsComparison,
       icon: icons[key],
       value: few ? null : rates[key],
       // Login history isn't kept, so there is no past value to show.
-      before: key === 'active' ? null : previous?.rates[key] ?? null,
+      before: key === 'active' ? null : (previous?.rates[key] ?? null),
       average: averages.rates[key],
       instead: few ? `${votes.good} / ${total}` : undefined,
     };

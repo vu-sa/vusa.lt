@@ -86,14 +86,14 @@ Sąrašo stulpelyje **Būsena** pasirink **Neaktyvi** – nuoroda iškart dingst
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be atsakomybės | Padalinio administratoriai | vusa.lt administratoriai |
-|---|---|---|---|
-| Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visų) |
-| Kurti naują nuorodą | – | ✓ (savo padaliniui) | ✓ (visiems) |
-| Keisti rikiavimo tvarką | – | ✓ (savo padalinio) | ✓ (visų) |
-| Redaguoti, įjungti ar išjungti nuorodą | – | ✓ (savo padalinio) | ✓ (visų) |
-| Trinti į šiukšliadėžę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
-| Ištrinti visam laikui | – | – | ✓ |
+| Veiksmas                               | Narys be atsakomybės | Padalinio administratoriai | vusa.lt administratoriai |
+| -------------------------------------- | -------------------- | -------------------------- | ------------------------ |
+| Matyti sąrašą                          | –                    | ✓ (savo padalinio)         | ✓ (visų)                 |
+| Kurti naują nuorodą                    | –                    | ✓ (savo padaliniui)        | ✓ (visiems)              |
+| Keisti rikiavimo tvarką                | –                    | ✓ (savo padalinio)         | ✓ (visų)                 |
+| Redaguoti, įjungti ar išjungti nuorodą | –                    | ✓ (savo padalinio)         | ✓ (visų)                 |
+| Trinti į šiukšliadėžę / atkurti        | –                    | ✓ (savo padalinio)         | ✓ (visų)                 |
+| Ištrinti visam laikui                  | –                    | –                          | ✓                        |
 
 Šias atsakomybes turi:
 

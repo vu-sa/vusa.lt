@@ -1,12 +1,18 @@
-import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import { NavigationTiles } from '..';
 
 const IconStub = { template: '<svg class="tile-icon" />' };
 
 const items = [
-  { key: 'naujienos', href: '/mano/news', label: 'Naujienos', description: 'Straipsniai ir pranešimai', icon: IconStub },
+  {
+    key: 'naujienos',
+    href: '/mano/news',
+    label: 'Naujienos',
+    description: 'Straipsniai ir pranešimai',
+    icon: IconStub,
+  },
   { key: 'zymos', href: '/mano/tags', label: 'Žymos', icon: IconStub },
 ];
 
@@ -15,7 +21,7 @@ describe('NavigationTiles', () => {
     const wrapper = mount(NavigationTiles, { props: { items } });
 
     const links = wrapper.findAll('a');
-    expect(links.map(link => link.attributes('href'))).toEqual(['/mano/news', '/mano/tags']);
+    expect(links.map((link) => link.attributes('href'))).toEqual(['/mano/news', '/mano/tags']);
     expect(links[0].find('[data-tile-label]').text()).toBe('Naujienos');
     expect(links[0].find('[data-tile-description]').text()).toBe('Straipsniai ir pranešimai');
     expect(links[0].find('.tile-icon').exists()).toBe(true);
@@ -30,8 +36,10 @@ describe('NavigationTiles', () => {
   it('draws the outer border on the rounded frame and lets a short last row fill it', () => {
     const wrapper = mount(NavigationTiles, { props: { items } });
 
-    expect(wrapper.find('[data-slot="navigation-tiles-frame"]').classes()).toEqual(expect.arrayContaining(['u-panel', 'overflow-hidden']));
-    expect(wrapper.findAll('li').every(tile => tile.classes().includes('grow'))).toBe(true);
+    expect(wrapper.find('[data-slot="navigation-tiles-frame"]').classes()).toEqual(
+      expect.arrayContaining(['u-panel', 'overflow-hidden']),
+    );
+    expect(wrapper.findAll('li').every((tile) => tile.classes().includes('grow'))).toBe(true);
   });
 
   it('emits navigate with the item key when a tile is clicked', async () => {

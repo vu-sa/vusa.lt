@@ -1,10 +1,5 @@
 <template>
-  <BannerForm
-    remember-key="CreateBanner"
-    :banner
-    :assignable-tenants
-    @submit:form="submitForm"
-  />
+  <BannerForm remember-key="CreateBanner" :banner :assignable-tenants @submit:form="submitForm" />
 </template>
 
 <script setup lang="ts">

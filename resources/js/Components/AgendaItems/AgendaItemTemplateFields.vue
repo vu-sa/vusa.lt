@@ -26,19 +26,27 @@ import { computed } from 'vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 
 import AgendaTemplateFieldInput from './AgendaTemplateFieldInput.vue';
-import { templateFieldGroups, type AgendaTemplateData, type AgendaTemplateField, type AgendaTemplateSchema } from './agendaTemplates';
+import {
+  templateFieldGroups,
+  type AgendaTemplateData,
+  type AgendaTemplateField,
+  type AgendaTemplateSchema,
+} from './agendaTemplates';
 
-const props = withDefaults(defineProps<{
-  schema: AgendaTemplateSchema;
-  /** Server errors keyed like the request: `template_data.full_name`. */
-  errors?: Partial<Record<string, string>>;
-  errorPrefix?: string;
-  idPrefix?: string;
-}>(), {
-  errors: () => ({}),
-  errorPrefix: 'template_data',
-  idPrefix: 'agenda-template',
-});
+const props = withDefaults(
+  defineProps<{
+    schema: AgendaTemplateSchema;
+    /** Server errors keyed like the request: `template_data.full_name`. */
+    errors?: Partial<Record<string, string>>;
+    errorPrefix?: string;
+    idPrefix?: string;
+  }>(),
+  {
+    errors: () => ({}),
+    errorPrefix: 'template_data',
+    idPrefix: 'agenda-template',
+  },
+);
 
 const model = defineModel<AgendaTemplateData>({ required: true });
 

@@ -3,21 +3,24 @@ import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { adminPage, representativeWorkspaces } from '@/mocks/adminPageStory';
+import { defaultPageProps } from '@/mocks/defaultPageProps';
 import { inDocsFrame, openOverlay, OverlayTrigger } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
-import { defaultPageProps } from '@/mocks/defaultPageProps';
 import { withPageProps } from '@/mocks/withPageProps';
 
+import { atstovavimas, grouped, pradzia, svetaine, workspaces } from './__tests__/fixtures';
 import MobileBottomBar from './MobileBottomBar.vue';
 import MobileMenuPanel from './MobileMenuPanel.vue';
 import PullToRefresh from './PullToRefresh.vue';
 import SectionTabs from './SectionTabs.vue';
 import TaskCountBadge from './TaskCountBadge.vue';
 import WorkspacePicker from './WorkspacePicker.vue';
-import { atstovavimas, grouped, pradzia, svetaine, workspaces } from './__tests__/fixtures';
 
 /** The bar alone needs a strip, not a phone's height, on the Docs page. */
-const phoneBar = { ...phoneStory, parameters: { docs: { story: { inline: false, height: '80px' } } } };
+const phoneBar = {
+  ...phoneStory,
+  parameters: { docs: { story: { inline: false, height: '80px' } } },
+};
 
 /**
  * Mano VU SA navigation shell parts: workspace switcher, section tabs,
@@ -42,7 +45,8 @@ export const SectionTabsRow = meta.story({
 
       return { workspace, activeSection };
     },
-    template: '<div class="w-[390px] bg-background text-foreground"><SectionTabs :workspace :active-section /></div>',
+    template:
+      '<div class="w-[390px] bg-background text-foreground"><SectionTabs :workspace :active-section /></div>',
   }),
 });
 
@@ -130,22 +134,34 @@ export const MenuPhone = meta.story({
   }),
 });
 
-const taskCount = (overdue: number) => withPageProps({
-  ...defaultPageProps(),
-  auth: { user: { tasks_count: 4, overdue_tasks_count: overdue, unreadNotificationsCount: 0 } },
-});
+const taskCount = (overdue: number) =>
+  withPageProps({
+    ...defaultPageProps(),
+    auth: { user: { tasks_count: 4, overdue_tasks_count: overdue, unreadNotificationsCount: 0 } },
+  });
 
 const bottomBar = () => ({
   components: { MobileBottomBar },
   setup: () => ({ pradzia }),
-  template: '<div class="bg-background text-foreground [--shell-bottom-bar:3.5rem]"><MobileBottomBar :active-workspace="pradzia" can-create /></div>',
+  template:
+    '<div class="bg-background text-foreground [--shell-bottom-bar:3.5rem]"><MobileBottomBar :active-workspace="pradzia" can-create /></div>',
 });
 
 /** Telefono juostoje geltonas skaičius rodo laukiančias užduotis. */
-export const TaskCountPendingPhone = meta.story({ ...phoneBar, decorators: [taskCount(0)], render: bottomBar, tags: ['variant'] });
+export const TaskCountPendingPhone = meta.story({
+  ...phoneBar,
+  decorators: [taskCount(0)],
+  render: bottomBar,
+  tags: ['variant'],
+});
 
 /** Vėluojant užduočiai ženklelis lieka geltonas. Ekrano skaitytuvas praneša, kiek užduočių vėluoja. */
-export const TaskCountOverduePhone = meta.story({ ...phoneBar, decorators: [taskCount(1)], render: bottomBar, tags: ['variant'] });
+export const TaskCountOverduePhone = meta.story({
+  ...phoneBar,
+  decorators: [taskCount(1)],
+  render: bottomBar,
+  tags: ['variant'],
+});
 
 const wholePage = {
   ...adminPage({ routeName: 'meetings.index' }),
@@ -168,8 +184,17 @@ export const WholeShellPhone = meta.story({
 
 const onStaging = (impersonating: { impersonator_name: string } | null) => ({
   app: { ...defaultPageProps().app, env: 'staging' },
-  auth: { ...defaultPageProps().auth, user: { ...defaultPageProps().auth?.user, isSuperAdmin: !impersonating }, impersonating },
-  staging: { isStaging: true, filesReadOnly: true, sharepointReadOnly: true, mailToRequester: true },
+  auth: {
+    ...defaultPageProps().auth,
+    user: { ...defaultPageProps().auth?.user, isSuperAdmin: !impersonating },
+    impersonating,
+  },
+  staging: {
+    isStaging: true,
+    filesReadOnly: true,
+    sharepointReadOnly: true,
+    mailToRequester: true,
+  },
 });
 
 /** The two toasts a super admin can close; the account menu keeps what they offered. */
@@ -181,7 +206,9 @@ export const StagingToasts = meta.story({
     if (inDocsFrame()) return;
 
     await userEvent.click(await screen.findByRole('button', { name: 'Pasirinkti' }));
-    await expect(await screen.findByRole('dialog', { name: 'Apsimesti nariu' })).toBeInTheDocument();
+    await expect(
+      await screen.findByRole('dialog', { name: 'Apsimesti nariu' }),
+    ).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await expect(screen.getByRole('button', { name: 'Pasirinkti' })).toBeInTheDocument();
@@ -201,7 +228,9 @@ export const Impersonating = meta.story({
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
 
-    await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-slot="account-menu-trigger"]')!);
+    await userEvent.click(
+      canvasElement.querySelector<HTMLElement>('[data-slot="account-menu-trigger"]')!,
+    );
     const back = await screen.findByRole('menuitem', { name: 'Grįžti į savo paskyrą' });
     await waitFor(() => expect(back).toBeVisible());
   },
@@ -239,7 +268,9 @@ export const WorkspacePickerHover = meta.story({
     await user.hover(trigger);
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await expect(document.activeElement).toBe(before);
-    await expect(canvasElement.ownerDocument.querySelector('[data-slot="workspace-pages"]')).toBeNull();
+    await expect(
+      canvasElement.ownerDocument.querySelector('[data-slot="workspace-pages"]'),
+    ).toBeNull();
 
     await user.click(trigger);
     const workspace = await waitFor(() => {
@@ -311,10 +342,14 @@ export const WorkspacePickerInlinePages = meta.story({
     entry.focus();
     await userEvent.keyboard('{ArrowRight}');
 
-    const child = await within(pages).findByRole('link', { name: trans('shell.sections.darbotvarkes_klausimai') });
+    const child = await within(pages).findByRole('link', {
+      name: trans('shell.sections.darbotvarkes_klausimai'),
+    });
     await expect(entry.closest('li')).toContainElement(child);
     await waitFor(() => {
-      expect(child.getBoundingClientRect().top).toBeGreaterThanOrEqual(entry.getBoundingClientRect().bottom - 2);
+      expect(child.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        entry.getBoundingClientRect().bottom - 2,
+      );
       expect(child.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth + 2);
     });
   },
@@ -337,9 +372,15 @@ export const WorkspacePickerThirdPane = meta.story({
     await expect(getComputedStyle(pages).transitionProperty).toBe('none');
     await expect(getComputedStyle(inner).transitionProperty).toBe('none');
     await waitFor(() => {
-      expect(within(inner).getByRole('link', { name: trans('shell.sections.padaliniu_apzvalga') })).toBeVisible();
-      expect(within(inner).getByRole('link', { name: trans('shell.sections.statistika') })).toBeVisible();
-      expect(inner.getBoundingClientRect().left).toBeGreaterThanOrEqual(pages.getBoundingClientRect().right - 2);
+      expect(
+        within(inner).getByRole('link', { name: trans('shell.sections.padaliniu_apzvalga') }),
+      ).toBeVisible();
+      expect(
+        within(inner).getByRole('link', { name: trans('shell.sections.statistika') }),
+      ).toBeVisible();
+      expect(inner.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+        pages.getBoundingClientRect().right - 2,
+      );
       expect(inner.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth + 2);
     });
   },
@@ -360,7 +401,9 @@ export const ShellScrollPhone = meta.story({
 
     const chrome = canvasElement.querySelector<HTMLElement>('[data-slot="shell-chrome"]')!;
     const bottom = canvasElement.querySelector<HTMLElement>('[data-slot="mobile-bottom-bar"]')!;
-    const contextBar = canvasElement.querySelector<HTMLElement>('[data-slot="mobile-context-bar"]')!;
+    const contextBar = canvasElement.querySelector<HTMLElement>(
+      '[data-slot="mobile-context-bar"]',
+    )!;
     const tabs = canvasElement.querySelector<HTMLElement>('[data-slot="section-tabs"]')!;
     const scroller = canvasElement.querySelector<HTMLElement>('[data-slot="admin-scroll-area"]')!;
     const heading = within(canvasElement).getByRole('heading', { name: 'Posėdžiai' });
@@ -368,8 +411,12 @@ export const ShellScrollPhone = meta.story({
     await expect(contextBar).toBeVisible();
     await expect(tabs).not.toBeVisible();
     await expect(bottom).toBeVisible();
-    await waitFor(() => expect(parseFloat(scroller.style.getPropertyValue('--shell-chrome-height')))
-      .toBeCloseTo(chrome.getBoundingClientRect().height, 0));
+    await waitFor(() =>
+      expect(parseFloat(scroller.style.getPropertyValue('--shell-chrome-height'))).toBeCloseTo(
+        chrome.getBoundingClientRect().height,
+        0,
+      ),
+    );
     const ground = getComputedStyle(chrome).backgroundColor;
     await expect(ground).not.toBe('rgba(0, 0, 0, 0)');
     const chromeTop = chrome.getBoundingClientRect().top;
@@ -433,8 +480,7 @@ export const ShellWindowScrollReset = meta.story({
 
       field.blur();
       await waitFor(() => expect(window.scrollY).toBe(0));
-    }
-    finally {
+    } finally {
       spacer.remove();
       root.style.overflow = rootOverflow;
       body.style.overflow = bodyOverflow;

@@ -1,7 +1,19 @@
 <template>
   <g data-slot="fir-bough">
-    <path :d="STEM" fill="none" style="stroke: var(--season-bark)" stroke-width="2.2" stroke-linecap="round" />
-    <path :d="TWIG" fill="none" style="stroke: var(--season-bark)" stroke-width="1.4" stroke-linecap="round" />
+    <path
+      :d="STEM"
+      fill="none"
+      style="stroke: var(--season-bark)"
+      stroke-width="2.2"
+      stroke-linecap="round"
+    />
+    <path
+      :d="TWIG"
+      fill="none"
+      style="stroke: var(--season-bark)"
+      stroke-width="1.4"
+      stroke-linecap="round"
+    />
     <line
       v-for="(needle, i) in NEEDLES"
       :key="i"

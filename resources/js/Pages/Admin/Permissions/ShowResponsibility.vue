@@ -28,7 +28,11 @@
           data-testid="responsibility-purpose"
         >
           {{ responsibility.purpose_drives }}
-          <Link v-if="canManageSettings" :href="route('settings.purposes.edit')" class="ml-1 underline underline-offset-4">
+          <Link
+            v-if="canManageSettings"
+            :href="route('settings.purposes.edit')"
+            class="ml-1 underline underline-offset-4"
+          >
             {{ $t('responsibilities.page.purpose_settings') }}
           </Link>
         </RecordAlert>
@@ -54,7 +58,11 @@
             :processing="savingPermissions"
             @save="savePermissions"
           />
-          <div v-if="legacyPermissions.length" class="border-t border-border pt-4 text-xs text-muted-foreground" data-testid="legacy-permissions">
+          <div
+            v-if="legacyPermissions.length"
+            class="border-t border-border pt-4 text-xs text-muted-foreground"
+            data-testid="legacy-permissions"
+          >
             <p class="font-medium text-foreground">
               {{ $t('responsibilities.matrix.legacy_title') }}
             </p>
@@ -102,7 +110,12 @@
     </template>
 
     <template #delegation>
-      <OverviewSection variant="home" :title="$t('responsibilities.delegation.title')" :icon="Tags" class="max-w-3xl">
+      <OverviewSection
+        variant="home"
+        :title="$t('responsibilities.delegation.title')"
+        :icon="Tags"
+        class="max-w-3xl"
+      >
         <p class="text-xs text-muted-foreground">
           {{ $t('responsibilities.delegation.description') }}
         </p>
@@ -121,21 +134,30 @@
 
   <ConfirmDialog
     v-model:open="deleteOpen"
-    v-bind="deleteDialog(responsibility.display_title, { irreversible: true, note: $t('responsibilities.page.delete_description') })"
+    v-bind="
+      deleteDialog(responsibility.display_title, {
+        irreversible: true,
+        note: $t('responsibilities.page.delete_description'),
+      })
+    "
     @confirm="router.delete(route('responsibilities.destroy', responsibility.id))"
   />
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { Deferred, Link, router } from '@inertiajs/vue3';
-import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Briefcase, Compass, Edit, Tags, Trash2 } from '@lucide/vue';
+import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 
-import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
+import { TypeTreeChecklist } from '@/Components/AdminForms/TypeTree';
+import RecordPage, {
+  type RecordAction,
+  type RecordFact,
+  type RecordPageSection,
+} from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, OverviewSection, RecordAlert } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { TypeTreeChecklist } from '@/Components/AdminForms/TypeTree';
 import { Skeleton } from '@/Components/ui/skeleton';
 import type { StatusPresentation } from '@/Constants/statusIcons';
 import PermissionMatrix from '@/Features/Admin/PermissionMatrix/PermissionMatrix.vue';
@@ -151,7 +173,10 @@ import type {
 import { ModelEnum } from '@/Types/enums';
 import { deleteDialog } from '@/Utils/deleteDialog';
 
-interface Translations { lt?: string | null; en?: string | null }
+interface Translations {
+  lt?: string | null;
+  en?: string | null;
+}
 
 const props = defineProps<{
   responsibility: {
@@ -167,7 +192,16 @@ const props = defineProps<{
     is_super_admin: boolean;
     updated_at: string | null;
   };
-  facts: { permissions: number; duties: number; direct: number; via_types: number; via_institutions: number; users: number; people: number; gaps: number };
+  facts: {
+    permissions: number;
+    duties: number;
+    direct: number;
+    via_types: number;
+    via_institutions: number;
+    users: number;
+    people: number;
+    gaps: number;
+  };
   catalog: PermissionCatalog;
   grantedPermissions: string[];
   legacyPermissions: string[];
@@ -186,42 +220,95 @@ const savingPermissions = ref(false);
 const delegated = ref<Array<number | string>>([...props.attachableTypes]);
 
 const locale = computed(() => getActiveLanguage() as 'lt' | 'en');
-const description = computed(() => props.responsibility.description?.[locale.value] || props.responsibility.description?.lt || null);
+const description = computed(
+  () =>
+    props.responsibility.description?.[locale.value] ||
+    props.responsibility.description?.lt ||
+    null,
+);
 const purposeScopes = computed(() => props.responsibility.purpose_scopes);
 const gapCount = computed(() => props.facts.gaps);
 const canManageSettings = computed(() => props.can.manageSettings);
 
 // Most responsibilities only grant permissions; the badge marks the few the app finds people by.
-const purposeStatus = computed<StatusPresentation | undefined>(() => (props.responsibility.purpose
-  ? { label: props.responsibility.purpose_label ?? '', role: 'info', icon: Compass }
-  : undefined));
+const purposeStatus = computed<StatusPresentation | undefined>(() =>
+  props.responsibility.purpose
+    ? { label: props.responsibility.purpose_label ?? '', role: 'info', icon: Compass }
+    : undefined,
+);
 
 const facts = computed<RecordFact[]>(() => [
-  { key: 'duties', icon: Briefcase, size: 'short', label: $t('responsibilities.facts.duties'), value: props.facts.duties },
+  {
+    key: 'duties',
+    icon: Briefcase,
+    size: 'short',
+    label: $t('responsibilities.facts.duties'),
+    value: props.facts.duties,
+  },
 ]);
 
 const sections = computed<RecordPageSection[]>(() => [
-  { value: 'permissions', label: $t('responsibilities.tabs.permissions'), count: props.facts.permissions },
-  { value: 'grants', label: $t('responsibilities.tabs.grants'), count: props.facts.direct + props.facts.via_types + props.facts.via_institutions + props.facts.users },
+  {
+    value: 'permissions',
+    label: $t('responsibilities.tabs.permissions'),
+    count: props.facts.permissions,
+  },
+  {
+    value: 'grants',
+    label: $t('responsibilities.tabs.grants'),
+    count:
+      props.facts.direct + props.facts.via_types + props.facts.via_institutions + props.facts.users,
+  },
   { value: 'people', label: $t('responsibilities.tabs.people'), count: props.facts.people },
-  { value: 'delegation', label: $t('responsibilities.tabs.delegation'), count: props.attachableTypes.length },
+  {
+    value: 'delegation',
+    label: $t('responsibilities.tabs.delegation'),
+    count: props.attachableTypes.length,
+  },
 ]);
 
-const primaryAction = computed<RecordAction | undefined>(() => (props.can.update ? { key: 'edit', label: $t('common.edit'), icon: Edit } : undefined));
-const overflowActions = computed<RecordAction[]>(() => (props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('common.delete'), icon: Trash2, destructive: true }] : []));
+const primaryAction = computed<RecordAction | undefined>(() =>
+  props.can.update ? { key: 'edit', label: $t('common.edit'), icon: Edit } : undefined,
+);
+const overflowActions = computed<RecordAction[]>(() =>
+  props.can.delete
+    ? [
+        {
+          key: 'delete',
+          group: 'delete' as const,
+          role: 'delete' as const,
+          label: $t('common.delete'),
+          icon: Trash2,
+          destructive: true,
+        },
+      ]
+    : [],
+);
 
-const delegationDirty = computed(() => [...delegated.value].sort().join() !== [...props.attachableTypes].sort().join());
+const delegationDirty = computed(
+  () => [...delegated.value].sort().join() !== [...props.attachableTypes].sort().join(),
+);
 
 function savePermissions(permissions: string[]): void {
   savingPermissions.value = true;
-  router.put(route('responsibilities.permissions.update', props.responsibility.id), { permissions }, {
-    preserveScroll: true,
-    onFinish: () => { savingPermissions.value = false; },
-  });
+  router.put(
+    route('responsibilities.permissions.update', props.responsibility.id),
+    { permissions },
+    {
+      preserveScroll: true,
+      onFinish: () => {
+        savingPermissions.value = false;
+      },
+    },
+  );
 }
 
 function saveDelegation(): void {
-  router.put(route('responsibilities.attachableTypes.update', props.responsibility.id), { attachable_types: delegated.value }, { preserveScroll: true });
+  router.put(
+    route('responsibilities.attachableTypes.update', props.responsibility.id),
+    { attachable_types: delegated.value },
+    { preserveScroll: true },
+  );
 }
 
 function handleAction(action: string): void {

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import SectionHeader from '../SectionHeader.vue';
 
@@ -35,7 +35,11 @@ describe('SectionHeader', () => {
   });
 
   it('renders the brand eyebrow only when one is given', () => {
-    expect(mount(SectionHeader, { props: { title: 'Sveiki' } }).find('.u-eyebrow').exists()).toBe(false);
+    expect(
+      mount(SectionHeader, { props: { title: 'Sveiki' } })
+        .find('.u-eyebrow')
+        .exists(),
+    ).toBe(false);
 
     const withEyebrow = mount(SectionHeader, { props: { title: 'Sveiki', eyebrow: 'VU SA' } });
     expect(withEyebrow.find('.u-eyebrow').text()).toBe('VU SA');
@@ -47,8 +51,10 @@ describe('SectionHeader', () => {
     expect(wrapper.find('p').classes()).toContain('text-muted-foreground');
   });
 
-  it('inherits the section\'s fixed foreground instead when inverted', () => {
-    const wrapper = mount(SectionHeader, { props: { title: 'Sveiki', subtitle: 'Poskyris', inverted: true } });
+  it("inherits the section's fixed foreground instead when inverted", () => {
+    const wrapper = mount(SectionHeader, {
+      props: { title: 'Sveiki', subtitle: 'Poskyris', inverted: true },
+    });
     expect(wrapper.find('h2').classes()).toContain('text-current');
     expect(wrapper.find('h2').classes()).not.toContain('text-foreground');
     expect(wrapper.find('p').classes()).toContain('text-current/75');

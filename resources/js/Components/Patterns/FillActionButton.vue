@@ -5,10 +5,12 @@
     variant="outline"
     size="sm"
     voice="sentence"
-    :class="cn(
-      'border-dashed border-muted-foreground/50 text-muted-foreground pointer-coarse:h-11',
-      props.class,
-    )"
+    :class="
+      cn(
+        'border-dashed border-muted-foreground/50 text-muted-foreground pointer-coarse:h-11',
+        props.class,
+      )
+    "
     data-tier="fill"
     data-slot="fill-action-button"
   >

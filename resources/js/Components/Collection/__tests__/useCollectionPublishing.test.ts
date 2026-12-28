@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/vue3';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { CollectionSource } from '@/Composables/useCollectionSource';
 
@@ -12,8 +12,8 @@ it('blocks overlapping writes and deletions while other rows remain usable', () 
   const publishing = useCollectionPublishing({
     routePrefix: 'news',
     source: source as unknown as CollectionSource<{ id: number; published: boolean }>,
-    isPublished: item => item.published,
-    patchFor: published => ({ published }),
+    isPublished: (item) => item.published,
+    patchFor: (published) => ({ published }),
   });
   publishing.setPublished(['1'], true);
   publishing.setPublished(['1', '2'], false);
@@ -40,14 +40,23 @@ const isPublished = (row: Row) => row.published;
 
 describe('publishChoices', () => {
   it('offers only "to drafts" when every selected row is published', () => {
-    expect(publishChoices<Row>([{ published: true }, { published: true }], isPublished)).toEqual({ publish: false, draft: true });
+    expect(publishChoices<Row>([{ published: true }, { published: true }], isPublished)).toEqual({
+      publish: false,
+      draft: true,
+    });
   });
 
   it('offers only "publish" when every selected row is a draft', () => {
-    expect(publishChoices<Row>([{ published: false }], isPublished)).toEqual({ publish: true, draft: false });
+    expect(publishChoices<Row>([{ published: false }], isPublished)).toEqual({
+      publish: true,
+      draft: false,
+    });
   });
 
   it('offers both for a mixed selection', () => {
-    expect(publishChoices<Row>([{ published: true }, { published: false }], isPublished)).toEqual({ publish: true, draft: true });
+    expect(publishChoices<Row>([{ published: true }, { published: false }], isPublished)).toEqual({
+      publish: true,
+      draft: true,
+    });
   });
 });

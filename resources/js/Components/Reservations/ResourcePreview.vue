@@ -18,9 +18,11 @@
             class="relative size-20 overflow-hidden rounded-md border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-24"
             :aria-label="$t('Padidinti nuotrauką')"
           >
-            <img :src="resource.image_url" :alt="name" class="size-full object-cover">
+            <img :src="resource.image_url" :alt="name" class="size-full object-cover" />
             <!-- Always visible: a hover-only hint would hide the lightbox from touch users. -->
-            <span class="absolute right-0 bottom-0 flex size-6 items-center justify-center bg-background/90 text-foreground">
+            <span
+              class="absolute right-0 bottom-0 flex size-6 items-center justify-center bg-background/90 text-foreground"
+            >
               <Expand class="size-3.5" aria-hidden="true" />
             </span>
           </button>
@@ -29,11 +31,11 @@
           <DialogTitle class="sr-only">
             {{ name }}
           </DialogTitle>
-          <img :src="resource.image_url" :alt="name" class="max-h-[80vh] w-full object-contain">
+          <img :src="resource.image_url" :alt="name" class="max-h-[80vh] w-full object-contain" />
         </DialogContent>
       </Dialog>
       <div v-else class="size-20 overflow-hidden rounded-md border border-border bg-muted">
-        <img :src="resource.image_url" :alt="name" class="size-full object-cover">
+        <img :src="resource.image_url" :alt="name" class="size-full object-cover" />
       </div>
     </template>
 
@@ -52,13 +54,19 @@
       v-if="showAvailabilityBox"
       :class="[
         'border-l-2 px-4 py-3',
-        isUnavailable || hasDiscrepancies ? 'border-status-attention bg-status-attention-surface' : 'border-border bg-(--inset)',
+        isUnavailable || hasDiscrepancies
+          ? 'border-status-attention bg-status-attention-surface'
+          : 'border-border bg-(--inset)',
       ]"
       data-slot="resource-availability"
     >
       <div class="flex items-center justify-between gap-3">
         <span class="text-sm font-medium">{{ $t('Laisva pasirinktu laiku') }}</span>
-        <span v-if="availability" class="text-lg font-semibold tabular-nums" :class="isUnavailable ? 'text-status-attention' : 'text-foreground'">
+        <span
+          v-if="availability"
+          class="text-lg font-semibold tabular-nums"
+          :class="isUnavailable ? 'text-status-attention' : 'text-foreground'"
+        >
           {{ availability.lowestCapacityAtDateTimeRange }} / {{ availability.capacity }}
         </span>
         <span v-else class="text-sm text-muted-foreground">…</span>
@@ -66,15 +74,27 @@
       <p v-if="isUnavailable" class="mt-1 text-xs text-status-attention">
         {{ $t('Šiuo laikotarpiu išteklius nepasiekiamas.') }}
       </p>
-      <p v-else-if="hasDiscrepancies" class="mt-1 flex items-start gap-1.5 text-xs text-status-attention">
+      <p
+        v-else-if="hasDiscrepancies"
+        class="mt-1 flex items-start gap-1.5 text-xs text-status-attention"
+      >
         <AlertTriangle class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-        {{ $t('reservations.discrepancy.available_from_ended_reservations', { count: String(availability!.discrepancies.length) }) }}
+        {{
+          $t('reservations.discrepancy.available_from_ended_reservations', {
+            count: String(availability!.discrepancies.length),
+          })
+        }}
       </p>
     </div>
 
     <PreviewFacts>
       <PreviewFact v-if="resource.location" :label="$t('Vieta')" :value="resource.location" />
-      <PreviewFact v-if="resource.capacity != null" :label="$t('Kiekis')" :value="resource.capacity" tabular />
+      <PreviewFact
+        v-if="resource.capacity != null"
+        :label="$t('Kiekis')"
+        :value="resource.capacity"
+        tabular
+      />
       <PreviewFact :label="$t('forms.fields.tenant')" :value="resource.tenant_shortname" />
     </PreviewFacts>
 
@@ -83,19 +103,31 @@
       :title="$t('Rezervacijos pasirinktu laiku')"
     >
       <ul class="divide-y divide-border">
-        <li v-for="reservation in availability.reservations" :key="reservation.key" class="flex items-center justify-between gap-3 py-2 text-sm">
+        <li
+          v-for="reservation in availability.reservations"
+          :key="reservation.key"
+          class="flex items-center justify-between gap-3 py-2 text-sm"
+        >
           <span class="flex min-w-0 items-center gap-2">
-            <AlertTriangle v-if="isTimeEndedActive(reservation)" class="size-3.5 shrink-0 text-status-attention" aria-hidden="true" />
+            <AlertTriangle
+              v-if="isTimeEndedActive(reservation)"
+              class="size-3.5 shrink-0 text-status-attention"
+              aria-hidden="true"
+            />
             <span v-if="reservation.name" class="truncate">{{ reservation.name }}</span>
-            <span v-else class="truncate text-muted-foreground">{{ $t('reservations.resource.other_reservation') }}</span>
+            <span v-else class="truncate text-muted-foreground">{{
+              $t('reservations.resource.other_reservation')
+            }}</span>
           </span>
-          <span class="shrink-0 text-xs tabular-nums text-muted-foreground">{{ $t(':count vnt.', { count: String(reservation.quantity) }) }}</span>
+          <span class="shrink-0 text-xs text-muted-foreground tabular-nums">{{
+            $t(':count vnt.', { count: String(reservation.quantity) })
+          }}</span>
         </li>
       </ul>
     </PreviewSection>
 
     <PreviewSection v-if="description" :title="$t('Aprašymas')">
-      <p class="whitespace-pre-line text-sm text-muted-foreground">
+      <p class="text-sm whitespace-pre-line text-muted-foreground">
         {{ description }}
       </p>
     </PreviewSection>
@@ -109,13 +141,25 @@
       :empty-message="list.emptyMessage"
     >
       <ol class="divide-y divide-border">
-        <li v-for="reservation in list.items" :key="reservation.key" class="flex flex-col gap-1.5 py-2 text-sm">
+        <li
+          v-for="reservation in list.items"
+          :key="reservation.key"
+          class="flex flex-col gap-1.5 py-2 text-sm"
+        >
           <div class="flex items-center justify-between gap-3">
-            <PreviewLink v-if="reservation.id" :href="route('reservations.show', reservation.id)" class="min-w-0 flex-1 truncate font-medium hover:text-brand">
+            <PreviewLink
+              v-if="reservation.id"
+              :href="route('reservations.show', reservation.id)"
+              class="min-w-0 flex-1 truncate font-medium hover:text-brand"
+            >
               {{ reservation.name }}
             </PreviewLink>
-            <span v-else class="min-w-0 flex-1 truncate text-muted-foreground">{{ $t('reservations.resource.other_reservation') }}</span>
-            <span class="shrink-0 text-xs tabular-nums text-muted-foreground">{{ $t(':count vnt.', { count: String(reservation.quantity) }) }}</span>
+            <span v-else class="min-w-0 flex-1 truncate text-muted-foreground">{{
+              $t('reservations.resource.other_reservation')
+            }}</span>
+            <span class="shrink-0 text-xs text-muted-foreground tabular-nums">{{
+              $t(':count vnt.', { count: String(reservation.quantity) })
+            }}</span>
           </div>
           <div class="flex items-center justify-between gap-3">
             <ReservationResourceStateTag
@@ -123,7 +167,9 @@
               :unresolved="list.key === 'upcoming' && isTimeEndedActive(reservation)"
               class="shrink-0"
             />
-            <span class="shrink-0 text-xs tabular-nums text-muted-foreground">{{ formatPeriod(reservation) }}</span>
+            <span class="shrink-0 text-xs text-muted-foreground tabular-nums">{{
+              formatPeriod(reservation)
+            }}</span>
           </div>
         </li>
       </ol>
@@ -142,18 +188,24 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { AlertTriangle, Expand } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
-import ResourceManagers from '@/Components/Reservations/ResourceManagers.vue';
+import {
+  PreviewFact,
+  PreviewFacts,
+  PreviewPane,
+  PreviewSection,
+  StatusBadge,
+} from '@/Components/Patterns';
 import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
-import { PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge } from '@/Components/Patterns';
 import ReservationResourceStateTag from '@/Components/Reservations/ReservationResourceStateTag.vue';
+import ResourceManagers from '@/Components/Reservations/ResourceManagers.vue';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/Components/ui/dialog';
 import { usePreviewApi } from '@/Composables/usePreviewApi';
+import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
 import { archivedStatus, notReservableStatus } from '@/Constants/statusIcons';
 import type { ResourceAvailability } from '@/Search/admin/Composables/useResourceAvailability';
 import type { ResourceSearchResult } from '@/Search/core/types';
@@ -187,30 +239,51 @@ const { data, isLoading } = usePreviewApi<ResourcePreviewData>(
 const name = computed(() => getSearchTranslation(props.resource, 'name') || $t('Be pavadinimo'));
 const showHref = computed(() => route('resources.show', props.resource.id));
 const description = computed(() => getSearchTranslation(props.resource, 'description'));
-const isUnavailable = computed(() => props.resource.is_archived || !props.resource.is_reservable || (props.availability != null && props.availability.lowestCapacityAtDateTimeRange <= 0));
+const isUnavailable = computed(
+  () =>
+    props.resource.is_archived ||
+    !props.resource.is_reservable ||
+    (props.availability != null && props.availability.lowestCapacityAtDateTimeRange <= 0),
+);
 const hasDiscrepancies = computed(() => (props.availability?.discrepancies ?? []).length > 0);
 
 const reservationLists = computed(() => [
   ...(props.showUpcomingReservations
-    ? [{ key: 'upcoming', title: $t('Aktyvios rezervacijos'), emptyMessage: $t('Nėra aktyvių rezervacijų'), items: data.value?.upcoming_reservations ?? [] }]
+    ? [
+        {
+          key: 'upcoming',
+          title: $t('Aktyvios rezervacijos'),
+          emptyMessage: $t('Nėra aktyvių rezervacijų'),
+          items: data.value?.upcoming_reservations ?? [],
+        },
+      ]
     : []),
   ...(props.showPreviousReservations
-    ? [{ key: 'previous', title: $t('Ankstesnės rezervacijos'), emptyMessage: $t('Nėra ankstesnių rezervacijų'), items: data.value?.previous_reservations ?? [] }]
+    ? [
+        {
+          key: 'previous',
+          title: $t('Ankstesnės rezervacijos'),
+          emptyMessage: $t('Nėra ankstesnių rezervacijų'),
+          items: data.value?.previous_reservations ?? [],
+        },
+      ]
     : []),
 ]);
 
 /** A reservation still holding the resource after its window ended needs someone to close it. */
 function isTimeEndedActive(reservation: { end_time: number | null; state: string }): boolean {
-  return reservation.end_time != null
-    && ['created', 'reserved', 'lent'].includes(reservation.state)
-    && reservation.end_time * 1000 < Date.now();
+  return (
+    reservation.end_time != null &&
+    ['created', 'reserved', 'lent'].includes(reservation.state) &&
+    reservation.end_time * 1000 < Date.now()
+  );
 }
 
 // Search documents and the preview API both carry Unix seconds.
 function formatPeriod(reservation: ReservationAvailabilityRow): string {
   return [reservation.start_time, reservation.end_time]
     .filter((time): time is number => time != null)
-    .map(time => formatDateTime(time * 1000))
+    .map((time) => formatDateTime(time * 1000))
     .join(' – ');
 }
 </script>

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { parseTimelineDate, toDateString } from '../composables/useDutiableTimelineData';
 import { isMonthAligned, isMonthEndAligned } from '../renderers/renderDutiableBars';

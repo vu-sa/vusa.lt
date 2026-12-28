@@ -11,10 +11,9 @@
 </template>
 
 <script setup lang="ts">
-
-import type { ShadcnCard } from '@/Types/contentParts';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Field, FieldLabel } from '@/Components/ui/field';
+import type { ShadcnCard } from '@/Types/contentParts';
 
 import CardOptionsFields from './CardOptionsFields.vue';
 

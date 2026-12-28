@@ -18,7 +18,10 @@ const meta = preview.meta({
   component: ContentAnalyticsCard,
   globals: { surface: 'admin' },
   args: { type: 'calendar', id: 1 },
-  decorators: [...sheetForm().decorators, () => ({ template: '<div class="w-full max-w-sm p-4"><story /></div>' })],
+  decorators: [
+    ...sheetForm().decorators,
+    () => ({ template: '<div class="w-full max-w-sm p-4"><story /></div>' }),
+  ],
 });
 
 export default meta;
@@ -30,8 +33,15 @@ export const NewsItem = meta.story({
   args: { type: 'news' },
   parameters: answer({
     sources: {
-      channels: [{ channel: 'organicSocial', visitors: 240 }, { channel: 'referral', visitors: 96 }, { channel: 'direct', visitors: 76 }],
-      referrers: [{ domain: 'facebook.com', visitors: 188 }, { domain: 'naujienos.vu.lt', visitors: 71 }],
+      channels: [
+        { channel: 'organicSocial', visitors: 240 },
+        { channel: 'referral', visitors: 96 },
+        { channel: 'direct', visitors: 76 },
+      ],
+      referrers: [
+        { domain: 'facebook.com', visitors: 188 },
+        { domain: 'naujienos.vu.lt', visitors: 71 },
+      ],
     },
   }),
 });
@@ -50,9 +60,13 @@ export const NoViewsYet = meta.story({
   }),
 });
 
-export const Unavailable = meta.story({ parameters: answer({ available: false, totals: null, series: [] }) });
+export const Unavailable = meta.story({
+  parameters: answer({ available: false, totals: null, series: [] }),
+});
 
-export const Loading = meta.story({ parameters: { apiRoutes: { 'analytics.content': 'pending' } } });
+export const Loading = meta.story({
+  parameters: { apiRoutes: { 'analytics.content': 'pending' } },
+});
 
 export const Phone = meta.story({ ...phoneStory, tags: ['variant'] });
 

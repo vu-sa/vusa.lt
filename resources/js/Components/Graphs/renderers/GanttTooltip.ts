@@ -9,12 +9,16 @@
 import * as d3 from 'd3';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { getAgendaItemStatus, type AgendaItemStatus, type AgendaItemType, type Vote } from '@/Composables/useAgendaItemStyling';
+import {
+  getAgendaItemStatus,
+  type AgendaItemStatus,
+  type AgendaItemType,
+  type Vote,
+} from '@/Composables/useAgendaItemStyling';
 import { escapeHtml } from '@/Utils/String';
 import { placeTooltip } from '@/Utils/tooltipPosition';
 
 import type { GanttColors } from '../ganttColors';
-
 import { ganttMeetingStatus } from './meetingStatus';
 
 export type TooltipContentType = 'meeting' | 'member' | 'gap' | 'date' | 'request' | 'none';
@@ -50,9 +54,13 @@ export function createGanttTooltip(
   colors: GanttColors,
   host: HTMLElement = document.body,
 ): GanttTooltipManager {
-  const tooltip = d3.select<HTMLElement, unknown>(host)
+  const tooltip = d3
+    .select<HTMLElement, unknown>(host)
     .append('div')
-    .attr('class', 'gantt-unified-tooltip pointer-events-none fixed z-50 hidden text-xs ring-1 px-2 py-1')
+    .attr(
+      'class',
+      'gantt-unified-tooltip pointer-events-none fixed z-50 hidden text-xs ring-1 px-2 py-1',
+    )
     .style('background', colors.tooltipBg)
     .style('color', colors.tooltipText)
     .style('--tw-ring-color', colors.tooltipBorder)
@@ -100,7 +108,8 @@ export function createGanttTooltip(
 
   return {
     show(content: TooltipContent, x: number, y: number) {
-      const isAmbientSelfUpdate = AMBIENT_TYPES.includes(currentType) && AMBIENT_TYPES.includes(content.type);
+      const isAmbientSelfUpdate =
+        AMBIENT_TYPES.includes(currentType) && AMBIENT_TYPES.includes(content.type);
 
       // Only show if higher or equal priority, or if not currently showing
       if (!isAmbientSelfUpdate && currentType !== 'none' && content.priority < currentPriority) {
@@ -185,7 +194,9 @@ export function buildMeetingTooltipContent(
 ): TooltipContent {
   const name = labelFor(meeting.institution_id);
   const status = ganttMeetingStatus(meeting);
-  const statusBadge = status ? `<span class="${escapeHtml(status.tone)}">${escapeHtml(status.label)}</span>` : '';
+  const statusBadge = status
+    ? `<span class="${escapeHtml(status.tone)}">${escapeHtml(status.label)}</span>`
+    : '';
 
   // Build agenda items section if available (only for authorized meetings)
   let agendaHtml = '';
@@ -197,21 +208,24 @@ export function buildMeetingTooltipContent(
       <div class="mt-1.5 pt-1.5 border-t border-current/20">
         <div class="text-2xs uppercase tracking-wide opacity-60 mb-1">${escapeHtml($t('visak.gantt.agenda'))} (${escapeHtml(String(totalCount))})</div>
         <div class="space-y-0.5">
-          ${itemsToShow.map((item) => {
-            const statusIcon = getAgendaItemStatusIcon(getAgendaItemStatus(item, meeting.requires_student_perspective ?? true));
-            return `<div class="flex items-start gap-1.5 leading-tight">
+          ${itemsToShow
+            .map((item) => {
+              const statusIcon = getAgendaItemStatusIcon(
+                getAgendaItemStatus(item, meeting.requires_student_perspective ?? true),
+              );
+              return `<div class="flex items-start gap-1.5 leading-tight">
               ${statusIcon}
               <span class="line-clamp-2 text-2xs">${escapeHtml(item.title)}</span>
             </div>`;
-          }).join('')}
+            })
+            .join('')}
         </div>
         ${totalCount > 4 ? `<div class="text-2xs opacity-60 mt-1">+${totalCount - 4}</div>` : ''}
       </div>
     `;
-  }
-
-  else if (meeting.authorized !== false && agendaState !== 'ready') {
-    const key = agendaState === 'loading' ? 'visak.gantt.agenda_loading' : 'visak.gantt.agenda_failed';
+  } else if (meeting.authorized !== false && agendaState !== 'ready') {
+    const key =
+      agendaState === 'loading' ? 'visak.gantt.agenda_loading' : 'visak.gantt.agenda_failed';
     agendaHtml = `<div class="mt-1.5 pt-1.5 border-t border-current/20 text-2xs opacity-70">${escapeHtml($t(key))}</div>`;
   }
 
@@ -246,14 +260,22 @@ export function buildMeetingTooltipContent(
   };
 }
 
-const CHECK_ICON = '<svg class="w-3 h-3 shrink-0 text-status-success" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>';
-const CROSS_ICON = '<svg class="w-3 h-3 shrink-0 text-status-danger" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>';
-const MINUS_ICON = '<svg class="w-3 h-3 shrink-0 text-muted-foreground" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" /></svg>';
-const SPLIT_ICON = '<svg class="w-3 h-3 shrink-0 text-status-info" viewBox="0 0 20 20" fill="currentColor"><path d="M10 3a7 7 0 100 14V3z" /><circle cx="10" cy="10" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>';
-const DASHED_ICON = '<svg class="w-3 h-3 shrink-0 text-status-attention" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"><circle cx="10" cy="10" r="6" /></svg>';
-const CLOCK_ICON = '<svg class="w-3 h-3 shrink-0 text-muted-foreground" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" /></svg>';
-const INFO_ICON = '<svg class="w-3 h-3 shrink-0 text-muted-foreground" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg>';
-const QUESTION_ICON = '<svg class="w-3 h-3 shrink-0 text-status-attention" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" /></svg>';
+const CHECK_ICON =
+  '<svg class="w-3 h-3 shrink-0 text-status-success" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>';
+const CROSS_ICON =
+  '<svg class="w-3 h-3 shrink-0 text-status-danger" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>';
+const MINUS_ICON =
+  '<svg class="w-3 h-3 shrink-0 text-muted-foreground" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" /></svg>';
+const SPLIT_ICON =
+  '<svg class="w-3 h-3 shrink-0 text-status-info" viewBox="0 0 20 20" fill="currentColor"><path d="M10 3a7 7 0 100 14V3z" /><circle cx="10" cy="10" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>';
+const DASHED_ICON =
+  '<svg class="w-3 h-3 shrink-0 text-status-attention" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"><circle cx="10" cy="10" r="6" /></svg>';
+const CLOCK_ICON =
+  '<svg class="w-3 h-3 shrink-0 text-muted-foreground" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" /></svg>';
+const INFO_ICON =
+  '<svg class="w-3 h-3 shrink-0 text-muted-foreground" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg>';
+const QUESTION_ICON =
+  '<svg class="w-3 h-3 shrink-0 text-status-attention" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" /></svg>';
 
 /** Agenda item status icons, keyed by getAgendaItemStatus() so the tooltip agrees with the agenda. */
 const agendaItemStatusIcons: Record<AgendaItemStatus, string> = {

@@ -1,13 +1,13 @@
 <template>
   <section data-testid="assign-public-preview" class="space-y-2.5">
-    <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+    <p class="text-xs font-medium tracking-wider text-muted-foreground uppercase">
       {{ $t('dutiables.assign.preview_title') }}
     </p>
 
     <div
       data-surface="public"
       inert
-      class="pointer-events-none select-none bg-background text-foreground"
+      class="pointer-events-none bg-background text-foreground select-none"
     >
       <ContactWithPhoto :contact="previewContact" :duties="previewDuties" />
     </div>
@@ -24,12 +24,12 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { Info } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import ContactWithPhoto from '@/Components/Public/ContactWithPhoto.vue';
 import type { MemberHit } from '@/Components/Pickers/UserSearchField.vue';
+import ContactWithPhoto from '@/Components/Public/ContactWithPhoto.vue';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import type { ContactDuty } from '@/Types/contacts';
 import type { AssignmentUser } from '@/Types/DutyAssignment';
@@ -63,10 +63,8 @@ const props = defineProps<{
   locale: 'lt' | 'en';
 }>();
 
-const escapeHtml = (value: string): string => value
-  .replaceAll('&', '&amp;')
-  .replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;');
+const escapeHtml = (value: string): string =>
+  value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 const pickBilingual = (text: { lt: string; en: string }, locale: 'lt' | 'en'): string => {
   const primary = text[locale]?.trim();
@@ -117,26 +115,31 @@ const previewContact = computed(() => {
     pivot: {
       photo_media: props.photoMedia ?? null,
     },
-  } as unknown as App.Entities.User & { duty_pronouns?: DutyPronouns; profile_photo_media?: ImageData | null };
+  } as unknown as App.Entities.User & {
+    duty_pronouns?: DutyPronouns;
+    profile_photo_media?: ImageData | null;
+  };
 });
 
-const previewDuties = computed<ContactDuty[]>(() => [{
-  id: String(props.dutyId || 'preview'),
-  name: getTranslatedValue(props.dutyName, props.locale, $t('Pareigybė')),
-  email: props.dutyEmail?.trim() || null,
-  description: null,
-  languages: effectiveLanguages.value,
-  pivot: {
-    additional_email: props.additionalEmail.trim() || null,
-    use_original_duty_name: props.useOriginalDutyName,
-    description: descriptionPlain.value ? escapeHtml(descriptionPlain.value) : null,
-    study_programs: props.selectedPrograms.map(program => ({
-      id: program.id,
-      name: program.name,
-      degree: program.degree ?? null,
-    })),
-    study_degrees: props.studyDegrees,
-    study_program_note: noteText.value,
-  },
-} as unknown as ContactDuty]);
+const previewDuties = computed<ContactDuty[]>(() => [
+  {
+    id: String(props.dutyId || 'preview'),
+    name: getTranslatedValue(props.dutyName, props.locale, $t('Pareigybė')),
+    email: props.dutyEmail?.trim() || null,
+    description: null,
+    languages: effectiveLanguages.value,
+    pivot: {
+      additional_email: props.additionalEmail.trim() || null,
+      use_original_duty_name: props.useOriginalDutyName,
+      description: descriptionPlain.value ? escapeHtml(descriptionPlain.value) : null,
+      study_programs: props.selectedPrograms.map((program) => ({
+        id: program.id,
+        name: program.name,
+        degree: program.degree ?? null,
+      })),
+      study_degrees: props.studyDegrees,
+      study_program_note: noteText.value,
+    },
+  } as unknown as ContactDuty,
+]);
 </script>

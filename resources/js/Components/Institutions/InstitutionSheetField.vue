@@ -1,7 +1,14 @@
 <template>
   <!-- Picking replaces the sheet's content: no dialog inside a dialog. -->
   <div v-if="picking" class="flex min-h-0 flex-col gap-3">
-    <Button type="button" variant="ghost" size="sm" voice="sentence" class="u-touch self-start" @click="picking = false">
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      voice="sentence"
+      class="self-start u-touch"
+      @click="picking = false"
+    >
       <ArrowLeft class="size-4" aria-hidden="true" />
       {{ $t('common.back') }}
     </Button>
@@ -28,9 +35,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowLeft, ChevronsUpDown } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { ref } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { InlineCollectionSelect } from '@/Components/Pickers';

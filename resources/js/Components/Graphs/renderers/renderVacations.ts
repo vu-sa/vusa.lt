@@ -65,9 +65,9 @@ function computeVacationBands(ctx: VacationRenderContext): {
   const { layoutRows, minTime, maxTime } = ctx;
 
   const vacationPeriods = ctx.vacationPeriods.filter(
-    period => period.start <= maxTime && period.end >= minTime,
+    (period) => period.start <= maxTime && period.end >= minTime,
   );
-  const institutionRows = layoutRows.filter(r => r.type === 'institution');
+  const institutionRows = layoutRows.filter((r) => r.type === 'institution');
 
   const vacationBands: VacationBand[] = [];
   for (const period of vacationPeriods) {
@@ -97,14 +97,14 @@ export function renderVacationBackgrounds(ctx: VacationRenderContext): void {
     .enter()
     .append('rect')
     .attr('class', 'vacation-solid-bg')
-    .attr('x', d => Math.max(0, x(d.period.start)))
-    .attr('y', d => rowTop(d.row.key))
+    .attr('x', (d) => Math.max(0, x(d.period.start)))
+    .attr('y', (d) => rowTop(d.row.key))
     .attr('width', (d) => {
       const startX = Math.max(0, x(d.period.start));
       const endX = Math.min(innerWidth, x(d.period.end));
       return Math.max(0, endX - startX);
     })
-    .attr('height', d => rowHeightFor(d.row.key))
+    .attr('height', (d) => rowHeightFor(d.row.key))
     .attr('fill', colors.vacationSolidBg ?? colors.axisBg)
     .attr('pointer-events', 'none');
 }
@@ -125,10 +125,14 @@ export function renderVacationOverlay(ctx: VacationRenderContext): void {
   // Helper to get stroke color for vacation type
   const getStrokeColor = (type: VacationPeriod['type']) => {
     switch (type) {
-      case 'summer': return colors.vacationSummerStroke ?? colors.vacationSummer;
-      case 'winter': return colors.vacationWinterStroke ?? colors.vacationWinter;
-      case 'easter': return colors.vacationEasterStroke ?? colors.vacationEaster;
-      default: return colors.vacationDefaultStroke ?? colors.vacationDefault;
+      case 'summer':
+        return colors.vacationSummerStroke ?? colors.vacationSummer;
+      case 'winter':
+        return colors.vacationWinterStroke ?? colors.vacationWinter;
+      case 'easter':
+        return colors.vacationEasterStroke ?? colors.vacationEaster;
+      default:
+        return colors.vacationDefaultStroke ?? colors.vacationDefault;
     }
   };
 
@@ -139,20 +143,24 @@ export function renderVacationOverlay(ctx: VacationRenderContext): void {
     .enter()
     .append('rect')
     .attr('class', 'vacation-overlay')
-    .attr('x', d => Math.max(0, x(d.period.start)))
-    .attr('y', d => rowTop(d.row.key))
+    .attr('x', (d) => Math.max(0, x(d.period.start)))
+    .attr('y', (d) => rowTop(d.row.key))
     .attr('width', (d) => {
       const startX = Math.max(0, x(d.period.start));
       const endX = Math.min(innerWidth, x(d.period.end));
       return Math.max(0, endX - startX);
     })
-    .attr('height', d => rowHeightFor(d.row.key))
+    .attr('height', (d) => rowHeightFor(d.row.key))
     .attr('fill', (d) => {
       switch (d.period.type) {
-        case 'summer': return colors.vacationSummer;
-        case 'winter': return colors.vacationWinter;
-        case 'easter': return colors.vacationEaster;
-        default: return colors.vacationDefault;
+        case 'summer':
+          return colors.vacationSummer;
+        case 'winter':
+          return colors.vacationWinter;
+        case 'easter':
+          return colors.vacationEaster;
+        default:
+          return colors.vacationDefault;
       }
     })
     .attr('pointer-events', 'none')

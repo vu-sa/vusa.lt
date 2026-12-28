@@ -44,9 +44,9 @@ Viešos svetainės puslapiuose baneriai pateikiami apačioje, virš poraštės. 
 
 Kiekvienas baneris turi vieną iš dviejų būsenų:
 
-| Būsena | Reikšmė | Matomumas |
-|---|---|---|
-| **Aktyvus** | Baneris rodomas svetainės apačioje. | Matomas viešoje svetainėje. |
+| Būsena        | Reikšmė                                                  | Matomumas                          |
+| ------------- | -------------------------------------------------------- | ---------------------------------- |
+| **Aktyvus**   | Baneris rodomas svetainės apačioje.                      | Matomas viešoje svetainėje.        |
 | **Neaktyvus** | Baneris išsaugotas sistemoje, bet nerodomas lankytojams. | Matomas tik administravimo sąraše. |
 
 ## Veiksmai
@@ -83,14 +83,14 @@ Norėdamas pakeisti banerio nuorodą, pavadinimą ar paveikslėlį, sąraše pas
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be atsakomybės | Padalinio administratoriai | vusa.lt administratoriai |
-|---|---|---|---|
-| Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) |
-| Sukurti banerį | – | ✓ (savo padaliniui) | ✓ (visai organizacijai ir padaliniams) |
-| Keisti būseną (aktyvus / neaktyvus) | – | ✓ (savo padalinio) | ✓ (visų) |
-| Redaguoti banerį | – | ✓ (savo padalinio) | ✓ (visų) |
-| Ištrinti į šiukšliadėžę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
-| Ištrinti visam laikui | – | – | ✓ |
+| Veiksmas                            | Narys be atsakomybės | Padalinio administratoriai | vusa.lt administratoriai               |
+| ----------------------------------- | -------------------- | -------------------------- | -------------------------------------- |
+| Matyti sąrašą                       | –                    | ✓ (savo padalinio)         | ✓ (visus padalinius)                   |
+| Sukurti banerį                      | –                    | ✓ (savo padaliniui)        | ✓ (visai organizacijai ir padaliniams) |
+| Keisti būseną (aktyvus / neaktyvus) | –                    | ✓ (savo padalinio)         | ✓ (visų)                               |
+| Redaguoti banerį                    | –                    | ✓ (savo padalinio)         | ✓ (visų)                               |
+| Ištrinti į šiukšliadėžę / atkurti   | –                    | ✓ (savo padalinio)         | ✓ (visų)                               |
+| Ištrinti visam laikui               | –                    | –                          | ✓                                      |
 
 Šias atsakomybes turi:
 

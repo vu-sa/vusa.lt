@@ -1,7 +1,7 @@
-/** Names, date formats and relationship tooltips for the meetings Gantt's labels. */
-import { computed, type ComputedRef } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+/** Names, date formats and relationship tooltips for the meetings Gantt's labels. */
+import { computed, type ComputedRef } from 'vue';
 
 import type { GanttSortBy } from '@/Components/Graphs/composables/useGanttSettings';
 
@@ -33,10 +33,7 @@ export interface GanttLabelsData {
   filteredGaps?: ComputedRef<Array<{ institution_id: string | number; untilDate: Date }>>;
 }
 
-export function useGanttLabels(
-  options: GanttLabelsOptions,
-  data: GanttLabelsData,
-) {
+export function useGanttLabels(options: GanttLabelsOptions, data: GanttLabelsData) {
   const page = usePage();
 
   /** Explicit names first, then the institutions list. */
@@ -53,7 +50,7 @@ export function useGanttLabels(
 
     // From explicit institutions list
     const inst = data.institutions();
-    for (const i of (inst ?? [])) {
+    for (const i of inst ?? []) {
       if (!map.has(String(i.id)) && i.name) {
         map.set(String(i.id), String(i.name));
       }
@@ -69,7 +66,8 @@ export function useGanttLabels(
     const result: Record<string | number, string> = {};
 
     // First, add from global tenants (as base)
-    const globalTenants = (page.props.tenants as any[]) ?? [];
+    const globalTenants =
+      (page.props.tenants as { id?: string | number; shortname?: string }[]) ?? [];
     for (const tenant of globalTenants) {
       if (tenant?.id && tenant?.shortname) {
         result[tenant.id] = tenant.shortname;
@@ -109,7 +107,9 @@ export function useGanttLabels(
     return m;
   });
 
-  const metaById = computed(() => new Map((data.institutions() ?? []).map(i => [String(i.id), i])));
+  const metaById = computed(
+    () => new Map((data.institutions() ?? []).map((i) => [String(i.id), i])),
+  );
 
   const lastCheckInEndByInstitution = computed(() => {
     const m = new Map<string, Date>();
@@ -124,11 +124,16 @@ export function useGanttLabels(
   const rowDateFor = (id: string | number): GanttRowDate | null => {
     const key = String(id);
     const meta = metaById.value.get(key);
-    const dated = (value: Date | string | null | undefined, kind: GanttRowDateKind): GanttRowDate | null =>
-      (value ? { date: new Date(value), kind } : null);
+    const dated = (
+      value: Date | string | null | undefined,
+      kind: GanttRowDateKind,
+    ): GanttRowDate | null => (value ? { date: new Date(value), kind } : null);
 
     // Server dates first: the loaded meetings cover only the visible window.
-    const lastMeeting = dated(meta?.last_meeting_date ?? lastMeetingByInstitution.value.get(key), 'last_meeting');
+    const lastMeeting = dated(
+      meta?.last_meeting_date ?? lastMeetingByInstitution.value.get(key),
+      'last_meeting',
+    );
     const nextMeeting = dated(meta?.next_meeting_date, 'next_meeting');
 
     switch (options.sortBy?.() ?? 'name') {
@@ -139,14 +144,25 @@ export function useGanttLabels(
       case 'last_meeting':
         return lastMeeting;
       default:
-        return [nextMeeting, lastMeeting, dated(lastCheckInEndByInstitution.value.get(key), 'check_in_end')]
-          .reduce((latest, candidate) => (candidate && (!latest || candidate.date > latest.date) ? candidate : latest), null);
+        return [
+          nextMeeting,
+          lastMeeting,
+          dated(lastCheckInEndByInstitution.value.get(key), 'check_in_end'),
+        ].reduce(
+          (latest, candidate) =>
+            candidate && (!latest || candidate.date > latest.date) ? candidate : latest,
+          null,
+        );
     }
   };
 
   // Date formatters
   const fmtDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
-  const fmtDateWithYear = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const fmtDateWithYear = new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 
   /**
    * Format last meeting date (show year only if different from current)
@@ -167,9 +183,10 @@ export function useGanttLabels(
       ? labelFor(row.sourceInstitutionId)
       : $t('Nežinoma institucija');
 
-    const accessText = row.authorized !== false
-      ? $t('relationships.tooltip_authorized')
-      : $t('relationships.tooltip_not_authorized');
+    const accessText =
+      row.authorized !== false
+        ? $t('relationships.tooltip_authorized')
+        : $t('relationships.tooltip_not_authorized');
 
     return `${$t('relationships.tooltip_via')} ${sourceName}\n${accessText}`;
   };

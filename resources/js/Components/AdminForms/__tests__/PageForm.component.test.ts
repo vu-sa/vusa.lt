@@ -1,12 +1,11 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 
 import PageForm from '@/Components/AdminForms/PageForm.vue';
-import FormPage from '@/Components/Layouts/FormPage.vue';
 import PermalinkField from '@/Components/AdminForms/PermalinkField.vue';
 import PermalinkPreviewHint from '@/Components/AdminForms/PermalinkPreviewHint.vue';
-import { commonStubs } from '@/tests/stubs';
+import FormPage from '@/Components/Layouts/FormPage.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -48,8 +47,23 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
       global: {
         stubs: {
           FormPage: {
-            template: '<div data-testid="form-page"><slot name="title-status" /><slot name="header-actions" /><slot /><slot name="aside" /></div>',
-            props: ['title', 'headTitle', 'lead', 'entityType', 'backHref', 'backLabel', 'processing', 'dirty', 'errors', 'fieldIds', 'mode', 'maxWidth', 'availableLocales'],
+            template:
+              '<div data-testid="form-page"><slot name="title-status" /><slot name="header-actions" /><slot /><slot name="aside" /></div>',
+            props: [
+              'title',
+              'headTitle',
+              'lead',
+              'entityType',
+              'backHref',
+              'backLabel',
+              'processing',
+              'dirty',
+              'errors',
+              'fieldIds',
+              'mode',
+              'maxWidth',
+              'availableLocales',
+            ],
           },
           FormSection: {
             template: '<section><slot /></section>',
@@ -66,7 +80,19 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
             template: '<div :data-field="id"><slot /></div>',
           },
           PermalinkField: {
-            props: ['permalink', 'baseUrl', 'disabled', 'viewUrl', 'explanation', 'changed', 'keepOldUrl', 'hint', 'validating', 'valid', 'invalid'],
+            props: [
+              'permalink',
+              'baseUrl',
+              'disabled',
+              'viewUrl',
+              'explanation',
+              'changed',
+              'keepOldUrl',
+              'hint',
+              'validating',
+              'valid',
+              'invalid',
+            ],
             template: `
               <div data-testid="permalink-field">
                 <span data-testid="permalink-disabled">{{ disabled }}</span>
@@ -95,7 +121,8 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
           CollectionSelectDialog: { template: '<div />' },
           // Mirrors the real reka-ui Checkbox: binds modelValue, emits update:modelValue.
           Checkbox: {
-            template: '<button type="button" role="checkbox" :aria-checked="modelValue" @click="$emit(\'update:modelValue\', !modelValue)" />',
+            template:
+              '<button type="button" role="checkbox" :aria-checked="modelValue" @click="$emit(\'update:modelValue\', !modelValue)" />',
             props: ['modelValue'],
           },
         },
@@ -105,9 +132,11 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      app: { locale: 'lt', url: 'https://www.vusa.test' },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        app: { locale: 'lt', url: 'https://www.vusa.test' },
+      }),
+    );
   });
 
   afterEach(() => {
@@ -184,11 +213,15 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
     expect(vm.form.is_active).toBe(false);
     // The bar keeps stating what is saved until the next save.
     expect(wrapper.find('[data-slot="status-badge"]').text()).toBe('Paskelbta');
-    expect(wrapper.find('[data-testid="page-status-callout"]').text()).toContain('Juodraštis matomas tik sistemoje');
+    expect(wrapper.find('[data-testid="page-status-callout"]').text()).toContain(
+      'Juodraštis matomas tik sistemoje',
+    );
 
     await wrapper.find('[data-testid="page-status-published"]').trigger('click');
     expect(vm.form.is_active).toBe(true);
-    expect(wrapper.find('[data-testid="page-status-published"]').attributes('aria-pressed')).toBe('true');
+    expect(wrapper.find('[data-testid="page-status-published"]').attributes('aria-pressed')).toBe(
+      'true',
+    );
   });
 
   it('offers no publish time, since a page is only a draft or published', () => {
@@ -272,24 +305,32 @@ describe('PageForm.vue — create mode tenant selection', () => {
   });
 
   it('leaves tenant_id unset outside create mode, even with a single assignable tenant', () => {
-    wrapper = createShallowWrapper([{ id: 2, shortname: 'VU SA FF', type: 'padalinys' }] as App.Entities.Tenant[]);
+    wrapper = createShallowWrapper([
+      { id: 2, shortname: 'VU SA FF', type: 'padalinys' },
+    ] as App.Entities.Tenant[]);
 
     const vm = wrapper.vm as unknown as { form: { tenant_id: number | null } };
     expect(vm.form.tenant_id).toBeNull();
   });
 
   it('defaults to the sole assignable tenant', () => {
-    wrapper = createShallowWrapper([{ id: 2, shortname: 'VU SA FF', type: 'padalinys' }] as App.Entities.Tenant[], 'CreatePage');
+    wrapper = createShallowWrapper(
+      [{ id: 2, shortname: 'VU SA FF', type: 'padalinys' }] as App.Entities.Tenant[],
+      'CreatePage',
+    );
 
     const vm = wrapper.vm as unknown as { form: { tenant_id: number | null } };
     expect(vm.form.tenant_id).toBe(2);
   });
 
   it('prefers the main tenant when several are assignable (e.g. a super admin)', () => {
-    wrapper = createShallowWrapper([
-      { id: 2, shortname: 'VU SA FF', type: 'padalinys' },
-      { id: 16, shortname: 'VU SA', type: 'pagrindinis' },
-    ] as App.Entities.Tenant[], 'CreatePage');
+    wrapper = createShallowWrapper(
+      [
+        { id: 2, shortname: 'VU SA FF', type: 'padalinys' },
+        { id: 16, shortname: 'VU SA', type: 'pagrindinis' },
+      ] as App.Entities.Tenant[],
+      'CreatePage',
+    );
 
     const vm = wrapper.vm as unknown as { form: { tenant_id: number | null } };
     expect(vm.form.tenant_id).toBe(16);

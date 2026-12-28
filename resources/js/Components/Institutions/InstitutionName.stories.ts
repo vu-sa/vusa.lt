@@ -19,7 +19,12 @@ export default meta;
 export const Default = meta.story();
 
 export const ArchivedLink = meta.story({
-  args: { name: 'Studijų komisija', archived: true, href: '/mano/institutions/commission', external: true },
+  args: {
+    name: 'Studijų komisija',
+    archived: true,
+    href: '/mano/institutions/commission',
+    external: true,
+  },
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
 
@@ -33,7 +38,7 @@ export const ArchivedLink = meta.story({
 
 export const PickerTitle = meta.story({
   args: { name: 'Studijų komisija', archived: true, nativeTitle: true, class: 'font-semibold' },
-  render: args => ({
+  render: (args) => ({
     components: { InstitutionName },
     setup: () => ({ args }),
     template: '<button type="button"><InstitutionName v-bind="args" data-picker-name /></button>',

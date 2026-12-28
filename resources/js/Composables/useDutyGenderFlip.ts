@@ -29,7 +29,9 @@ function stopInterval() {
 }
 
 /** Only animated labels subscribe; reduced motion keeps the masculine form static. */
-export function useDutyGenderFlip(enabled: ComputedRef<boolean> = computed(() => true)): { showFeminine: ComputedRef<boolean> } {
+export function useDutyGenderFlip(enabled: ComputedRef<boolean> = computed(() => true)): {
+  showFeminine: ComputedRef<boolean>;
+} {
   const { isReducedMotion } = useAccessibilityPreferences();
   let stopWatch: (() => void) | undefined;
   onMounted(() => {
@@ -53,5 +55,5 @@ export function useDutyGenderFlip(enabled: ComputedRef<boolean> = computed(() =>
   });
   onScopeDispose(() => stopWatch?.());
 
-  return { showFeminine: computed(() => isReducedMotion.value ? false : showFeminine.value) };
+  return { showFeminine: computed(() => (isReducedMotion.value ? false : showFeminine.value)) };
 }

@@ -7,7 +7,11 @@
           {{ entityText('add', 'institution') }}
         </DialogTitle>
         <DialogDescription class="mt-2 text-sm text-muted-foreground">
-          {{ $t('Kartais atstovavimo organai posėdžiauja kartu. Jei šis posėdis bendras su kitomis institucijomis, pasirink jas iš susijusių.') }}
+          {{
+            $t(
+              'Kartais atstovavimo organai posėdžiauja kartu. Jei šis posėdis bendras su kitomis institucijomis, pasirink jas iš susijusių.',
+            )
+          }}
         </DialogDescription>
       </DialogHeader>
       <div class="space-y-4 pt-2">
@@ -22,7 +26,10 @@
             </SelectItem>
           </SelectContent>
         </Select>
-        <p v-if="availableInstitutions !== undefined && options.length === 0" class="text-sm text-muted-foreground">
+        <p
+          v-if="availableInstitutions !== undefined && options.length === 0"
+          class="text-sm text-muted-foreground"
+        >
           {{ $t('Nėra galimų institucijų pridėti.') }}
         </p>
         <div class="flex justify-end gap-2">
@@ -39,14 +46,26 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Link2 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 
 import { Button } from '@/Components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
 import { Skeleton } from '@/Components/ui/skeleton';
 import type { AttachableMeetingInstitution } from '@/Types/MeetingPage';
 import { entityText } from '@/Utils/entityText';
@@ -66,9 +85,11 @@ const institutionId = ref('');
 const options = computed(() => {
   const attached = new Set(props.attachedIds);
   return (props.availableInstitutions ?? [])
-    .filter(institution => !attached.has(institution.id))
-    .map(institution => ({
-      label: institution.tenant_shortname ? `${institution.name} (${institution.tenant_shortname})` : institution.name,
+    .filter((institution) => !attached.has(institution.id))
+    .map((institution) => ({
+      label: institution.tenant_shortname
+        ? `${institution.name} (${institution.tenant_shortname})`
+        : institution.name,
       value: institution.id,
     }));
 });
@@ -76,15 +97,19 @@ const options = computed(() => {
 function attach(): void {
   if (!institutionId.value) return;
   // Institutions decide which pending documents can be linked, and who the tasks reach.
-  router.post(route('meetings.institutions.attach', props.meetingId), {
-    institution_id: institutionId.value,
-  }, {
-    preserveScroll: true,
-    except: ['documents'],
-    onSuccess: () => {
-      open.value = false;
-      institutionId.value = '';
+  router.post(
+    route('meetings.institutions.attach', props.meetingId),
+    {
+      institution_id: institutionId.value,
     },
-  });
+    {
+      preserveScroll: true,
+      except: ['documents'],
+      onSuccess: () => {
+        open.value = false;
+        institutionId.value = '';
+      },
+    },
+  );
 }
 </script>

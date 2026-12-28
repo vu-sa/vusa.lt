@@ -1,6 +1,8 @@
 <template>
   <Dialog :open @update:open="close">
-    <DialogContent class="max-h-[85dvh] max-w-[calc(100%-2rem)] grid-cols-[minmax(0,1fr)] overflow-y-auto sm:max-w-xl">
+    <DialogContent
+      class="max-h-[85dvh] max-w-[calc(100%-2rem)] grid-cols-[minmax(0,1fr)] overflow-y-auto sm:max-w-xl"
+    >
       <DialogHeader>
         <DialogTitle>{{ $t('Sujungti įrašus') }}</DialogTitle>
         <DialogDescription>
@@ -8,7 +10,11 @@
             {{ $t('institutions.merge.confirm') }} {{ $t('institutions.merge.reorganised') }}
           </template>
           <template v-else>
-            {{ $t('Pasirink įrašą, kurį paliksi. Kiti pasirinkti įrašai bus panaikinti, o jų ryšiai perkelti į paliekamą įrašą.') }}
+            {{
+              $t(
+                'Pasirink įrašą, kurį paliksi. Kiti pasirinkti įrašai bus panaikinti, o jų ryšiai perkelti į paliekamą įrašą.',
+              )
+            }}
           </template>
         </DialogDescription>
       </DialogHeader>
@@ -31,7 +37,11 @@
               <slot name="record-media" :record />
               <span class="min-w-0">
                 <span class="block truncate">{{ record.label }}</span>
-                <span v-if="record.context" class="block truncate text-xs font-normal text-muted-foreground">{{ record.context }}</span>
+                <span
+                  v-if="record.context"
+                  class="block truncate text-xs font-normal text-muted-foreground"
+                  >{{ record.context }}</span
+                >
               </span>
             </Button>
           </div>
@@ -72,7 +82,11 @@
               <slot name="record-media" :record="candidate" />
               <span class="min-w-0">
                 <span class="block truncate">{{ candidate.label }}</span>
-                <span v-if="candidate.context" class="block truncate text-xs font-normal text-muted-foreground">{{ candidate.context }}</span>
+                <span
+                  v-if="candidate.context"
+                  class="block truncate text-xs font-normal text-muted-foreground"
+                  >{{ candidate.context }}</span
+                >
               </span>
             </Button>
           </div>
@@ -82,7 +96,11 @@
         </template>
 
         <slot v-if="targetId" name="details" :target-id />
-        <p v-if="type === 'institutions' && submissionError" role="alert" class="text-sm text-destructive">
+        <p
+          v-if="type === 'institutions' && submissionError"
+          role="alert"
+          class="text-sm text-destructive"
+        >
           {{ submissionError }}
         </p>
       </div>
@@ -91,7 +109,13 @@
         <Button variant="outline" @click="close">
           {{ $t('common.cancel') }}
         </Button>
-        <Button variant="brand" voice="sentence" data-slot="merge-submit" :disabled="!targetId || isSubmitting || submitDisabled" @click="submit">
+        <Button
+          variant="brand"
+          voice="sentence"
+          data-slot="merge-submit"
+          :disabled="!targetId || isSubmitting || submitDisabled"
+          @click="submit"
+        >
           {{ $t('common.merge') }}
         </Button>
       </DialogFooter>
@@ -100,13 +124,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
-import { apiRequest } from '@/Composables/apiRequest';
 import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -115,6 +137,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/Components/ui/dialog';
+import { Input } from '@/Components/ui/input';
+import { apiRequest } from '@/Composables/apiRequest';
 
 export interface MergeRecord {
   id: string | number;
@@ -151,9 +175,11 @@ const query = ref('');
 const candidates = ref<MergeRecord[]>([]);
 const searchFeedback = ref('');
 const submissionError = ref('');
-const searchLabels = computed(() => props.type === 'institutions'
-  ? { noMatch: 'institutions.merge.no_match', failed: 'institutions.merge.search_failed' }
-  : { noMatch: 'reservations.merge.no_match', failed: 'reservations.merge.search_failed' });
+const searchLabels = computed(() =>
+  props.type === 'institutions'
+    ? { noMatch: 'institutions.merge.no_match', failed: 'institutions.merge.search_failed' }
+    : { noMatch: 'reservations.merge.no_match', failed: 'reservations.merge.search_failed' },
+);
 const supportsSearchFeedback = () => props.type === 'reservations' || props.type === 'institutions';
 const targetId = ref<string | number | null>(null);
 const isSearching = ref(false);
@@ -161,32 +187,38 @@ const isSubmitting = ref(false);
 let searchGeneration = 0;
 let searchTimeout: ReturnType<typeof setTimeout> | undefined;
 
-const sourceIds = computed(() => props.records
-  .map(record => record.id)
-  .filter(id => String(id) !== String(targetId.value)));
+const sourceIds = computed(() =>
+  props.records.map((record) => record.id).filter((id) => String(id) !== String(targetId.value)),
+);
 
 const isKeepable = (record: MergeRecord) =>
-  !props.keepableIds || props.keepableIds.some(id => String(id) === String(record.id));
+  !props.keepableIds || props.keepableIds.some((id) => String(id) === String(record.id));
 
-watch(() => props.open, (open) => {
-  searchGeneration += 1;
-  clearTimeout(searchTimeout);
-  isSearching.value = false;
-  if (!open) {
-    return;
-  }
+watch(
+  () => props.open,
+  (open) => {
+    searchGeneration += 1;
+    clearTimeout(searchTimeout);
+    isSearching.value = false;
+    if (!open) {
+      return;
+    }
 
-  query.value = '';
-  submissionError.value = '';
-  searchFeedback.value = '';
-  candidates.value = [];
-  // With a single possible target there is nothing to choose; a lone record still needs one from the search.
-  const keepable = props.records.length > 1 ? props.records.filter(isKeepable) : [];
-  const initial = keepable.find(record => String(record.id) === String(props.initialTargetId));
-  targetId.value = initial?.id ?? (props.keepableIds && keepable.length === 1 ? (keepable[0]?.id ?? null) : null);
-}, { immediate: true });
+    query.value = '';
+    submissionError.value = '';
+    searchFeedback.value = '';
+    candidates.value = [];
+    // With a single possible target there is nothing to choose; a lone record still needs one from the search.
+    const keepable = props.records.length > 1 ? props.records.filter(isKeepable) : [];
+    const initial = keepable.find((record) => String(record.id) === String(props.initialTargetId));
+    targetId.value =
+      initial?.id ??
+      (props.keepableIds && keepable.length === 1 ? (keepable[0]?.id ?? null) : null);
+  },
+  { immediate: true },
+);
 
-watch(targetId, id => emit('targetChange', id), { immediate: true });
+watch(targetId, (id) => emit('targetChange', id), { immediate: true });
 
 const search = () => {
   if (supportsSearchFeedback()) {
@@ -209,7 +241,7 @@ const search = () => {
     try {
       const url = route('api.v1.admin.mergeCandidates.index', {
         type: props.type,
-        source_ids: props.records.map(record => record.id),
+        source_ids: props.records.map((record) => record.id),
         query: query.value.trim(),
       });
       const { data, body, message, status } = await apiRequest<MergeRecord[]>(url);
@@ -218,16 +250,15 @@ const search = () => {
       if (generation !== searchGeneration) return;
       candidates.value = data ?? [];
       if (supportsSearchFeedback() && candidates.value.length === 0) {
-        searchFeedback.value = status === 200 ? $t(searchLabels.value.noMatch) : $t(searchLabels.value.failed);
+        searchFeedback.value =
+          status === 200 ? $t(searchLabels.value.noMatch) : $t(searchLabels.value.failed);
       }
-    }
-    catch {
+    } catch {
       if (generation === searchGeneration) {
         candidates.value = [];
         if (supportsSearchFeedback()) searchFeedback.value = $t(searchLabels.value.failed);
       }
-    }
-    finally {
+    } finally {
       if (generation === searchGeneration) isSearching.value = false;
     }
   }, 250);
@@ -248,27 +279,32 @@ const submit = () => {
 
   submissionError.value = '';
   isSubmitting.value = true;
-  router.post(props.submitUrl, {
-    ...props.extraPayload,
-    [props.targetField]: targetId.value,
-    [props.sourceField]: sourceIds.value,
-  }, {
-    preserveScroll: true,
-    onSuccess: (page) => {
-      const flash = page.props.flash as { error?: string } | undefined;
-      if (supportsSearchFeedback() && flash?.error) {
-        submissionError.value = flash.error;
-        emit('failed', { merge: flash.error });
-      }
-      else {
-        emit('merged');
-      }
+  router.post(
+    props.submitUrl,
+    {
+      ...props.extraPayload,
+      [props.targetField]: targetId.value,
+      [props.sourceField]: sourceIds.value,
     },
-    onError: (errors) => {
-      submissionError.value = Object.values(errors)[0] ?? '';
-      emit('failed', errors);
+    {
+      preserveScroll: true,
+      onSuccess: (page) => {
+        const flash = page.props.flash as { error?: string } | undefined;
+        if (supportsSearchFeedback() && flash?.error) {
+          submissionError.value = flash.error;
+          emit('failed', { merge: flash.error });
+        } else {
+          emit('merged');
+        }
+      },
+      onError: (errors) => {
+        submissionError.value = Object.values(errors)[0] ?? '';
+        emit('failed', errors);
+      },
+      onFinish: () => {
+        isSubmitting.value = false;
+      },
     },
-    onFinish: () => { isSubmitting.value = false; },
-  });
+  );
 };
 </script>

@@ -13,14 +13,20 @@ export const WinterBackdrop = defineComponent({
   setup(props) {
     const place = () => (props.contained ? 'absolute overflow-hidden' : 'fixed');
 
-    return () => h('div', { 'aria-hidden': 'true', 'data-slot': 'story-winter' }, [
-      h('div', { 'data-slot': 'app-background-scene', 'class': ['pointer-events-none inset-0 -z-10', place()] }, [
-        h(WinterScene, { cloudCover: 60 }),
-      ]),
-      h('div', { class: ['pointer-events-none inset-0 -z-10', place()] }, [
-        h(SnowFall, { intensity: props.falling === 'snow' ? 2 : 0, wind: 4, density: 0.4 }),
-        h(RainFall, { intensity: props.falling === 'rain' ? 2 : 0, wind: 4, density: 0.4 }),
-      ]),
-    ]);
+    return () =>
+      h('div', { 'aria-hidden': 'true', 'data-slot': 'story-winter' }, [
+        h(
+          'div',
+          {
+            'data-slot': 'app-background-scene',
+            class: ['pointer-events-none inset-0 -z-10', place()],
+          },
+          [h(WinterScene, { cloudCover: 60 })],
+        ),
+        h('div', { class: ['pointer-events-none inset-0 -z-10', place()] }, [
+          h(SnowFall, { intensity: props.falling === 'snow' ? 2 : 0, wind: 4, density: 0.4 }),
+          h(RainFall, { intensity: props.falling === 'rain' ? 2 : 0, wind: 4, density: 0.4 }),
+        ]),
+      ]);
   },
 });

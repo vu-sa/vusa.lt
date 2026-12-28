@@ -36,7 +36,7 @@ export default meta;
 export const Default = meta.story();
 
 export const WithActionsAndBreadcrumbs = meta.story({
-  render: args => ({
+  render: (args) => ({
     components: { Button, PageTitleBand, PublicBreadcrumbs },
     setup() {
       const breadcrumbs = createBreadcrumbState('public');
@@ -65,7 +65,8 @@ export const LongTitle = WithActionsAndBreadcrumbs.extend({
   tags: ['variant'],
   args: {
     eyebrow: 'Studijų procesas',
-    title: 'Vilniaus universiteto studentų akademinių teisių, apeliacijų ir studijų programų vertinimo tvarka',
+    title:
+      'Vilniaus universiteto studentų akademinių teisių, apeliacijų ir studijų programų vertinimo tvarka',
     lead: 'Kaip kreiptis dėl egzamino įvertinimo peržiūros, kur rasti galiojančius dokumentus ir kas gali padėti tavo fakultete.',
   },
 });

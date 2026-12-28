@@ -1,7 +1,7 @@
-import { flushPromises, mount } from '@vue/test-utils';
-import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { computed } from 'vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 const apiRequest = vi.hoisted(() => vi.fn());
@@ -9,8 +9,8 @@ vi.mock('@/Composables/apiRequest', () => ({ apiRequest }));
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
-import FormBlockFields from '../FormBlockFields.vue';
 import { CONTENT_TENANT_ID, type FormBlockAccess } from '../formBlockAccess';
+import FormBlockFields from '../FormBlockFields.vue';
 
 const row = (id: string, can = { update: true, embed: true }) => ({
   id,
@@ -27,7 +27,13 @@ async function render(access: FormBlockAccess, formId: string | null = null, ite
     props: { formId },
     global: {
       provide: { [CONTENT_TENANT_ID as symbol]: computed(() => 7) },
-      stubs: { SingleSelect: { name: 'SingleSelect', props: ['options', 'modelValue'], template: '<div data-testid="picker" />' } },
+      stubs: {
+        SingleSelect: {
+          name: 'SingleSelect',
+          props: ['options', 'modelValue'],
+          template: '<div data-testid="picker" />',
+        },
+      },
     },
   });
   await flushPromises();
@@ -65,13 +71,20 @@ describe('FormBlockFields', () => {
   });
 
   it('leaves out forms that cannot be embedded', async () => {
-    const wrapper = await render({ canPick: true, canCreate: false }, null, [row('a'), row('b', { update: true, embed: false })]);
+    const wrapper = await render({ canPick: true, canCreate: false }, null, [
+      row('a'),
+      row('b', { update: true, embed: false }),
+    ]);
 
     expect(wrapper.getComponent({ name: 'SingleSelect' }).props('options')).toHaveLength(1);
   });
 
   it('offers the title once a form is chosen', async () => {
-    expect((await render({ canPick: true, canCreate: false })).find('[data-testid="form-block-show-title"]').exists()).toBe(false);
+    expect(
+      (await render({ canPick: true, canCreate: false }))
+        .find('[data-testid="form-block-show-title"]')
+        .exists(),
+    ).toBe(false);
 
     const wrapper = await render({ canPick: true, canCreate: false }, 'a');
     await wrapper.get('[data-testid="form-block-show-title"]').trigger('click');
@@ -85,10 +98,17 @@ describe('FormBlockFields', () => {
     await wrapper.get('[data-testid="form-block-create"]').trigger('click');
     await flushPromises();
 
-    expect(apiRequest).toHaveBeenLastCalledWith('api.v1.admin.forms.store', expect.objectContaining({
-      method: 'POST',
-      body: expect.objectContaining({ tenant_id: 7, is_anonymous: true, form_fields: [expect.objectContaining({ subtype: 'textarea', is_required: true })] }),
-    }));
+    expect(apiRequest).toHaveBeenLastCalledWith(
+      'api.v1.admin.forms.store',
+      expect.objectContaining({
+        method: 'POST',
+        body: expect.objectContaining({
+          tenant_id: 7,
+          is_anonymous: true,
+          form_fields: [expect.objectContaining({ subtype: 'textarea', is_required: true })],
+        }),
+      }),
+    );
     expect(wrapper.emitted('update:formId')).toEqual([['new']]);
   });
 });

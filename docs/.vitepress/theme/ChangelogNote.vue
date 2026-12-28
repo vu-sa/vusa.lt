@@ -7,24 +7,26 @@
     <div class="changelog-note__body">
       <slot />
     </div>
-    <a v-if="major" class="changelog-note__link" :href="withBase(`/changelog/${major}`)">Visi {{ major }} pakeitimai →</a>
+    <a v-if="major" class="changelog-note__link" :href="withBase(`/changelog/${major}`)"
+      >Visi {{ major }} pakeitimai →</a
+    >
   </aside>
 </template>
 
 <script setup lang="ts">
-import { useData, withBase } from 'vitepress'
-import { computed } from 'vue'
+import { useData, withBase } from 'vitepress';
+import { computed } from 'vue';
 
-import { majorForDate, type ChangelogMajor } from '../changelogEntries.ts'
+import { majorForDate, type ChangelogMajor } from '../changelogEntries.ts';
 
 // A dated pointer from a guide section to the change that shaped it; the PDF build renders the same note.
 const props = defineProps<{
-  date: string
-  title: string
-}>()
+  date: string;
+  title: string;
+}>();
 
-const { theme } = useData<{ changelogMajors: ChangelogMajor[] }>()
-const major = computed(() => majorForDate(theme.value.changelogMajors, props.date))
+const { theme } = useData<{ changelogMajors: ChangelogMajor[] }>();
+const major = computed(() => majorForDate(theme.value.changelogMajors, props.date));
 </script>
 
 <style scoped>

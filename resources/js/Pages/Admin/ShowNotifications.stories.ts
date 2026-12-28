@@ -40,7 +40,8 @@ const notifications: Notification[] = [
       modelClass: 'Comment',
       title: 'Ieva Petrauskaitė paminėjo tave komentare',
       body: 'Problema „Egzaminų tvarkaraščiai skelbiami per vėlai“',
-      excerpt: 'Ar galėtum iki penktadienio patikslinti, kuriuose kursuose tvarkaraščiai dar nepaskelbti?',
+      excerpt:
+        'Ar galėtum iki penktadienio patikslinti, kuriuose kursuose tvarkaraščiai dar nepaskelbti?',
       url: '/mano/problems/problem-1',
     },
   },

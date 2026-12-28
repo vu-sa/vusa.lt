@@ -1,17 +1,17 @@
-import { describe, expect, it, vi } from 'vitest';
+import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { loadLanguageAsync } from 'laravel-vue-i18n';
-import { usePage } from '@inertiajs/vue3';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
-import { commonStubs } from '@/tests/stubs';
-import { router } from '@/mocks/inertia.mock';
 import { useImpersonation } from '@/Composables/useImpersonation';
 import { useStaging } from '@/Composables/useStaging';
 import { globalProgress } from '@/Composables/useTutorialProgress';
 import { SeasonAvatarBadge } from '@/Features/Admin/Seasons';
 import { useSeasonSettings } from '@/Features/Admin/Seasons/useSeasonSettings';
+import { router } from '@/mocks/inertia.mock';
 import { createMockPage } from '@/tests/helpers/createMockPage';
+import { commonStubs } from '@/tests/stubs';
 
 import ShellAccountMenu from '../ShellAccountMenu.vue';
 
@@ -20,37 +20,45 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 const stubs = {
   ...commonStubs,
   DropdownMenuSub: { template: '<div data-testid="dropdown-menu-sub"><slot /></div>' },
-  DropdownMenuSubTrigger: { template: '<button type="button" data-testid="dropdown-sub-trigger"><slot /></button>' },
+  DropdownMenuSubTrigger: {
+    template: '<button type="button" data-testid="dropdown-sub-trigger"><slot /></button>',
+  },
   DropdownMenuSubContent: { template: '<div data-testid="dropdown-sub-content"><slot /></div>' },
   AccessibilitySettings: { template: '<div data-testid="accessibility-settings" />' },
 };
 
-const mountMenu = () => mount(ShellAccountMenu, {
-  global: { stubs },
-});
+const mountMenu = () =>
+  mount(ShellAccountMenu, {
+    global: { stubs },
+  });
 
 describe('ShellAccountMenu', () => {
   it.each([
     { season: null, visible: false },
     { season: { key: 'advent', year: 2026, treeLocked: false }, visible: true },
-  ])('opens the season settings only while a season is present: $visible', async ({ season, visible }) => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({ season }));
-    const wrapper = mountMenu();
+  ])(
+    'opens the season settings only while a season is present: $visible',
+    async ({ season, visible }) => {
+      vi.mocked(usePage).mockReturnValue(createMockPage({ season }));
+      const wrapper = mountMenu();
 
-    const { settingsOpen } = useSeasonSettings();
-    const item = wrapper.find('[data-slot="season-settings-menu-item"]');
+      const { settingsOpen } = useSeasonSettings();
+      const item = wrapper.find('[data-slot="season-settings-menu-item"]');
 
-    expect(item.exists()).toBe(visible);
-    if (visible) {
-      await item.trigger('click');
-    }
-    expect(settingsOpen.value).toBe(visible);
-    settingsOpen.value = false;
-    wrapper.unmount();
-  });
+      expect(item.exists()).toBe(visible);
+      if (visible) {
+        await item.trigger('click');
+      }
+      expect(settingsOpen.value).toBe(visible);
+      settingsOpen.value = false;
+      wrapper.unmount();
+    },
+  );
 
-  it('after the season keeps only a link to last winter\'s tree', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({ season: null, seasonArchive: { year: 2026 } }));
+  it("after the season keeps only a link to last winter's tree", () => {
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({ season: null, seasonArchive: { year: 2026 } }),
+    );
     const wrapper = mountMenu();
 
     expect(wrapper.find('[data-slot="season-settings-menu-item"]').exists()).toBe(false);
@@ -94,9 +102,16 @@ describe('ShellAccountMenu', () => {
     const wrapper = mountMenu();
     const links = wrapper.findAll('a');
 
-    expect(links.some(l => l.attributes('href')?.includes('/profile') || l.text().includes('shell.chrome.account'))).toBe(true);
-    expect(links.some(l => l.text().includes('shell.account.notifications'))).toBe(true);
-    expect(wrapper.get('[data-slot="appearance-link"]').attributes('href')).toContain('profile.appearance');
+    expect(
+      links.some(
+        (l) =>
+          l.attributes('href')?.includes('/profile') || l.text().includes('shell.chrome.account'),
+      ),
+    ).toBe(true);
+    expect(links.some((l) => l.text().includes('shell.account.notifications'))).toBe(true);
+    expect(wrapper.get('[data-slot="appearance-link"]').attributes('href')).toContain(
+      'profile.appearance',
+    );
   });
 
   it('tags the appearance item as new until its page has been opened, never the avatar', async () => {
@@ -104,7 +119,9 @@ describe('ShellAccountMenu', () => {
     const wrapper = mountMenu();
 
     expect(wrapper.find('[data-slot="appearance-new-badge"]').exists()).toBe(true);
-    expect(wrapper.get('[data-slot="appearance-link"]').text()).toContain('tutorials.spotlight_eyebrow');
+    expect(wrapper.get('[data-slot="appearance-link"]').text()).toContain(
+      'tutorials.spotlight_eyebrow',
+    );
     expect(wrapper.find('[data-slot="spotlight-popover"]').exists()).toBe(false);
 
     globalProgress.value = { 'spotlight-appearance-page-v2': '2026-12-26' };
@@ -123,7 +140,11 @@ describe('ShellAccountMenu', () => {
     expect(content.text()).toContain('shell.account.help');
     expect(content.text()).toContain('shell.account.report_problem');
     expect(content.text()).not.toContain('shell.account.my_requests');
-    expect(wrapper.findAll('a').some(link => link.attributes('href') === '/mocked-route/mySupportRequests.index')).toBe(false);
+    expect(
+      wrapper
+        .findAll('a')
+        .some((link) => link.attributes('href') === '/mocked-route/mySupportRequests.index'),
+    ).toBe(false);
     expect(content.text()).toContain('shell.account.about');
   });
 
@@ -135,7 +156,7 @@ describe('ShellAccountMenu', () => {
 
   it('renders action to trigger logout', async () => {
     const wrapper = mountMenu();
-    const logoutItem = wrapper.findAll('button').find(b => b.text().includes('auth.logout'));
+    const logoutItem = wrapper.findAll('button').find((b) => b.text().includes('auth.logout'));
 
     expect(logoutItem?.exists()).toBe(true);
     await logoutItem?.trigger('click');
@@ -157,10 +178,16 @@ describe('ShellAccountMenu', () => {
   });
 
   it('is marked and offers the way back while impersonating', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { user: { name: 'Ona' }, impersonating: { impersonator_name: 'Admin' } } }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        auth: { user: { name: 'Ona' }, impersonating: { impersonator_name: 'Admin' } },
+      }),
+    );
     const wrapper = mountMenu();
 
-    expect(wrapper.get('[data-slot="account-menu-trigger"]').attributes('data-impersonating')).toBe('true');
+    expect(wrapper.get('[data-slot="account-menu-trigger"]').attributes('data-impersonating')).toBe(
+      'true',
+    );
     expect(wrapper.text()).toContain('Admin');
     expect(wrapper.find('[data-slot="impersonation-stop"]').exists()).toBe(true);
     expect(wrapper.find('[data-slot="impersonation-open"]').exists()).toBe(false);
@@ -168,11 +195,18 @@ describe('ShellAccountMenu', () => {
   });
 
   it('opens what the closed staging toasts offered', async () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      app: { env: 'staging' },
-      auth: { user: { name: 'Admin', isSuperAdmin: true }, impersonating: null },
-      staging: { isStaging: true, filesReadOnly: false, sharepointReadOnly: false, mailToRequester: false },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        app: { env: 'staging' },
+        auth: { user: { name: 'Admin', isSuperAdmin: true }, impersonating: null },
+        staging: {
+          isStaging: true,
+          filesReadOnly: false,
+          sharepointReadOnly: false,
+          mailToRequester: false,
+        },
+      }),
+    );
     const wrapper = mountMenu();
     await wrapper.get('[data-slot="impersonation-open"]').trigger('click');
     await wrapper.get('[data-slot="staging-details-open"]').trigger('click');

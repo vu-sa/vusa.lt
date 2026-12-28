@@ -1,5 +1,5 @@
-import type { MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
+import type { MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import type { MeetingCompletionStatus } from '@/Constants/statusIcons';
 import type { AgendaItemTemplate, AgendaItemType, MeetingKind, MeetingType } from '@/Types/enums';
 

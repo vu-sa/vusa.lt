@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { effectScope, ref } from 'vue';
 import { mount } from '@vue/test-utils';
 import * as d3 from 'd3';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import { effectScope, ref } from 'vue';
 
 import { useGanttViewport } from '../useGanttViewport';
 
@@ -30,43 +30,47 @@ describe('useGanttViewport', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it.each(['manual', 'scope', 'unmount', 'detach'] as const)('removes scroll tracking and pending frames on %s cleanup', (mode) => {
-    vi.useFakeTimers();
-    const el = document.createElement('div');
-    const container = ref<HTMLElement | null>(el);
-    const changed = vi.fn();
-    const scope = effectScope();
-    let viewport!: ReturnType<typeof useGanttViewport>;
-    const createViewport = () => {
-      viewport = useGanttViewport(container, ref(null), { onViewportChange: changed });
-    };
-    const wrapper = mode === 'unmount' ? mount({ setup: createViewport, render: () => null }) : null;
-    if (mode === 'scope') scope.run(createViewport);
-    if (mode === 'manual' || mode === 'detach') createViewport();
-    const detach = viewport.attachViewportTracking();
-    changed.mockClear();
+  it.each(['manual', 'scope', 'unmount', 'detach'] as const)(
+    'removes scroll tracking and pending frames on %s cleanup',
+    (mode) => {
+      vi.useFakeTimers();
+      const el = document.createElement('div');
+      const container = ref<HTMLElement | null>(el);
+      const changed = vi.fn();
+      const scope = effectScope();
+      let viewport!: ReturnType<typeof useGanttViewport>;
+      const createViewport = () => {
+        viewport = useGanttViewport(container, ref(null), { onViewportChange: changed });
+      };
+      const wrapper =
+        mode === 'unmount' ? mount({ setup: createViewport, render: () => null }) : null;
+      if (mode === 'scope') scope.run(createViewport);
+      if (mode === 'manual' || mode === 'detach') createViewport();
+      const detach = viewport.attachViewportTracking();
+      changed.mockClear();
 
-    el.scrollTop = 500;
-    el.dispatchEvent(new Event('scroll'));
-    expect(vi.getTimerCount()).toBe(1);
-    // Template refs may already be cleared when cleanup runs.
-    container.value = null;
-    if (mode === 'manual') viewport.cleanup();
-    if (mode === 'detach') detach();
-    if (mode === 'scope') scope.stop();
-    wrapper?.unmount();
-    expect(vi.getTimerCount()).toBe(0);
-    container.value = el;
-    vi.runAllTimers();
-    el.dispatchEvent(new Event('scroll'));
-    vi.runAllTimers();
-    detach();
-    viewport.cleanup();
-    scope.stop();
+      el.scrollTop = 500;
+      el.dispatchEvent(new Event('scroll'));
+      expect(vi.getTimerCount()).toBe(1);
+      // Template refs may already be cleared when cleanup runs.
+      container.value = null;
+      if (mode === 'manual') viewport.cleanup();
+      if (mode === 'detach') detach();
+      if (mode === 'scope') scope.stop();
+      wrapper?.unmount();
+      expect(vi.getTimerCount()).toBe(0);
+      container.value = el;
+      vi.runAllTimers();
+      el.dispatchEvent(new Event('scroll'));
+      vi.runAllTimers();
+      detach();
+      viewport.cleanup();
+      scope.stop();
 
-    expect(changed).not.toHaveBeenCalled();
-    expect(viewport.viewportTop.value).toBe(0);
-  });
+      expect(changed).not.toHaveBeenCalled();
+      expect(viewport.viewportTop.value).toBe(0);
+    },
+  );
 
   it('detaches the previous container when tracking is reattached', () => {
     vi.useFakeTimers();
@@ -95,7 +99,12 @@ describe('useGanttViewport', () => {
   it('updates bounds when only scrollTop changes (pure vertical scroll)', () => {
     const el = makeScrollContainer();
     const container = ref<HTMLElement | null>(el);
-    const curX = ref(d3.scaleTime().domain([new Date(2026, 0, 1), new Date(2026, 11, 31)]).range([0, 1000]));
+    const curX = ref(
+      d3
+        .scaleTime()
+        .domain([new Date(2026, 0, 1), new Date(2026, 11, 31)])
+        .range([0, 1000]),
+    );
 
     const viewport = useGanttViewport(container, curX);
     viewport.forceUpdate();
@@ -111,7 +120,12 @@ describe('useGanttViewport', () => {
   it('does not report a change when scroll deltas are below the threshold', () => {
     const el = makeScrollContainer();
     const container = ref<HTMLElement | null>(el);
-    const curX = ref(d3.scaleTime().domain([new Date(2026, 0, 1), new Date(2026, 11, 31)]).range([0, 1000]));
+    const curX = ref(
+      d3
+        .scaleTime()
+        .domain([new Date(2026, 0, 1), new Date(2026, 11, 31)])
+        .range([0, 1000]),
+    );
 
     const viewport = useGanttViewport(container, curX, { scrollThreshold: 50 });
     viewport.forceUpdate();
@@ -124,9 +138,17 @@ describe('useGanttViewport', () => {
   it('applies a coarser threshold to vertical scroll when verticalScrollThreshold is set', () => {
     const el = makeScrollContainer();
     const container = ref<HTMLElement | null>(el);
-    const curX = ref(d3.scaleTime().domain([new Date(2026, 0, 1), new Date(2026, 11, 31)]).range([0, 1000]));
+    const curX = ref(
+      d3
+        .scaleTime()
+        .domain([new Date(2026, 0, 1), new Date(2026, 11, 31)])
+        .range([0, 1000]),
+    );
 
-    const viewport = useGanttViewport(container, curX, { scrollThreshold: 50, verticalScrollThreshold: 250 });
+    const viewport = useGanttViewport(container, curX, {
+      scrollThreshold: 50,
+      verticalScrollThreshold: 250,
+    });
     viewport.forceUpdate();
 
     el.scrollTop = 100;
@@ -139,7 +161,12 @@ describe('useGanttViewport', () => {
   it('createVisibleRows filters rows overlapping the vertical viewport plus buffer', () => {
     const el = makeScrollContainer({ scrollTop: 1000, clientHeight: 200 });
     const container = ref<HTMLElement | null>(el);
-    const curX = ref(d3.scaleTime().domain([new Date(2026, 0, 1), new Date(2026, 11, 31)]).range([0, 1000]));
+    const curX = ref(
+      d3
+        .scaleTime()
+        .domain([new Date(2026, 0, 1), new Date(2026, 11, 31)])
+        .range([0, 1000]),
+    );
 
     const viewport = useGanttViewport(container, curX, { verticalBufferPx: 100 });
     viewport.forceUpdate();
@@ -153,6 +180,6 @@ describe('useGanttViewport', () => {
 
     const visible = viewport.createVisibleRows(() => rows);
 
-    expect(visible.value.map(r => r.key)).toEqual(['in-buffer', 'visible']);
+    expect(visible.value.map((r) => r.key)).toEqual(['in-buffer', 'visible']);
   });
 });

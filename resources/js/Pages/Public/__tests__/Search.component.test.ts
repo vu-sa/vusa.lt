@@ -7,12 +7,12 @@
  * groups results by collection (not interleaved), and carries the query into "view all" links.
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { mount, flushPromises } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount, flushPromises } from '@vue/test-utils';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { createMockPage } from '@/tests/helpers/createMockPage';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { commonStubs } from '@/tests/stubs';
 
 import Search from '../Search.vue';
@@ -34,8 +34,11 @@ const fakeMultiSearchResponse = (searches: Array<{ collection: string }>) => ({
     const count = found[search.collection] ?? 1;
     return {
       found: count,
-      hits: [1, 2].map(index => ({
-        document: { id: `${search.collection}-${index}`, title: `${search.collection} hit ${index}` },
+      hits: [1, 2].map((index) => ({
+        document: {
+          id: `${search.collection}-${index}`,
+          title: `${search.collection} hit ${index}`,
+        },
         text_match: 10,
       })),
     };
@@ -55,18 +58,20 @@ describe('Public/Search.vue', () => {
         json: async () => fakeMultiSearchResponse(searches),
       };
     });
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      app: { path: 'lt/paieska' },
-      auth: null,
-      typesenseConfig: {
-        apiKey: 'search-only-test-key',
-        nodes: [{ protocol: 'http', host: 'localhost', port: 8108 }],
-        collections: {},
-        searchProfiles: {},
-        searchProfileVersion: 1,
-        searchLocale: 'lt',
-      },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        app: { path: 'lt/paieska' },
+        auth: null,
+        typesenseConfig: {
+          apiKey: 'search-only-test-key',
+          nodes: [{ protocol: 'http', host: 'localhost', port: 8108 }],
+          collections: {},
+          searchProfiles: {},
+          searchProfileVersion: 1,
+          searchLocale: 'lt',
+        },
+      }),
+    );
   });
 
   const mountPage = () =>
@@ -122,15 +127,19 @@ describe('Public/Search.vue', () => {
 
     // Nothing is toggled on by default, so every collection with hits is displayed.
     const toggles = wrapper.findAll('button[aria-pressed]');
-    expect(toggles.some(t => t.attributes('aria-pressed') === 'true')).toBe(false);
+    expect(toggles.some((t) => t.attributes('aria-pressed') === 'true')).toBe(false);
   });
 
   it('groups results by collection instead of interleaving them', async () => {
     const wrapper = mountPage();
     await flushPromises();
 
-    for (const [heading, collection] of [['search.section_documents', 'documents'], ['search.section_news', 'public_news']]) {
-      const section = wrapper.findAll('h2').find(item => item.text() === heading)?.element.parentElement?.parentElement?.parentElement;
+    for (const [heading, collection] of [
+      ['search.section_documents', 'documents'],
+      ['search.section_news', 'public_news'],
+    ]) {
+      const section = wrapper.findAll('h2').find((item) => item.text() === heading)?.element
+        .parentElement?.parentElement?.parentElement;
       expect(section).toBeDefined();
       expect(section?.textContent?.match(/(?:documents|public_news) hit [12]/g)).toEqual([
         `${collection} hit 1`,
@@ -148,9 +157,13 @@ describe('Public/Search.vue', () => {
     await input.trigger('keydown.enter');
     await flushPromises();
 
-    const documentsLinks = wrapper.findAll('a').filter(a => (a.attributes('href') ?? '').includes('/documents'));
+    const documentsLinks = wrapper
+      .findAll('a')
+      .filter((a) => (a.attributes('href') ?? '').includes('/documents'));
     expect(documentsLinks.length).toBeGreaterThanOrEqual(1);
-    expect(documentsLinks.every(a => (a.attributes('href') ?? '').includes('q=studentai'))).toBe(true);
+    expect(documentsLinks.every((a) => (a.attributes('href') ?? '').includes('q=studentai'))).toBe(
+      true,
+    );
   });
 
   it('triggers a single browse search when the search input is cleared', async () => {

@@ -1,10 +1,13 @@
-import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
-import { mount, flushPromises } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { mount, flushPromises } from '@vue/test-utils';
+import { describe, it, expect, beforeAll, beforeEach, vi } from 'vite-plus/test';
+import { defineComponent, h } from 'vue';
 
 import ActionWindow from '@/Components/ActionWindow/ActionWindow.vue';
-import { createActionWindowProvider, type ActionWindowContext } from '@/Composables/useActionWindow';
+import {
+  createActionWindowProvider,
+  type ActionWindowContext,
+} from '@/Composables/useActionWindow';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
@@ -38,24 +41,66 @@ const createActionsForPermissions = (can: Record<string, unknown>) => {
 
   if (create.meeting) {
     actions.push(
-      { key: 'new_meeting', label: 'shell.actions.new_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'meeting.institution' } },
-      { key: 'no_meeting', label: 'shell.actions.no_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'checkin.institution' } },
-      { key: 'complete_meeting', label: 'shell.actions.complete_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'meeting.pick' } },
+      {
+        key: 'new_meeting',
+        label: 'shell.actions.new_meeting.title',
+        description: null,
+        entityType: null,
+        target: { kind: 'screen', screen: 'meeting.institution' },
+      },
+      {
+        key: 'no_meeting',
+        label: 'shell.actions.no_meeting.title',
+        description: null,
+        entityType: null,
+        target: { kind: 'screen', screen: 'checkin.institution' },
+      },
+      {
+        key: 'complete_meeting',
+        label: 'shell.actions.complete_meeting.title',
+        description: null,
+        entityType: null,
+        target: { kind: 'screen', screen: 'meeting.pick' },
+      },
     );
   }
 
   if (create.problem) {
-    actions.push({ key: 'new_problem', label: 'shell.actions.new_problem.title', description: null, entityType: null, target: { kind: 'route', routeName: 'problems.create' } });
+    actions.push({
+      key: 'new_problem',
+      label: 'shell.actions.new_problem.title',
+      description: null,
+      entityType: null,
+      target: { kind: 'route', routeName: 'problems.create' },
+    });
   }
 
   if (create.reservation) {
-    actions.push({ key: 'new_reservation', label: 'shell.actions.new_reservation.title', description: null, entityType: null, target: { kind: 'route', routeName: 'reservations.create' } });
+    actions.push({
+      key: 'new_reservation',
+      label: 'shell.actions.new_reservation.title',
+      description: null,
+      entityType: null,
+      target: { kind: 'route', routeName: 'reservations.create' },
+    });
   }
 
   if (create.duty) {
     actions.push(
-      { key: 'duty_update', label: 'shell.actions.duty_update.title', description: null, entityType: null, target: { kind: 'route', routeName: 'duties.updateUsersWizard' } },
-      { key: 'duty_periods', label: 'shell.actions.duty_periods.title', description: null, entityType: null, target: { kind: 'route', routeName: 'dutiables.timeline' } },
+      {
+        key: 'duty_update',
+        label: 'shell.actions.duty_update.title',
+        description: null,
+        entityType: null,
+        target: { kind: 'route', routeName: 'duties.updateUsersWizard' },
+      },
+      {
+        key: 'duty_periods',
+        label: 'shell.actions.duty_periods.title',
+        description: null,
+        entityType: null,
+        target: { kind: 'route', routeName: 'dutiables.timeline' },
+      },
     );
   }
 
@@ -64,39 +109,44 @@ const createActionsForPermissions = (can: Record<string, unknown>) => {
 
 const mountWindow = (can: Record<string, unknown> = ALL_PERMISSIONS) => {
   const actions = createActionsForPermissions(can);
-  vi.mocked(usePage).mockReturnValue(createMockPage({
-    auth: { can },
-    adminNavigation: {
-      workspaces: [
-        {
-          key: 'workspace',
-          label: 'Workspace',
-          description: '',
-          sections: [],
-          createActions: actions,
-        },
-      ],
-    },
-  }));
+  vi.mocked(usePage).mockReturnValue(
+    createMockPage({
+      auth: { can },
+      adminNavigation: {
+        workspaces: [
+          {
+            key: 'workspace',
+            label: 'Workspace',
+            description: '',
+            sections: [],
+            createActions: actions,
+          },
+        ],
+      },
+    }),
+  );
 
   let window!: ActionWindowContext;
 
-  const wrapper = mount(defineComponent({
-    setup() {
-      window = createActionWindowProvider();
-      return () => h(ActionWindow);
-    },
-  }), {
-    global: {
-      stubs: {
-        ...commonStubs,
-        // The real Drawer portals through vaul, which needs a layout engine.
-        Drawer: { template: '<div v-if="open"><slot /></div>', props: ['open'] },
-        DrawerContent: { template: '<div><slot /></div>' },
-        DrawerTitle: { template: '<div><slot /></div>' },
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        window = createActionWindowProvider();
+        return () => h(ActionWindow);
+      },
+    }),
+    {
+      global: {
+        stubs: {
+          ...commonStubs,
+          // The real Drawer portals through vaul, which needs a layout engine.
+          Drawer: { template: '<div v-if="open"><slot /></div>', props: ['open'] },
+          DrawerContent: { template: '<div><slot /></div>' },
+          DrawerTitle: { template: '<div><slot /></div>' },
+        },
       },
     },
-  });
+  );
 
   return { wrapper, window };
 };
@@ -115,7 +165,7 @@ const settle = async (wrapper: ReturnType<typeof mount>) => {
       return;
     }
 
-    await new Promise(resolve => setTimeout(resolve, 5));
+    await new Promise((resolve) => setTimeout(resolve, 5));
   }
 
   throw new Error('No action window screen rendered.');

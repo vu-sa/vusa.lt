@@ -1,6 +1,6 @@
-import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
 import { Check, Minus } from '@lucide/vue';
+import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import Checkbox from '../Checkbox.vue';
 
@@ -27,13 +27,17 @@ describe('Checkbox', () => {
       expect(checkbox.classes()).toContain('text-brand-foreground');
       expect(checkbox.classes()).not.toContain('data-[state=checked]:text-brand-foreground');
       expect(checkbox.classes()).not.toContain('data-[state=indeterminate]:text-brand-foreground');
-      expect(checkbox.attributes('data-state')).toBe(modelValue === 'indeterminate'
-        ? 'indeterminate'
-        : modelValue ? 'checked' : 'unchecked');
+      expect(checkbox.attributes('data-state')).toBe(
+        modelValue === 'indeterminate' ? 'indeterminate' : modelValue ? 'checked' : 'unchecked',
+      );
 
       if (modelValue) {
-        expect(wrapper.get('[data-slot=checkbox-indicator]').classes()).toContain('transition-none');
-        expect(wrapper.findComponent(modelValue === 'indeterminate' ? Minus : Check).exists()).toBe(true);
+        expect(wrapper.get('[data-slot=checkbox-indicator]').classes()).toContain(
+          'transition-none',
+        );
+        expect(wrapper.findComponent(modelValue === 'indeterminate' ? Minus : Check).exists()).toBe(
+          true,
+        );
       }
     }
   });

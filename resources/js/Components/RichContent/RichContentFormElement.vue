@@ -4,7 +4,9 @@
       <RichContentEditor v-model:contents="contentParts" :tenant-id @save="$emit('save')" />
       <template #fallback>
         <div class="space-y-4 rounded-md border border-border bg-field p-4">
-          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <div
+            class="flex items-center gap-2 text-xs font-bold tracking-wider text-muted-foreground uppercase"
+          >
             <Loader2 class="size-4 animate-spin text-brand" />
             {{ $t('Užkraunamas turinio redaktorius...') }}
           </div>
@@ -22,6 +24,7 @@
 </template>
 
 <script setup lang="ts">
+import { Loader2 } from '@lucide/vue';
 /**
  * There used to be a top-level "Redagavimas / Peržiūra" tab pair here, duplicating
  * RichContentEditor's own "Peržiūrėti viską" toggle one level up — and worse, its
@@ -32,7 +35,6 @@
  * does pass `:resolved` (see `useContentPartPreview`).
  */
 import { trans as $t } from 'laravel-vue-i18n';
-import { Loader2 } from '@lucide/vue';
 
 import { Skeleton } from '@/Components/ui/skeleton';
 

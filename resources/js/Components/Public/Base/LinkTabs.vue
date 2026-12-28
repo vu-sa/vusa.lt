@@ -1,5 +1,15 @@
 <template>
-  <nav ref="strip" :aria-label="label" data-slot="link-tabs" :class="cn('-mx-5 overflow-x-auto px-5 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0', props.class)">
+  <nav
+    ref="strip"
+    :aria-label="label"
+    data-slot="link-tabs"
+    :class="
+      cn(
+        '-mx-5 [scrollbar-width:none] overflow-x-auto px-5 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0',
+        props.class,
+      )
+    "
+  >
     <ul :class="['flex w-max min-w-full gap-x-6 sm:gap-x-8', rule && 'border-b border-border']">
       <li v-for="tab in tabs" :key="tab.key">
         <SmartLink
@@ -7,7 +17,7 @@
           :preserve-scroll
           :aria-current="tab.key === active ? 'page' : undefined"
           :class="[
-            'inline-flex min-h-11 items-center whitespace-nowrap border-b-2 text-sm font-bold transition-colors',
+            'inline-flex min-h-11 items-center border-b-2 text-sm font-bold whitespace-nowrap transition-colors',
             'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
             tab.key === active
               ? 'border-brand text-foreground'
@@ -34,20 +44,23 @@ export interface LinkTab {
 }
 
 /** Sibling pages as one ruled row of tabs. On a narrow screen it scrolls sideways, edge to edge. */
-const props = withDefaults(defineProps<{
-  tabs: LinkTab[];
-  /** The key of the page being shown. */
-  active: string;
-  /** What the tabs switch between, for screen readers. */
-  label: string;
-  preserveScroll?: boolean;
-  /** Off inside `PageTitleBand`, whose own hairline runs the full width. */
-  rule?: boolean;
-  class?: HTMLAttributes['class'];
-}>(), {
-  rule: true,
-  class: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    tabs: LinkTab[];
+    /** The key of the page being shown. */
+    active: string;
+    /** What the tabs switch between, for screen readers. */
+    label: string;
+    preserveScroll?: boolean;
+    /** Off inside `PageTitleBand`, whose own hairline runs the full width. */
+    rule?: boolean;
+    class?: HTMLAttributes['class'];
+  }>(),
+  {
+    rule: true,
+    class: undefined,
+  },
+);
 
 const strip = useTemplateRef<HTMLElement>('strip');
 

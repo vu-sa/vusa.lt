@@ -19,20 +19,37 @@ export interface InstagramSDK {
 }
 
 const SPOTIFY_HOSTS = ['spotify.com', 'open.spotify.com'];
-const SPOTIFY_PATH = /^\/(?:intl-[a-z-]+\/)?(?:embed\/)?(playlist|album|track|episode|show|artist)\/(\w+)\/?$/i;
+const SPOTIFY_PATH =
+  /^\/(?:intl-[a-z-]+\/)?(?:embed\/)?(playlist|album|track|episode|show|artist)\/(\w+)\/?$/i;
 const MIXCLOUD_HOSTS = ['mixcloud.com', 'www.mixcloud.com', 'player-widget.mixcloud.com'];
-const FACEBOOK_HOSTS = ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'web.facebook.com', 'fb.watch', 'www.fb.watch'];
-const INSTAGRAM_HOSTS = ['instagram.com', 'www.instagram.com', 'm.instagram.com', 'instagr.am', 'www.instagr.am'];
+const FACEBOOK_HOSTS = [
+  'facebook.com',
+  'www.facebook.com',
+  'm.facebook.com',
+  'web.facebook.com',
+  'fb.watch',
+  'www.fb.watch',
+];
+const INSTAGRAM_HOSTS = [
+  'instagram.com',
+  'www.instagram.com',
+  'm.instagram.com',
+  'instagr.am',
+  'www.instagr.am',
+];
 
 function providerUrl(rawUrl: string | null | undefined, hosts: string[]): URL | null {
   if (typeof rawUrl !== 'string' || /[\\\p{Cc}]/u.test(rawUrl)) return null;
   try {
     const url = new URL(rawUrl.trim());
-    return url.protocol === 'https:' && !url.username && !url.password && !url.port && hosts.includes(url.hostname)
+    return url.protocol === 'https:' &&
+      !url.username &&
+      !url.password &&
+      !url.port &&
+      hosts.includes(url.hostname)
       ? url
       : null;
-  }
-  catch {
+  } catch {
     return null;
   }
 }
@@ -42,7 +59,9 @@ export function detectSocialPlatform(rawUrl: string | null | undefined): SocialP
   if (facebook && (facebook.pathname.length > 1 || facebook.search.length > 1)) return 'facebook';
 
   const instagram = providerUrl(rawUrl, INSTAGRAM_HOSTS);
-  return instagram && /^\/(?:p|reel|reels|tv)\/[\w-]+/i.test(instagram.pathname) ? 'instagram' : null;
+  return instagram && /^\/(?:p|reel|reels|tv)\/[\w-]+/i.test(instagram.pathname)
+    ? 'instagram'
+    : null;
 }
 
 export function toInstagramEmbedUrl(rawUrl: string | null | undefined): string {

@@ -12,7 +12,8 @@
         :initial-hits
         :title="$t('rich-content.person_quote_person')"
         :confirm-label="$t('rich-content.confirm_selection')"
-        @confirm="onConfirm">
+        @confirm="onConfirm"
+      >
         <template #trigger>
           <Button type="button" variant="field" class="w-full">
             <span class="truncate" :class="{ 'text-muted-foreground': !content.snapshot.name }">
@@ -25,21 +26,31 @@
     </Field>
 
     <div v-if="content.snapshot.photoUrl" class="flex items-center gap-3">
-      <img :src="content.snapshot.photoUrl" :alt="content.snapshot.name"
-        class="size-12 rounded-full object-cover ring-2 ring-background shadow">
-      <span class="text-sm text-muted-foreground">{{ $t('rich-content.person_quote_photo_hint') }}</span>
+      <img
+        :src="content.snapshot.photoUrl"
+        :alt="content.snapshot.name"
+        class="size-12 rounded-full object-cover shadow ring-2 ring-background"
+      />
+      <span class="text-sm text-muted-foreground">{{
+        $t('rich-content.person_quote_photo_hint')
+      }}</span>
     </div>
 
     <Field>
       <FieldLabel>{{ $t('rich-content.person_quote_attribution') }}</FieldLabel>
-      <Input v-model="content.snapshot.attribution" type="text" :placeholder="$t('rich-content.example_attribution')" />
+      <Input
+        v-model="content.snapshot.attribution"
+        type="text"
+        :placeholder="$t('rich-content.example_attribution')"
+      />
       <div v-if="attributionSuggestions.length > 0" class="mt-1.5 flex flex-wrap gap-1.5">
         <button
           v-for="suggestion in attributionSuggestions"
           :key="suggestion"
           type="button"
           class="rounded-full bg-(--inset) px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          @click="content.snapshot.attribution = suggestion">
+          @click="content.snapshot.attribution = suggestion"
+        >
           {{ suggestion }}
         </button>
       </div>
@@ -58,6 +69,7 @@
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * `person-quote` editor. Static — no resolver (see `ContentPartResolver`'s docblock):
  * picking a user snapshots their name/photo/attribution into `json_content.snapshot`
@@ -66,16 +78,15 @@
  * `/users/{user}/attributions` only *seeds* it with duty-derived suggestions.
  */
 import { computed, ref, watch } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
-import type { PersonQuote } from '@/Types/contentParts';
-import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import CollectionSelectDialog from '@/Components/Pickers/CollectionSelectDialog.vue';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
+import type { PersonQuote } from '@/Types/contentParts';
 
 import { useUserAttributionLookup } from '../composables/useUserAttributionLookup';
 import RCSectionOptions from '../Editor/RCSectionOptions.vue';
@@ -87,12 +98,16 @@ const pickerOpen = ref(false);
 
 const quote = computed({
   get: () => content.value.quote,
-  set: (value) => { content.value.quote = value; },
+  set: (value) => {
+    content.value.quote = value;
+  },
 });
 
 const initialHits = computed<NormalizedSearchHit[]>(() => {
   if (!content.value.snapshot.userId) return [];
-  return [normalizeHit('users', { id: content.value.snapshot.userId, name: content.value.snapshot.name })];
+  return [
+    normalizeHit('users', { id: content.value.snapshot.userId, name: content.value.snapshot.name }),
+  ];
 });
 
 const { userId: attributionUserId, data: attributionData } = useUserAttributionLookup();

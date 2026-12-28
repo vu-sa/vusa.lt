@@ -10,9 +10,9 @@ import { inDocsFrame } from '@/mocks/overlayStory';
 import { withPageProps } from '@/mocks/withPageProps';
 
 import type { GanttGroupBy } from './composables/useGanttSettings';
-import type { GanttAgendaLoader } from './types';
 import GanttLegendModal from './GanttLegendModal.vue';
 import MeetingsGantt from './MeetingsGantt.vue';
+import type { GanttAgendaLoader } from './types';
 
 const DAY = 24 * 60 * 60 * 1000;
 const day = (offset: number) => new Date(Date.now() + offset * DAY).toISOString();
@@ -23,7 +23,12 @@ const institutions = [
   { id: 'spk', name: 'Informatikos studijų programos komitetas', tenant_id: 2 },
 ];
 
-const meeting = (id: number, institution: string, offset: number, extra: Record<string, unknown> = {}) => ({
+const meeting = (
+  id: number,
+  institution: string,
+  offset: number,
+  extra: Record<string, unknown> = {},
+) => ({
   id,
   institution_id: institution,
   start_time: day(offset),
@@ -33,7 +38,12 @@ const meeting = (id: number, institution: string, offset: number, extra: Record<
   ...extra,
 });
 
-const member = (id: string, name: string, institution: string, activityCategory: 'today' | 'week' | 'month' | 'stale' | 'never') => ({
+const member = (
+  id: string,
+  name: string,
+  institution: string,
+  activityCategory: 'today' | 'week' | 'month' | 'stale' | 'never',
+) => ({
   institution_id: institution,
   user: { id, name, activityCategory },
   start_date: day(-24),
@@ -46,7 +56,13 @@ const meta = preview.meta({
   component: MeetingsGantt,
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },
-  decorators: [withPageProps(defaultPageProps()), () => ({ components: { TooltipProvider }, template: '<TooltipProvider><div class="p-6"><story /></div></TooltipProvider>' })],
+  decorators: [
+    withPageProps(defaultPageProps()),
+    () => ({
+      components: { TooltipProvider },
+      template: '<TooltipProvider><div class="p-6"><story /></div></TooltipProvider>',
+    }),
+  ],
   args: {
     institutions,
     institutionNames: Object.fromEntries(institutions.map(({ id, name }) => [id, name])),
@@ -87,27 +103,31 @@ export const Legend = meta.story({
   }),
 });
 
-const chartSettings = (groupBy: GanttGroupBy, zoom = 3): Decorator => () => ({
-  components: {
-    ChartSettings: defineComponent({
-      setup(_, { slots }) {
-        if (inDocsFrame()) return () => slots.default?.();
+const chartSettings =
+  (groupBy: GanttGroupBy, zoom = 3): Decorator =>
+  () => ({
+    components: {
+      ChartSettings: defineComponent({
+        setup(_, { slots }) {
+          if (inDocsFrame()) return () => slots.default?.();
 
-        const previous = ['gantt-settings', 'gantt-zoom:v2'].map(key => [key, localStorage.getItem(key)] as const);
-        localStorage.setItem('gantt-settings', JSON.stringify({ groupBy }));
-        localStorage.setItem('gantt-zoom:v2', String(zoom));
-        onUnmounted(() => {
-          for (const [key, value] of previous) {
-            if (value === null) localStorage.removeItem(key);
-            else localStorage.setItem(key, value);
-          }
-        });
-        return () => slots.default?.();
-      },
-    }),
-  },
-  template: '<ChartSettings><story /></ChartSettings>',
-});
+          const previous = ['gantt-settings', 'gantt-zoom:v2'].map(
+            (key) => [key, localStorage.getItem(key)] as const,
+          );
+          localStorage.setItem('gantt-settings', JSON.stringify({ groupBy }));
+          localStorage.setItem('gantt-zoom:v2', String(zoom));
+          onUnmounted(() => {
+            for (const [key, value] of previous) {
+              if (value === null) localStorage.removeItem(key);
+              else localStorage.setItem(key, value);
+            }
+          });
+          return () => slots.default?.();
+        },
+      }),
+    },
+    template: '<ChartSettings><story /></ChartSettings>',
+  });
 
 const chartParts = (canvas: HTMLElement) => {
   const chart = canvas.querySelector<HTMLElement>('[data-slot="meetings-gantt"]')!;
@@ -137,13 +157,14 @@ export const MeetingTooltip = meta.story({
     inactivePeriods: [],
     agendaLoader: undefined,
   },
-  render: args => ({
+  render: (args) => ({
     components: { MeetingsGantt },
     setup() {
       const finish = ref<(items: Awaited<ReturnType<GanttAgendaLoader>>) => void>();
-      const agendaLoader: GanttAgendaLoader = () => new Promise((resolve) => {
-        finish.value = resolve;
-      });
+      const agendaLoader: GanttAgendaLoader = () =>
+        new Promise((resolve) => {
+          finish.value = resolve;
+        });
 
       return {
         args,
@@ -162,20 +183,26 @@ export const MeetingTooltip = meta.story({
     if (inDocsFrame()) return;
 
     const canvas = within(canvasElement);
-    const tooltip = () => canvasElement.ownerDocument.body.querySelector<HTMLElement>('.gantt-unified-tooltip')!;
+    const tooltip = () =>
+      canvasElement.ownerDocument.body.querySelector<HTMLElement>('.gantt-unified-tooltip')!;
     const meeting = () => canvas.getByRole('link', { name: /Senato posėdis/ });
     await canvas.findByRole('link', { name: /Senato posėdis/ });
     const user = userEvent.setup();
     // A layout pass at any point redraws the chart and drops the hovered node's agenda, so the whole hover is retried.
-    await waitFor(async () => {
-      await user.unhover(meeting());
-      await user.hover(meeting());
-      expect(tooltip()).toBeVisible();
-      expect(tooltip()).toHaveTextContent(/Kraunama darbotvarkė/i);
-      // Complete the fixture response without moving the pointer off the meeting.
-      canvas.getByRole('button', { name: 'Įkelti darbotvarkę' }).click();
-      await waitFor(() => expect(tooltip()).toHaveTextContent('Studijų programos keitimas'), { timeout: 300 });
-    }, { timeout: 5000 });
+    await waitFor(
+      async () => {
+        await user.unhover(meeting());
+        await user.hover(meeting());
+        expect(tooltip()).toBeVisible();
+        expect(tooltip()).toHaveTextContent(/Kraunama darbotvarkė/i);
+        // Complete the fixture response without moving the pointer off the meeting.
+        canvas.getByRole('button', { name: 'Įkelti darbotvarkę' }).click();
+        await waitFor(() => expect(tooltip()).toHaveTextContent('Studijų programos keitimas'), {
+          timeout: 300,
+        });
+      },
+      { timeout: 5000 },
+    );
 
     await user.unhover(meeting());
     await waitFor(() => expect(tooltip()).not.toBeVisible());
@@ -194,7 +221,11 @@ export const StickyTimelineLabels = meta.story({
   decorators: [...browserCheck.decorators, chartSettings('tenant')],
   tags: ['variant'],
   args: {
-    institutions: Array.from({ length: 16 }, (_, index) => ({ id: `row-${index}`, name: `Komitetas ${index + 1}`, tenant_id: 1 })),
+    institutions: Array.from({ length: 16 }, (_, index) => ({
+      id: `row-${index}`,
+      name: `Komitetas ${index + 1}`,
+      tenant_id: 1,
+    })),
     meetings: [],
     gaps: [],
     dutyMembers: [],
@@ -220,7 +251,8 @@ export const StickyTimelineLabels = meta.story({
 const year = new Date().getFullYear();
 const timelineBounds = { min: `${year - 1}-01-01`, max: `${year + 2}-01-01` };
 const boundedZoom = 9;
-const boundedWidth = (Date.parse(timelineBounds.max) - Date.parse(timelineBounds.min)) / DAY * boundedZoom;
+const boundedWidth =
+  ((Date.parse(timelineBounds.max) - Date.parse(timelineBounds.min)) / DAY) * boundedZoom;
 
 export const BoundedTimelineKeyboard = meta.story({
   ...browserCheck,
@@ -235,7 +267,7 @@ export const BoundedTimelineKeyboard = meta.story({
     timelineBounds,
     height: '100%',
   },
-  render: args => ({
+  render: (args) => ({
     components: { MeetingsGantt },
     setup: () => ({ args }),
     template: '<div class="h-96"><MeetingsGantt v-bind="args" /></div>',
@@ -264,9 +296,13 @@ export const BoundedTimelineKeyboard = meta.story({
     // Overlay browsers add a clearance strip. With classic scrollbars there is no strip.
     const clearance = chart.querySelector<HTMLElement>('[data-slot="gantt-scrollbar-clearance"]');
     const stripHeight = clearance?.getBoundingClientRect().height ?? 0;
-    await expect(getComputedStyle(labels.querySelector('.grid')!).paddingBottom).toBe(`${stripHeight}px`);
+    await expect(getComputedStyle(labels.querySelector('.grid')!).paddingBottom).toBe(
+      `${stripHeight}px`,
+    );
     await expect(stripHeight === 0 || stripHeight === 14).toBe(true);
-    await expect(chart.getBoundingClientRect().height).toBeLessThan(chart.ownerDocument.documentElement.clientHeight);
+    await expect(chart.getBoundingClientRect().height).toBeLessThan(
+      chart.ownerDocument.documentElement.clientHeight,
+    );
     await expect(scroller.scrollHeight).toBeLessThanOrEqual(scroller.clientHeight);
   },
 });

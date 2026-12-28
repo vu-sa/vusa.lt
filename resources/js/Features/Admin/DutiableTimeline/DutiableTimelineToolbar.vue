@@ -8,7 +8,11 @@
       <!-- The page names its institution in the title band; the dialog has no band, so the
            heading opens the record here instead. -->
       <template v-if="showScope">
-        <Link v-if="scopeHref" :href="scopeHref" class="truncate text-sm font-semibold hover:underline">
+        <Link
+          v-if="scopeHref"
+          :href="scopeHref"
+          class="truncate text-sm font-semibold hover:underline"
+        >
           {{ scope?.label ?? '—' }}
         </Link>
         <h2 v-else class="truncate text-sm font-semibold">
@@ -88,36 +92,39 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { EyeOff } from '@lucide/vue';
+import { computed } from 'vue';
 
 import GanttZoomControl from '@/Components/Graphs/GanttZoomControl.vue';
 import { DropdownMenuCheckboxItem, DropdownMenuLabel } from '@/Components/ui/dropdown-menu';
 
+import { MAX_MONTH_WIDTH, MIN_MONTH_WIDTH } from './constants';
 import DutiableTimelineFilterMenu, { type FilterOption } from './DutiableTimelineFilterMenu.vue';
 import DutiableTimelineLegend from './DutiableTimelineLegend.vue';
-import { MAX_MONTH_WIDTH, MIN_MONTH_WIDTH } from './constants';
 import type { TimelineColors } from './timelineColors';
 import type { TimelineScope } from './types';
 
 /** One slider notch. Eight px is roughly one readable step at either end of the range. */
 const ZOOM_STEP = 8;
 
-const props = withDefaults(defineProps<{
-  scope: TimelineScope | null;
-  /** Off where the page's title band already names the scope. */
-  showScope?: boolean;
-  includeEnded: boolean;
-  monthWidthPx: number;
-  timelineColors: TimelineColors;
-  cadenceOptions: FilterOption[];
-  tenantOptions: FilterOption[];
-  cadenceIds: string[];
-  tenantKeys: string[];
-}>(), {
-  showScope: true,
-});
+const props = withDefaults(
+  defineProps<{
+    scope: TimelineScope | null;
+    /** Off where the page's title band already names the scope. */
+    showScope?: boolean;
+    includeEnded: boolean;
+    monthWidthPx: number;
+    timelineColors: TimelineColors;
+    cadenceOptions: FilterOption[];
+    tenantOptions: FilterOption[];
+    cadenceIds: string[];
+    tenantKeys: string[];
+  }>(),
+  {
+    showScope: true,
+  },
+);
 
 const emit = defineEmits<{
   'update:includeEnded': [value: boolean];
@@ -131,10 +138,14 @@ const scopeHref = computed<string | null>(() => {
   if (!props.scope?.id) return null;
 
   switch (props.scope.type) {
-    case 'institution': return route('institutions.show', props.scope.id);
-    case 'duty': return route('duties.show', props.scope.id);
-    case 'user': return route('users.show', props.scope.id);
-    default: return null;
+    case 'institution':
+      return route('institutions.show', props.scope.id);
+    case 'duty':
+      return route('duties.show', props.scope.id);
+    case 'user':
+      return route('users.show', props.scope.id);
+    default:
+      return null;
   }
 });
 </script>

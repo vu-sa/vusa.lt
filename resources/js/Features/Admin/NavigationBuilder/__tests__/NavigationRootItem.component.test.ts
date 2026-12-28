@@ -1,22 +1,39 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
-import { afterEach as unmountAfterEach, describe, it, expect, beforeEach, vi } from 'vitest';
+import {
+  afterEach as unmountAfterEach,
+  describe,
+  it,
+  expect,
+  beforeEach,
+  vi,
+} from 'vite-plus/test';
 import { defineComponent, h, nextTick, reactive } from 'vue';
 
-import { commonStubs } from '@/tests/stubs';
+import { TooltipProvider } from '@/Components/ui/tooltip';
 import NavigationRootItem from '@/Features/Admin/NavigationBuilder/NavigationRootItem.vue';
 import type { AdminNavigationRoot } from '@/Features/Admin/NavigationBuilder/types';
-import { TooltipProvider } from '@/Components/ui/tooltip';
+import { commonStubs } from '@/tests/stubs';
 
-const registeredSortables: Array<{ elRef: { value: HTMLElement | null }; onEnd: (evt: unknown) => void; onMove: (evt: unknown) => boolean }> = [];
+const registeredSortables: Array<{
+  elRef: { value: HTMLElement | null };
+  onEnd: (evt: unknown) => void;
+  onMove: (evt: unknown) => boolean;
+}> = [];
 
 enableAutoUnmount(unmountAfterEach);
 
-vi.mock('@vueuse/integrations/useSortable', async importOriginal => ({
-  ...await importOriginal<typeof import('@vueuse/integrations/useSortable')>(),
-  useSortable: vi.fn((elRef: { value: HTMLElement | null }, _list: unknown, options: { onEnd: (evt: unknown) => void; onMove: (evt: unknown) => boolean }) => {
-    registeredSortables.push({ elRef, onEnd: options.onEnd, onMove: options.onMove });
-    return { stop: vi.fn(), start: vi.fn(), option: vi.fn() };
-  }),
+vi.mock('@vueuse/integrations/useSortable', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@vueuse/integrations/useSortable')>()),
+  useSortable: vi.fn(
+    (
+      elRef: { value: HTMLElement | null },
+      _list: unknown,
+      options: { onEnd: (evt: unknown) => void; onMove: (evt: unknown) => boolean },
+    ) => {
+      registeredSortables.push({ elRef, onEnd: options.onEnd, onMove: options.onMove });
+      return { stop: vi.fn(), start: vi.fn(), option: vi.fn() };
+    },
+  ),
 }));
 
 /**
@@ -59,11 +76,38 @@ function makeRoot(): AdminNavigationRoot {
     cols: 2,
     links: [
       [
-        { id: 10, name: 'Dokumentai', url: '/a', parent_id: 1, lang: 'lt', order: 0, is_active: true, extra_attributes: { column: 1 } },
-        { id: 11, name: 'Studijos', url: '/b', parent_id: 1, lang: 'lt', order: 1, is_active: true, extra_attributes: { column: 1 } },
+        {
+          id: 10,
+          name: 'Dokumentai',
+          url: '/a',
+          parent_id: 1,
+          lang: 'lt',
+          order: 0,
+          is_active: true,
+          extra_attributes: { column: 1 },
+        },
+        {
+          id: 11,
+          name: 'Studijos',
+          url: '/b',
+          parent_id: 1,
+          lang: 'lt',
+          order: 1,
+          is_active: true,
+          extra_attributes: { column: 1 },
+        },
       ],
       [
-        { id: 20, name: 'Karjera', url: '/c', parent_id: 1, lang: 'lt', order: 0, is_active: true, extra_attributes: { column: 2 } },
+        {
+          id: 20,
+          name: 'Karjera',
+          url: '/c',
+          parent_id: 1,
+          lang: 'lt',
+          order: 0,
+          is_active: true,
+          extra_attributes: { column: 2 },
+        },
       ],
       [],
     ],
@@ -104,9 +148,9 @@ describe('NavigationRootItem.vue — cross-column drag', () => {
 
     // The insert into the target column is deferred to the next tick (mirroring
     // vueuse's own moveArrayElement) to avoid a race with the manual DOM revert.
-    expect(root.links[0].map(l => l.id)).toEqual([10]);
+    expect(root.links[0].map((l) => l.id)).toEqual([10]);
     await nextTick();
-    expect(root.links[1].map(l => l.id)).toEqual([20, 11]);
+    expect(root.links[1].map((l) => l.id)).toEqual([20, 11]);
   });
 
   it('reorders the column array on drag end', async () => {
@@ -127,7 +171,7 @@ describe('NavigationRootItem.vue — cross-column drag', () => {
     // The insert (into this same column) is deferred to the next tick — see the
     // cross-column test above.
     await nextTick();
-    expect(root.links[0].map(l => l.id)).toEqual([11, 10]);
+    expect(root.links[0].map((l) => l.id)).toEqual([11, 10]);
   });
 });
 
@@ -140,7 +184,7 @@ describe('NavigationRootItem.vue — column layout', () => {
   // card's background image) off the right edge. jsdom does no layout, so this asserts
   // the class that zeroes the minimum rather than a measured width — the visual side is
   // covered by NavigationBuilder.stories.ts.
-  it('lets each column shrink below its cards\' min-content width', async () => {
+  it("lets each column shrink below its cards' min-content width", async () => {
     const wrapper = mount(NavigationRootItem, {
       props: { root: makeRoot() },
       global: { stubs: alertDialogStubs },
@@ -149,7 +193,7 @@ describe('NavigationRootItem.vue — column layout', () => {
 
     const columns = wrapper.findAll('[data-column]');
     expect(columns).toHaveLength(3);
-    columns.forEach(column => expect(column.classes()).toContain('min-w-0'));
+    columns.forEach((column) => expect(column.classes()).toContain('min-w-0'));
   });
 });
 
@@ -170,31 +214,63 @@ describe('NavigationRootItem.vue — card drag restriction', () => {
       extra_attributes: {},
       cols: 3,
       links: [
-        [{ id: 30, name: 'Hero', url: '/hero', parent_id: 2, lang: 'lt', order: 0, is_active: true, extra_attributes: { type: 'card', column: 1 } }],
-        [{ id: 31, name: 'Regular', url: '/reg', parent_id: 2, lang: 'lt', order: 0, is_active: true, extra_attributes: { column: 2 } }],
+        [
+          {
+            id: 30,
+            name: 'Hero',
+            url: '/hero',
+            parent_id: 2,
+            lang: 'lt',
+            order: 0,
+            is_active: true,
+            extra_attributes: { type: 'card', column: 1 },
+          },
+        ],
+        [
+          {
+            id: 31,
+            name: 'Regular',
+            url: '/reg',
+            parent_id: 2,
+            lang: 'lt',
+            order: 0,
+            is_active: true,
+            extra_attributes: { column: 2 },
+          },
+        ],
         [],
       ],
     };
   }
 
   it('allows dragging a card into an empty column', async () => {
-    mount(NavigationRootItem, { props: { root: makeRootWithCard() }, global: { stubs: alertDialogStubs } });
+    mount(NavigationRootItem, {
+      props: { root: makeRootWithCard() },
+      global: { stubs: alertDialogStubs },
+    });
     await nextTick();
 
     const [column1, , column3] = registeredSortables;
     const draggedCard = { dataset: { linkId: '30' } } as unknown as HTMLElement;
 
-    expect(column1.onMove({ dragged: draggedCard, from: column1.elRef.value, to: column3.elRef.value })).toBe(true);
+    expect(
+      column1.onMove({ dragged: draggedCard, from: column1.elRef.value, to: column3.elRef.value }),
+    ).toBe(true);
   });
 
   it('blocks dragging a card into a column that already has other items', async () => {
-    mount(NavigationRootItem, { props: { root: makeRootWithCard() }, global: { stubs: alertDialogStubs } });
+    mount(NavigationRootItem, {
+      props: { root: makeRootWithCard() },
+      global: { stubs: alertDialogStubs },
+    });
     await nextTick();
 
     const [column1, column2] = registeredSortables;
     const draggedCard = { dataset: { linkId: '30' } } as unknown as HTMLElement;
 
-    expect(column1.onMove({ dragged: draggedCard, from: column1.elRef.value, to: column2.elRef.value })).toBe(false);
+    expect(
+      column1.onMove({ dragged: draggedCard, from: column1.elRef.value, to: column2.elRef.value }),
+    ).toBe(false);
   });
 
   it('allows stacking a card with other cards', async () => {
@@ -206,37 +282,62 @@ describe('NavigationRootItem.vue — card drag restriction', () => {
     const [column1, column2] = registeredSortables;
     const dragged = { dataset: { linkId: '30' } } as unknown as HTMLElement;
 
-    expect(column1!.onMove({ dragged, from: column1!.elRef.value, to: column2!.elRef.value })).toBe(true);
+    expect(column1!.onMove({ dragged, from: column1!.elRef.value, to: column2!.elRef.value })).toBe(
+      true,
+    );
   });
 
   it('blocks dragging a regular item into a column that already holds a card', async () => {
-    mount(NavigationRootItem, { props: { root: makeRootWithCard() }, global: { stubs: alertDialogStubs } });
+    mount(NavigationRootItem, {
+      props: { root: makeRootWithCard() },
+      global: { stubs: alertDialogStubs },
+    });
     await nextTick();
 
     const [column1, column2] = registeredSortables;
     const draggedRegular = { dataset: { linkId: '31' } } as unknown as HTMLElement;
 
-    expect(column2.onMove({ dragged: draggedRegular, from: column2.elRef.value, to: column1.elRef.value })).toBe(false);
+    expect(
+      column2.onMove({
+        dragged: draggedRegular,
+        from: column2.elRef.value,
+        to: column1.elRef.value,
+      }),
+    ).toBe(false);
   });
 
   it('allows dragging a regular item into an empty column', async () => {
-    mount(NavigationRootItem, { props: { root: makeRootWithCard() }, global: { stubs: alertDialogStubs } });
+    mount(NavigationRootItem, {
+      props: { root: makeRootWithCard() },
+      global: { stubs: alertDialogStubs },
+    });
     await nextTick();
 
     const [, column2, column3] = registeredSortables;
     const draggedRegular = { dataset: { linkId: '31' } } as unknown as HTMLElement;
 
-    expect(column2.onMove({ dragged: draggedRegular, from: column2.elRef.value, to: column3.elRef.value })).toBe(true);
+    expect(
+      column2.onMove({
+        dragged: draggedRegular,
+        from: column2.elRef.value,
+        to: column3.elRef.value,
+      }),
+    ).toBe(true);
   });
 
   it('always allows a same-column move regardless of type', async () => {
-    mount(NavigationRootItem, { props: { root: makeRootWithCard() }, global: { stubs: alertDialogStubs } });
+    mount(NavigationRootItem, {
+      props: { root: makeRootWithCard() },
+      global: { stubs: alertDialogStubs },
+    });
     await nextTick();
 
     const [column1] = registeredSortables;
     const draggedCard = { dataset: { linkId: '30' } } as unknown as HTMLElement;
 
-    expect(column1.onMove({ dragged: draggedCard, from: column1.elRef.value, to: column1.elRef.value })).toBe(true);
+    expect(
+      column1.onMove({ dragged: draggedCard, from: column1.elRef.value, to: column1.elRef.value }),
+    ).toBe(true);
   });
 });
 
@@ -259,7 +360,7 @@ describe('NavigationRootItem.vue — active toggle', () => {
   // `as-child` merged its own `data-state` (open/closed) onto the Switch it wrapped,
   // clobbering the Switch's own `checked`/`unchecked` state and silently blanking
   // out its color classes. A stubbed Tooltip can't exercise that merge at all.
-  it('keeps its own data-state (not the Tooltip trigger\'s) on the root switch', async () => {
+  it("keeps its own data-state (not the Tooltip trigger's) on the root switch", async () => {
     const root = makeRoot();
     const Wrapper = defineComponent({
       setup() {

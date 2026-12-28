@@ -1,6 +1,6 @@
-import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
 import type { Editor } from '@tiptap/core';
+import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -32,7 +32,11 @@ function mountMenu(props: Record<string, unknown>) {
 
 describe('TiptapMoreMenu', () => {
   it('exposes the full editor actions that do not fit in the canvas toolbar', () => {
-    const wrapper = mountMenu({ editor: makeEditor(), tools: toolsFor('full'), includeInserts: true });
+    const wrapper = mountMenu({
+      editor: makeEditor(),
+      tools: toolsFor('full'),
+      includeInserts: true,
+    });
 
     expect(wrapper.text()).toContain('rich-content.clear_formatting');
     expect(wrapper.text()).toContain('rich-content.alignment');
@@ -43,8 +47,12 @@ describe('TiptapMoreMenu', () => {
   });
 
   it('offers heading style only while a heading is being edited', () => {
-    expect(mountMenu({ editor: makeEditor(), tools: toolsFor('full') }).text()).not.toContain('rich-content.heading_style');
-    expect(mountMenu({ editor: makeEditor(['heading']), tools: toolsFor('full') }).text()).toContain('rich-content.heading_style');
+    expect(mountMenu({ editor: makeEditor(), tools: toolsFor('full') }).text()).not.toContain(
+      'rich-content.heading_style',
+    );
+    expect(
+      mountMenu({ editor: makeEditor(['heading']), tools: toolsFor('full') }).text(),
+    ).toContain('rich-content.heading_style');
   });
 
   it('keeps a record description to quote and clear formatting', () => {
@@ -58,12 +66,20 @@ describe('TiptapMoreMenu', () => {
   });
 
   it('offers removing a tag only when the cursor is in one', () => {
-    expect(mountMenu({ editor: makeEditor(), tools: toolsFor('full') }).text()).not.toContain('rich-content.tag_remove');
-    expect(mountMenu({ editor: makeEditor(['rcTag']), tools: toolsFor('full') }).text()).toContain('rich-content.tag_remove');
+    expect(mountMenu({ editor: makeEditor(), tools: toolsFor('full') }).text()).not.toContain(
+      'rich-content.tag_remove',
+    );
+    expect(mountMenu({ editor: makeEditor(['rcTag']), tools: toolsFor('full') }).text()).toContain(
+      'rich-content.tag_remove',
+    );
   });
 
   it('carries undo and redo for phones when asked', () => {
-    const wrapper = mountMenu({ editor: makeEditor(), tools: toolsFor('description'), showHistory: true });
+    const wrapper = mountMenu({
+      editor: makeEditor(),
+      tools: toolsFor('description'),
+      showHistory: true,
+    });
 
     expect(wrapper.text()).toContain('common.undo');
     expect(wrapper.text()).toContain('common.redo');

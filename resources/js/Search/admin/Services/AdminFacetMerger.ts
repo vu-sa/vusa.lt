@@ -5,7 +5,12 @@
  * (results from current query). This ensures users can see all filter options
  * even when current search has limited results.
  */
-import type { AdminFacet, AdminFacetValue, AdminSearchFilters, CollectionFacetConfig } from '../Types/AdminSearchTypes';
+import type {
+  AdminFacet,
+  AdminFacetValue,
+  AdminSearchFilters,
+  CollectionFacetConfig,
+} from '../Types/AdminSearchTypes';
 
 /**
  * Merges initial facets with current search facets.
@@ -17,11 +22,19 @@ export function mergeFacets(
   filters: AdminSearchFilters,
   facetConfig: CollectionFacetConfig,
 ): AdminFacet[] {
-  const fields = new Set([...initialFacets, ...currentFacets].map(facet => facet.field));
+  const fields = new Set([...initialFacets, ...currentFacets].map((facet) => facet.field));
   for (const field of facetConfig.fields) {
     const selected = getSelectedValuesForField(field.field, filters);
     if (selected.length && !fields.has(field.field)) {
-      initialFacets = [...initialFacets, { field: field.field, label: field.label, type: field.type, values: selected.map(value => ({ value, count: null, isSelected: true })) }];
+      initialFacets = [
+        ...initialFacets,
+        {
+          field: field.field,
+          label: field.label,
+          type: field.type,
+          values: selected.map((value) => ({ value, count: null, isSelected: true })),
+        },
+      ];
     }
   }
   if (initialFacets.length === 0) {
@@ -30,7 +43,7 @@ export function mergeFacets(
 
   return initialFacets.map((initialFacet) => {
     // Find corresponding current facet from search results
-    const currentFacet = currentFacets.find(f => f.field === initialFacet.field);
+    const currentFacet = currentFacets.find((f) => f.field === initialFacet.field);
 
     // Create a map of current values for quick lookup
     const currentValueMap = new Map<string, number | null>();
@@ -58,9 +71,7 @@ export function mergeFacets(
     // Add any new values from current search that weren't in initial facets
     if (currentFacet) {
       currentFacet.values.forEach((currentValue) => {
-        const existsInInitial = initialFacet.values.some(
-          iv => iv.value === currentValue.value,
-        );
+        const existsInInitial = initialFacet.values.some((iv) => iv.value === currentValue.value);
         if (!existsInInitial) {
           mergedValues.push({
             ...currentValue,
@@ -72,8 +83,13 @@ export function mergeFacets(
 
     // Sort: selected items first, then by count, then alphabetically
     for (const value of selectedValues) {
-      if (!mergedValues.some(option => String(option.value) === String(value))) {
-        mergedValues.push({ value: String(value), label: String(value), count: null, isSelected: true });
+      if (!mergedValues.some((option) => String(option.value) === String(value))) {
+        mergedValues.push({
+          value: String(value),
+          label: String(value),
+          count: null,
+          isSelected: true,
+        });
       }
     }
     sortFacetValues(mergedValues, selectedValues);
@@ -88,10 +104,7 @@ export function mergeFacets(
 /**
  * Get selected values for a specific facet field from filters
  */
-function getSelectedValuesForField(
-  field: string,
-  filters: AdminSearchFilters,
-): string[] {
+function getSelectedValuesForField(field: string, filters: AdminSearchFilters): string[] {
   const value = filters[field];
 
   if (Array.isArray(value)) {
@@ -106,10 +119,7 @@ function getSelectedValuesForField(
 /**
  * Sort facet values: selected first, then by count (descending), then alphabetically
  */
-function sortFacetValues(
-  values: AdminFacetValue[],
-  selectedValues: string[],
-): void {
+function sortFacetValues(values: AdminFacetValue[], selectedValues: string[]): void {
   values.sort((a, b) => {
     const aSelected = selectedValues.includes(a.value);
     const bSelected = selectedValues.includes(b.value);
@@ -133,7 +143,7 @@ export function sortFacetsByConfig(
   facets: AdminFacet[],
   facetConfig: CollectionFacetConfig,
 ): AdminFacet[] {
-  const fieldOrder = facetConfig.fields.map(f => f.field);
+  const fieldOrder = facetConfig.fields.map((f) => f.field);
 
   return [...facets].sort((a, b) => {
     const aIndex = fieldOrder.indexOf(a.field);

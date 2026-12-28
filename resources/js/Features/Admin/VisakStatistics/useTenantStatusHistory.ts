@@ -1,5 +1,5 @@
-import { computed, ref } from 'vue';
 import { tryOnScopeDispose } from '@vueuse/core';
+import { computed, ref } from 'vue';
 
 import { useApi } from '@/Composables/useApi';
 
@@ -10,9 +10,11 @@ const POLL_MAX_MS = 60000;
 const POLL_MAX_ATTEMPTS = 8;
 
 export function useTenantStatusHistory() {
-  const requestUrl = ref(route('api.v1.admin.visak.timeline.history', {
-    tenant_ids: [],
-  }));
+  const requestUrl = ref(
+    route('api.v1.admin.visak.timeline.history', {
+      tenant_ids: [],
+    }),
+  );
   const loadedKey = ref('');
   const requestedKey = ref('');
 
@@ -29,7 +31,7 @@ export function useTenantStatusHistory() {
   });
 
   // The api ref keeps the previous scope's payload while the next one is in flight or fails.
-  const scoped = computed(() => requestedKey.value === loadedKey.value ? result.value : null);
+  const scoped = computed(() => (requestedKey.value === loadedKey.value ? result.value : null));
   const data = computed(() => scoped.value?.points ?? null);
   const pending = computed(() => scoped.value?.pending ?? false);
   const missingDates = computed(() => scoped.value?.missingDates ?? []);
@@ -39,7 +41,14 @@ export function useTenantStatusHistory() {
   let generation = 0;
   let pollAttempts = 0;
 
-  async function load(tenantIds: string[], from: string, to: string, force = false, typeIds: string[] = [], polling = false): Promise<void> {
+  async function load(
+    tenantIds: string[],
+    from: string,
+    to: string,
+    force = false,
+    typeIds: string[] = [],
+    polling = false,
+  ): Promise<void> {
     const normalizedIds = [...new Set(tenantIds.map(String))].sort();
     const normalizedTypes = [...new Set(typeIds)].sort();
     const key = `${normalizedIds.join(',')}:${normalizedTypes.join(',')}:${from}:${to}`;

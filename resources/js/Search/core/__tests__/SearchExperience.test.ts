@@ -1,9 +1,16 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
+import {
+  descriptionMatch,
+  documentWithMatch,
+  hasExactNameMatch,
+  matchTitle,
+  normalizeSearchName,
+  type SearchMatchDocument,
+} from '../matches';
 import { buildProfileParams, splitSortExpressions, type SearchProfile } from '../profiles';
-import { descriptionMatch, documentWithMatch, hasExactNameMatch, matchTitle, normalizeSearchName, type SearchMatchDocument } from '../matches';
 import { SearchClientFactory } from '../services/SearchClientFactory';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
@@ -11,7 +18,12 @@ afterEach(restoreGlobals);
 
 const profile: SearchProfile = {
   version: 2,
-  parameters: { query_by: 'title,description_lt,description_en,body,search_text_lt,search_text_en', query_by_weights: '10,4,4,2,1,1', infix: 'fallback,off,off,off,off,off', num_typos: '2,2,2,2,2,2' },
+  parameters: {
+    query_by: 'title,description_lt,description_en,body,search_text_lt,search_text_en',
+    query_by_weights: '10,4,4,2,1,1',
+    infix: 'fallback,off,off,off,off,off',
+    num_typos: '2,2,2,2,2,2',
+  },
   defaultSort: 'created_at:desc',
   facetFields: ['lang', 'tenant'],
   sortFields: ['title', 'created_at'],
@@ -19,22 +31,34 @@ const profile: SearchProfile = {
 
 describe('search profiles and matches', () => {
   it('preserves type promotion expressions containing multiple or comma-containing labels', () => {
-    const sort = '_text_match:desc,_eval(content_type:=[`Įstatai`,`Planai, ataskaitos`]):desc,created_at:desc';
+    const sort =
+      '_text_match:desc,_eval(content_type:=[`Įstatai`,`Planai, ataskaitos`]):desc,created_at:desc';
     const documentProfile = { ...profile, facetFields: ['content_type'] };
     expect(splitSortExpressions(sort)).toHaveLength(3);
     expect(buildProfileParams(documentProfile, { q: 'įstat', sort_by: sort }).sort_by).toBe(sort);
-    expect(() => buildProfileParams(profile, { q: 'įstat', sort_by: sort })).toThrow('Invalid sort');
+    expect(() => buildProfileParams(profile, { q: 'įstat', sort_by: sort })).toThrow(
+      'Invalid sort',
+    );
   });
 
   it('keeps locale fields aligned with weights and flags, with relevance before recency', () => {
     const result = buildProfileParams(profile, { q: 'students', query_by: 'title' }, 'en');
-    expect(result.query_by).toBe('description_en,search_text_en,title,description_lt,body,search_text_lt');
+    expect(result.query_by).toBe(
+      'description_en,search_text_en,title,description_lt,body,search_text_lt',
+    );
     expect(result.query_by_weights).toBe('4,1,10,4,2,1');
     expect(result.infix).toBe('off,off,fallback,off,off,off');
     expect(result.sort_by).toBe('_text_match:desc,created_at:desc');
-    expect(buildProfileParams(profile, { q: 'students', sort_by: 'title:asc' }).sort_by).toBe('title:asc');
+    expect(buildProfileParams(profile, { q: 'students', sort_by: 'title:asc' }).sort_by).toBe(
+      'title:asc',
+    );
     expect(buildProfileParams(profile, { q: '*' }).sort_by).toBe('created_at:desc');
-    expect(buildProfileParams(profile, { q: 'students', sort_by: '_text_match(buckets:10):desc,title:asc' }).sort_by).toBe('_text_match:desc,title:asc');
+    expect(
+      buildProfileParams(profile, {
+        q: 'students',
+        sort_by: '_text_match(buckets:10):desc,title:asc',
+      }).sort_by,
+    ).toBe('_text_match:desc,title:asc');
   });
 
   it('rejects facets and sorts outside the schema and supports legacy configurations', () => {
@@ -44,8 +68,14 @@ describe('search profiles and matches', () => {
   });
 
   it('narrows explicit VU ŠA queries to locale-preserving search_text_lt without matching VU SA', () => {
-    const withHighlight: SearchProfile = { ...profile, parameters: { ...profile.parameters, highlight_fields: String(profile.parameters.query_by) } };
-    const result = buildProfileParams(withHighlight, { q: 'VU ŠA studijų kolegija', pinned_hits: '1:1' });
+    const withHighlight: SearchProfile = {
+      ...profile,
+      parameters: { ...profile.parameters, highlight_fields: String(profile.parameters.query_by) },
+    };
+    const result = buildProfileParams(withHighlight, {
+      q: 'VU ŠA studijų kolegija',
+      pinned_hits: '1:1',
+    });
     expect(result).toMatchObject({
       q: '"vu ša" studijų kolegija',
       query_by: 'search_text_lt',
@@ -78,8 +108,16 @@ describe('search profiles and matches', () => {
 
     // Standalone ŠA also narrows to search_text_lt so it never folds into SA, without breaking mid-typing prefixes.
     const standalone = buildProfileParams(profile, { q: 'ŠA' });
-    expect(standalone).toMatchObject({ q: 'ŠA', query_by: 'search_text_lt', enable_synonyms: false, enable_curations: false });
-    expect(buildProfileParams(profile, { q: 'VU SA ŠA' })).toMatchObject({ q: 'VU SA ŠA', query_by: 'search_text_lt' });
+    expect(standalone).toMatchObject({
+      q: 'ŠA',
+      query_by: 'search_text_lt',
+      enable_synonyms: false,
+      enable_curations: false,
+    });
+    expect(buildProfileParams(profile, { q: 'VU SA ŠA' })).toMatchObject({
+      q: 'VU SA ŠA',
+      query_by: 'search_text_lt',
+    });
 
     // Ordinary VU SA, ša-prefixed words and full Šiauliai Academy queries stay untouched.
     const vuSa = buildProfileParams(profile, { q: 'VU SA' });
@@ -93,44 +131,104 @@ describe('search profiles and matches', () => {
     const query = normalizeSearchName('  VU  Senatas ');
     expect(query).toBe('vu senatas');
     expect(hasExactNameMatch({ name_lt: 'VU Senatas' }, query)).toBe(true);
-    expect(hasExactNameMatch({ short_name_lt: 'Senatas' }, normalizeSearchName('Senatas'))).toBe(true);
-    expect(hasExactNameMatch({ alias: 'vu-senatas' }, normalizeSearchName('vu-senatas'))).toBe(true);
+    expect(hasExactNameMatch({ short_name_lt: 'Senatas' }, normalizeSearchName('Senatas'))).toBe(
+      true,
+    );
+    expect(hasExactNameMatch({ alias: 'vu-senatas' }, normalizeSearchName('vu-senatas'))).toBe(
+      true,
+    );
     expect(hasExactNameMatch({ name_lt: 'Studentų atstovas VU Senate' }, query)).toBe(false);
     expect(hasExactNameMatch({ alias: '' }, '')).toBe(false);
   });
 
   it('omits excerpts from title and name highlights and content snippets that only repeat the title', () => {
-    for (const [field, snippet] of [['title', '⟦Guide⟧'], ['name_lt', '⟦Guide⟧'], ['body', '<p>⟦Guide⟧</p>']]) {
-      expect(documentWithMatch({ document: { title: 'Guide' }, highlights: [{ field, snippet }] })).not.toHaveProperty('_searchMatch');
+    for (const [field, snippet] of [
+      ['title', '⟦Guide⟧'],
+      ['name_lt', '⟦Guide⟧'],
+      ['body', '<p>⟦Guide⟧</p>'],
+    ]) {
+      expect(
+        documentWithMatch({ document: { title: 'Guide' }, highlights: [{ field, snippet }] }),
+      ).not.toHaveProperty('_searchMatch');
     }
-    const doc = documentWithMatch({ document: { title: 'Guide' }, highlights: [
-      { field: 'title', snippet: '⟦Guide⟧' },
-      { field: 'description', snippet: 'A ⟦guide⟧ for representatives' },
-    ] });
+    const doc = documentWithMatch({
+      document: { title: 'Guide' },
+      highlights: [
+        { field: 'title', snippet: '⟦Guide⟧' },
+        { field: 'description', snippet: 'A ⟦guide⟧ for representatives' },
+      ],
+    });
     expect(doc._searchMatch).toMatchObject({ field: 'description' });
   });
 
-  it('prefers a row\'s own description field over a body excerpt', () => {
-    const doc = documentWithMatch({ document: { title: 'Guide', short: '<p>Short for students</p>' }, highlights: [
-      { field: 'body', snippet: 'Body about ⟦students⟧' },
-      { field: 'short', snippet: 'Short for ⟦students⟧' },
-    ] }) as SearchMatchDocument;
-    expect(descriptionMatch(doc, 'short')?.segments.map(segment => segment.text).join('')).toBe('Short for students');
+  it("prefers a row's own description field over a body excerpt", () => {
+    const doc = documentWithMatch({
+      document: { title: 'Guide', short: '<p>Short for students</p>' },
+      highlights: [
+        { field: 'body', snippet: 'Body about ⟦students⟧' },
+        { field: 'short', snippet: 'Short for ⟦students⟧' },
+      ],
+    }) as SearchMatchDocument;
+    expect(
+      descriptionMatch(doc, 'short')
+        ?.segments.map((segment) => segment.text)
+        .join(''),
+    ).toBe('Short for students');
     expect(descriptionMatch(doc, 'summary')?.field).toBe('body');
   });
 });
 
 it('counts facets without their own filter and retains mandatory filters in option searches', async () => {
-  const fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ results: [
-    { hits: [], found: 1, facet_counts: [{ field_name: 'lang', counts: [{ value: 'lt', count: 1 }] }] },
-    { facet_counts: [{ field_name: 'lang', counts: [{ value: 'lt', count: 1 }, { value: 'en', count: 2 }] }] },
-  ] }) }).mockResolvedValueOnce({ ok: true, json: async () => ({ facet_counts: [{ field_name: 'lang', counts: [{ value: 'en', count: 2 }] }] }) });
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        results: [
+          {
+            hits: [],
+            found: 1,
+            facet_counts: [{ field_name: 'lang', counts: [{ value: 'lt', count: 1 }] }],
+          },
+          {
+            facet_counts: [
+              {
+                field_name: 'lang',
+                counts: [
+                  { value: 'lt', count: 1 },
+                  { value: 'en', count: 2 },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        facet_counts: [{ field_name: 'lang', counts: [{ value: 'en', count: 2 }] }],
+      }),
+    });
   stubGlobal('fetch', fetch);
-  const client = SearchClientFactory.createTypesenseClient({ apiKey: 'public-key', nodes: [{ protocol: 'https', host: 'search.example.com', port: 443 }] });
-  const result = await client.search('documents', { q: 'student', per_page: 20, facet_by: 'lang', filter_by: 'is_active:=true && tenant:=MIF && lang:=lt', facetFilters: { lang: 'is_active:=true && tenant:=MIF' } });
+  const client = SearchClientFactory.createTypesenseClient({
+    apiKey: 'public-key',
+    nodes: [{ protocol: 'https', host: 'search.example.com', port: 443 }],
+  });
+  const result = await client.search('documents', {
+    q: 'student',
+    per_page: 20,
+    facet_by: 'lang',
+    filter_by: 'is_active:=true && tenant:=MIF && lang:=lt',
+    facetFilters: { lang: 'is_active:=true && tenant:=MIF' },
+  });
   const body = JSON.parse(fetch.mock.calls[0][1].body);
   expect(body.searches[0].filter_by).toContain('lang:=lt');
-  expect(body.searches[1]).toMatchObject({ q: 'student', per_page: 0, filter_by: 'is_active:=true && tenant:=MIF' });
+  expect(body.searches[1]).toMatchObject({
+    q: 'student',
+    per_page: 0,
+    filter_by: 'is_active:=true && tenant:=MIF',
+  });
   expect(result.facet_counts?.[0].counts).toHaveLength(2);
   await client.searchFacet('lang', 'en');
   const query = new URL(fetch.mock.calls[1][0]).searchParams;
@@ -139,30 +237,78 @@ it('counts facets without their own filter and retains mandatory filters in opti
 });
 
 it('does not retain misleading counts when a facet query fails', async () => {
-  stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ results: [
-    { hits: [], found: 1, facet_counts: [{ field_name: 'lang', counts: [{ value: 'lt', count: 1 }] }] },
-    { error: 'Unavailable', code: 503 },
-  ] }) }));
-  const client = SearchClientFactory.createTypesenseClient({ apiKey: 'key', nodes: [{ protocol: 'https', host: 'search.example.com', port: 443 }] });
-  const result = await client.search('documents', { q: '*', per_page: 20, facet_by: 'lang', filter_by: 'lang:=lt', facetFilters: { lang: '' } });
+  stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        results: [
+          {
+            hits: [],
+            found: 1,
+            facet_counts: [{ field_name: 'lang', counts: [{ value: 'lt', count: 1 }] }],
+          },
+          { error: 'Unavailable', code: 503 },
+        ],
+      }),
+    }),
+  );
+  const client = SearchClientFactory.createTypesenseClient({
+    apiKey: 'key',
+    nodes: [{ protocol: 'https', host: 'search.example.com', port: 443 }],
+  });
+  const result = await client.search('documents', {
+    q: '*',
+    per_page: 20,
+    facet_by: 'lang',
+    filter_by: 'lang:=lt',
+    facetFilters: { lang: '' },
+  });
   expect(result.facet_counts).toEqual([]);
 });
 
 it('matches pinned records normally in the same scoped request to recover title highlights', async () => {
-  const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ results: [
-    { hits: [{ document: { id: '42', title: 'VU SA Įstatai' }, highlights: [] }], found: 1 },
-    { hits: [{ document: { id: '42', title: 'VU SA Įstatai' }, highlights: [{ field: 'search_text_lt', snippet: 'VU SA ⟦Įstatai⟧' }] }] },
-  ] }) });
+  const fetch = vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      results: [
+        { hits: [{ document: { id: '42', title: 'VU SA Įstatai' }, highlights: [] }], found: 1 },
+        {
+          hits: [
+            {
+              document: { id: '42', title: 'VU SA Įstatai' },
+              highlights: [{ field: 'search_text_lt', snippet: 'VU SA ⟦Įstatai⟧' }],
+            },
+          ],
+        },
+      ],
+    }),
+  });
   stubGlobal('fetch', fetch);
-  const client = SearchClientFactory.createTypesenseClient({ apiKey: 'scoped-key', nodes: [{ protocol: 'https', host: 'search.example.com', port: 443 }] });
-  const result = await client.search('documents', { q: 'įstatų', per_page: 24, pinned_hits: '42:1', filter_by: 'is_active:=true && language_code:=lt' });
+  const client = SearchClientFactory.createTypesenseClient({
+    apiKey: 'scoped-key',
+    nodes: [{ protocol: 'https', host: 'search.example.com', port: 443 }],
+  });
+  const result = await client.search('documents', {
+    q: 'įstatų',
+    per_page: 24,
+    pinned_hits: '42:1',
+    filter_by: 'is_active:=true && language_code:=lt',
+  });
   expect(fetch).toHaveBeenCalledTimes(1);
   const request = fetch.mock.calls[0][1];
   expect(request.headers['X-TYPESENSE-API-KEY']).toBe('scoped-key');
   const { searches } = JSON.parse(request.body);
   expect(searches).toHaveLength(2);
-  expect(searches[1]).toMatchObject({ filter_by: '(is_active:=true && language_code:=lt) && id:=[`42`]', enable_overrides: false, per_page: 1 });
+  expect(searches[1]).toMatchObject({
+    filter_by: '(is_active:=true && language_code:=lt) && id:=[`42`]',
+    enable_overrides: false,
+    per_page: 1,
+  });
   expect(searches[1]).not.toHaveProperty('pinned_hits');
   const doc = result.hits?.[0].document as SearchMatchDocument;
-  expect(matchTitle('VU SA Įstatai', doc._searchTitleMatches)?.segments).toContainEqual({ text: 'Įstatai', matched: true });
+  expect(matchTitle('VU SA Įstatai', doc._searchTitleMatches)?.segments).toContainEqual({
+    text: 'Įstatai',
+    matched: true,
+  });
 });

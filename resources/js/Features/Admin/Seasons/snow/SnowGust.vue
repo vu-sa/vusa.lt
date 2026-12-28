@@ -48,8 +48,7 @@ watch(gusting, (snowing) => {
   clearFallback();
   if (snowing) {
     shown.value = true;
-  }
-  else {
+  } else {
     // Hidden by `display: none` on quiet pages skips `transitionend`, so unmount via fallback timer.
     fallbackTimer = setTimeout(finishFade, FADE_FALLBACK_MS);
   }

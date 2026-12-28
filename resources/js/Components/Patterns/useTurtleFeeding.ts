@@ -19,9 +19,10 @@ const REACH = 100;
 const PACE = 24;
 const FALL_MS = 900;
 
-const nextFrame = () => new Promise<number>((resolve) => {
-  requestAnimationFrame(resolve);
-});
+const nextFrame = () =>
+  new Promise<number>((resolve) => {
+    requestAnimationFrame(resolve);
+  });
 
 /**
  * Leaves fall, and the turtle walks to each in turn, nearest first, then home. It is one trip however
@@ -52,7 +53,7 @@ export function useTurtleFeeding(hidden: Ref<boolean>) {
     let last = await nextFrame();
     while (!gone && position.value !== target && !interrupted()) {
       const now = await nextFrame();
-      const step = PACE * Math.min(now - last, 100) / 1000;
+      const step = (PACE * Math.min(now - last, 100)) / 1000;
       const left = target - position.value;
       position.value = Math.abs(left) <= step ? target : position.value + Math.sign(left) * step;
       last = now;
@@ -79,9 +80,10 @@ export function useTurtleFeeding(hidden: Ref<boolean>) {
     await promiseTimeout(200);
   };
 
-  const nearest = () => leaves.value
-    .filter(({ landed }) => landed)
-    .sort((a, b) => Math.abs(a.x - position.value) - Math.abs(b.x - position.value))[0];
+  const nearest = () =>
+    leaves.value
+      .filter(({ landed }) => landed)
+      .sort((a, b) => Math.abs(a.x - position.value) - Math.abs(b.x - position.value))[0];
 
   const trip = async () => {
     onTrip = true;
@@ -113,7 +115,7 @@ export function useTurtleFeeding(hidden: Ref<boolean>) {
     if (!onTrip) void trip();
 
     await promiseTimeout(FALL_MS);
-    const leaf = leaves.value.find(other => other.id === id);
+    const leaf = leaves.value.find((other) => other.id === id);
     if (leaf) leaf.landed = true;
   };
 

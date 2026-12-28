@@ -1,6 +1,12 @@
 <template>
   <div class="space-y-5">
-    <WikiProse v-if="step.description" :html="step.description" :pages="linkedPages" prose-class="max-w-prose text-foreground [&_iframe]:aspect-video [&_iframe]:h-auto [&_iframe]:w-full" data-slot="step-description" />
+    <WikiProse
+      v-if="step.description"
+      :html="step.description"
+      :pages="linkedPages"
+      prose-class="max-w-prose text-foreground [&_iframe]:aspect-video [&_iframe]:h-auto [&_iframe]:w-full"
+      data-slot="step-description"
+    />
 
     <LearningCoordinators v-if="step.key === 'meet_coordinator'" :coordinators />
     <InstallationInstructions v-if="!readonly && step.key === 'install_app'" />
@@ -16,10 +22,13 @@ import BrowserNotificationSetup from './BrowserNotificationSetup.vue';
 import InstallationInstructions from './InstallationInstructions.vue';
 import LearningCoordinators from './LearningCoordinators.vue';
 
-withDefaults(defineProps<{
-  step: LearningStepData;
-  readonly?: boolean;
-  coordinators?: LearningCoordinator[];
-  linkedPages?: Record<string, WikiPageSummary>;
-}>(), { coordinators: () => [], linkedPages: () => ({}) });
+withDefaults(
+  defineProps<{
+    step: LearningStepData;
+    readonly?: boolean;
+    coordinators?: LearningCoordinator[];
+    linkedPages?: Record<string, WikiPageSummary>;
+  }>(),
+  { coordinators: () => [], linkedPages: () => ({}) },
+);
 </script>

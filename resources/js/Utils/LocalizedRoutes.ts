@@ -30,19 +30,19 @@ export const LOCALIZED_ROUTE_SLUGS: Record<string, Record<string, string>> = {
 
 /** Which localized parameters each route declares, so no unrelated slug lands in the query string. */
 export const ROUTE_SLUG_PARAMETERS: Record<string, string[]> = {
-  'news': ['newsString'],
-  'newsArchive': ['newsArchiveString'],
-  'registrationPage': ['registrationString'],
+  news: ['newsString'],
+  newsArchive: ['newsArchiveString'],
+  registrationPage: ['registrationString'],
   'calendar.list': ['calendarString'],
   'calendar.show': ['calendarString'],
-  'pkp': ['pkpString'],
-  'category': ['categoryString'],
-  'topic': ['topicString'],
-  'documents': ['documentsString'],
-  'search': ['searchString'],
+  pkp: ['pkpString'],
+  category: ['categoryString'],
+  topic: ['topicString'],
+  documents: ['documentsString'],
+  search: ['searchString'],
   'publicMeetings.index': ['meetingsString'],
   'publicMeetings.show': ['meetingsString'],
-  'contacts': ['contactsString'],
+  contacts: ['contactsString'],
   'contacts.institution': ['contactsString'],
   'contacts.alias': ['contactsString'],
   'contacts.dutyType': ['contactsString'],
@@ -70,7 +70,10 @@ export function localizedRoute(
   locale = 'lt',
 ): string {
   const slugs = Object.fromEntries(
-    (ROUTE_SLUG_PARAMETERS[name] ?? []).map(parameter => [parameter, localizedSlug(parameter, locale)]),
+    (ROUTE_SLUG_PARAMETERS[name] ?? []).map((parameter) => [
+      parameter,
+      localizedSlug(parameter, locale),
+    ]),
   );
 
   return route(name, { ...slugs, lang: locale, ...parameters });

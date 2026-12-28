@@ -11,8 +11,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { router, type InertiaForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 import type { LinkTopicOption } from '@/Components/AdminForms/LinkField.vue';
 import NavigationForm from '@/Features/Admin/NavigationBuilder/NavigationForm.vue';

@@ -1,7 +1,10 @@
 <template>
-  <section data-slot="dutiable-timeline-suggestions" class="flex h-full min-h-0 flex-col gap-2 overflow-hidden p-3">
+  <section
+    data-slot="dutiable-timeline-suggestions"
+    class="flex h-full min-h-0 flex-col gap-2 overflow-hidden p-3"
+  >
     <div class="flex items-center justify-between gap-2">
-      <p class="text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <p class="text-2xs font-semibold tracking-wide text-muted-foreground uppercase">
         {{ $t('dutiables.timeline.dock.suggestions') }}
         <span v-if="findings.length > 0">({{ findings.length }})</span>
       </p>
@@ -36,10 +39,13 @@
                 class="size-3 shrink-0 text-muted-foreground transition-transform"
                 :class="{ 'rotate-90': expanded.has(section.code) }"
               />
-              <span class="min-w-0 flex-1 truncate text-xs font-medium" :class="severityClass(section.severity)">
+              <span
+                class="min-w-0 flex-1 truncate text-xs font-medium"
+                :class="severityClass(section.severity)"
+              >
                 {{ $t(`dutiables.timeline.diagnostics.codes.${section.code}`) }}
               </span>
-              <span class="shrink-0 text-xs tabular-nums text-muted-foreground">
+              <span class="shrink-0 text-xs text-muted-foreground tabular-nums">
                 {{ section.entries.length }}
               </span>
             </button>
@@ -61,7 +67,11 @@
             <!-- Keeps a non-fixable row's text aligned with the checkboxes above it. -->
             <span v-else class="mt-0.5 size-4 shrink-0" />
 
-            <button type="button" class="min-w-0 flex-1 text-left" @click="emit('focus', entry.finding.row_ids)">
+            <button
+              type="button"
+              class="min-w-0 flex-1 text-left"
+              @click="emit('focus', entry.finding.row_ids)"
+            >
               <span class="flex flex-wrap items-baseline gap-x-1.5">
                 <span
                   v-if="!section.folded"
@@ -82,7 +92,12 @@
         </template>
       </ul>
 
-      <Button size="xs" class="shrink-0" :disabled="checked.size === 0 || processing" @click="apply">
+      <Button
+        size="xs"
+        class="shrink-0"
+        :disabled="checked.size === 0 || processing"
+        @click="apply"
+      >
         <Wrench class="size-3.5" />
         {{ $t('dutiables.timeline.diagnostics.apply_selected', { count: checked.size }) }}
       </Button>
@@ -92,16 +107,16 @@
 
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronRight, Wrench } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, watch } from 'vue';
 
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 
-import { timelineDutyName } from './dutyNames';
 import { fixOperationFor } from './composables/useDutiableDiagnostics';
+import { timelineDutyName } from './dutyNames';
 import type { ParsedRow, TimelineDiagnostic, TimelineOperation } from './types';
 
 const props = defineProps<{
@@ -118,7 +133,7 @@ const emit = defineEmits<{
 
 const SEVERITY_RANK = { error: 0, warning: 1, info: 2 } as const;
 
-const rowsById = computed(() => new Map(props.rows.map(row => [row.id, row])));
+const rowsById = computed(() => new Map(props.rows.map((row) => [row.id, row])));
 
 interface SuggestionEntry {
   key: string;
@@ -132,15 +147,17 @@ interface SuggestionEntry {
  * Sorted by severity so a batch applies in the order the planner folds it: an `inverted`
  * end has to be cleared before an `overlap` fix sets a real one on the same row.
  */
-const entries = computed<SuggestionEntry[]>(() => [...props.findings]
-  .sort((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity])
-  .map((finding, index) => ({
-    key: `${finding.code}-${finding.row_ids.join('-') || finding.duty_id}-${index}`,
-    finding,
-    fixable: fixOperationFor(finding) !== null,
-    subject: subjectFor(finding),
-    detail: detailFor(finding),
-  })));
+const entries = computed<SuggestionEntry[]>(() =>
+  [...props.findings]
+    .sort((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity])
+    .map((finding, index) => ({
+      key: `${finding.code}-${finding.row_ids.join('-') || finding.duty_id}-${index}`,
+      finding,
+      fixable: fixOperationFor(finding) !== null,
+      subject: subjectFor(finding),
+      detail: detailFor(finding),
+    })),
+);
 
 /**
  * Codes that are noise by default rather than findings: true of the whole set often enough
@@ -209,8 +226,7 @@ function toggleSection(code: string): void {
   const next = new Set(expanded.value);
   if (next.has(code)) {
     next.delete(code);
-  }
-  else {
+  } else {
     next.add(code);
   }
   expanded.value = next;
@@ -225,18 +241,23 @@ const checked = ref(new Set<string>());
  */
 const PRE_CHECKED_CODES = new Set(['overlap']);
 
-watch(entries, (next) => {
-  checked.value = new Set(
-    next.filter(entry => entry.fixable && PRE_CHECKED_CODES.has(entry.finding.code)).map(entry => entry.key),
-  );
-}, { immediate: true });
+watch(
+  entries,
+  (next) => {
+    checked.value = new Set(
+      next
+        .filter((entry) => entry.fixable && PRE_CHECKED_CODES.has(entry.finding.code))
+        .map((entry) => entry.key),
+    );
+  },
+  { immediate: true },
+);
 
 function toggle(key: string): void {
   const next = new Set(checked.value);
   if (next.has(key)) {
     next.delete(key);
-  }
-  else {
+  } else {
     next.add(key);
   }
   checked.value = next;
@@ -244,8 +265,8 @@ function toggle(key: string): void {
 
 function apply(): void {
   const operations = entries.value
-    .filter(entry => checked.value.has(entry.key))
-    .map(entry => fixOperationFor(entry.finding))
+    .filter((entry) => checked.value.has(entry.key))
+    .map((entry) => fixOperationFor(entry.finding))
     .filter((operation): operation is TimelineOperation => operation !== null);
 
   if (operations.length > 0) emit('apply', operations);
@@ -253,11 +274,17 @@ function apply(): void {
 
 /** Who the finding is about — a code alone never told you which row to look at. */
 function subjectFor(finding: TimelineDiagnostic): string | null {
-  const row = finding.row_ids.map(id => rowsById.value.get(id)).find(entry => entry !== undefined);
+  const row = finding.row_ids
+    .map((id) => rowsById.value.get(id))
+    .find((entry) => entry !== undefined);
 
   if (!row) return null;
 
-  return [row.holder_name, timelineDutyName(row, usePage().props.app.locale)].filter(Boolean).join(' · ') || null;
+  return (
+    [row.holder_name, timelineDutyName(row, usePage().props.app.locale)]
+      .filter(Boolean)
+      .join(' · ') || null
+  );
 }
 
 /** What it would actually write. Every detail below already ships in the payload. */
@@ -291,7 +318,9 @@ function detailFor(finding: TimelineDiagnostic): string | null {
     case 'off_cadence':
       return detail.drift_days
         ? Object.entries(detail.drift_days)
-            .map(([edge, days]) => $t(`dutiables.timeline.diagnostics.detail.drift_${edge}`, { days }))
+            .map(([edge, days]) =>
+              $t(`dutiables.timeline.diagnostics.detail.drift_${edge}`, { days }),
+            )
             .join(' · ')
         : null;
 

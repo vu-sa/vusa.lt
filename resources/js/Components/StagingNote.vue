@@ -14,13 +14,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { FlaskConical } from '@lucide/vue';
+import { computed } from 'vue';
 
 import { useStaging, type StagingTopic } from '@/Composables/useStaging';
 
 const props = defineProps<{ topic: StagingTopic }>();
 
 const { notes } = useStaging();
-const note = computed(() => notes.value.find(candidate => candidate.topic === props.topic));
+const note = computed(() => notes.value.find((candidate) => candidate.topic === props.topic));
 </script>

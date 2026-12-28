@@ -31,7 +31,9 @@
         >
           <PanelRight class="size-3.5" />
           {{ $t('dutiables.timeline.dock.open_panel') }}
-          <span v-if="findings.length > 0" class="tabular-nums text-muted-foreground">({{ findings.length }})</span>
+          <span v-if="findings.length > 0" class="text-muted-foreground tabular-nums"
+            >({{ findings.length }})</span
+          >
         </Button>
 
         <DutiableTimelineDirtyBar
@@ -164,30 +166,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, toRef, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
+import { PanelRight } from '@lucide/vue';
 import { useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { PanelRight } from '@lucide/vue';
+import { computed, ref, toRef, watch } from 'vue';
 
-import { useBelow } from '@/Composables/useAtLeast';
-import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
+import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
+import { EmptyState } from '@/Components/Patterns';
+import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
 import { Skeleton } from '@/Components/ui/skeleton';
-import { Alert, AlertDescription } from '@/Components/ui/alert';
-import { EmptyState } from '@/Components/Patterns';
-import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
+import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
+import { useBelow } from '@/Composables/useAtLeast';
 
 import { bandLadder } from './cadencePools';
-import DutiableGantt from './DutiableGantt.vue';
-import DutiableTimelineDiffSheet from './DutiableTimelineDiffSheet.vue';
-import DutiableTimelineDirtyBar from './DutiableTimelineDirtyBar.vue';
-import DutiableTimelineSelectionPanel from './DutiableTimelineSelectionPanel.vue';
-import DutiableTimelineSidePanel from './DutiableTimelineSidePanel.vue';
-import DutiableTimelineSuggestions from './DutiableTimelineSuggestions.vue';
-import DutiableTimelineToolbar from './DutiableTimelineToolbar.vue';
-import { timelineColors } from './timelineColors';
-import type { FilterOption } from './DutiableTimelineFilterMenu.vue';
 import { useDutiableDiagnostics } from './composables/useDutiableDiagnostics';
 import { useDutiableLayout, type RowSortMode } from './composables/useDutiableLayout';
 import { useDutiableStaging } from './composables/useDutiableStaging';
@@ -199,16 +192,28 @@ import {
   MIN_MONTH_WIDTH,
   VIEW_STORAGE_KEY,
 } from './constants';
+import DutiableGantt from './DutiableGantt.vue';
+import DutiableTimelineDiffSheet from './DutiableTimelineDiffSheet.vue';
+import DutiableTimelineDirtyBar from './DutiableTimelineDirtyBar.vue';
+import type { FilterOption } from './DutiableTimelineFilterMenu.vue';
+import DutiableTimelineSelectionPanel from './DutiableTimelineSelectionPanel.vue';
+import DutiableTimelineSidePanel from './DutiableTimelineSidePanel.vue';
+import DutiableTimelineSuggestions from './DutiableTimelineSuggestions.vue';
+import DutiableTimelineToolbar from './DutiableTimelineToolbar.vue';
+import { timelineColors } from './timelineColors';
 import type { ParsedRow, StagedDates, TimelineOperation, TimelineScopeType } from './types';
 
-const props = withDefaults(defineProps<{
-  scopeType: TimelineScopeType;
-  scopeId: string;
-  /** Off where the page's title band already names the scope. */
-  showScope?: boolean;
-}>(), {
-  showScope: true,
-});
+const props = withDefaults(
+  defineProps<{
+    scopeType: TimelineScopeType;
+    scopeId: string;
+    /** Off where the page's title band already names the scope. */
+    showScope?: boolean;
+  }>(),
+  {
+    showScope: true,
+  },
+);
 
 /**
  * Zoom and "show ended" survive a reload, the way the meetings chart's do — re-picking
@@ -224,12 +229,16 @@ const view = useStorage(VIEW_STORAGE_KEY, {
 
 const monthWidthPx = computed({
   get: () => Math.min(MAX_MONTH_WIDTH, Math.max(MIN_MONTH_WIDTH, view.value.monthWidthPx)),
-  set: (value: number) => { view.value = { ...view.value, monthWidthPx: value }; },
+  set: (value: number) => {
+    view.value = { ...view.value, monthWidthPx: value };
+  },
 });
 
 const includeEnded = computed({
   get: () => view.value.includeEnded,
-  set: (value: boolean) => { view.value = { ...view.value, includeEnded: value }; },
+  set: (value: boolean) => {
+    view.value = { ...view.value, includeEnded: value };
+  },
 });
 
 const selectedIds = ref(new Set<string>());
@@ -249,11 +258,8 @@ watch(isCompact, (compact) => {
 const cadenceFilter = ref<string[]>([]);
 const tenantFilter = ref<string[]>([]);
 
-const { rows, groups, cadences, scope, meta, domain, diagnostics, isFetching, execute } = useDutiableTimelineData(
-  toRef(props, 'scopeType'),
-  toRef(props, 'scopeId'),
-  { includeEnded },
-);
+const { rows, groups, cadences, scope, meta, domain, diagnostics, isFetching, execute } =
+  useDutiableTimelineData(toRef(props, 'scopeType'), toRef(props, 'scopeId'), { includeEnded });
 
 /** Rows with no tenant share this key, so "no tenant" is a filterable value like any other. */
 const NO_TENANT = '__none__';
@@ -261,28 +267,34 @@ const NO_TENANT = '__none__';
 /** Same trick for a row whose period touches no term at all. */
 const NO_CADENCE = '__none__';
 
-const cadenceLabelById = computed(() => new Map(cadences.value.map(cadence => [cadence.id, cadence.label])));
+const cadenceLabelById = computed(
+  () => new Map(cadences.value.map((cadence) => [cadence.id, cadence.label])),
+);
 
 /** A re-elected member belongs to every term they served in, so one row feeds several keys. */
 function cadenceKeysOf(row: ParsedRow): string[] {
   return row.cadence_ids.length > 0 ? row.cadence_ids : [NO_CADENCE];
 }
 
-const cadenceOptions = computed<FilterOption[]>(() => buildOptions(
-  rows.value,
-  cadenceKeysOf,
-  value => cadenceLabelById.value.get(value) ?? $t('dutiables.timeline.filters.no_cadence'),
-));
+const cadenceOptions = computed<FilterOption[]>(() =>
+  buildOptions(
+    rows.value,
+    cadenceKeysOf,
+    (value) => cadenceLabelById.value.get(value) ?? $t('dutiables.timeline.filters.no_cadence'),
+  ),
+);
 
 /**
  * Only assignments carrying an explicit cross-tenant tenant. Everywhere else the column is
  * null for every row, and a filter whose only value is "no unit" narrows nothing.
  */
-const tenantOptions = computed<FilterOption[]>(() => buildOptions(
-  rows.value.filter(row => row.tenant_id !== null),
-  row => String(row.tenant_id),
-  value => rows.value.find(row => String(row.tenant_id) === value)?.tenant_shortname ?? value,
-));
+const tenantOptions = computed<FilterOption[]>(() =>
+  buildOptions(
+    rows.value.filter((row) => row.tenant_id !== null),
+    (row) => String(row.tenant_id),
+    (value) => rows.value.find((row) => String(row.tenant_id) === value)?.tenant_shortname ?? value,
+  ),
+);
 
 function buildOptions(
   source: ParsedRow[],
@@ -311,13 +323,17 @@ function buildOptions(
  * A cadence matches on membership, not equality — filtering to 2024–2025 must keep a seat
  * held from 2023 through 2026, which is the ordinary shape of a re-election.
  */
-const visibleRows = computed(() => rows.value.filter((row) => {
-  const tenantKey = row.tenant_id === null ? NO_TENANT : String(row.tenant_id);
+const visibleRows = computed(() =>
+  rows.value.filter((row) => {
+    const tenantKey = row.tenant_id === null ? NO_TENANT : String(row.tenant_id);
 
-  return (cadenceFilter.value.length === 0
-    || cadenceKeysOf(row).some(key => cadenceFilter.value.includes(key)))
-  && (tenantFilter.value.length === 0 || tenantFilter.value.includes(tenantKey));
-}));
+    return (
+      (cadenceFilter.value.length === 0 ||
+        cadenceKeysOf(row).some((key) => cadenceFilter.value.includes(key))) &&
+      (tenantFilter.value.length === 0 || tenantFilter.value.includes(tenantKey))
+    );
+  }),
+);
 
 function clearFilters() {
   cadenceFilter.value = [];
@@ -336,14 +352,16 @@ const highlightedCadenceIds = computed(() => new Set(cadenceFilter.value));
 
 /** A group with nothing left to show is a header over empty space. */
 const visibleGroups = computed(() => {
-  const present = new Set(visibleRows.value.map(row => row.group_key));
+  const present = new Set(visibleRows.value.map((row) => row.group_key));
 
-  return groups.value.filter(group => present.has(group.key));
+  return groups.value.filter((group) => present.has(group.key));
 });
 
 /** Offered only where a programme is actually recorded — see the chart's controls strip. */
 const sortMode = ref<RowSortMode>('default');
-const sortable = computed(() => visibleRows.value.some(row => Boolean(row.extras?.study_program)));
+const sortable = computed(() =>
+  visibleRows.value.some((row) => Boolean(row.extras?.study_program)),
+);
 
 const {
   collapsed,
@@ -363,17 +381,8 @@ watch(sortable, (canSort) => {
   if (!canSort) sortMode.value = 'default';
 });
 
-const {
-  staged,
-  drawn,
-  stage,
-  stageMany,
-  revertAll,
-  settle,
-  dirtyCount,
-  isDirty,
-  operations,
-} = useDutiableStaging(rows);
+const { staged, drawn, stage, stageMany, revertAll, settle, dirtyCount, isDirty, operations } =
+  useDutiableStaging(rows);
 
 const { findings, counts } = useDutiableDiagnostics(visibleRows, cadences, drawn, diagnostics);
 
@@ -403,10 +412,10 @@ const allCollapsed = computed(
 );
 
 const activeRow = computed<ParsedRow | null>(
-  () => rows.value.find(row => row.id === activeId.value) ?? null,
+  () => rows.value.find((row) => row.id === activeId.value) ?? null,
 );
 
-const selectedRows = computed(() => rows.value.filter(row => selectedIds.value.has(row.id)));
+const selectedRows = computed(() => rows.value.filter((row) => selectedIds.value.has(row.id)));
 
 /** Ctrl/Cmd extends the selection; a plain click replaces it, and re-clicking clears it. */
 function onSelect(row: ParsedRow, event: MouseEvent): void {
@@ -414,8 +423,7 @@ function onSelect(row: ParsedRow, event: MouseEvent): void {
     const next = new Set(selectedIds.value);
     if (next.has(row.id)) {
       next.delete(row.id);
-    }
-    else {
+    } else {
       next.add(row.id);
     }
     selectedIds.value = next;
@@ -440,8 +448,7 @@ function toggleSelection(rowId: string): void {
   const next = new Set(selectedIds.value);
   if (next.has(rowId)) {
     next.delete(rowId);
-  }
-  else {
+  } else {
     next.add(rowId);
   }
   selectedIds.value = next;
@@ -452,13 +459,12 @@ function toggleSelection(rowId: string): void {
 
 /** All-or-nothing: a partly selected group fills up, a full one empties. */
 function toggleGroupSelection(key: string): void {
-  const ids = visibleRows.value.filter(row => row.group_key === key).map(row => row.id);
+  const ids = visibleRows.value.filter((row) => row.group_key === key).map((row) => row.id);
   const next = new Set(selectedIds.value);
 
-  if (ids.every(id => next.has(id))) {
+  if (ids.every((id) => next.has(id))) {
     for (const id of ids) next.delete(id);
-  }
-  else {
+  } else {
     for (const id of ids) next.add(id);
   }
 
@@ -482,8 +488,8 @@ function focusRows(rowIds: string[]): void {
 }
 
 /** Whatever is selected and actually writable — the dock's buttons act on all of it. */
-const editableSelection = computed(
-  () => [...selectedIds.value].filter(id => rows.value.find(row => row.id === id)?.editable),
+const editableSelection = computed(() =>
+  [...selectedIds.value].filter((id) => rows.value.find((row) => row.id === id)?.editable),
 );
 
 /**
@@ -495,7 +501,7 @@ const pendingOperations = ref<TimelineOperation[]>([]);
 function propose(operations: TimelineOperation[]): void {
   // An operation with no rows is not a no-op the planner ignores, it is a pointless round
   // trip — this is the "nothing in the selection is editable" case.
-  const targeted = operations.filter(operation => operation.row_ids.length > 0);
+  const targeted = operations.filter((operation) => operation.row_ids.length > 0);
 
   if (targeted.length === 0) return;
 
@@ -537,20 +543,28 @@ function onSetDates(dates: { start_date: string | null; end_date: string | null 
 function onMerge(rowIds: string[], fingerprint?: string): void {
   processing.value = true;
 
-  accessGuard.guardedSubmit(acknowledge => router.post(route('dutiables.timeline.merge'), {
-    fingerprint,
-    row_ids: rowIds,
-    acknowledge_access_change: acknowledge,
-  }, {
-    preserveState: true,
-    preserveScroll: true,
-    onSuccess: () => {
-      selectedIds.value = new Set();
-      activeId.value = null;
-      void execute();
-    },
-    onFinish: () => { processing.value = false; },
-  }));
+  accessGuard.guardedSubmit((acknowledge) =>
+    router.post(
+      route('dutiables.timeline.merge'),
+      {
+        fingerprint,
+        row_ids: rowIds,
+        acknowledge_access_change: acknowledge,
+      },
+      {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: () => {
+          selectedIds.value = new Set();
+          activeId.value = null;
+          void execute();
+        },
+        onFinish: () => {
+          processing.value = false;
+        },
+      },
+    ),
+  );
 }
 
 function onPreview(): void {
@@ -572,21 +586,29 @@ function submit(payload: TimelineOperation[]): void {
 
   processing.value = true;
 
-  accessGuard.guardedSubmit(acknowledge => router.post(route('dutiables.timeline.apply'), {
-    operations: payload,
-    acknowledge_access_change: acknowledge,
-  }, {
-    preserveState: true,
-    preserveScroll: true,
-    onSuccess: () => {
-      // Not revertAll(): the ex-officio rows that follow are still queued, so they stay
-      // drawn at their projected dates until a refetch shows the database agreeing.
-      settle();
-      pendingOperations.value = [];
-      void execute();
-    },
-    onFinish: () => { processing.value = false; },
-  }));
+  accessGuard.guardedSubmit((acknowledge) =>
+    router.post(
+      route('dutiables.timeline.apply'),
+      {
+        operations: payload,
+        acknowledge_access_change: acknowledge,
+      },
+      {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: () => {
+          // Not revertAll(): the ex-officio rows that follow are still queued, so they stay
+          // drawn at their projected dates until a refetch shows the database agreeing.
+          settle();
+          pendingOperations.value = [];
+          void execute();
+        },
+        onFinish: () => {
+          processing.value = false;
+        },
+      },
+    ),
+  );
 }
 
 /**
@@ -596,28 +618,35 @@ function submit(payload: TimelineOperation[]): void {
 function onRemove(rowId: string): void {
   processing.value = true;
 
-  accessGuard.guardedSubmit(acknowledge => router.delete(route('dutiables.destroy', rowId), {
-    data: { stay: true, acknowledge_access_change: acknowledge },
-    preserveState: true,
-    preserveScroll: true,
-    onSuccess: () => {
-      selectedIds.value = new Set();
-      activeId.value = null;
-      void execute();
-    },
-    onFinish: () => { processing.value = false; },
-  }));
+  accessGuard.guardedSubmit((acknowledge) =>
+    router.delete(route('dutiables.destroy', rowId), {
+      data: { stay: true, acknowledge_access_change: acknowledge },
+      preserveState: true,
+      preserveScroll: true,
+      onSuccess: () => {
+        selectedIds.value = new Set();
+        activeId.value = null;
+        void execute();
+      },
+      onFinish: () => {
+        processing.value = false;
+      },
+    }),
+  );
 }
 
 // A filter that hides the selected row would leave the dock describing something the
 // user can no longer see.
 watch(visibleRows, (next) => {
-  const visible = new Set(next.map(row => row.id));
+  const visible = new Set(next.map((row) => row.id));
 
   if (activeId.value !== null && !visible.has(activeId.value)) activeId.value = null;
 
-  selectedIds.value = new Set([...selectedIds.value].filter(id => visible.has(id)));
+  selectedIds.value = new Set([...selectedIds.value].filter((id) => visible.has(id)));
 });
 
-defineExpose({ refresh: execute, stage: (rowId: string, dates: StagedDates) => stage(rowId, dates) });
+defineExpose({
+  refresh: execute,
+  stage: (rowId: string, dates: StagedDates) => stage(rowId, dates),
+});
 </script>

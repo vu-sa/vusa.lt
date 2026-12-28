@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -8,7 +8,7 @@ import FolderStrip from '../FolderStrip.vue';
 const wrappers: ReturnType<typeof mount>[] = [];
 
 afterEach(() => {
-  wrappers.splice(0).forEach(wrapper => wrapper.unmount());
+  wrappers.splice(0).forEach((wrapper) => wrapper.unmount());
 });
 
 function makeDirectories(count: number) {
@@ -28,10 +28,11 @@ function mountStrip(count: number) {
   return wrapper;
 }
 
-const folderNames = (wrapper: ReturnType<typeof mountStrip>) => wrapper.findAll('li').map(item => item.text());
+const folderNames = (wrapper: ReturnType<typeof mountStrip>) =>
+  wrapper.findAll('li').map((item) => item.text());
 
 const showAll = (wrapper: ReturnType<typeof mountStrip>) =>
-  wrapper.findAll('button').find(button => button.text().includes('files.ui.show_all_folders'));
+  wrapper.findAll('button').find((button) => button.text().includes('files.ui.show_all_folders'));
 
 describe('FolderStrip', () => {
   it('shows a few of a long folder list, so it cannot bury the files below it', async () => {
@@ -63,7 +64,10 @@ describe('FolderStrip', () => {
   it('opens a folder on a single click', async () => {
     const wrapper = mountStrip(5);
 
-    await wrapper.findAll('li button').find(button => button.text().includes('folder-2'))!.trigger('click');
+    await wrapper
+      .findAll('li button')
+      .find((button) => button.text().includes('folder-2'))!
+      .trigger('click');
 
     expect(wrapper.emitted('open')?.[0]?.[0]).toMatchObject({ name: 'folder-2' });
   });

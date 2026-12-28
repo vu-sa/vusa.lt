@@ -12,13 +12,13 @@ tests:
 
 Pareigybės pervadinamos, sujungiamos ir padalinamos, o jų nariai turi likti istorijoje. Pasirink pagal tai, kas nutiko:
 
-| Kas nutiko | Ką daryti |
-|---|---|
-| Pareigybės niekas nebeina | Archyvuok |
-| Pasikeitė tik pavadinimas | Pridėk ankstesnį pavadinimą |
-| Kelios pareigybės sujungtos į naują arba viena padalinta | Nurodyk ankstesnę pareigybę |
-| Pertvarkyta visa institucija | [Atskirk ankstesnę istoriją](#atskyrimas) |
-| Ta pati pareigybė sukurta du kartus | Paprašyk superadministratoriaus [sujungti](#sujungimas) |
+| Kas nutiko                                               | Ką daryti                                               |
+| -------------------------------------------------------- | ------------------------------------------------------- |
+| Pareigybės niekas nebeina                                | Archyvuok                                               |
+| Pasikeitė tik pavadinimas                                | Pridėk ankstesnį pavadinimą                             |
+| Kelios pareigybės sujungtos į naują arba viena padalinta | Nurodyk ankstesnę pareigybę                             |
+| Pertvarkyta visa institucija                             | [Atskirk ankstesnę istoriją](#atskyrimas)               |
+| Ta pati pareigybė sukurta du kartus                      | Paprašyk superadministratoriaus [sujungti](#sujungimas) |
 
 Kas gali tai daryti, nurodyta [pareigybių teisėse](/organizacija/pareigybes#teises).
 
@@ -44,11 +44,11 @@ Pareigybės istorija neturėtų trūkinėti, net jei pareigybė keitėsi:
   Pirmtakės nariai rodomi naujosios laikotarpių istorijoje, bet tik tie, kurių laikotarpiai prasidėjo iki tos datos;
   istorija sekama ir per kelias pirmtakes atgal.
 
-Pavyzdys: *Socialinis koordinatorius* ir *Akademinis koordinatorius* 2019 m. sujungti į *Socialinis-akademinis
-koordinatorius*, o 2022 m. vėl atskirti. Bendrajai pareigybei nurodomos abi pirmtakės nuo 2019-07-01, o
-abiem senosioms pareigybėms – bendroji nuo 2022-07-01 – naujų įrašų kurti nereikia. *Socialinio
-koordinatoriaus* istorijoje tada matomi jo paties nariai ir bendrosios pareigybės nariai, bet ne *Akademinio
-koordinatoriaus* nariai iki sujungimo.
+Pavyzdys: _Socialinis koordinatorius_ ir _Akademinis koordinatorius_ 2019 m. sujungti į _Socialinis-akademinis
+koordinatorius_, o 2022 m. vėl atskirti. Bendrajai pareigybei nurodomos abi pirmtakės nuo 2019-07-01, o
+abiem senosioms pareigybėms – bendroji nuo 2022-07-01 – naujų įrašų kurti nereikia. _Socialinio
+koordinatoriaus_ istorijoje tada matomi jo paties nariai ir bendrosios pareigybės nariai, bet ne _Akademinio
+koordinatoriaus_ nariai iki sujungimo.
 
 Skiltyje **Apie pareigybę → Pareigybės istorija** visi pokyčiai rodomi vienoje datuotoje laiko juostoje:
 pervadinimai, iš kurių pareigybių darbas perimtas („Perėmė darbą iš“ arba „Sujungta iš“) ir kam perduotas

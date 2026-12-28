@@ -18,16 +18,20 @@ export interface LiveRow {
 /** The fewest rows that had to move: everything outside the longest run that kept its order. */
 function movedIds(before: readonly LiveRow[], now: readonly LiveRow[]): Set<string> {
   const was = new Map(before.map((row, index) => [row.id, index]));
-  const kept = now.filter(row => was.has(row.id));
+  const kept = now.filter((row) => was.has(row.id));
   const runs: string[][] = [];
   kept.forEach((row, index) => {
-    const best = runs.slice(0, index).filter((_, other) => was.get(kept[other]!.id)! < was.get(row.id)!)
+    const best = runs
+      .slice(0, index)
+      .filter((_, other) => was.get(kept[other]!.id)! < was.get(row.id)!)
       .reduce<string[]>((longest, run) => (run.length > longest.length ? run : longest), []);
     runs.push([...best, row.id]);
   });
-  const still = new Set(runs.reduce<string[]>((longest, run) => (run.length > longest.length ? run : longest), []));
+  const still = new Set(
+    runs.reduce<string[]>((longest, run) => (run.length > longest.length ? run : longest), []),
+  );
 
-  return new Set(kept.filter(row => !still.has(row.id)).map(row => row.id));
+  return new Set(kept.filter((row) => !still.has(row.id)).map((row) => row.id));
 }
 
 const MARK_MS = 10_000;
@@ -71,7 +75,7 @@ export function useLiveChanges(channel: () => string, rows: () => readonly LiveR
       change.value = { actors: update.actor ? [update.actor] : [], at: update.at, deleted: true };
       return;
     }
-    const others = (change.value?.actors ?? []).filter(actor => actor.id !== update.actor?.id);
+    const others = (change.value?.actors ?? []).filter((actor) => actor.id !== update.actor?.id);
     change.value = { actors: update.actor ? [update.actor, ...others] : others, at: update.at };
     awaitingRefresh.value = true;
     fadeMark();
@@ -82,14 +86,22 @@ export function useLiveChanges(channel: () => string, rows: () => readonly LiveR
     // Rows that change while updates are held come from the reader's own save.
     if (!awaitingRefresh.value || liveUpdatesHeld.value) return;
     awaitingRefresh.value = false;
-    const known = new Map(before.map(row => [row.id, JSON.stringify(row)]));
-    const changed = now.filter(row => known.get(row.id) !== JSON.stringify(row));
-    const added = changed.filter(row => !known.has(row.id)).length;
-    const kept = new Set(now.map(row => row.id));
+    const known = new Map(before.map((row) => [row.id, JSON.stringify(row)]));
+    const changed = now.filter((row) => known.get(row.id) !== JSON.stringify(row));
+    const added = changed.filter((row) => !known.has(row.id)).length;
+    const kept = new Set(now.map((row) => row.id));
     const moved = movedIds(before, now);
-    changedIds.value = new Set([...changed.map(row => row.id), ...moved]);
+    changedIds.value = new Set([...changed.map((row) => row.id), ...moved]);
     if (change.value) {
-      change.value = { ...change.value, tally: { added, changed: changed.length - added, moved: moved.size, removed: before.filter(row => !kept.has(row.id)).length } };
+      change.value = {
+        ...change.value,
+        tally: {
+          added,
+          changed: changed.length - added,
+          moved: moved.size,
+          removed: before.filter((row) => !kept.has(row.id)).length,
+        },
+      };
     }
     clearTimeout(washTimer);
     washTimer = setTimeout(() => {
@@ -107,6 +119,8 @@ export function useLiveChanges(channel: () => string, rows: () => readonly LiveR
     change,
     changedIds,
     /** The change is known but held back until the reader is done typing. */
-    waiting: computed(() => change.value !== null && !change.value.deleted && liveUpdatesHeld.value),
+    waiting: computed(
+      () => change.value !== null && !change.value.deleted && liveUpdatesHeld.value,
+    ),
   };
 }

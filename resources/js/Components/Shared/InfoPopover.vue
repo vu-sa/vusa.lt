@@ -16,7 +16,11 @@
         <IFluentInfo24Regular :class="compact ? 'size-3.5' : 'size-4'" aria-hidden="true" />
       </button>
     </PopoverTrigger>
-    <PopoverContent align="start" :collision-padding="12" class="w-80 max-w-[calc(100vw-1.5rem)] text-sm">
+    <PopoverContent
+      align="start"
+      :collision-padding="12"
+      class="w-80 max-w-[calc(100vw-1.5rem)] text-sm"
+    >
       <slot />
     </PopoverContent>
   </Popover>

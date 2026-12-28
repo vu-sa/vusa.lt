@@ -20,7 +20,11 @@
       required
       :error="form.errors[`name.${locale}`] ?? form.errors.name"
     >
-      <Input id="problem-category-name" v-model="form.name[locale]" :placeholder="PROBLEM_CATEGORY_PLACEHOLDERS.name[locale]" />
+      <Input
+        id="problem-category-name"
+        v-model="form.name[locale]"
+        :placeholder="PROBLEM_CATEGORY_PLACEHOLDERS.name[locale]"
+      />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -29,7 +33,12 @@
       :hint="$t('Aprašymas rodomas problemos formoje, kai renkamasi kategorija.')"
       :error="form.errors[`description.${locale}`] ?? form.errors.description"
     >
-      <Textarea id="problem-category-description" v-model="form.description[locale]" rows="3" :placeholder="PROBLEM_CATEGORY_PLACEHOLDERS.description[locale]" />
+      <Textarea
+        id="problem-category-description"
+        v-model="form.description[locale]"
+        rows="3"
+        :placeholder="PROBLEM_CATEGORY_PLACEHOLDERS.description[locale]"
+      />
     </FormFieldWrapper>
   </SheetForm>
 </template>
@@ -59,11 +68,14 @@ interface ProblemCategoryFormData {
 }
 
 const props = defineProps<{ open: boolean; category?: ProblemCategoryInput | null }>();
-const emit = defineEmits<{ 'update:open': [value: boolean]; 'saved': [] }>();
+const emit = defineEmits<{ 'update:open': [value: boolean]; saved: [] }>();
 
-const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudForm<ProblemCategoryFormData, ProblemCategoryInput>({
+const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudForm<
+  ProblemCategoryFormData,
+  ProblemCategoryInput
+>({
   open: () => props.open,
-  onUpdateOpen: value => emit('update:open', value),
+  onUpdateOpen: (value) => emit('update:open', value),
   onSaved: () => emit('saved'),
   record: () => props.category,
   blank: () => ({ name: { lt: '', en: '' }, description: { lt: '', en: '' } }),
@@ -74,6 +86,6 @@ const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudF
   }),
   translatableFields: ['name', 'description'],
   storeUrl: () => route('problemCategories.store'),
-  updateUrl: id => route('problemCategories.update', id),
+  updateUrl: (id) => route('problemCategories.update', id),
 });
 </script>

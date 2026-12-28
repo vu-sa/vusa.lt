@@ -2,9 +2,9 @@ import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { computed, ref, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
-import { inDocsFrame } from '@/mocks/overlayStory';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { MultiSelect } from '@/Components/ui/multi-select';
+import { inDocsFrame } from '@/mocks/overlayStory';
 
 import SingleSelect from './SingleSelect.vue';
 
@@ -33,14 +33,20 @@ const shortOptions: SelectOption[] = [
   { id: 'vm', label: 'VU SA Verslo mokykla', disabled: true },
 ];
 
-const committeeKinds = ['taryba', 'studijų programų komitetas', 'ginčų nagrinėjimo komisija', 'akademinės etikos komisija'];
+const committeeKinds = [
+  'taryba',
+  'studijų programų komitetas',
+  'ginčų nagrinėjimo komisija',
+  'akademinės etikos komisija',
+];
 const manyOptions: SelectOption[] = [
   ...shortOptions,
   ...shortOptions.flatMap((unit, unitIndex) =>
     committeeKinds.slice(0, 3).map((kind, kindIndex) => ({
       id: `${unit.id}-${kindIndex + 1}`,
       label: `${unit.label.replace('VU SA ', '')} – ${kind} (${unitIndex + 1})`,
-    }))),
+    })),
+  ),
 ];
 
 /**
@@ -57,44 +63,48 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Single = meta.type<{
-  args: {
-    size: 'default' | 'sm' | 'xs';
-    placeholder: string;
-    emptyText: string;
-    disabled: boolean;
-    invalid: boolean;
-    manyOptions: boolean;
-  };
-}>().story({
-  argTypes: {
-    size: { control: 'inline-radio', options: ['default', 'sm', 'xs'] },
-    placeholder: { control: 'text' },
-    emptyText: { control: 'text' },
-    disabled: { control: 'boolean' },
-    invalid: { control: 'boolean' },
-    manyOptions: { control: 'boolean' },
-  },
-  args: {
-    size: 'default',
-    placeholder: 'Pasirink padalinį arba instituciją',
-    emptyText: 'Atitikmenų nerasta.',
-    disabled: false,
-    invalid: false,
-    manyOptions: true,
-  },
-  parameters: {
-    controls: { include: ['size', 'placeholder', 'emptyText', 'disabled', 'invalid', 'manyOptions'] },
-  },
-  render: args => ({
-    components: { FormFieldWrapper, SingleSelect: SingleSelect as unknown as ConcreteComponent },
-    setup() {
-      const selected = ref<SelectOption | null>(null);
-      const options = computed(() => args.manyOptions ? manyOptions : shortOptions);
-
-      return { args, selected, options };
+export const Single = meta
+  .type<{
+    args: {
+      size: 'default' | 'sm' | 'xs';
+      placeholder: string;
+      emptyText: string;
+      disabled: boolean;
+      invalid: boolean;
+      manyOptions: boolean;
+    };
+  }>()
+  .story({
+    argTypes: {
+      size: { control: 'inline-radio', options: ['default', 'sm', 'xs'] },
+      placeholder: { control: 'text' },
+      emptyText: { control: 'text' },
+      disabled: { control: 'boolean' },
+      invalid: { control: 'boolean' },
+      manyOptions: { control: 'boolean' },
     },
-    template: `
+    args: {
+      size: 'default',
+      placeholder: 'Pasirink padalinį arba instituciją',
+      emptyText: 'Atitikmenų nerasta.',
+      disabled: false,
+      invalid: false,
+      manyOptions: true,
+    },
+    parameters: {
+      controls: {
+        include: ['size', 'placeholder', 'emptyText', 'disabled', 'invalid', 'manyOptions'],
+      },
+    },
+    render: (args) => ({
+      components: { FormFieldWrapper, SingleSelect: SingleSelect as unknown as ConcreteComponent },
+      setup() {
+        const selected = ref<SelectOption | null>(null);
+        const options = computed(() => (args.manyOptions ? manyOptions : shortOptions));
+
+        return { args, selected, options };
+      },
+      template: `
       <div class="space-y-3">
         <FormFieldWrapper
           id="single-select-story"
@@ -115,48 +125,56 @@ export const Single = meta.type<{
         <p class="text-xs text-muted-foreground">Pasirinkta: {{ selected?.label ?? '—' }} ({{ options.length }} parinkčių)</p>
       </div>
     `,
-  }),
-});
+    }),
+  });
 
-export const Multi = meta.type<{
-  args: {
-    placeholder: string;
-    emptyText: string;
-    disabled: boolean;
-    compact: boolean;
-    withLocked: boolean;
-    manyOptions: boolean;
-  };
-}>().story({
-  argTypes: {
-    placeholder: { control: 'text' },
-    emptyText: { control: 'text' },
-    disabled: { control: 'boolean' },
-    compact: { control: 'boolean' },
-    withLocked: { control: 'boolean' },
-    manyOptions: { control: 'boolean' },
-  },
-  args: {
-    placeholder: 'Pasirink padalinius',
-    emptyText: 'Atitikmenų nerasta.',
-    disabled: false,
-    compact: false,
-    withLocked: false,
-    manyOptions: true,
-  },
-  parameters: {
-    controls: { include: ['placeholder', 'emptyText', 'disabled', 'compact', 'withLocked', 'manyOptions'] },
-  },
-  render: args => ({
-    components: { FormFieldWrapper, MultiSelect: MultiSelect as unknown as ConcreteComponent },
-    setup() {
-      const selected = ref<SelectOption[]>([shortOptions[0]!, shortOptions[3]!, shortOptions[11]!]);
-      const options = computed(() => args.manyOptions ? manyOptions : shortOptions);
-      const lockedValues = computed(() => args.withLocked ? [shortOptions[0]!.id] : []);
-
-      return { args, selected, options, lockedValues };
+export const Multi = meta
+  .type<{
+    args: {
+      placeholder: string;
+      emptyText: string;
+      disabled: boolean;
+      compact: boolean;
+      withLocked: boolean;
+      manyOptions: boolean;
+    };
+  }>()
+  .story({
+    argTypes: {
+      placeholder: { control: 'text' },
+      emptyText: { control: 'text' },
+      disabled: { control: 'boolean' },
+      compact: { control: 'boolean' },
+      withLocked: { control: 'boolean' },
+      manyOptions: { control: 'boolean' },
     },
-    template: `
+    args: {
+      placeholder: 'Pasirink padalinius',
+      emptyText: 'Atitikmenų nerasta.',
+      disabled: false,
+      compact: false,
+      withLocked: false,
+      manyOptions: true,
+    },
+    parameters: {
+      controls: {
+        include: ['placeholder', 'emptyText', 'disabled', 'compact', 'withLocked', 'manyOptions'],
+      },
+    },
+    render: (args) => ({
+      components: { FormFieldWrapper, MultiSelect: MultiSelect as unknown as ConcreteComponent },
+      setup() {
+        const selected = ref<SelectOption[]>([
+          shortOptions[0]!,
+          shortOptions[3]!,
+          shortOptions[11]!,
+        ]);
+        const options = computed(() => (args.manyOptions ? manyOptions : shortOptions));
+        const lockedValues = computed(() => (args.withLocked ? [shortOptions[0]!.id] : []));
+
+        return { args, selected, options, lockedValues };
+      },
+      template: `
       <div class="space-y-3">
         <FormFieldWrapper id="multi-select-story" label="Padaliniai">
           <MultiSelect
@@ -173,8 +191,8 @@ export const Multi = meta.type<{
         <p class="text-xs text-muted-foreground">Pasirinkta: {{ selected.length }} iš {{ options.length }}</p>
       </div>
     `,
-  }),
-});
+    }),
+  });
 
 /** Typing filters a 64-item virtualized list and Enter commits the highlighted option. */
 export const KeyboardFiltering = meta.story({
@@ -212,7 +230,9 @@ export const KeyboardFiltering = meta.story({
     await userEvent.type(input, 'Fizikos fakultetas');
     const option = await screen.findByRole('option', { name: 'VU SA Fizikos fakultetas' });
     await userEvent.click(option);
-    await waitFor(() => expect(canvas.getByTestId('selected-output')).toHaveTextContent('VU SA Fizikos fakultetas'));
+    await waitFor(() =>
+      expect(canvas.getByTestId('selected-output')).toHaveTextContent('VU SA Fizikos fakultetas'),
+    );
   },
 });
 

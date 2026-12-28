@@ -14,8 +14,8 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 
-import { useApi } from '@/Composables/useApi';
 import MemberTermsSummary from '@/Components/Users/MemberTermsSummary.vue';
+import { useApi } from '@/Composables/useApi';
 import { entityText } from '@/Utils/entityText';
 
 interface DutyMemberTerm {
@@ -33,10 +33,13 @@ const props = defineProps<{
   totalCount: number;
 }>();
 
-const { data, isFetching, execute } = useApi<DutyMemberTerm[]>(route('api.v1.admin.duties.memberTerms', props.dutyId), {
-  immediate: false,
-  showErrorToast: false,
-});
+const { data, isFetching, execute } = useApi<DutyMemberTerm[]>(
+  route('api.v1.admin.duties.memberTerms', props.dutyId),
+  {
+    immediate: false,
+    showErrorToast: false,
+  },
+);
 const loaded = shallowRef(false);
 
 function load(): void {
@@ -46,14 +49,16 @@ function load(): void {
   }
 }
 
-const terms = computed(() => (data.value ?? []).map(term => ({
-  label: term.name,
-  user: {
-    id: term.id,
-    name: term.name,
-    profile_photo_path: term.profile_photo_path,
-    profile_photo_focal_point: term.profile_photo_focal_point,
-  },
-  pivot: { start_date: term.start_date, end_date: term.end_date },
-})));
+const terms = computed(() =>
+  (data.value ?? []).map((term) => ({
+    label: term.name,
+    user: {
+      id: term.id,
+      name: term.name,
+      profile_photo_path: term.profile_photo_path,
+      profile_photo_focal_point: term.profile_photo_focal_point,
+    },
+    pivot: { start_date: term.start_date, end_date: term.end_date },
+  })),
+);
 </script>

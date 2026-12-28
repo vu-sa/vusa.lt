@@ -4,10 +4,7 @@
       <SheetContent
         data-slot="sheet-form"
         :side
-        :class="[
-          'flex flex-col p-0',
-          sizeClasses,
-        ]"
+        :class="['flex flex-col p-0', sizeClasses]"
         @open-auto-focus="focusInitialField"
       >
         <form class="flex h-full min-h-0 flex-col" @submit.prevent="emit('submit')">
@@ -22,7 +19,12 @@
 
           <slot name="body">
             <div class="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5">
-              <FormLocaleSwitch v-if="availableLocales.length > 1" v-model:locale="locale" :available-locales :missing-locale-counts />
+              <FormLocaleSwitch
+                v-if="availableLocales.length > 1"
+                v-model:locale="locale"
+                :available-locales
+                :missing-locale-counts
+              />
               <FormRequiredNote :note="requiredNote" />
               <slot />
 
@@ -80,13 +82,13 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { Loader2 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { ref } from 'vue';
 
+import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import FormRequiredNote from '@/Components/Patterns/FormRequiredNote.vue';
-import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import ModelTimestamps from '@/Components/Patterns/ModelTimestamps.vue';
 import { Button } from '@/Components/ui/button';
 import {
@@ -98,38 +100,41 @@ import {
 } from '@/Components/ui/sheet';
 import { useSheetSide } from '@/Composables/useSheetSide';
 
-const props = withDefaults(defineProps<{
-  open: boolean;
-  title: string;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  description?: string;
-  requiredNote?: boolean | string;
-  saveLabel?: string;
-  /** `sentence` when saving rearranges rather than creates or edits (e.g. „Išsaugoti tvarką“). */
-  saveVoice?: 'brand' | 'sentence';
-  processing?: boolean;
-  disabled?: boolean;
-  /** Closing by the overlay, Esc or Atšaukti then asks before throwing edits away. */
-  dirty?: boolean;
-  /** Id of the field to focus on open, instead of the first tabbable element. */
-  initialFocus?: string;
-  /** Sheet width on desktop; `wide` gives room for a side-by-side live preview from `lg`. */
-  size?: 'default' | 'narrow' | 'wide';
-  /** Opt-in, as on `FormPage`: bind `v-model:locale` and bind fields to `form.x[locale]`. */
-  availableLocales?: Array<'lt' | 'en'>;
-  missingLocaleCounts?: Record<string, number>;
-}>(), {
-  size: 'default',
-  availableLocales: () => [],
-  missingLocaleCounts: () => ({}),
-  description: undefined,
-  createdAt: undefined,
-  updatedAt: undefined,
-  initialFocus: undefined,
-  saveLabel: undefined,
-  saveVoice: 'brand',
-});
+const props = withDefaults(
+  defineProps<{
+    open: boolean;
+    title: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    description?: string;
+    requiredNote?: boolean | string;
+    saveLabel?: string;
+    /** `sentence` when saving rearranges rather than creates or edits (e.g. „Išsaugoti tvarką“). */
+    saveVoice?: 'brand' | 'sentence';
+    processing?: boolean;
+    disabled?: boolean;
+    /** Closing by the overlay, Esc or Atšaukti then asks before throwing edits away. */
+    dirty?: boolean;
+    /** Id of the field to focus on open, instead of the first tabbable element. */
+    initialFocus?: string;
+    /** Sheet width on desktop; `wide` gives room for a side-by-side live preview from `lg`. */
+    size?: 'default' | 'narrow' | 'wide';
+    /** Opt-in, as on `FormPage`: bind `v-model:locale` and bind fields to `form.x[locale]`. */
+    availableLocales?: Array<'lt' | 'en'>;
+    missingLocaleCounts?: Record<string, number>;
+  }>(),
+  {
+    size: 'default',
+    availableLocales: () => [],
+    missingLocaleCounts: () => ({}),
+    description: undefined,
+    createdAt: undefined,
+    updatedAt: undefined,
+    initialFocus: undefined,
+    saveLabel: undefined,
+    saveVoice: 'brand',
+  },
+);
 
 const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;

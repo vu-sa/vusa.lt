@@ -15,28 +15,30 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ref } from 'vue';
+import IFluentImage24Regular from '~icons/fluent/image24-regular';
 
 import { Button, type ButtonVariants } from '@/Components/ui/button';
 
 import ImageSelector from './ImageSelector.vue';
 
-import IFluentImage24Regular from '~icons/fluent/image24-regular';
-
-withDefaults(defineProps<{
-  /** Render only the slot content as the click target (caller supplies its own button). */
-  asChild?: boolean;
-  variant?: ButtonVariants['variant'];
-  size?: ButtonVariants['size'];
-  selectionType?: 'image' | 'video';
-  /** Skip the alt text step, for images shown as decoration. */
-  urlOnly?: boolean;
-}>(), {
-  asChild: false,
-  variant: 'outline',
-  size: 'sm',
-});
+withDefaults(
+  defineProps<{
+    /** Render only the slot content as the click target (caller supplies its own button). */
+    asChild?: boolean;
+    variant?: ButtonVariants['variant'];
+    size?: ButtonVariants['size'];
+    selectionType?: 'image' | 'video';
+    /** Skip the alt text step, for images shown as decoration. */
+    urlOnly?: boolean;
+  }>(),
+  {
+    asChild: false,
+    variant: 'outline',
+    size: 'sm',
+  },
+);
 
 const emit = defineEmits<{
   /** Legacy event: emits only the image URL (string) for existing consumers expecting a string */

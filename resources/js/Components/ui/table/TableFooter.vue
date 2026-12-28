@@ -1,7 +1,7 @@
 <template>
   <tfoot
     data-slot="table-footer"
-    :class="cn('bg-secondary/70 border-t font-medium [&>tr]:last:border-b-0', props.class)"
+    :class="cn('border-t bg-secondary/70 font-medium [&>tr]:last:border-b-0', props.class)"
   >
     <slot />
   </tfoot>

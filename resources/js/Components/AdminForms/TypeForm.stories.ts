@@ -1,6 +1,6 @@
 import preview from '#storybook/preview';
-import { dutyTypes, institutionTypes, text, timestamps } from '@/mocks/formFixtures';
 import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
+import { dutyTypes, institutionTypes, text, timestamps } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
 
 import TypeForm from './TypeForm.vue';
@@ -13,7 +13,15 @@ const meta = preview.meta({
   globals: { surface: 'admin' },
   args: {
     typeKind: 'institutionType',
-    type: { id: 2, title: text('Fakulteto taryba', 'Faculty council'), short_name: text('Taryba', 'Council'), description: text('<p>Aukščiausias fakulteto valdymo organas.</p>'), parent_id: 1, slug: 'fakulteto-taryba', ...timestamps } as never,
+    type: {
+      id: 2,
+      title: text('Fakulteto taryba', 'Faculty council'),
+      short_name: text('Taryba', 'Council'),
+      description: text('<p>Aukščiausias fakulteto valdymo organas.</p>'),
+      parent_id: 1,
+      slug: 'fakulteto-taryba',
+      ...timestamps,
+    } as never,
     contentTypes: institutionTypes,
     agendaTemplates: [staffEvaluationTemplate, publicTemplate],
   },
@@ -26,7 +34,13 @@ export const InstitutionType = meta.story();
 export const CreateDutyType = meta.story({
   args: {
     typeKind: 'dutyType',
-    type: { title: text(), short_name: text(), description: text(), parent_id: null, slug: '' } as never,
+    type: {
+      title: text(),
+      short_name: text(),
+      description: text(),
+      parent_id: null,
+      slug: '',
+    } as never,
     contentTypes: dutyTypes,
     agendaTemplates: [],
     rememberKey: 'CreateDutyType',

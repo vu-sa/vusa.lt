@@ -1,7 +1,14 @@
 <template>
   <WikiLinkPreview :pages data-slot="wiki-prose">
     <!-- v-html: sanitized on write (KnowledgeItem, LearningStep::sanitizedHtmlTranslations; summary via inlineHtmlTranslations) -->
-    <div ref="root" :class="['rc-prose wiki-prose [&_:is(h2,h3)]:scroll-mt-[calc(var(--shell-chrome-height,0px)+1rem)]', proseClass]" v-html="html" />
+    <div
+      ref="root"
+      :class="[
+        'rc-prose wiki-prose [&_:is(h2,h3)]:scroll-mt-[calc(var(--shell-chrome-height,0px)+1rem)]',
+        proseClass,
+      ]"
+      v-html="html"
+    />
   </WikiLinkPreview>
 </template>
 
@@ -13,12 +20,15 @@ import type { WikiPageSummary } from '@/Types/learning';
 import { assignHeadingIds } from './articleHeadings';
 import WikiLinkPreview from './WikiLinkPreview.vue';
 
-const props = withDefaults(defineProps<{
-  html: string;
-  /** Articles the body links to; a link to anything missing (deleted, hidden) reads as plain text. */
-  pages?: Record<string, WikiPageSummary>;
-  proseClass?: string;
-}>(), { pages: () => ({}), proseClass: '' });
+const props = withDefaults(
+  defineProps<{
+    html: string;
+    /** Articles the body links to; a link to anything missing (deleted, hidden) reads as plain text. */
+    pages?: Record<string, WikiPageSummary>;
+    proseClass?: string;
+  }>(),
+  { pages: () => ({}), proseClass: '' },
+);
 
 const root = ref<HTMLElement | null>(null);
 
@@ -39,5 +49,8 @@ function decorate(): void {
 }
 
 onMounted(decorate);
-watch(() => [props.html, props.pages], () => nextTick(decorate));
+watch(
+  () => [props.html, props.pages],
+  () => nextTick(decorate),
+);
 </script>

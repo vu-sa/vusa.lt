@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import NumberField from '@/Components/ui/number-field/NumberField.vue';
 
@@ -59,7 +59,10 @@ describe('NumberField.vue', () => {
   });
 
   it('opts out of the tall form fields only when small', () => {
-    const slot = (size?: 'sm') => mount(NumberField, { props: { modelValue: null, size, placeholder: '∞' } }).get('input').attributes();
+    const slot = (size?: 'sm') =>
+      mount(NumberField, { props: { modelValue: null, size, placeholder: '∞' } })
+        .get('input')
+        .attributes();
     expect(slot()['data-slot']).toBe('input');
     expect(slot('sm')['data-slot']).toBe('number-field-input');
     expect(slot('sm').placeholder).toBe('∞');

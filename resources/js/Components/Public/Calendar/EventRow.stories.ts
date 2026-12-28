@@ -24,7 +24,7 @@ const meta = preview.meta({
     href: '/lt/kalendorius/2026/ad-astra',
   },
   parameters: { controls: { include: ['title', 'eyebrow', 'location', 'allDay'] } },
-  render: args => ({
+  render: (args) => ({
     components: { EventRow, HairlineList, SectionBand },
     setup: () => ({ args }),
     template: `

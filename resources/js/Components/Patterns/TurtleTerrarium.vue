@@ -3,7 +3,12 @@
   <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
   <div
     ref="scene"
-    :class="cn('terrarium relative flex w-full max-w-72 touch-manipulation select-none justify-center', props.class)"
+    :class="
+      cn(
+        'terrarium relative flex w-full max-w-72 touch-manipulation justify-center select-none',
+        props.class,
+      )
+    "
     :data-lamp="lampOn ? 'on' : 'off'"
     :data-feedable="!isReducedMotion"
     aria-hidden="true"
@@ -17,7 +22,10 @@
       <svg viewBox="0 0 44 64" class="h-16 w-11 overflow-visible" focusable="false">
         <path class="cable" d="M22 0 L22 36" />
         <path class="bulb" d="M17.5 47 a4.5 4.5 0 0 0 9 0 Z" />
-        <path class="shade" d="M19 35.5 h6 l1 2.5 c5 1.2 8 4.6 8.4 9 H9.6 c.4 -4.4 3.4 -7.8 8.4 -9 Z" />
+        <path
+          class="shade"
+          d="M19 35.5 h6 l1 2.5 c5 1.2 8 4.6 8.4 9 H9.6 c.4 -4.4 3.4 -7.8 8.4 -9 Z"
+        />
         <path class="shade-light" d="M18.6 39.4 c-3 1.2 -4.8 3 -5.6 5.4" />
         <g class="cord transition-transform duration-150 group-active:translate-y-1">
           <path class="cable" d="M31 46 L31 56" />
@@ -36,8 +44,14 @@
       focusable="false"
       data-slot="turtle-leaf"
     >
-      <path class="leaf-blade" d="M1.4 9.6 C.2 7.4 1.6 5.6 3.2 5.4 C3 3.2 5.2 1.8 7 2.6 C8.2 .8 11 .9 12 2.7 C14 2 16 3.6 15.6 5.6 C17.4 6.4 17.6 8.8 16.2 10 C12 11.6 5 11.6 1.4 9.6 Z" />
-      <path class="leaf-vein" d="M3 9.4 C7 9.6 11 8.8 14.4 6.6 M7 9.2 L6.4 5.6 M10.4 8.5 L10.4 4.6" />
+      <path
+        class="leaf-blade"
+        d="M1.4 9.6 C.2 7.4 1.6 5.6 3.2 5.4 C3 3.2 5.2 1.8 7 2.6 C8.2 .8 11 .9 12 2.7 C14 2 16 3.6 15.6 5.6 C17.4 6.4 17.6 8.8 16.2 10 C12 11.6 5 11.6 1.4 9.6 Z"
+      />
+      <path
+        class="leaf-vein"
+        d="M3 9.4 C7 9.6 11 8.8 14.4 6.6 M7 9.2 L6.4 5.6 M10.4 8.5 L10.4 4.6"
+      />
     </svg>
 
     <div class="relative" :data-facing="facing" :style="{ transform: `translateX(${position}px)` }">
@@ -98,11 +112,13 @@ watch(dusk, async () => {
   light({ duration: 900 });
 });
 
-const mood = computed(() => turtleMood({
-  lampOn: lampOn.value,
-  dark: dark.value,
-  hour: props.hour ?? currentHour.value,
-}));
+const mood = computed(() =>
+  turtleMood({
+    lampOn: lampOn.value,
+    dark: dark.value,
+    hour: props.hour ?? currentHour.value,
+  }),
+);
 
 const { leaves, eatingId, errand, position, facing, feed, finish } = useTurtleFeeding(hidden);
 
@@ -114,7 +130,7 @@ function dropLeaf(event: MouseEvent) {
   if (!box?.width || !scene.value || isReducedMotion.value) return;
 
   const half = scene.value.offsetWidth / 2;
-  const x = (event.clientX - box.left) / box.width * half * 2 - half;
+  const x = ((event.clientX - box.left) / box.width) * half * 2 - half;
   void feed(x, half - EDGE);
 }
 </script>
@@ -126,14 +142,22 @@ function dropLeaf(event: MouseEvent) {
 }
 
 @media (min-width: 40rem) {
-  .terrarium { --lamp-top: 0px; }
+  .terrarium {
+    --lamp-top: 0px;
+  }
 }
 
 /* The hand rather than a leaf: the turtle nibbles at its finger. */
-[data-feedable='true'] { cursor: pointer; }
+[data-feedable='true'] {
+  cursor: pointer;
+}
 
-.turtle-body { transition: scale 250ms ease; }
-.dusk { filter: brightness(0.72) saturate(0.85); }
+.turtle-body {
+  transition: scale 250ms ease;
+}
+.dusk {
+  filter: brightness(0.72) saturate(0.85);
+}
 
 .lamp {
   position: absolute;
@@ -152,7 +176,9 @@ function dropLeaf(event: MouseEvent) {
   stroke-width: 1;
 }
 
-.shade { fill: var(--turtle-shell); }
+.shade {
+  fill: var(--turtle-shell);
+}
 
 .shade-light {
   fill: none;
@@ -161,12 +187,16 @@ function dropLeaf(event: MouseEvent) {
   stroke-linecap: round;
 }
 
-.knob { fill: var(--turtle-ear); }
+.knob {
+  fill: var(--turtle-ear);
+}
 
 .bulb {
   fill: var(--muted-foreground);
   opacity: 0.45;
-  transition: fill 200ms ease, opacity 200ms ease;
+  transition:
+    fill 200ms ease,
+    opacity 200ms ease;
 }
 
 [data-lamp='on'] .bulb {
@@ -188,8 +218,12 @@ function dropLeaf(event: MouseEvent) {
   transition: opacity 500ms ease;
 }
 
-[data-lamp='on'] .beam { opacity: 0.45; }
-.dark [data-lamp='on'] .beam { opacity: 0.3; }
+[data-lamp='on'] .beam {
+  opacity: 0.45;
+}
+.dark [data-lamp='on'] .beam {
+  opacity: 0.3;
+}
 
 .leaf {
   position: absolute;
@@ -200,7 +234,9 @@ function dropLeaf(event: MouseEvent) {
   animation: leaf-fall 900ms cubic-bezier(0.4, 0, 0.7, 1);
 }
 
-.leaf-blade { fill: var(--turtle-leaf); }
+.leaf-blade {
+  fill: var(--turtle-leaf);
+}
 
 .leaf-vein {
   fill: none;
@@ -216,13 +252,25 @@ function dropLeaf(event: MouseEvent) {
 }
 
 @keyframes leaf-fall {
-  0% { opacity: 0; transform: translate(6px, -96px) rotate(-40deg); }
-  35% { opacity: 1; transform: translate(-6px, -62px) rotate(25deg); }
-  70% { transform: translate(5px, -26px) rotate(-18deg); }
-  100% { transform: none; }
+  0% {
+    opacity: 0;
+    transform: translate(6px, -96px) rotate(-40deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(-6px, -62px) rotate(25deg);
+  }
+  70% {
+    transform: translate(5px, -26px) rotate(-18deg);
+  }
+  100% {
+    transform: none;
+  }
 }
 
 @keyframes leaf-eaten {
-  to { transform: scale(0); }
+  to {
+    transform: scale(0);
+  }
 }
 </style>

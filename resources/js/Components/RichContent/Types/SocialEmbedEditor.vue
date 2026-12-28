@@ -17,7 +17,10 @@
 
     <div v-if="hasInputUrl" class="flex items-center gap-2 text-sm">
       <template v-if="detectedPlatform">
-        <div data-testid="platform-badge" class="flex items-center gap-1.5 border border-border bg-secondary px-2.5 py-1 text-foreground">
+        <div
+          data-testid="platform-badge"
+          class="flex items-center gap-1.5 border border-border bg-secondary px-2.5 py-1 text-foreground"
+        >
           <component :is="platformIcon" class="h-4 w-4" />
           <span class="font-medium">{{ platformLabel }}</span>
         </div>
@@ -31,10 +34,7 @@
     </div>
 
     <div class="flex min-h-11 items-center gap-2">
-      <Checkbox
-        :id="captionId"
-        v-model="options.showCaption"
-      />
+      <Checkbox :id="captionId" v-model="options.showCaption" />
       <label :for="captionId" class="text-sm text-foreground">
         {{ $t('Rodyti įrašo aprašymą') }}
       </label>
@@ -51,9 +51,10 @@
 
     <div class="border-l border-border bg-secondary/50 p-3">
       <p class="text-xs text-muted-foreground">
-        <strong>{{ $t('Kaip gauti nuorodą') }}:</strong><br>
+        <strong>{{ $t('Kaip gauti nuorodą') }}:</strong><br />
         <span class="mt-1 block">
-          <strong>Facebook:</strong> {{ $t('Paspausk ant įrašo datos arba "..." → "Embed" → kopijuok nuorodą') }}
+          <strong>Facebook:</strong>
+          {{ $t('Paspausk ant įrašo datos arba "..." → "Embed" → kopijuok nuorodą') }}
         </span>
         <span class="mt-1 block">
           <strong>Instagram:</strong> {{ $t('Paspausk "..." → "Copy link" ant įrašo') }}
@@ -66,16 +67,15 @@
 <script setup lang="ts">
 import { CircleCheck, TriangleAlert } from '@lucide/vue';
 import { computed, useId, watch } from 'vue';
+import FacebookIcon from '~icons/simple-icons/facebook';
+import InstagramIcon from '~icons/simple-icons/instagram';
 
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
 import type { SocialEmbed } from '@/Types/contentParts';
 
-import RCSocialEmbed from '../RCSocialEmbed.vue';
 import { detectSocialPlatform } from '../embedUrl';
-
-import FacebookIcon from '~icons/simple-icons/facebook';
-import InstagramIcon from '~icons/simple-icons/instagram';
+import RCSocialEmbed from '../RCSocialEmbed.vue';
 
 const urlId = useId();
 const captionId = useId();

@@ -33,23 +33,25 @@ export function renderMonthGrid(ctx: MonthGridContext): void {
   // Alternating bands make a column countable without reading its label — which is
   // what "drag two columns right" relies on. The meetings palette's `zebraOdd` is
   // transparent in both themes, so the timeline carries its own tint.
-  grid.selectAll('rect.month-band')
+  grid
+    .selectAll('rect.month-band')
     .data(months.filter((_, i) => i % 2 === 1))
     .join('rect')
     .attr('class', 'month-band')
-    .attr('x', d => x(d))
+    .attr('x', (d) => x(d))
     .attr('y', 0)
-    .attr('width', d => Math.max(0, x(d3.timeMonth.offset(d, 1)) - x(d)))
+    .attr('width', (d) => Math.max(0, x(d3.timeMonth.offset(d, 1)) - x(d)))
     .attr('height', innerHeight)
     .attr('fill', timelineColors.monthBand)
     .attr('pointer-events', 'none');
 
-  grid.selectAll('line.month-boundary')
+  grid
+    .selectAll('line.month-boundary')
     .data(months)
     .join('line')
     .attr('class', 'month-boundary')
-    .attr('x1', d => x(d))
-    .attr('x2', d => x(d))
+    .attr('x1', (d) => x(d))
+    .attr('x2', (d) => x(d))
     .attr('y1', 0)
     .attr('y2', innerHeight)
     .attr('stroke', colors.gridLine)
@@ -57,12 +59,13 @@ export function renderMonthGrid(ctx: MonthGridContext): void {
     .attr('pointer-events', 'none');
 
   // January gets a stronger rule so years are scannable at any zoom.
-  grid.selectAll('line.year-boundary')
-    .data(months.filter(d => d.getMonth() === 0))
+  grid
+    .selectAll('line.year-boundary')
+    .data(months.filter((d) => d.getMonth() === 0))
     .join('line')
     .attr('class', 'year-boundary')
-    .attr('x1', d => x(d))
-    .attr('x2', d => x(d))
+    .attr('x1', (d) => x(d))
+    .attr('x2', (d) => x(d))
     .attr('y1', 0)
     .attr('y2', innerHeight)
     .attr('stroke', colors.yearMarker)
@@ -94,37 +97,45 @@ export function renderMonthHeader(ctx: MonthHeaderContext): void {
 
   const header = g.append('g').attr('class', 'month-header');
 
-  header.append('rect')
+  header
+    .append('rect')
     .attr('x', 0)
     .attr('y', 0)
     .attr('width', Math.max(0, x(end) - x(start)))
     .attr('height', headerHeight)
     .attr('fill', colors.axisBg);
 
-  header.selectAll('text.year-label')
+  header
+    .selectAll('text.year-label')
     .data(years)
     .join('text')
     .attr('class', 'year-label')
-    .attr('x', d => x(d) + 6)
+    .attr('x', (d) => x(d) + 6)
     .attr('y', 12)
     .attr('fill', colors.axisText)
     .attr('font-size', 11)
     .attr('font-weight', 600)
-    .text(d => d.getFullYear());
+    .text((d) => d.getFullYear());
 
   // Zoomed out, a three-letter name is still the readable unit — so rather than
   // degrading it to an initial, label every Nth column and let the rest breathe.
   const stride = Math.max(1, Math.ceil(MONTH_LABEL_MIN_WIDTH / monthWidthPx));
 
-  header.selectAll('text.month-label')
+  header
+    .selectAll('text.month-label')
     .data(months.filter((_, index) => index % stride === 0))
     .join('text')
     .attr('class', 'month-label')
-    .attr('x', d => x(d) + monthWidthPx / 2)
+    .attr('x', (d) => x(d) + monthWidthPx / 2)
     .attr('y', headerHeight - 5)
     .attr('text-anchor', 'middle')
     .attr('fill', colors.monthHeaderText)
     .attr('font-size', 9)
     // d3's month ticks are local midnights, so read the month in the browser's own zone.
-    .text(d => formatMonthAbbr(d, { locale: getActiveLanguage(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }));
+    .text((d) =>
+      formatMonthAbbr(d, {
+        locale: getActiveLanguage(),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      }),
+    );
 }

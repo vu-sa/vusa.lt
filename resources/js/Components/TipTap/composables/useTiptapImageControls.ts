@@ -1,10 +1,10 @@
+import type { Editor } from '@tiptap/vue-3';
 /**
  * TipTap Image Controls Composable
  *
  * Handles image alignment, resizing, and accessibility editing.
  */
-import { ref, computed } from 'vue';
-import type { Editor } from '@tiptap/vue-3';
+import { ref } from 'vue';
 
 export interface ImageData {
   src: string;
@@ -99,10 +99,14 @@ export function useTiptapImageControls(editor: Ref<Editor | undefined>) {
    * Submit accessibility changes (alt text, title)
    */
   function submitAccessibilityChanges(data: { alt: string; title: string }) {
-    editor.value?.chain().focus().updateAttributes('image', {
-      alt: data.alt,
-      title: data.title,
-    }).run();
+    editor.value
+      ?.chain()
+      .focus()
+      .updateAttributes('image', {
+        alt: data.alt,
+        title: data.title,
+      })
+      .run();
     showImageDialog.value = false;
   }
 

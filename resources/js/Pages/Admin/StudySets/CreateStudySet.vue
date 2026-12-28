@@ -3,7 +3,9 @@
     remember-key="CreateStudySet"
     :study-set
     :tenants="assignableTenants"
-    @submit:form="(form) => (form as InertiaForm<Record<string, unknown>>).post(route('studySets.store'))"
+    @submit:form="
+      (form) => (form as InertiaForm<Record<string, unknown>>).post(route('studySets.store'))
+    "
   />
 </template>
 
@@ -26,5 +28,4 @@ const studySet = {
   courses: [],
   reviews: [],
 };
-
 </script>

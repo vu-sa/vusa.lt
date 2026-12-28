@@ -38,10 +38,19 @@ export interface CenterLineManager {
  * Create and render the center line with date indicator
  */
 export function createCenterLine(ctx: CenterLineRenderContext): CenterLineManager {
-  const { container, rightScroll, x, colors, marginLeft, axisHeight, locale = 'lt', onNavigateToToday } = ctx;
+  const {
+    container,
+    rightScroll,
+    x,
+    colors,
+    marginLeft,
+    axisHeight,
+    locale = 'lt',
+    onNavigateToToday,
+  } = ctx;
 
   // Remove existing center line elements
-  container.querySelectorAll('.gantt-center-line, .gantt-center-date').forEach(el => el.remove());
+  container.querySelectorAll('.gantt-center-line, .gantt-center-date').forEach((el) => el.remove());
 
   // Create the vertical line element (positioned in the chart area)
   const lineEl = document.createElement('div');
@@ -164,9 +173,11 @@ export function createCenterLine(ctx: CenterLineRenderContext): CenterLineManage
   // Helper to check if date is today
   const isToday = (date: Date): boolean => {
     const today = new Date();
-    return date.getDate() === today.getDate()
-      && date.getMonth() === today.getMonth()
-      && date.getFullYear() === today.getFullYear();
+    return (
+      date.getDate() === today.getDate() &&
+      date.getMonth() === today.getMonth() &&
+      date.getFullYear() === today.getFullYear()
+    );
   };
 
   function update() {
@@ -176,7 +187,7 @@ export function createCenterLine(ctx: CenterLineRenderContext): CenterLineManage
     // scrollLeft = how far we've scrolled right
     // clientWidth = visible viewport width
     // So the center of the viewport in SVG coordinates is:
-    const svgCenterX = rightScroll.scrollLeft + (rightScroll.clientWidth / 2);
+    const svgCenterX = rightScroll.scrollLeft + rightScroll.clientWidth / 2;
 
     // The x scale is defined within the 'g' element which is translated by marginLeft
     // So to convert SVG coordinates to x-scale coordinates, subtract marginLeft
@@ -191,7 +202,7 @@ export function createCenterLine(ctx: CenterLineRenderContext): CenterLineManage
     // relative to the container (which includes left labels)
     const rightScrollRect = rightScroll.getBoundingClientRect();
     const containerRect = container.getBoundingClientRect();
-    const lineLeft = (rightScrollRect.left - containerRect.left) + (rightScroll.clientWidth / 2);
+    const lineLeft = rightScrollRect.left - containerRect.left + rightScroll.clientWidth / 2;
 
     // Clamp line position to stay within the rightScroll area
     const minLeft = rightScrollRect.left - containerRect.left;
@@ -215,8 +226,7 @@ export function createCenterLine(ctx: CenterLineRenderContext): CenterLineManage
     if (diffWeeks === 0) {
       weekOffsetSpan.textContent = '\u00A0'; // non-breaking space to maintain height
       weekOffsetSpan.style.visibility = 'hidden';
-    }
-    else {
+    } else {
       const sign = diffWeeks > 0 ? '+' : '';
       weekOffsetSpan.textContent = `${sign}${diffWeeks} ${weekAbbr}`;
       weekOffsetSpan.style.visibility = 'visible';
@@ -226,8 +236,7 @@ export function createCenterLine(ctx: CenterLineRenderContext): CenterLineManage
     if (onNavigateToToday && !isToday(centerDate)) {
       resetBtn.style.display = 'flex';
       dateBadge.style.pointerEvents = 'auto';
-    }
-    else {
+    } else {
       resetBtn.style.display = 'none';
       dateBadge.style.pointerEvents = 'none';
     }

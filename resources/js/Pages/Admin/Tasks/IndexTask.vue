@@ -32,7 +32,7 @@
         :loading="loadingTaskId === item.id"
         :hide-actions="view === 'preview'"
         @open="detailDialogs.openTaskDetail(item)"
-        @action="key => runAction(item, key)"
+        @action="(key) => runAction(item, key)"
       />
     </template>
 
@@ -51,40 +51,71 @@
         :sub="item.description ?? undefined"
         @open="detailDialogs.openTaskDetail(item)"
       >
-        <span :class="item.completed_at && 'line-through text-muted-foreground'">{{ item.name }}</span>
+        <span :class="item.completed_at && 'text-muted-foreground line-through'">{{
+          item.name
+        }}</span>
       </CollectionPrimaryCell>
 
       <template v-else-if="column.key === 'subject'">
-        <span v-if="isOrphanedTask(item)" class="text-xs text-muted-foreground" :title="$t('tasks.orphaned_description')">
+        <span
+          v-if="isOrphanedTask(item)"
+          class="text-xs text-muted-foreground"
+          :title="$t('tasks.orphaned_description')"
+        >
           {{ $t('tasks.orphaned') }}
         </span>
-        <Link v-else-if="getTaskableUrl(item)" :href="getTaskableUrl(item)!" class="line-clamp-2 text-sm hover:text-brand">
+        <Link
+          v-else-if="getTaskableUrl(item)"
+          :href="getTaskableUrl(item)!"
+          class="line-clamp-2 text-sm hover:text-brand"
+        >
           {{ subjectLabel(item) }}
         </Link>
         <span v-else class="line-clamp-2 text-sm">{{ subjectLabel(item) }}</span>
       </template>
 
-      <UsersAvatarGroup v-else-if="column.key === 'users'" :users="item.users ?? []" :size="28" :max="3" />
+      <UsersAvatarGroup
+        v-else-if="column.key === 'users'"
+        :users="item.users ?? []"
+        :size="28"
+        :max="3"
+      />
 
       <div v-else-if="column.key === 'due_date'" class="flex flex-col gap-0.5 text-sm tabular-nums">
-        <StatusText v-if="item.is_overdue && !item.completed_at" :status="taskStatuses.overdue" class="text-xs font-medium" />
+        <StatusText
+          v-if="item.is_overdue && !item.completed_at"
+          :status="taskStatuses.overdue"
+          class="text-xs font-medium"
+        />
         <StatusText
           v-if="item.due_date && isTaskDueSoon(item)"
-          :status="{ ...taskStatuses.due_soon, label: formatTaskDueDate(item.due_date, dateLocale) }"
+          :status="{
+            ...taskStatuses.due_soon,
+            label: formatTaskDueDate(item.due_date, dateLocale),
+          }"
         />
         <span v-else>{{ item.due_date ? formatTaskDueDate(item.due_date, dateLocale) : '—' }}</span>
       </div>
     </template>
 
     <template #preview="{ item }">
-      <TaskPreview :key="item.id" :task="item" :actions="taskPreviewActions(item)" @select="key => runAction(item, key)" />
+      <TaskPreview
+        :key="item.id"
+        :task="item"
+        :actions="taskPreviewActions(item)"
+        @select="(key) => runAction(item, key)"
+      />
     </template>
 
     <template #empty>
       <EmptyState
         :mode="isFiltered ? 'no-results' : 'empty'"
         :title="$t('tasks.collection.empty_title')"
-        :description="scope === 'tenant' ? $t('tasks.collection.empty_description_tenant') : $t('tasks.collection.empty_description_mine')"
+        :description="
+          scope === 'tenant'
+            ? $t('tasks.collection.empty_description_tenant')
+            : $t('tasks.collection.empty_description_mine')
+        "
       />
     </template>
   </CollectionPage>
@@ -112,21 +143,24 @@
 
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowRight } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 
-import { withOptimisticRollback } from '@/Composables/useOptimisticVisit';
+import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
-import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
 import { ConfirmDialog, EmptyState, StatusText } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
+import {
+  useDatabaseCollectionSource,
+  type DatabaseFacetDefinition,
+} from '@/Composables/useCollectionSource';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { withOptimisticRollback } from '@/Composables/useOptimisticVisit';
 import { useTaskActionDialogs } from '@/Composables/useTaskActionDialogs';
 import {
   canCompleteByHand,
@@ -137,14 +171,21 @@ import {
   type TaskDisplayData as TaskPresentationData,
 } from '@/Composables/useTaskPresentation';
 import { taskStatuses } from '@/Constants/statusIcons';
-import { getTaskActions, getTaskRowActions, type TaskAction, type TaskActionKey } from '@/Features/Admin/TaskManager/taskActions';
+import {
+  getTaskActions,
+  getTaskRowActions,
+  type TaskAction,
+  type TaskActionKey,
+} from '@/Features/Admin/TaskManager/taskActions';
 import TaskCompletionControl from '@/Features/Admin/TaskManager/TaskCompletionControl.vue';
 import TaskPreview from '@/Features/Admin/TaskManager/TaskPreview.vue';
 import TaskRow from '@/Features/Admin/TaskManager/TaskRow.vue';
 import { TaskActionType } from '@/Types/TaskTypes';
 import { entityText } from '@/Utils/entityText';
 
-const TaskDetailDialog = defineAsyncComponent(() => import('@/Features/Admin/TaskManager/TaskDetailDialog.vue'));
+const TaskDetailDialog = defineAsyncComponent(
+  () => import('@/Features/Admin/TaskManager/TaskDetailDialog.vue'),
+);
 
 type TaskDisplayData = TaskPresentationData & { updated_at?: string | null };
 
@@ -173,16 +214,18 @@ const props = defineProps<{
 const { locale: dateLocale } = useDateFormatter();
 const detailDialogs = useTaskActionDialogs();
 
-const eyebrow = computed(() => props.scope === 'tenant'
-  ? $t('shell.workspaces.atstovavimas.title')
-  : $t('shell.workspaces.pradzia.title'));
+const eyebrow = computed(() =>
+  props.scope === 'tenant'
+    ? $t('shell.workspaces.atstovavimas.title')
+    : $t('shell.workspaces.pradzia.title'),
+);
 
 const taskKey = (task: TaskDisplayData) => String(task.id);
 
 // A linked task past the first page leads the list, so the preview can open on it.
 const initialItems = computed(() => {
   const linked = props.linkedTask;
-  if (!linked || props.data.some(task => task.id === linked.id)) {
+  if (!linked || props.data.some((task) => task.id === linked.id)) {
     return props.data;
   }
 
@@ -203,7 +246,10 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
   {
     field: 'action_type',
     label: $t('tasks.collection.facet_type'),
-    values: Object.values(TaskActionType).map(type => ({ value: type, label: $t(`tasks.collection.types.${type}`) })),
+    values: Object.values(TaskActionType).map((type) => ({
+      value: type,
+      label: $t(`tasks.collection.types.${type}`),
+    })),
   },
   {
     field: 'taskable_type',
@@ -215,11 +261,16 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
     ],
   },
   ...(props.scope === 'tenant' && props.tenants.length > 1
-    ? [{
-        field: 'tenant',
-        label: $t('forms.fields.tenant'),
-        values: props.tenants.map(tenant => ({ value: String(tenant.id), label: tenant.shortname })),
-      }]
+    ? [
+        {
+          field: 'tenant',
+          label: $t('forms.fields.tenant'),
+          values: props.tenants.map((tenant) => ({
+            value: String(tenant.id),
+            label: tenant.shortname,
+          })),
+        },
+      ]
     : []),
   {
     field: 'overdue',
@@ -234,19 +285,23 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
     values: [{ value: '1', label: $t('tasks.collection.automatic') }],
   },
   ...(props.scope === 'tenant'
-    ? [{
-        field: 'assigned',
-        label: $t('tasks.collection.facet_assigned'),
-        single: true,
-        values: [{ value: 'me', label: $t('tasks.collection.assigned_to_me') }],
-      }]
-    : [{
-        field: 'past_terms',
-        label: $t('tasks.collection.facet_term'),
-        single: true,
-        forget: true,
-        values: [{ value: '1', label: $t('tasks.collection.past_terms') }],
-      }]),
+    ? [
+        {
+          field: 'assigned',
+          label: $t('tasks.collection.facet_assigned'),
+          single: true,
+          values: [{ value: 'me', label: $t('tasks.collection.assigned_to_me') }],
+        },
+      ]
+    : [
+        {
+          field: 'past_terms',
+          label: $t('tasks.collection.facet_term'),
+          single: true,
+          forget: true,
+          values: [{ value: '1', label: $t('tasks.collection.past_terms') }],
+        },
+      ]),
 ]);
 
 const source = useDatabaseCollectionSource<TaskDisplayData>({
@@ -271,7 +326,10 @@ const source = useDatabaseCollectionSource<TaskDisplayData>({
 
 // The action window reloads the page after it saves; refetch through the source so the list keeps
 // the filters it shows rather than whatever URL Inertia reloaded.
-watch(() => props.data, () => source.refresh());
+watch(
+  () => props.data,
+  () => source.refresh(),
+);
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'status', label: '', class: 'w-12', pinned: true },
@@ -287,20 +345,47 @@ const quickFilters = computed<CollectionQuickFilter[]>(() => {
   const filters = source.filters.value;
 
   return [
-    { id: 'overdue', label: quickFilterLabel($t('tasks.collection.overdue'), props.taskCounts.overdue), active: filters.overdue === '1' },
+    {
+      id: 'overdue',
+      label: quickFilterLabel($t('tasks.collection.overdue'), props.taskCounts.overdue),
+      active: filters.overdue === '1',
+    },
     ...(props.scope === 'tenant'
-      ? [{ id: 'assigned', label: quickFilterLabel($t('tasks.collection.assigned_to_me'), props.taskCounts.assigned), active: filters.assigned === 'me' }]
+      ? [
+          {
+            id: 'assigned',
+            label: quickFilterLabel(
+              $t('tasks.collection.assigned_to_me'),
+              props.taskCounts.assigned,
+            ),
+            active: filters.assigned === 'me',
+          },
+        ]
       : []),
-    { id: 'auto', label: quickFilterLabel($t('tasks.collection.automatic'), props.taskCounts.auto), active: filters.auto === '1' },
-    { id: 'completed', label: quickFilterLabel($t('tasks.collection.completed'), props.taskCounts.completed), active: filters.completion === 'completed' },
+    {
+      id: 'auto',
+      label: quickFilterLabel($t('tasks.collection.automatic'), props.taskCounts.auto),
+      active: filters.auto === '1',
+    },
+    {
+      id: 'completed',
+      label: quickFilterLabel($t('tasks.collection.completed'), props.taskCounts.completed),
+      active: filters.completion === 'completed',
+    },
     ...(props.scope === 'mine' && (props.taskCounts.past_terms > 0 || filters.past_terms === '1')
-      ? [{ id: 'past_terms', label: quickFilterLabel($t('tasks.collection.past_terms'), props.taskCounts.past_terms), active: filters.past_terms === '1' }]
+      ? [
+          {
+            id: 'past_terms',
+            label: quickFilterLabel($t('tasks.collection.past_terms'), props.taskCounts.past_terms),
+            active: filters.past_terms === '1',
+          },
+        ]
       : []),
   ];
 });
 
 function toggleQuickFilter(id: string): void {
-  const active = quickFilters.value.find(filter => filter.id === id)?.active ?? false;
+  const active = quickFilters.value.find((filter) => filter.id === id)?.active ?? false;
   const values: Record<string, [string, string]> = {
     overdue: ['overdue', '1'],
     assigned: ['assigned', 'me'],
@@ -315,13 +400,14 @@ function toggleQuickFilter(id: string): void {
   }
 }
 
-const isFiltered = computed(() => source.query.value.trim() !== '' || source.activeFilterCount.value > 0);
+const isFiltered = computed(
+  () => source.query.value.trim() !== '' || source.activeFilterCount.value > 0,
+);
 
 // --- Actions ------------------------------------------------------------------------------------
 
-const subjectLabel = (task: TaskDisplayData): string => (isOrphanedTask(task)
-  ? $t('tasks.orphaned')
-  : task.taskable?.name ?? task.taskable_type);
+const subjectLabel = (task: TaskDisplayData): string =>
+  isOrphanedTask(task) ? $t('tasks.orphaned') : (task.taskable?.name ?? task.taskable_type);
 
 function runDetailAction(key: TaskActionKey): void {
   const task = detailDialogs.selectedDetailTask.value;
@@ -355,11 +441,12 @@ function runAction(task: TaskDisplayData, key: TaskActionKey): void {
 const loadingTaskId = ref<string | null>(null);
 const pendingActionKey = ref<TaskActionKey | null>(null);
 const isPending = (id: string) => loadingTaskId.value === id;
-const withPending = (task: TaskDisplayData, actions: TaskAction[]): TaskAction[] => actions.map(action => ({
-  ...action,
-  disabled: action.disabled || isPending(task.id),
-  loading: action.loading || (isPending(task.id) && pendingActionKey.value === action.key),
-}));
+const withPending = (task: TaskDisplayData, actions: TaskAction[]): TaskAction[] =>
+  actions.map((action) => ({
+    ...action,
+    disabled: action.disabled || isPending(task.id),
+    loading: action.loading || (isPending(task.id) && pendingActionKey.value === action.key),
+  }));
 const taskRowActions = (task: TaskDisplayData) => withPending(task, getTaskRowActions(task));
 const taskPreviewActions = (task: TaskDisplayData) => withPending(task, getTaskActions(task));
 
@@ -373,22 +460,32 @@ function toggleCompletion(task: TaskDisplayData): void {
   }
 
   const completed = !task.completed_at;
-  const undo = source.patchItems([String(task.id)], { completed_at: completed ? new Date().toISOString() : null });
+  const undo = source.patchItems([String(task.id)], {
+    completed_at: completed ? new Date().toISOString() : null,
+  });
   loadingTaskId.value = task.id;
   pendingActionKey.value = 'complete';
 
-  router.post(route('tasks.updateCompletionStatus', task.id), { completed }, withOptimisticRollback(() => {
-    undo();
-    toast.error($t('tasks.collection.completing_failed'));
-  }, {
-    only: ['taskCounts', 'flash'],
-    preserveScroll: true,
-    preserveState: true,
-    onFinish: () => {
-      loadingTaskId.value = null;
-      pendingActionKey.value = null;
-    },
-  }, () => source.refresh()));
+  router.post(
+    route('tasks.updateCompletionStatus', task.id),
+    { completed },
+    withOptimisticRollback(
+      () => {
+        undo();
+        toast.error($t('tasks.collection.completing_failed'));
+      },
+      {
+        only: ['taskCounts', 'flash'],
+        preserveScroll: true,
+        preserveState: true,
+        onFinish: () => {
+          loadingTaskId.value = null;
+          pendingActionKey.value = null;
+        },
+      },
+      () => source.refresh(),
+    ),
+  );
 }
 
 const taskPendingDeletion = ref<TaskDisplayData | null>(null);
@@ -404,14 +501,21 @@ function deleteTask(): void {
   pendingActionKey.value = 'delete';
   const undo = source.hideItems([String(task.id)]);
 
-  router.delete(route('tasks.destroy', task.id), withOptimisticRollback(undo, {
-    only: ['taskCounts', 'flash'],
-    preserveScroll: true,
-    preserveState: true,
-    onFinish: () => {
-      loadingTaskId.value = null;
-      pendingActionKey.value = null;
-    },
-  }, () => source.refresh()));
+  router.delete(
+    route('tasks.destroy', task.id),
+    withOptimisticRollback(
+      undo,
+      {
+        only: ['taskCounts', 'flash'],
+        preserveScroll: true,
+        preserveState: true,
+        onFinish: () => {
+          loadingTaskId.value = null;
+          pendingActionKey.value = null;
+        },
+      },
+      () => source.refresh(),
+    ),
+  );
 }
 </script>

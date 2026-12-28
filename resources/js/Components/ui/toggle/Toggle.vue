@@ -10,25 +10,30 @@
 </template>
 
 <script setup lang="ts">
-import type { ToggleEmits, ToggleProps } from 'reka-ui';
-import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
+import type { ToggleEmits, ToggleProps } from 'reka-ui';
 import { Toggle, useForwardPropsEmits } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 
 import type { ToggleVariants } from '.';
 import { toggleVariants } from '.';
 
-const props = withDefaults(defineProps<ToggleProps & {
-  class?: HTMLAttributes['class'];
-  variant?: ToggleVariants['variant'];
-  size?: ToggleVariants['size'];
-}>(), {
-  variant: 'default',
-  size: 'default',
-  disabled: false,
-});
+const props = withDefaults(
+  defineProps<
+    ToggleProps & {
+      class?: HTMLAttributes['class'];
+      variant?: ToggleVariants['variant'];
+      size?: ToggleVariants['size'];
+    }
+  >(),
+  {
+    variant: 'default',
+    size: 'default',
+    disabled: false,
+  },
+);
 
 const emits = defineEmits<ToggleEmits>();
 

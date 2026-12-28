@@ -14,8 +14,8 @@
 <script setup lang="ts">
 import type { InertiaForm } from '@inertiajs/vue3';
 
-import { calendarTemplate as calendar } from '@/Types/formTemplates';
 import CalendarForm from '@/Components/AdminForms/CalendarForm.vue';
+import { calendarTemplate as calendar } from '@/Types/formTemplates';
 
 defineProps<{
   eventTypes: App.Entities.EventType[];

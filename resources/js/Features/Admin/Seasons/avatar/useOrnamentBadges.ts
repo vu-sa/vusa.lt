@@ -2,8 +2,8 @@ import { ref, watch, type Ref } from 'vue';
 
 import { apiRequest } from '@/Composables/useApi';
 
-import type { OrnamentKind } from '../tree/ornament/types';
 import type { OrnamentFinish } from '../tree/ornament/premium';
+import type { OrnamentKind } from '../tree/ornament/types';
 
 export interface OrnamentBadge {
   kind: OrnamentKind;
@@ -22,8 +22,7 @@ let changesWhileLoading: Map<string, OrnamentBadge | null> | null = null;
 export function setOrnamentBadge(userId: string, badge: OrnamentBadge | null): void {
   if (badge) {
     badges.value[userId] = badge;
-  }
-  else {
+  } else {
     delete badges.value[userId];
   }
   changesWhileLoading?.set(userId, badge);
@@ -58,11 +57,15 @@ const load = () => {
 
 /** Who hung what this season, loaded once a badge is actually wanted. */
 export function useOrnamentBadges(enabled: Ref<boolean>) {
-  watch(enabled, (on) => {
-    if (on) {
-      load();
-    }
-  }, { immediate: true });
+  watch(
+    enabled,
+    (on) => {
+      if (on) {
+        load();
+      }
+    },
+    { immediate: true },
+  );
 
   return badges;
 }

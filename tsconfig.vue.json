@@ -1,0 +1,11 @@
+{
+  // Separate because Oxlint reads tsconfig.json and refuses content mappers.
+  "extends": "./tsconfig.json",
+  "contentMappers": [
+    {
+      "package": "@vue/content-mapper",
+      "extensions": [".vue"],
+      "include": ["resources/js/**/*", ".storybook/**/*", "docs/.vitepress/**/*"]
+    }
+  ]
+}

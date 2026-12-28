@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 
@@ -25,8 +25,22 @@ const item = (overrides: Partial<ImportItem> = {}): ImportItem => ({
 
 const preview = (overrides: Partial<ImportPreview> = {}): ImportPreview => ({
   fingerprint: 'abc',
-  sources: { registry: { count: 2, latest_change: '2025-08-19' }, admission: { count: 1, unmatched: [] } },
-  undecided: [{ id: 'p1', name: 'Informatika', degree: 'BA', tenant: 'VU SA MIF', terms_count: 3, current_terms_count: 0, candidates: ['6121BX004', '6211BX003'], parts: { state_codes: [], degrees: [], unrecognised: [] } }],
+  sources: {
+    registry: { count: 2, latest_change: '2025-08-19' },
+    admission: { count: 1, unmatched: [] },
+  },
+  undecided: [
+    {
+      id: 'p1',
+      name: 'Informatika',
+      degree: 'BA',
+      tenant: 'VU SA MIF',
+      terms_count: 3,
+      current_terms_count: 0,
+      candidates: ['6121BX004', '6211BX003'],
+      parts: { state_codes: [], degrees: [], unrecognised: [] },
+    },
+  ],
   combined: [],
   new: [item()],
   changed: [],
@@ -54,10 +68,19 @@ const openGroup = async (wrapper: ReturnType<typeof render>['wrapper'], name: st
 
 describe('ImportReview', () => {
   it('names the listed programmes that have no clear state code', async () => {
-    const { wrapper } = render(preview({ sources: { registry: null, admission: { count: 1, unmatched: ['Dalyko pedagogika: istorija'] } } }));
+    const { wrapper } = render(
+      preview({
+        sources: {
+          registry: null,
+          admission: { count: 1, unmatched: ['Dalyko pedagogika: istorija'] },
+        },
+      }),
+    );
     await openGroup(wrapper, 'unmatched');
 
-    expect(wrapper.get('[data-testid="import-group-unmatched"]').text()).toContain('Dalyko pedagogika: istorija');
+    expect(wrapper.get('[data-testid="import-group-unmatched"]').text()).toContain(
+      'Dalyko pedagogika: istorija',
+    );
   });
 
   it('leaves an unclear programme undecided until someone links it', async () => {
@@ -92,7 +115,12 @@ describe('ImportReview', () => {
   });
 
   it('asks for the language the list left unclear', async () => {
-    const { wrapper, state } = render(preview({ undecided: [], new: [item({ languages: null, language_note: 'vykdoma rusų k.' })] }));
+    const { wrapper, state } = render(
+      preview({
+        undecided: [],
+        new: [item({ languages: null, language_note: 'vykdoma rusų k.' })],
+      }),
+    );
     expect(state.payload().languages).toEqual({});
 
     await wrapper.get('[data-testid="import-item"] [data-language="en"]').trigger('click');
@@ -112,7 +140,16 @@ describe('ImportReview', () => {
   });
 
   it('splits a joined programme unless it is unticked', async () => {
-    const joined = { key: 'split:p2', id: 'p2', name: 'Informatika/Magistrantai', tenant: null, terms_count: 2, current_terms_count: 0, state_codes: ['6121BX004'], degrees: ['MA'] };
+    const joined = {
+      key: 'split:p2',
+      id: 'p2',
+      name: 'Informatika/Magistrantai',
+      tenant: null,
+      terms_count: 2,
+      current_terms_count: 0,
+      state_codes: ['6121BX004'],
+      degrees: ['MA'],
+    };
     const { wrapper, state } = render(preview({ new: [], combined: [joined] }));
     expect(state.appliedCount.value).toBe(1);
 
@@ -125,17 +162,24 @@ describe('ImportReview', () => {
   });
 
   it('starts a manual split from the recognised parts and counts it once something is chosen', async () => {
-    const program = { ...preview().undecided[0]!, parts: { state_codes: ['6121BX004'], degrees: [], unrecognised: ['Biofizika'] } };
+    const program = {
+      ...preview().undecided[0]!,
+      parts: { state_codes: ['6121BX004'], degrees: [], unrecognised: ['Biofizika'] },
+    };
     const { wrapper, state } = render(preview({ undecided: [program] }));
     expect(wrapper.get('[data-testid="import-undecided"]').text()).toContain('Biofizika');
 
     await wrapper.get('[data-testid="import-undecided"] select').setValue('split');
-    expect(state.payload().decisions).toEqual({ p1: { action: 'split', state_codes: ['6121BX004'], degrees: [] } });
+    expect(state.payload().decisions).toEqual({
+      p1: { action: 'split', state_codes: ['6121BX004'], degrees: [] },
+    });
 
     const select = wrapper.getComponent(StudyScopeSelect);
     select.vm.$emit('update:degrees', ['MA']);
     select.vm.$emit('update:programIds', []);
-    expect(state.payload().decisions).toEqual({ p1: { action: 'split', state_codes: [], degrees: ['MA'] } });
+    expect(state.payload().decisions).toEqual({
+      p1: { action: 'split', state_codes: [], degrees: ['MA'] },
+    });
 
     select.vm.$emit('update:degrees', []);
     expect(state.payload().decisions).toEqual({});

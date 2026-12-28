@@ -13,7 +13,12 @@
       @quick-filter="toggleQuickFilter"
     >
       <template #row="{ item, actions: recordActions }">
-        <MeetingCollectionRow :meeting="item" :actions="recordActions" hide-institution @select="key => actions.select(key)" />
+        <MeetingCollectionRow
+          :meeting="item"
+          :actions="recordActions"
+          hide-institution
+          @select="(key) => actions.select(key)"
+        />
       </template>
 
       <template #cell="{ item, column }">
@@ -31,7 +36,11 @@
       </template>
     </EmbeddedCollection>
 
-    <CollectionConfirmAction :dialog="actions.dialog.value" @confirm="actions.confirm" @cancel="actions.pending.value = null" />
+    <CollectionConfirmAction
+      :dialog="actions.dialog.value"
+      @confirm="actions.confirm"
+      @cancel="actions.pending.value = null"
+    />
   </div>
 </template>
 
@@ -42,9 +51,14 @@ import { computed } from 'vue';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import EmbeddedCollection from '@/Components/Collection/EmbeddedCollection.vue';
 import type { CollectionQuickFilter } from '@/Components/Collection/types';
+import {
+  meetingColumns,
+  meetingKey,
+  meetingValueLabel,
+  useMeetingRowActions,
+} from '@/Components/Meetings/meetingCollection';
 import MeetingCollectionCell from '@/Components/Meetings/MeetingCollectionCell.vue';
 import MeetingCollectionRow from '@/Components/Meetings/MeetingCollectionRow.vue';
-import { meetingColumns, meetingKey, meetingValueLabel, useMeetingRowActions } from '@/Components/Meetings/meetingCollection';
 import { EmptyState } from '@/Components/Patterns';
 import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
 import type { MeetingSearchResult } from '@/Search/core/types';
@@ -81,15 +95,22 @@ const currentYear = new Date().getFullYear();
 const asList = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
 
 const quickFilters = computed<CollectionQuickFilter[]>(() => [
-  { id: 'no_votes', label: $t('Neužpildyti'), active: asList(source.filters.value.completion_status).includes('incomplete') },
-  { id: 'this_year', label: $t('Šie metai'), active: asList(source.filters.value.year).includes(String(currentYear)) },
+  {
+    id: 'no_votes',
+    label: $t('Neužpildyti'),
+    active: asList(source.filters.value.completion_status).includes('incomplete'),
+  },
+  {
+    id: 'this_year',
+    label: $t('Šie metai'),
+    active: asList(source.filters.value.year).includes(String(currentYear)),
+  },
 ]);
 
 function toggleQuickFilter(id: string): void {
   if (id === 'no_votes') {
     source.toggleFilter('completion_status', 'incomplete');
-  }
-  else if (id === 'this_year') {
+  } else if (id === 'this_year') {
     source.toggleFilter('year', String(currentYear));
   }
 }

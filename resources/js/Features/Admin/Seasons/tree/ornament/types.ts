@@ -46,14 +46,36 @@ export const LOGO_KINDS = [
   'logo-zurnalistai',
 ] as const;
 
-export type LogoOrnamentKind = typeof LOGO_KINDS[number];
+export type LogoOrnamentKind = (typeof LOGO_KINDS)[number];
 
-export type OrnamentKind = 'bulb' | 'bulb-vusa' | 'straw' | 'straw-tall' | 'straw-garden' | 'paper-star' | 'felt-mitten' | 'ceramic-bell' | 'wood-bird' | LogoOrnamentKind;
+export type OrnamentKind =
+  | 'bulb'
+  | 'bulb-vusa'
+  | 'straw'
+  | 'straw-tall'
+  | 'straw-garden'
+  | 'paper-star'
+  | 'felt-mitten'
+  | 'ceramic-bell'
+  | 'wood-bird'
+  | LogoOrnamentKind;
 
-export const isLogoKind = (kind: string): kind is LogoOrnamentKind => LOGO_KINDS.some(logo => logo === kind);
+export const isLogoKind = (kind: string): kind is LogoOrnamentKind =>
+  LOGO_KINDS.some((logo) => logo === kind);
 
 /** Every kind there is; which of them someone may hang is the server's to say. */
-export const ALL_KINDS: OrnamentKind[] = ['bulb', 'bulb-vusa', 'straw', 'straw-tall', 'straw-garden', 'paper-star', 'felt-mitten', 'ceramic-bell', 'wood-bird', ...LOGO_KINDS];
+export const ALL_KINDS: OrnamentKind[] = [
+  'bulb',
+  'bulb-vusa',
+  'straw',
+  'straw-tall',
+  'straw-garden',
+  'paper-star',
+  'felt-mitten',
+  'ceramic-bell',
+  'wood-bird',
+  ...LOGO_KINDS,
+];
 
 export const OPEN_LOGO_KINDS = [
   'logo-chgidk',
@@ -79,12 +101,25 @@ export const OPEN_LOGO_KINDS = [
 ] as const satisfies readonly LogoOrnamentKind[];
 
 export const ORNAMENT_CATEGORIES: { key: string; kinds: OrnamentKind[] }[] = [
-  { key: 'classic', kinds: ['bulb', 'straw', 'straw-tall', 'straw-garden', 'wood-bird', 'paper-star', 'felt-mitten', 'ceramic-bell'] },
+  {
+    key: 'classic',
+    kinds: [
+      'bulb',
+      'straw',
+      'straw-tall',
+      'straw-garden',
+      'wood-bird',
+      'paper-star',
+      'felt-mitten',
+      'ceramic-bell',
+    ],
+  },
   { key: 'vusa', kinds: ['bulb-vusa', ...OPEN_LOGO_KINDS] },
 ];
 
 /** Glass baubles: the plain one in any colour, the VU SA one in its brand colourways. */
-export const isBulbKind = (kind: string): kind is 'bulb' | 'bulb-vusa' => kind === 'bulb' || kind === 'bulb-vusa';
+export const isBulbKind = (kind: string): kind is 'bulb' | 'bulb-vusa' =>
+  kind === 'bulb' || kind === 'bulb-vusa';
 
 /** The VU SA bauble's colourways: the glass, and the logo painted on it — only ever black or white. Mirrors ResolveOrnamentKinds::VUSA_BAUBLE. */
 export const VUSA_BAUBLE = [
@@ -95,17 +130,35 @@ export const VUSA_BAUBLE = [
 ] as const;
 
 export const vusaBaubleColorway = (glass: string | null | undefined) =>
-  VUSA_BAUBLE.find(way => way.glass === glass?.toLowerCase()) ?? VUSA_BAUBLE[0];
+  VUSA_BAUBLE.find((way) => way.glass === glass?.toLowerCase()) ?? VUSA_BAUBLE[0];
 
-export const vusaSealColor = (glass: string | null | undefined): string => vusaBaubleColorway(glass).seal;
+export const vusaSealColor = (glass: string | null | undefined): string =>
+  vusaBaubleColorway(glass).seal;
 
 /** Six-stripe Pride rainbow bauble option; stored in `color` as `'rainbow'`. */
 export const RAINBOW_BULB_COLOR = 'rainbow';
-export const RAINBOW_BULB_STOPS = ['#e40303', '#ff8c00', '#ffed00', '#008026', '#24408e', '#732982'] as const;
-export const isRainbowBulb = (color: string | null | undefined): boolean => color?.toLowerCase() === RAINBOW_BULB_COLOR;
+export const RAINBOW_BULB_STOPS = [
+  '#e40303',
+  '#ff8c00',
+  '#ffed00',
+  '#008026',
+  '#24408e',
+  '#732982',
+] as const;
+export const isRainbowBulb = (color: string | null | undefined): boolean =>
+  color?.toLowerCase() === RAINBOW_BULB_COLOR;
 
 /** Solid picker swatches for bulbs; also offered as the second blend colour. */
-export const BULB_SOLID_SWATCHES = ['#d94a3d', '#e0a03a', '#f2cf5b', '#5aa469', '#3f86c9', '#7a5cc4', '#d9579b', '#f4f1ea'] as const;
+export const BULB_SOLID_SWATCHES = [
+  '#d94a3d',
+  '#e0a03a',
+  '#f2cf5b',
+  '#5aa469',
+  '#3f86c9',
+  '#7a5cc4',
+  '#d9579b',
+  '#f4f1ea',
+] as const;
 
 /** Picker swatches for bulbs; includes the rainbow variant and a custom colour picker. */
 export const BULB_SWATCHES = [...BULB_SOLID_SWATCHES, RAINBOW_BULB_COLOR] as const;
@@ -126,7 +179,9 @@ export function clampBulbColor(color: string): string {
     return color;
   }
   const hex = match[1];
-  const [r, g, b] = [0, 2, 4].map(i => toLinear(Number.parseInt(hex.slice(i, i + 2), 16) / 255)) as [number, number, number];
+  const [r, g, b] = [0, 2, 4].map((i) =>
+    toLinear(Number.parseInt(hex.slice(i, i + 2), 16) / 255),
+  ) as [number, number, number];
 
   // sRGB → OKLab (Björn Ottosson).
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
@@ -155,5 +210,11 @@ export function clampBulbColor(color: string): string {
     -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3,
     -0.0041960863 * l3 - 0.7034186147 * m3 + 1.707614701 * s3,
   ];
-  return `#${rgb.map(c => Math.round(Math.min(1, Math.max(0, toGamma(c))) * 255).toString(16).padStart(2, '0')).join('')}`;
+  return `#${rgb
+    .map((c) =>
+      Math.round(Math.min(1, Math.max(0, toGamma(c))) * 255)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 }

@@ -67,17 +67,26 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue';
 import { ChevronLeft, ClipboardPaste, Inbox, ListPlus, SkipForward } from '@lucide/vue';
+import { computed, onMounted, watch } from 'vue';
 
-import { isTemplateFilled, templateDataFor, type AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
+import {
+  isTemplateFilled,
+  templateDataFor,
+  type AgendaTemplateSchema,
+} from '@/Components/AgendaItems/agendaTemplates';
+import {
+  agendaRowFromPending,
+  filledTemplatedRows,
+  trimmed,
+  type TemplatedAgendaRow,
+} from '@/Components/AgendaItems/templatedAgendaRows';
 import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
-import { agendaRowFromPending, filledTemplatedRows, trimmed, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
+import { Button } from '@/Components/ui/button';
+import { Skeleton } from '@/Components/ui/skeleton';
 import { useActionWindow, useScreenState } from '@/Composables/useActionWindow';
 import { useActionWindowData } from '@/Composables/useActionWindowData';
 import { apiRequest } from '@/Composables/useApi';
-import { Button } from '@/Components/ui/button';
-import { Skeleton } from '@/Components/ui/skeleton';
 import type { AgendaItemFormData } from '@/Composables/useMeetingCreation';
 import type { PendingAgendaItems } from '@/Types/PendingAgendaItem';
 
@@ -90,7 +99,9 @@ import AgendaItemsEditor from '../AgendaItemsEditor.vue';
 const { draft, advance, setAgendaItems, updateMeeting } = useActionWindow();
 const { institutions, load } = useActionWindowData();
 
-const ownInstitution = computed(() => institutions.value.find(institution => institution.id === draft.institution?.id));
+const ownInstitution = computed(() =>
+  institutions.value.find((institution) => institution.id === draft.institution?.id),
+);
 const fetchedSchemas = useScreenState<AgendaTemplateSchema[] | null>('fetchedSchemas', () => null);
 const schemasFailed = useScreenState('schemasFailed', () => false);
 
@@ -100,11 +111,12 @@ const loadSchemas = async () => {
   await load();
   if (ownInstitution.value || fetchedSchemas.value || !draft.institution) return;
 
-  const response = await apiRequest<AgendaTemplateSchema[]>(route('api.v1.admin.institutions.agendaTemplates', draft.institution.id));
+  const response = await apiRequest<AgendaTemplateSchema[]>(
+    route('api.v1.admin.institutions.agendaTemplates', draft.institution.id),
+  );
   if (response.ok && response.data) {
     fetchedSchemas.value = response.data;
-  }
-  else {
+  } else {
     schemasFailed.value = true;
   }
 };
@@ -116,55 +128,90 @@ const pendingSettled = useScreenState('pendingSettled', () => false);
 const loadPending = async () => {
   if (pendingSettled.value) return;
   if (draft.institution) {
-    const response = await apiRequest<PendingAgendaItems>(route('api.v1.admin.institutions.pendingAgendaItems', draft.institution.id));
-    pending.value = response.ok ? response.data ?? null : null;
+    const response = await apiRequest<PendingAgendaItems>(
+      route('api.v1.admin.institutions.pendingAgendaItems', draft.institution.id),
+    );
+    pending.value = response.ok ? (response.data ?? null) : null;
   }
   pendingSettled.value = true;
 };
 
-const pendingOrigins = computed(() => [...new Set(pending.value?.items.map(item => item.origin.name) ?? [])].join(', '));
+const pendingOrigins = computed(() =>
+  [...new Set(pending.value?.items.map((item) => item.origin.name) ?? [])].join(', '),
+);
 
 onMounted(() => {
   void loadSchemas();
   void loadPending();
 });
 
-const schemasReady = computed(() => Boolean(ownInstitution.value || fetchedSchemas.value) && pendingSettled.value);
-const templateSchemas = computed(() => ownInstitution.value?.agenda_template_schemas ?? fetchedSchemas.value ?? []);
+const schemasReady = computed(
+  () => Boolean(ownInstitution.value || fetchedSchemas.value) && pendingSettled.value,
+);
+const templateSchemas = computed(
+  () => ownInstitution.value?.agenda_template_schemas ?? fetchedSchemas.value ?? [],
+);
 const templatedRows = useScreenState<TemplatedAgendaRow[]>('templatedRows', () => []);
 const editing = useScreenState('editing', () => draft.agendaItems.length > 0);
 const showIncomplete = useScreenState('showIncomplete', () => false);
 
-const templated = computed(() => templateSchemas.value.length > 0 || Boolean(pending.value?.items.length));
+const templated = computed(
+  () => templateSchemas.value.length > 0 || Boolean(pending.value?.items.length),
+);
 
-const schemaFor = (template?: string | null) => [...templateSchemas.value, ...(pending.value?.schemas ?? [])].find(schema => schema.key === template);
+const schemaFor = (template?: string | null) =>
+  [...templateSchemas.value, ...(pending.value?.schemas ?? [])].find(
+    (schema) => schema.key === template,
+  );
 
 // The schemas arrive with the window's data, so the rows are rebuilt from the draft once they do.
-watch(schemasReady, (ready) => {
-  if (!ready || !templated.value || templatedRows.value.length > 0) return;
+watch(
+  schemasReady,
+  (ready) => {
+    if (!ready || !templated.value || templatedRows.value.length > 0) return;
 
-  const requested = pending.value?.items.find(item => item.id === draft.pendingItemId);
-  const requestedSchema = schemaFor(requested?.template);
-  if (requested && requestedSchema && draft.agendaItems.length === 0) {
-    templatedRows.value = [agendaRowFromPending(requestedSchema, requested)];
-    draft.pendingItemId = undefined;
-    editing.value = true;
-    return;
-  }
+    const requested = pending.value?.items.find((item) => item.id === draft.pendingItemId);
+    const requestedSchema = schemaFor(requested?.template);
+    if (requested && requestedSchema && draft.agendaItems.length === 0) {
+      templatedRows.value = [agendaRowFromPending(requestedSchema, requested)];
+      draft.pendingItemId = undefined;
+      editing.value = true;
+      return;
+    }
 
-  templatedRows.value = draft.agendaItems.map((item, index) => {
-    const schema = schemaFor(item.template);
-    return schema
-      ? { key: `draft-${index}`, kind: 'template' as const, template: schema.key, data: item.origin_item_id ? { ...item.template_data } : templateDataFor(schema, item.template_data), originItemId: item.origin_item_id, originName: pending.value?.items.find(({ id }) => id === item.origin_item_id)?.origin.name, is_private: schema.always_private || Boolean(item.is_private) }
-      : { key: `draft-${index}`, kind: 'other' as const, title: item.title, is_private: Boolean(item.is_private) };
-  });
-}, { immediate: true });
+    templatedRows.value = draft.agendaItems.map((item, index) => {
+      const schema = schemaFor(item.template);
+      return schema
+        ? {
+            key: `draft-${index}`,
+            kind: 'template' as const,
+            template: schema.key,
+            data: item.origin_item_id
+              ? { ...item.template_data }
+              : templateDataFor(schema, item.template_data),
+            originItemId: item.origin_item_id,
+            originName: pending.value?.items.find(({ id }) => id === item.origin_item_id)?.origin
+              .name,
+            is_private: schema.always_private || Boolean(item.is_private),
+          }
+        : {
+            key: `draft-${index}`,
+            kind: 'other' as const,
+            title: item.title,
+            is_private: Boolean(item.is_private),
+          };
+    });
+  },
+  { immediate: true },
+);
 
-const titles = useScreenState<string[]>('titles', () => draft.agendaItems.length > 0
-  ? draft.agendaItems.map(item => item.title)
-  : ['']);
+const titles = useScreenState<string[]>('titles', () =>
+  draft.agendaItems.length > 0 ? draft.agendaItems.map((item) => item.title) : [''],
+);
 
-const privateFlags = useScreenState('privateFlags', () => draft.agendaItems.map(item => Boolean(item.is_private)));
+const privateFlags = useScreenState('privateFlags', () =>
+  draft.agendaItems.map((item) => Boolean(item.is_private)),
+);
 
 const startEditing = () => {
   updateMeeting({ open_bulk_agenda: false });
@@ -196,9 +243,25 @@ const submitTemplated = () => {
   });
   if (showIncomplete.value) return;
 
-  setAgendaItems(rows.map((row, index) => (row.kind === 'template'
-    ? { title: '', template: row.template, template_data: trimmed(row.data), origin_item_id: row.originItemId, is_private: schemaFor(row.template)?.always_private ? true : Boolean(row.is_private), order: index + 1 }
-    : { title: row.title.trim(), is_private: Boolean(row.is_private), description: '', order: index + 1 })));
+  setAgendaItems(
+    rows.map((row, index) =>
+      row.kind === 'template'
+        ? {
+            title: '',
+            template: row.template,
+            template_data: trimmed(row.data),
+            origin_item_id: row.originItemId,
+            is_private: schemaFor(row.template)?.always_private ? true : Boolean(row.is_private),
+            order: index + 1,
+          }
+        : {
+            title: row.title.trim(),
+            is_private: Boolean(row.is_private),
+            description: '',
+            order: index + 1,
+          },
+    ),
+  );
   updateMeeting({ open_bulk_agenda: false });
   advance('meeting.review');
 };
@@ -211,8 +274,11 @@ const submit = () => {
 
   // Blank lines are how the editor grows, not something the user meant to add.
   const items: AgendaItemFormData[] = titles.value
-    .map((title, index) => ({ title: title.trim(), is_private: Boolean(privateFlags.value[index]) }))
-    .filter(item => item.title !== '')
+    .map((title, index) => ({
+      title: title.trim(),
+      is_private: Boolean(privateFlags.value[index]),
+    }))
+    .filter((item) => item.title !== '')
     .map((item, index) => ({ ...item, description: '', order: index + 1 }));
 
   setAgendaItems(items);

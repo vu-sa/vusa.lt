@@ -1,6 +1,12 @@
 <template>
   <div class="space-y-3" data-slot="change-summary">
-    <Alert v-for="group in groups" :key="group.title" :variant="group.variant" :icon="group.icon" role="note">
+    <Alert
+      v-for="group in groups"
+      :key="group.title"
+      :variant="group.variant"
+      :icon="group.icon"
+      role="note"
+    >
       <AlertTitle>{{ group.title }}</AlertTitle>
       <AlertDescription>
         <ul class="list-disc space-y-1 pl-4">
@@ -32,7 +38,17 @@ const props = defineProps<{
 }>();
 
 const groups = computed(() => [
-  { title: $t('forms.change_summary.changes'), variant: 'attention' as const, icon: TriangleAlert, items: props.changes },
-  { title: $t('forms.change_summary.stays'), variant: 'default' as const, icon: Equal, items: props.stays },
+  {
+    title: $t('forms.change_summary.changes'),
+    variant: 'attention' as const,
+    icon: TriangleAlert,
+    items: props.changes,
+  },
+  {
+    title: $t('forms.change_summary.stays'),
+    variant: 'default' as const,
+    icon: Equal,
+    items: props.stays,
+  },
 ]);
 </script>

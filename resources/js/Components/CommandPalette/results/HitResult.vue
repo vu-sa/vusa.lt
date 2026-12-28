@@ -27,8 +27,8 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { Eye, Pencil } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import SearchHitRow from '@/Components/Search/SearchHitRow.vue';

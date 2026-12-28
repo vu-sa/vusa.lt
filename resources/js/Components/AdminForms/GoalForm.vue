@@ -35,7 +35,11 @@
       :required="!form.title[otherLocale].trim()"
       :error="form.errors[`title.${activeLocale}`]"
     >
-      <Input id="goal-title" v-model="form.title[activeLocale]" :placeholder="FIELD_EXAMPLES.goal[activeLocale]" />
+      <Input
+        id="goal-title"
+        v-model="form.title[activeLocale]"
+        :placeholder="FIELD_EXAMPLES.goal[activeLocale]"
+      />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -44,7 +48,12 @@
       :hint="$t('goals.form.expected_result_hint')"
       :error="form.errors[`expected_result.${activeLocale}`]"
     >
-      <Textarea id="goal-expected-result" v-model="form.expected_result[activeLocale]" :placeholder="FIELD_EXAMPLES.goalResult[activeLocale]" rows="2" />
+      <Textarea
+        id="goal-expected-result"
+        v-model="form.expected_result[activeLocale]"
+        :placeholder="FIELD_EXAMPLES.goalResult[activeLocale]"
+        rows="2"
+      />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -52,7 +61,13 @@
       :label="capitalize($t('entities.goal.description'))"
       :error="form.errors[`description.${activeLocale}`]"
     >
-      <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html />
+      <TiptapEditor
+        :key="activeLocale"
+        v-model="form.description[activeLocale]"
+        :lang="activeLocale"
+        tools="description"
+        html
+      />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -62,7 +77,13 @@
       :hint="$t('goals.form.evaluation_intro')"
       :error="form.errors[`evaluation.${activeLocale}`]"
     >
-      <TiptapEditor :key="activeLocale" v-model="form.evaluation[activeLocale]" :lang="activeLocale" tools="description" html />
+      <TiptapEditor
+        :key="activeLocale"
+        v-model="form.evaluation[activeLocale]"
+        :lang="activeLocale"
+        tools="description"
+        html
+      />
     </FormFieldWrapper>
 
     <template #aside>
@@ -76,7 +97,11 @@
           @update:model-value="onTenantChanged"
         />
 
-        <FormFieldWrapper id="goal-cadence" :label="capitalize($t('entities.goal.cadence'))" :error="form.errors.cadence_id">
+        <FormFieldWrapper
+          id="goal-cadence"
+          :label="capitalize($t('entities.goal.cadence'))"
+          :error="form.errors.cadence_id"
+        >
           <NativeSelect
             id="goal-cadence"
             v-model="form.cadence_id"
@@ -87,7 +112,12 @@
           />
         </FormFieldWrapper>
 
-        <FormFieldWrapper id="goal-status" :label="capitalize($t('entities.goal.status'))" required :error="form.errors.status">
+        <FormFieldWrapper
+          id="goal-status"
+          :label="capitalize($t('entities.goal.status'))"
+          required
+          :error="form.errors.status"
+        >
           <!-- One status per row: five labels do not fit the aside's width side by side. -->
           <FormSegmentedControl
             v-model="form.status"
@@ -98,7 +128,11 @@
           />
         </FormFieldWrapper>
 
-        <FormFieldWrapper id="goal-duty" :label="capitalize($t('entities.goal.responsible_duty'))" :error="form.errors.responsible_duty_id">
+        <FormFieldWrapper
+          id="goal-duty"
+          :label="capitalize($t('entities.goal.responsible_duty'))"
+          :error="form.errors.responsible_duty_id"
+        >
           <SingleSelect
             v-model="selectedDuty"
             :options="tenantDuties"
@@ -134,8 +168,8 @@
 
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { CircleDot } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { capitalize, computed, ref } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
@@ -143,7 +177,9 @@ import TenantSelectField from '@/Components/AdminForms/TenantSelectField.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormDangerZone from '@/Components/Patterns/FormDangerZone.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
-import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
+import FormSegmentedControl, {
+  type FormSegmentOption,
+} from '@/Components/Patterns/FormSegmentedControl.vue';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Badge } from '@/Components/ui/badge';
@@ -153,14 +189,22 @@ import { Label } from '@/Components/ui/label';
 import { NativeSelect } from '@/Components/ui/native-select';
 import SingleSelect from '@/Components/ui/single-select/SingleSelect.vue';
 import { Textarea } from '@/Components/ui/textarea';
-import { goalStatuses, statusRoleClasses } from '@/Constants/statusIcons';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
-import { GoalStatus, ModelEnum } from '@/Types/enums';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { goalStatuses, statusRoleClasses } from '@/Constants/statusIcons';
+import { GoalStatus, ModelEnum } from '@/Types/enums';
 import { entityText } from '@/Utils/entityText';
 
-interface Translated { lt: string; en: string }
-interface DutyOption { id: string; name: string; institution: string | null; tenant_id: number | null }
+interface Translated {
+  lt: string;
+  en: string;
+}
+interface DutyOption {
+  id: string;
+  name: string;
+  institution: string | null;
+  tenant_id: number | null;
+}
 
 const props = defineProps<{
   goal?: Record<string, unknown> | null;
@@ -180,7 +224,9 @@ const activeLocale = ref<'lt' | 'en'>('lt');
 const otherLocale = computed(() => (activeLocale.value === 'lt' ? 'en' : 'lt'));
 
 const asTranslated = (value: unknown): Translated => {
-  const text = (value && typeof value === 'object' && !Array.isArray(value) ? value : {}) as Partial<Translated>;
+  const text = (
+    value && typeof value === 'object' && !Array.isArray(value) ? value : {}
+  ) as Partial<Translated>;
   return { lt: text.lt ?? '', en: text.en ?? '' };
 };
 
@@ -201,15 +247,19 @@ const form = useForm({
 
 const isEditing = computed(() => Boolean(form.id));
 const goalTitle = computed(() => form.title.lt || form.title.en);
-const barTitle = computed(() => (isEditing.value ? getTranslatedValue(props.goal?.title) || entityText('new', 'goal') : entityText('new', 'goal')));
+const barTitle = computed(() =>
+  isEditing.value
+    ? getTranslatedValue(props.goal?.title) || entityText('new', 'goal')
+    : entityText('new', 'goal'),
+);
 
 const fieldIds = {
   'title.lt': 'goal-title',
   'title.en': 'goal-title',
-  'tenant_id': 'goal-tenant',
-  'cadence_id': 'goal-cadence',
-  'status': 'goal-status',
-  'responsible_duty_id': 'goal-duty',
+  tenant_id: 'goal-tenant',
+  cadence_id: 'goal-cadence',
+  status: 'goal-status',
+  responsible_duty_id: 'goal-duty',
 };
 
 const missingLocaleCounts = computed(() => ({
@@ -226,26 +276,33 @@ const onTenantChanged = (tenantId: number | null) => {
 };
 
 // The chosen status reads in the same colours as its tag in the list and on the record.
-const statusOptions = computed<FormSegmentOption<string>[]>(() => props.statuses.map((option) => {
-  const presentation = goalStatuses[option.value as GoalStatus];
+const statusOptions = computed<FormSegmentOption<string>[]>(() =>
+  props.statuses.map((option) => {
+    const presentation = goalStatuses[option.value as GoalStatus];
 
-  return {
-    value: option.value,
-    label: option.label,
-    icon: presentation?.icon,
-    activeClass: presentation ? statusRoleClasses[presentation.role] : undefined,
-  };
-}));
+    return {
+      value: option.value,
+      label: option.label,
+      icon: presentation?.icon,
+      activeClass: presentation ? statusRoleClasses[presentation.role] : undefined,
+    };
+  }),
+);
 
-const cadenceOptions = computed(() => props.cadences.map(c => ({ value: c.id, label: c.label })));
+const cadenceOptions = computed(() => props.cadences.map((c) => ({ value: c.id, label: c.label })));
 
-const tenantDuties = computed(() => props.duties
-  .filter(duty => duty.tenant_id === form.tenant_id)
-  .map(duty => ({ ...duty, label: duty.institution ? `${duty.name} · ${duty.institution}` : duty.name })));
+const tenantDuties = computed(() =>
+  props.duties
+    .filter((duty) => duty.tenant_id === form.tenant_id)
+    .map((duty) => ({
+      ...duty,
+      label: duty.institution ? `${duty.name} · ${duty.institution}` : duty.name,
+    })),
+);
 
 // SingleSelect works on whole objects; the form stores the id.
 const selectedDuty = computed({
-  get: () => tenantDuties.value.find(duty => duty.id === form.responsible_duty_id) ?? null,
+  get: () => tenantDuties.value.find((duty) => duty.id === form.responsible_duty_id) ?? null,
   set: (duty: { id: string } | null) => {
     form.responsible_duty_id = duty?.id ?? null;
   },

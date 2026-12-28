@@ -1,8 +1,10 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, afterEach, vi } from 'vite-plus/test';
 
-import PublicUrlHistoryCard, { type PublicUrlRow } from '@/Components/AdminForms/PublicUrlHistoryCard.vue';
+import PublicUrlHistoryCard, {
+  type PublicUrlRow,
+} from '@/Components/AdminForms/PublicUrlHistoryCard.vue';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -11,7 +13,8 @@ const stubs = {
   ...commonStubs,
   ConfirmDialog: {
     props: ['open', 'title', 'description', 'confirmLabel'],
-    template: '<div v-if="open" data-testid="delete-dialog"><button data-testid="confirm-delete" @click="$emit(\'confirm\')">confirm</button></div>',
+    template:
+      '<div v-if="open" data-testid="delete-dialog"><button data-testid="confirm-delete" @click="$emit(\'confirm\')">confirm</button></div>',
   },
 };
 
@@ -59,8 +62,11 @@ describe('PublicUrlHistoryCard.vue', () => {
     await wrapper.find('[data-testid="delete-public-url"]').trigger('click');
     await wrapper.find('[data-testid="confirm-delete"]').trigger('click');
 
-    expect(router.delete).toHaveBeenCalledWith('/mano/pages/1/public-urls/2', expect.objectContaining({
-      preserveScroll: true,
-    }));
+    expect(router.delete).toHaveBeenCalledWith(
+      '/mano/pages/1/public-urls/2',
+      expect.objectContaining({
+        preserveScroll: true,
+      }),
+    );
   });
 });

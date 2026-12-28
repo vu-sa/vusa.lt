@@ -1,5 +1,5 @@
-import { trans as $t } from 'laravel-vue-i18n';
 import { ExternalLink, Globe, Pencil, Trash2 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 
@@ -15,9 +15,53 @@ export function documentFileActions(file: DocumentFolderRow): AdminRecordAction[
   const publicLeads = Boolean(file.public_url) && !sharepointLeads && !cleanup;
 
   return [
-    ...(canEdit && file.can.edit_title ? [{ key: 'title', role: 'edit' as const, label: $t('files.ui.edit_document_title'), icon: Pencil }] : []),
-    ...(inSharepoint ? [{ key: 'sharepoint', role: sharepointLeads ? 'open' as const : undefined, primary: sharepointLeads, label: $t('Atidaryti SharePoint'), shortLabel: $t('SharePoint'), icon: ExternalLink, href: file.sharepoint_web_url!, external: true }] : []),
-    ...(file.public_url ? [{ key: 'public', role: publicLeads ? 'open' as const : undefined, primary: publicLeads, label: $t('Atidaryti vusa.lt nuorodą'), icon: Globe, href: file.public_url, external: true }] : []),
-    ...(cleanup ? [{ key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true, primary: true }] : []),
+    ...(canEdit && file.can.edit_title
+      ? [
+          {
+            key: 'title',
+            role: 'edit' as const,
+            label: $t('files.ui.edit_document_title'),
+            icon: Pencil,
+          },
+        ]
+      : []),
+    ...(inSharepoint
+      ? [
+          {
+            key: 'sharepoint',
+            role: sharepointLeads ? ('open' as const) : undefined,
+            primary: sharepointLeads,
+            label: $t('Atidaryti SharePoint'),
+            shortLabel: $t('SharePoint'),
+            icon: ExternalLink,
+            href: file.sharepoint_web_url!,
+            external: true,
+          },
+        ]
+      : []),
+    ...(file.public_url
+      ? [
+          {
+            key: 'public',
+            role: publicLeads ? ('open' as const) : undefined,
+            primary: publicLeads,
+            label: $t('Atidaryti vusa.lt nuorodą'),
+            icon: Globe,
+            href: file.public_url,
+            external: true,
+          },
+        ]
+      : []),
+    ...(cleanup
+      ? [
+          {
+            key: 'delete',
+            label: $t('common.delete'),
+            icon: Trash2,
+            destructive: true,
+            primary: true,
+          },
+        ]
+      : []),
   ];
 }

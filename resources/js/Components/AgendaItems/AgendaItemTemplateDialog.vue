@@ -2,9 +2,11 @@
   <component :is="isMobile ? Drawer : Dialog" :open @update:open="emit('update:open', $event)">
     <component
       :is="isMobile ? DrawerContent : DialogContent"
-      :class="isMobile
-        ? 'border-t border-border p-0 pb-[env(safe-area-inset-bottom)]'
-        : 'flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[560px]'"
+      :class="
+        isMobile
+          ? 'border-t border-border p-0 pb-[env(safe-area-inset-bottom)]'
+          : 'flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[560px]'
+      "
     >
       <VisuallyHidden>
         <component :is="isMobile ? DrawerTitle : DialogTitle">
@@ -39,7 +41,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:open': [value: boolean];
   /** Only a different answer; picking the current one just closes. */
-  'change': [template: string | null];
+  change: [template: string | null];
 }>();
 
 const isMobile = useIsMobile();

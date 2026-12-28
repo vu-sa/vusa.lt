@@ -1,19 +1,17 @@
 <template>
-  <component
-    :is="isExpandable ? 'details' : 'div'"
-    class="group/item"
-    :name="disclosureGroup"
-  >
+  <component :is="isExpandable ? 'details' : 'div'" class="group/item" :name="disclosureGroup">
     <component
       :is="isExpandable ? 'summary' : 'div'"
       class="grid grid-cols-[2rem_1fr] items-start gap-x-3 gap-y-1 px-1 py-3 sm:grid-cols-[2rem_1fr_auto] sm:px-2"
-      :class="isExpandable
-        ? 'cursor-pointer list-none transition-colors hover:bg-secondary/60'
-        : ''"
+      :class="
+        isExpandable ? 'cursor-pointer list-none transition-colors hover:bg-secondary/60' : ''
+      "
     >
       <!-- Number then status dot, in that order, so hiding the dot never shifts the numbers -->
       <span class="flex items-center gap-1.5 pt-0.5">
-        <span class="w-4 text-right text-xs tabular-nums text-muted-foreground">{{ item.order }}</span>
+        <span class="w-4 text-right text-xs text-muted-foreground tabular-nums">{{
+          item.order
+        }}</span>
         <span
           class="size-1.5 shrink-0"
           :class="showStatus ? status.dotClass : 'bg-transparent'"
@@ -22,7 +20,7 @@
       </span>
 
       <div class="min-w-0">
-        <p class="text-sm font-medium leading-snug text-foreground">
+        <p class="text-sm leading-snug font-medium text-foreground">
           {{ item.title || $t('meetings.privacy.hidden_title') }}
         </p>
         <p
@@ -30,18 +28,31 @@
           class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground"
         >
           <span v-if="showStatus" :class="status.colorClass">{{ status.label }}</span>
-          <span v-if="showStatus && (!item.is_private && item.brought_by_students)" aria-hidden="true">·</span>
-          <span v-if="(!item.is_private && item.brought_by_students)" class="inline-flex items-center gap-1">
+          <span v-if="showStatus && !item.is_private && item.brought_by_students" aria-hidden="true"
+            >·</span
+          >
+          <span
+            v-if="!item.is_private && item.brought_by_students"
+            class="inline-flex items-center gap-1"
+          >
             <IFluentPeople20Regular class="size-3" />
             {{ $t('Įtraukta studentų') }}
           </span>
           <template v-if="isExpandable">
-            <span v-if="showStatus || (!item.is_private && item.brought_by_students)" aria-hidden="true">·</span>
-            <span class="inline-flex items-center gap-0.5 text-muted-foreground group-open/item:hidden">
+            <span
+              v-if="showStatus || (!item.is_private && item.brought_by_students)"
+              aria-hidden="true"
+              >·</span
+            >
+            <span
+              class="inline-flex items-center gap-0.5 text-muted-foreground group-open/item:hidden"
+            >
               {{ $t('Plačiau') }}
               <IFluentChevronDown20Regular class="size-3" />
             </span>
-            <span class="hidden items-center gap-0.5 text-muted-foreground group-open/item:inline-flex">
+            <span
+              class="hidden items-center gap-0.5 text-muted-foreground group-open/item:inline-flex"
+            >
               {{ $t('Suskleisti') }}
               <IFluentChevronUp20Regular class="size-3" />
             </span>
@@ -51,10 +62,9 @@
 
       <!-- Slot and outcome sit together on the right; on mobile they wrap under the title -->
       <div class="col-start-2 flex flex-wrap items-center gap-1.5 sm:col-start-3 sm:justify-end">
-        <span
-          v-if="timeRangeLabel"
-          class="text-xs tabular-nums text-muted-foreground"
-        >{{ timeRangeLabel }}</span>
+        <span v-if="timeRangeLabel" class="text-xs text-muted-foreground tabular-nums">{{
+          timeRangeLabel
+        }}</span>
 
         <template v-if="showsOutcome">
           <span
@@ -69,12 +79,15 @@
     </component>
 
     <!-- Expanded detail: the long text and the full vote breakdown -->
-    <div v-if="isExpandable" class="my-2 space-y-3 border-l-2 border-border/80 bg-secondary/30 px-3 py-3 pl-[2.75rem] sm:pl-[3rem]">
+    <div
+      v-if="isExpandable"
+      class="my-2 space-y-3 border-l-2 border-border/80 bg-secondary/30 px-3 py-3 pl-[2.75rem] sm:pl-[3rem]"
+    >
       <div v-if="item.description" data-slot="public-discussion">
         <p class="text-xs font-bold text-muted-foreground">
           {{ $t('meetings.public_agenda.discussion') }}
         </p>
-        <p class="mt-0.5 whitespace-pre-line text-sm leading-relaxed text-foreground/90">
+        <p class="mt-0.5 text-sm leading-relaxed whitespace-pre-line text-foreground/90">
           {{ item.description }}
         </p>
       </div>
@@ -83,7 +96,7 @@
         <p class="text-xs font-bold text-muted-foreground">
           {{ $t('meetings.public_agenda.student_position') }}
         </p>
-        <p class="mt-0.5 whitespace-pre-line text-sm leading-relaxed text-foreground/90">
+        <p class="mt-0.5 text-sm leading-relaxed whitespace-pre-line text-foreground/90">
           {{ studentPosition }}
         </p>
       </div>
@@ -115,7 +128,10 @@
                 {{ getDecisionLabel(vote.decision) }}
               </dd>
             </div>
-            <div v-if="requiresStudentPerspective && vote.student_benefit" class="flex items-center gap-1.5">
+            <div
+              v-if="requiresStudentPerspective && vote.student_benefit"
+              class="flex items-center gap-1.5"
+            >
               <dt class="text-muted-foreground">
                 {{ $t('Nauda studentams') }}
               </dt>
@@ -131,8 +147,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
+import IFluentChevronDown20Regular from '~icons/fluent/chevron-down-20-regular';
+import IFluentChevronUp20Regular from '~icons/fluent/chevron-up-20-regular';
+import IFluentPeople20Regular from '~icons/fluent/people-20-regular';
 
 import {
   getAgendaItemStatusMeta,
@@ -146,28 +165,29 @@ import {
   showsVoteOutcome,
 } from '@/Composables/useAgendaItemStyling';
 
-import IFluentChevronDown20Regular from '~icons/fluent/chevron-down-20-regular';
-import IFluentChevronUp20Regular from '~icons/fluent/chevron-up-20-regular';
-import IFluentPeople20Regular from '~icons/fluent/people-20-regular';
+const props = withDefaults(
+  defineProps<{
+    item: App.Entities.AgendaItem;
+    /** False for VU SA's own bodies — only the outcome is shown. */
+    requiresStudentPerspective?: boolean;
+    /** The meeting has not happened yet, so "not discussed" states say nothing. */
+    isUpcoming?: boolean;
+    /**
+     * Shared `name` so opening one row closes the others — keeps a long agenda scannable.
+     * Native to <details name>; browsers without support just allow several open at once.
+     */
+    disclosureGroup?: string;
+  }>(),
+  {
+    requiresStudentPerspective: true,
+    isUpcoming: false,
+    disclosureGroup: undefined,
+  },
+);
 
-const props = withDefaults(defineProps<{
-  item: App.Entities.AgendaItem;
-  /** False for VU SA's own bodies — only the outcome is shown. */
-  requiresStudentPerspective?: boolean;
-  /** The meeting has not happened yet, so "not discussed" states say nothing. */
-  isUpcoming?: boolean;
-  /**
-   * Shared `name` so opening one row closes the others — keeps a long agenda scannable.
-   * Native to <details name>; browsers without support just allow several open at once.
-   */
-  disclosureGroup?: string;
-}>(), {
-  requiresStudentPerspective: true,
-  isUpcoming: false,
-  disclosureGroup: undefined,
-});
-
-const status = computed(() => getAgendaItemStatusMeta(props.item, props.requiresStudentPerspective));
+const status = computed(() =>
+  getAgendaItemStatusMeta(props.item, props.requiresStudentPerspective),
+);
 const outcomeVotes = computed(() => getOutcomeVotes(props.item));
 /** Several outcome votes have no single decision to put in the pill; the status says "mixed" or what they share. */
 const outcomeVote = computed(() => getOutcomeVote(props.item));
@@ -190,11 +210,17 @@ const decisionColorClass = computed(() => getDecisionTextColorClass(outcomeVote.
 
 /** Only rows with something more to say are worth making clickable. */
 // VU SA's own bodies have no separate student position to record.
-const studentPosition = computed(() => (props.item.is_private || !props.requiresStudentPerspective
-  ? null
-  : (props.item.student_position as unknown as string | null) || null));
+const studentPosition = computed(() =>
+  props.item.is_private || !props.requiresStudentPerspective
+    ? null
+    : (props.item.student_position as unknown as string | null) || null,
+);
 
-const isExpandable = computed(() => !props.item.is_private && (Boolean(props.item.description) || Boolean(studentPosition.value) || showsOutcome.value));
+const isExpandable = computed(
+  () =>
+    !props.item.is_private &&
+    (Boolean(props.item.description) || Boolean(studentPosition.value) || showsOutcome.value),
+);
 
 /** The columns are TIME, which MySQL hands back as `HH:MM:SS`. */
 const trimSeconds = (value: string) => value.slice(0, 5);

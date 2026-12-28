@@ -12,7 +12,9 @@
           class="flex items-center justify-between py-2.5"
         >
           <span class="text-sm">{{ $t(shortcut.label) }}</span>
-          <kbd class="inline-flex h-6 items-center rounded-md border border-border bg-(--inset) px-2 font-mono text-xs font-medium text-muted-foreground">
+          <kbd
+            class="inline-flex h-6 items-center rounded-md border border-border bg-(--inset) px-2 font-mono text-xs font-medium text-muted-foreground"
+          >
             {{ shortcut.keys }}
           </kbd>
         </div>
@@ -22,15 +24,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/Components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 
 defineProps<{ open: boolean }>();
 const emit = defineEmits<(e: 'update:open', value: boolean) => void>();
@@ -42,7 +39,7 @@ const isMac = computed(() => {
   return navigator.platform.toUpperCase().indexOf('MAC') >= 0;
 });
 
-const mod = computed(() => isMac.value ? '⌘' : 'Ctrl');
+const mod = computed(() => (isMac.value ? '⌘' : 'Ctrl'));
 
 const shortcuts = computed(() => [
   { label: 'Atidaryti komandų paletę', keys: `${mod.value}${isMac.value ? '' : '+'}K` },

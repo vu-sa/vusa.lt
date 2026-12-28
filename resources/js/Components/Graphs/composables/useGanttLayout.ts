@@ -1,10 +1,10 @@
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * Row layout for the meetings Gantt: optional group header rows (padalinys, institution type or
  * when the next meeting is) and institution rows with their positions. Grouped by type, an institution with several types
  * gets a row in each, so row keys are `<group>::<institution>`, never the bare institution id.
  */
 import { computed, type ComputedRef, type Ref } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
 import type { GanttGroupBy } from '@/Components/Graphs/composables/useGanttSettings';
 
@@ -17,17 +17,30 @@ export const OVERLAY_SCROLLBAR_CLEARANCE_PX = 14;
 
 const UNTYPED_GROUP = '__untyped__';
 
-const UPCOMING_GROUPS = ['this_week', 'next_week', 'this_month', 'later', 'past', 'no_info'] as const;
-type UpcomingGroup = typeof UPCOMING_GROUPS[number];
+const UPCOMING_GROUPS = [
+  'this_week',
+  'next_week',
+  'this_month',
+  'later',
+  'past',
+  'no_info',
+] as const;
+type UpcomingGroup = (typeof UPCOMING_GROUPS)[number];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function upcomingGroupOf(meta: GanttInstitutionMeta | undefined, now: Date): UpcomingGroup {
   if (!meta?.next_meeting_date) {
-    return meta?.last_meeting_date || meta?.last_activity_at || meta?.has_check_ins ? 'past' : 'no_info';
+    return meta?.last_meeting_date || meta?.last_activity_at || meta?.has_check_ins
+      ? 'past'
+      : 'no_info';
   }
 
-  const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  const startOfWeek = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - ((now.getDay() + 6) % 7),
+  );
   const next = new Date(meta.next_meeting_date).getTime();
 
   if (next < startOfWeek.getTime() + 7 * DAY_MS) return 'this_week';
@@ -109,7 +122,11 @@ export function useGanttLayout(options: GanttLayoutOptions, data: GanttLayoutDat
         for (const id of ids) {
           const tenantId = metaById.value.get(String(id))?.tenant_id;
           const key = tenantId == null ? UNTYPED_GROUP : String(tenantId);
-          add(key, tenantId == null ? '—' : (data.tenantNames.value[tenantId] ?? String(tenantId)), id);
+          add(
+            key,
+            tenantId == null ? '—' : (data.tenantNames.value[tenantId] ?? String(tenantId)),
+            id,
+          );
         }
         break;
       case 'type':
@@ -130,7 +147,7 @@ export function useGanttLayout(options: GanttLayoutOptions, data: GanttLayoutDat
           add(group, $t(`visak.gantt.upcoming_groups.${group}`), id);
         }
         // Time order, not alphabetical.
-        return UPCOMING_GROUPS.flatMap(group => byGroup.get(group) ?? []);
+        return UPCOMING_GROUPS.flatMap((group) => byGroup.get(group) ?? []);
       }
       default:
         return null;
@@ -143,7 +160,10 @@ export function useGanttLayout(options: GanttLayoutOptions, data: GanttLayoutDat
     });
   });
 
-  const institutionRow = (key: string, institutionId: string | number): Omit<LayoutRow, 'top' | 'height'> => {
+  const institutionRow = (
+    key: string,
+    institutionId: string | number,
+  ): Omit<LayoutRow, 'top' | 'height'> => {
     const meta = metaById.value.get(String(institutionId));
     return {
       key,
@@ -167,14 +187,17 @@ export function useGanttLayout(options: GanttLayoutOptions, data: GanttLayoutDat
           rows.push(institutionRow(`${groupKey}::${id}`, id));
         }
       }
-    }
-    else {
+    } else {
       for (const id of data.institutions.value) {
         rows.push(institutionRow(`::${id}`, id));
       }
     }
 
-    return rows.map((row, index) => ({ ...row, top: index * GANTT_ROW_HEIGHT, height: GANTT_ROW_HEIGHT }));
+    return rows.map((row, index) => ({
+      ...row,
+      top: index * GANTT_ROW_HEIGHT,
+      height: GANTT_ROW_HEIGHT,
+    }));
   });
 
   /** Every row an institution appears on — more than one when grouped by type. */
@@ -190,7 +213,7 @@ export function useGanttLayout(options: GanttLayoutOptions, data: GanttLayoutDat
     return map;
   });
 
-  const topByKey = computed(() => new Map(layoutRows.value.map(row => [row.key, row.top])));
+  const topByKey = computed(() => new Map(layoutRows.value.map((row) => [row.key, row.top])));
 
   const rowTop = (key: string | number) => topByKey.value.get(String(key)) ?? 0;
   const rowHeightFor = (_key?: string | number) => GANTT_ROW_HEIGHT;
@@ -198,16 +221,19 @@ export function useGanttLayout(options: GanttLayoutOptions, data: GanttLayoutDat
 
   const contentHeight = computed(() => layoutRows.value.length * GANTT_ROW_HEIGHT);
 
-  const overlayScrollbarClearance = computed(() => (horizontalScrollbarSize() === 0 ? OVERLAY_SCROLLBAR_CLEARANCE_PX : 0));
+  const overlayScrollbarClearance = computed(() =>
+    horizontalScrollbarSize() === 0 ? OVERLAY_SCROLLBAR_CLEARANCE_PX : 0,
+  );
 
   // Outer borders (2px), the axis bottom border (1px) and the horizontal scrollbar strip (classic
   // chrome or bottom clearance for overlay scrollbars); keeps one row's height when filters hide all rows.
   const naturalHeight = computed(
-    () => Math.max(GANTT_ROW_HEIGHT, contentHeight.value)
-      + GANTT_AXIS_HEIGHT
-      + 3
-      + horizontalScrollbarSize()
-      + overlayScrollbarClearance.value,
+    () =>
+      Math.max(GANTT_ROW_HEIGHT, contentHeight.value) +
+      GANTT_AXIS_HEIGHT +
+      3 +
+      horizontalScrollbarSize() +
+      overlayScrollbarClearance.value,
   );
 
   const containerHeight = computed(() => {

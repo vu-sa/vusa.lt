@@ -1,6 +1,6 @@
-import { computed, toValue, type MaybeRefOrGetter } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { usePage } from '@inertiajs/vue3';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 
 import { LocaleEnum } from '@/Types/enums';
 import { addDaysIso, formatDate, formatNearDate, parseDate } from '@/Utils/dateTime';
@@ -30,11 +30,19 @@ export function useEventStatus(
   const midnight = (date: Date, daysLater = 0) =>
     parseDate(addDaysIso(formatDate(date, { format: 'iso' }), daysLater)) ?? date;
   // Some old events state an end before their start.
-  const lastMoment = computed(() => (statedEnd.value < statedStart.value ? statedStart.value : statedEnd.value));
-  const isWholeDays = computed(() => Boolean(toValue(event).is_all_day) && !Number.isNaN(statedStart.value.getTime()));
+  const lastMoment = computed(() =>
+    statedEnd.value < statedStart.value ? statedStart.value : statedEnd.value,
+  );
+  const isWholeDays = computed(
+    () => Boolean(toValue(event).is_all_day) && !Number.isNaN(statedStart.value.getTime()),
+  );
 
-  const startsAt = computed(() => (isWholeDays.value ? midnight(statedStart.value) : statedStart.value));
-  const endsAt = computed(() => (isWholeDays.value ? new Date(midnight(lastMoment.value, 1).getTime() - 1) : statedEnd.value));
+  const startsAt = computed(() =>
+    isWholeDays.value ? midnight(statedStart.value) : statedStart.value,
+  );
+  const endsAt = computed(() =>
+    isWholeDays.value ? new Date(midnight(lastMoment.value, 1).getTime() - 1) : statedEnd.value,
+  );
 
   const isPast = computed(() => endsAt.value.getTime() < Date.now());
   const isLive = computed(() => {

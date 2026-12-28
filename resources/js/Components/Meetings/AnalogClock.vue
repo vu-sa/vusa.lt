@@ -1,11 +1,42 @@
 <template>
-  <svg viewBox="0 0 24 24" class="size-6 shrink-0" fill="none" stroke-linecap="round" aria-hidden="true">
-    <circle v-if="span?.fullCircle" cx="12" cy="12" r="10.5" :class="span.fillClass" :data-span="span.mode" />
+  <svg
+    viewBox="0 0 24 24"
+    class="size-6 shrink-0"
+    fill="none"
+    stroke-linecap="round"
+    aria-hidden="true"
+  >
+    <circle
+      v-if="span?.fullCircle"
+      cx="12"
+      cy="12"
+      r="10.5"
+      :class="span.fillClass"
+      :data-span="span.mode"
+    />
     <path v-else-if="span" :d="span.path" :class="span.fillClass" :data-span="span.mode" />
     <circle cx="12" cy="12" r="11" class="stroke-muted-foreground/60" />
-    <path v-for="angle in [0, 90, 180, 270]" :key="angle" d="M12 2.5v1.5" :transform="`rotate(${angle} 12 12)`" class="stroke-muted-foreground" />
-    <path d="M12 12V7" stroke-width="2" :transform="`rotate(${hands.hour} 12 12)`" class="stroke-foreground" data-hand="hour" />
-    <path d="M12 12V4.5" stroke-width="1.25" :transform="`rotate(${hands.minute} 12 12)`" class="stroke-brand" data-hand="minute" />
+    <path
+      v-for="angle in [0, 90, 180, 270]"
+      :key="angle"
+      d="M12 2.5v1.5"
+      :transform="`rotate(${angle} 12 12)`"
+      class="stroke-muted-foreground"
+    />
+    <path
+      d="M12 12V7"
+      stroke-width="2"
+      :transform="`rotate(${hands.hour} 12 12)`"
+      class="stroke-foreground"
+      data-hand="hour"
+    />
+    <path
+      d="M12 12V4.5"
+      stroke-width="1.25"
+      :transform="`rotate(${hands.minute} 12 12)`"
+      class="stroke-brand"
+      data-hand="minute"
+    />
   </svg>
 </template>
 
@@ -65,7 +96,8 @@ const span = computed(() => {
     return null;
   }
 
-  const diffMinutes = (end.hour * 60 + end.minute) - (startParsed.value.hour * 60 + startParsed.value.minute);
+  const diffMinutes =
+    end.hour * 60 + end.minute - (startParsed.value.hour * 60 + startParsed.value.minute);
   if (diffMinutes <= 0) {
     return null;
   }

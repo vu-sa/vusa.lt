@@ -1,12 +1,12 @@
-import { describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
-import { commonStubs } from '@/tests/stubs';
 import { createMockPage } from '@/tests/helpers/createMockPage';
+import { commonStubs } from '@/tests/stubs';
 
-import type { ParsedCadence, ParsedRow, StagedDates } from '../types';
 import DutiableTimelineSelectionPanel from '../DutiableTimelineSelectionPanel.vue';
+import type { ParsedCadence, ParsedRow, StagedDates } from '../types';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -124,16 +124,21 @@ describe('DutiableTimelineSelectionPanel', () => {
   });
 
   it('locks a derived row and offers its source instead', async () => {
-    const wrapper = mountPanel(makeRow({
-      is_derived: true,
-      via_dutiable_id: 'row-0',
-      editable: false,
-      source: { id: 'row-0', duty_name: 'Pirmininkas' },
-    }));
+    const wrapper = mountPanel(
+      makeRow({
+        is_derived: true,
+        via_dutiable_id: 'row-0',
+        editable: false,
+        source: { id: 'row-0', duty_name: 'Pirmininkas' },
+      }),
+    );
 
     expect((wrapper.find('#selection-start').element as HTMLInputElement).disabled).toBe(true);
 
-    await wrapper.findAll('button').find(button => button.text().includes('select_source'))!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('select_source'))!
+      .trigger('click');
 
     expect(wrapper.emitted('select-source')?.[0]).toEqual(['row-0']);
   });
@@ -151,7 +156,10 @@ describe('DutiableTimelineSelectionPanel', () => {
   it('asks the editor to align, rather than picking a cadence itself', async () => {
     const wrapper = mountPanel(makeRow());
 
-    await wrapper.findAll('button').find(button => button.text().includes('actions.align'))!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('actions.align'))!
+      .trigger('click');
 
     expect(wrapper.emitted('align')).toHaveLength(1);
   });
@@ -169,7 +177,10 @@ describe('DutiableTimelineSelectionPanel with several rows selected', () => {
     await input.setValue('2026-07-01');
     await input.trigger('blur');
 
-    await wrapper.findAll('button').find(button => button.text().includes('apply_dates'))!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('apply_dates'))!
+      .trigger('click');
 
     expect(wrapper.emitted('set-dates')?.[0]).toEqual([
       { start_date: '2026-07-01', end_date: null },
@@ -179,7 +190,9 @@ describe('DutiableTimelineSelectionPanel with several rows selected', () => {
   it('will not apply until at least one edge is typed', () => {
     const wrapper = mountPanel(first, new Map(), [first, otherHolder]);
 
-    const apply = wrapper.findAll('button').find(button => button.text().includes('apply_dates'))!;
+    const apply = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('apply_dates'))!;
 
     expect(apply.attributes('disabled')).toBeDefined();
   });
@@ -215,9 +228,11 @@ describe('DutiableTimelineSelectionPanel extras', () => {
   });
 
   it('spells out the details a merge or delete would take with it', () => {
-    const wrapper = mountPanel(makeRow({
-      extras: { email: 'pirmininkas@vusa.lt', study_program: 'Programų sistemos' },
-    }));
+    const wrapper = mountPanel(
+      makeRow({
+        extras: { email: 'pirmininkas@vusa.lt', study_program: 'Programų sistemos' },
+      }),
+    );
 
     expect(wrapper.text()).toContain('pirmininkas@vusa.lt');
     expect(wrapper.text()).toContain('Programų sistemos');
@@ -227,17 +242,39 @@ describe('DutiableTimelineSelectionPanel extras', () => {
 function mountReview(entry: ParsedRow) {
   return mount(DutiableTimelineSelectionPanel, {
     props: { row: entry, cadences: [cadence], staged: new Map(), selectedRows: [entry] },
-    global: { stubs: { ...commonStubs, Popover: true, AlertDialog: { template: '<div><slot /></div>' }, AlertDialogTrigger: { template: '<div><slot /></div>' }, AlertDialogContent: { template: '<div><slot /></div>' }, AlertDialogHeader: { template: '<div><slot /></div>' }, AlertDialogTitle: { template: '<div><slot /></div>' }, AlertDialogDescription: { template: '<div><slot /></div>' }, AlertDialogFooter: { template: '<div><slot /></div>' }, AlertDialogCancel: { template: '<div><slot /></div>' }, AlertDialogAction: { template: '<button><slot /></button>' } } },
+    global: {
+      stubs: {
+        ...commonStubs,
+        Popover: true,
+        AlertDialog: { template: '<div><slot /></div>' },
+        AlertDialogTrigger: { template: '<div><slot /></div>' },
+        AlertDialogContent: { template: '<div><slot /></div>' },
+        AlertDialogHeader: { template: '<div><slot /></div>' },
+        AlertDialogTitle: { template: '<div><slot /></div>' },
+        AlertDialogDescription: { template: '<div><slot /></div>' },
+        AlertDialogFooter: { template: '<div><slot /></div>' },
+        AlertDialogCancel: { template: '<div><slot /></div>' },
+        AlertDialogAction: { template: '<button><slot /></button>' },
+      },
+    },
   });
 }
 
 it('offers independent and source-linked review choices only for editable root terms', () => {
-  const row = makeRow({ review_sources: [{ id: 'source-1', name: 'Pirmininkas', start_date: '2025-07-01', end_date: null }] });
+  const row = makeRow({
+    review_sources: [
+      { id: 'source-1', name: 'Pirmininkas', start_date: '2025-07-01', end_date: null },
+    ],
+  });
   const wrapper = mountReview(row);
   expect(wrapper.text()).toContain('dutiables.timeline.review.keep');
   expect(wrapper.text()).toContain('dutiables.timeline.review.convert');
-  expect(mountReview({ ...row, editable: false }).text()).not.toContain('dutiables.timeline.review.keep');
-  expect(mountReview({ ...row, is_derived: true }).text()).not.toContain('dutiables.timeline.review.keep');
+  expect(mountReview({ ...row, editable: false }).text()).not.toContain(
+    'dutiables.timeline.review.keep',
+  );
+  expect(mountReview({ ...row, is_derived: true }).text()).not.toContain(
+    'dutiables.timeline.review.keep',
+  );
 
   const withoutSource = mountReview({ ...row, review_sources: [] }).text();
   expect(withoutSource).not.toContain('dutiables.timeline.review.explanation');
@@ -253,33 +290,53 @@ it.each([
   { is_derived: true, detachable: false, shown: false },
   { is_derived: true, detachable: undefined, shown: false },
   { is_derived: false, detachable: true, shown: false },
-])('shows detach only for a detachable derived row: $is_derived / $detachable', ({ is_derived, detachable, shown }) => {
-  const wrapper = mountReview(makeRow({ is_derived, detachable, editable: false }));
-  const detach = wrapper.findAll('button').filter(button => button.text() === 'dutiables.timeline.review.detach');
+])(
+  'shows detach only for a detachable derived row: $is_derived / $detachable',
+  ({ is_derived, detachable, shown }) => {
+    const wrapper = mountReview(makeRow({ is_derived, detachable, editable: false }));
+    const detach = wrapper
+      .findAll('button')
+      .filter((button) => button.text() === 'dutiables.timeline.review.detach');
 
-  expect(detach).toHaveLength(shown ? 1 : 0);
-  if (shown) {
-    expect(wrapper.text()).toContain('dutiables.timeline.review.detach_explanation');
-    expect(wrapper.text()).not.toContain('dutiables.timeline.inspector.ex_officio_managed');
-  }
-});
+    expect(detach).toHaveLength(shown ? 1 : 0);
+    if (shown) {
+      expect(wrapper.text()).toContain('dutiables.timeline.review.detach_explanation');
+      expect(wrapper.text()).not.toContain('dutiables.timeline.inspector.ex_officio_managed');
+    }
+  },
+);
 
 it('confirms detach through the review route and emits reviewed on success', async () => {
   vi.mocked(router.post).mockClear();
-  const row = makeRow({ is_derived: true, detachable: true, editable: false, via_dutiable_id: 'source-1' });
+  const row = makeRow({
+    is_derived: true,
+    detachable: true,
+    editable: false,
+    via_dutiable_id: 'source-1',
+  });
   const wrapper = mountReview(row);
 
-  await wrapper.findAll('button').find(button => button.text() === 'dutiables.timeline.review.detach')!.trigger('click');
+  await wrapper
+    .findAll('button')
+    .find((button) => button.text() === 'dutiables.timeline.review.detach')!
+    .trigger('click');
   expect(router.post).not.toHaveBeenCalled();
 
-  await wrapper.findAll('button').find(button => button.text() === 'dutiables.timeline.review.confirm')!.trigger('click');
+  await wrapper
+    .findAll('button')
+    .find((button) => button.text() === 'dutiables.timeline.review.confirm')!
+    .trigger('click');
 
-  expect(router.post).toHaveBeenCalledExactlyOnceWith(route('dutiables.reviewExOfficio', row.id), {
-    decision: 'detach',
-    source_id: null,
-    acknowledge: true,
-    acknowledge_access_change: false,
-  }, expect.objectContaining({ preserveScroll: true, onSuccess: expect.any(Function) }));
+  expect(router.post).toHaveBeenCalledExactlyOnceWith(
+    route('dutiables.reviewExOfficio', row.id),
+    {
+      decision: 'detach',
+      source_id: null,
+      acknowledge: true,
+      acknowledge_access_change: false,
+    },
+    expect.objectContaining({ preserveScroll: true, onSuccess: expect.any(Function) }),
+  );
   expect(wrapper.emitted('reviewed')).toBeUndefined();
 
   const options = vi.mocked(router.post).mock.calls[0][2];

@@ -19,7 +19,11 @@ export function useMeetingForm() {
   };
 
   // Format form values for submission
-  const formatMeetingData = (values: { start_time: Date; type: MeetingTypeValue | null; description?: { lt: string; en: string } }): {
+  const formatMeetingData = (values: {
+    start_time: Date;
+    type: MeetingTypeValue | null;
+    description?: { lt: string; en: string };
+  }): {
     start_time: string;
     type: MeetingTypeValue | null;
     description?: { lt: string; en: string };
@@ -58,7 +62,11 @@ export function useMeetingForm() {
   };
 
   // Get initial values from a meeting object
-  const getInitialValues = (meeting: { start_time?: string | null; type?: MeetingTypeValue | null; description?: unknown }) => ({
+  const getInitialValues = (meeting: {
+    start_time?: string | null;
+    type?: MeetingTypeValue | null;
+    description?: unknown;
+  }) => ({
     start_time: toPickerDate(meeting?.start_time),
     type: meeting?.type ?? undefined, // Don't preselect any meeting type
     description: toLocaleObject(meeting?.description),

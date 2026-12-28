@@ -17,7 +17,7 @@ it('hydrates an anonymous public page without losing its published content', fun
     // CI starts the renderer (ci.yml) and must fail without it; locally it is opt-in.
     $renderer = Uri::of(config('inertia.ssr.url'));
     if (! env('CI') && ! @fsockopen($renderer->host(), $renderer->port(), timeout: 0.5)) {
-        $this->markTestSkipped('SSR renderer not running: sail npm run build:ssr && sail exec -d laravel.test node bootstrap/ssr/ssr.js');
+        $this->markTestSkipped('SSR renderer not running: sail npx vp run build:ssr && sail exec -d laravel.test node bootstrap/ssr/ssr.js');
     }
 
     config(['inertia.ssr.enabled' => false, 'inertia.devtools.enabled' => false]);

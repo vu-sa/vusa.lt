@@ -50,7 +50,7 @@ paths:
 - `MeetingCompletionService::itemIsComplete()` is the one "filled-in item" rule for the meeting status, the task and the search index.
 - A vote is filled in with a decision and, for external bodies, a student vote. `student_benefit` is optional: empty means not assessed, and consensus does not set it.
 - Two mirrors change together with it: `IncompleteMeetingQueries` (SQL) and `isVoteComplete()` in `useAgendaItemStyling.ts`, which also mirrors the case list. `agendaItemTypes.ts` holds the picker options.
-- After touching the enum run `artisan typescript:transform`, then `npm run build`.
+- After touching the enum run `artisan typescript:transform`, then `npx vp run build`.
 
 ## Agenda item templates
 Institution types offer templates, and each row names its own if it uses one. Privacy, allowed and starting `type`, and fixed flags (`fixedValues()`) come from the definition; `AgendaItem::normalizeTemplate()` applies them on every save, and completion checks the required fields.

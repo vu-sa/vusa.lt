@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
 import { KnowledgeItemKind } from '@/Types/enums';
@@ -14,8 +14,20 @@ const stubs = {
   PopoverAnchor: true,
   PopoverContent: { template: '<div data-testid="preview"><slot /></div>' },
 };
-const pages = { skvc: { id: 'skvc', title: 'Studijų kokybės vertinimo centras', kind: KnowledgeItemKind.Term, abbreviation: 'SKVC', summary: 'SKVC vertina studijas.', summaryHtml: '<strong>SKVC</strong> vertina studijas.', url: '/mano/knowledge/items/skvc', thumbnailUrl: null } };
-const html = '<p>Žr. <a href="/old" target="_blank" data-knowledge-id="skvc">SKVC</a> ir <a href="/x" data-knowledge-id="gone">ištrintą</a>.</p>';
+const pages = {
+  skvc: {
+    id: 'skvc',
+    title: 'Studijų kokybės vertinimo centras',
+    kind: KnowledgeItemKind.Term,
+    abbreviation: 'SKVC',
+    summary: 'SKVC vertina studijas.',
+    summaryHtml: '<strong>SKVC</strong> vertina studijas.',
+    url: '/mano/knowledge/items/skvc',
+    thumbnailUrl: null,
+  },
+};
+const html =
+  '<p>Žr. <a href="/old" target="_blank" data-knowledge-id="skvc">SKVC</a> ir <a href="/x" data-knowledge-id="gone">ištrintą</a>.</p>';
 
 function render() {
   return mount(WikiProse, { props: { html, pages }, global: { stubs }, attachTo: document.body });
@@ -44,7 +56,9 @@ describe('WikiProse', () => {
     expect(router.visit).not.toHaveBeenCalled();
     expect(wrapper.get('[data-testid="preview"]').text()).toContain('SKVC vertina studijas.');
     await link.trigger('click', { button: 0 });
-    expect(router.visit).toHaveBeenCalledWith(expect.stringContaining('/mano/knowledge/items/skvc'));
+    expect(router.visit).toHaveBeenCalledWith(
+      expect.stringContaining('/mano/knowledge/items/skvc'),
+    );
     wrapper.unmount();
   });
 

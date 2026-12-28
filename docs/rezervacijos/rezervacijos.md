@@ -111,14 +111,14 @@ kiekis visada skaičiuojamas pasirinktam laikotarpiui. Viena rezervacija gali pr
 Būseną turi kiekvienas rezervacijos išteklius. Rezervacijos būsena sąraše yra jos išteklių būsenų
 suvestinė.
 
-| Būsena | Reikšmė | Kas toliau |
-|---|---|---|
-| **pateikta** | Užklausa pateikta, laukiama valdytojo sprendimo. | Valdytojas **tvirtina** → rezervuota, arba **atmeta** → atmesta. Teikėjas gali **atšaukti**. |
-| **rezervuota** | Valdytojas patvirtino, daiktas laukia atsiėmimo. | Valdytojas **išduoda** arba teikėjas pažymi, kad pasiėmė → paskolinta. Teikėjas gali **atšaukti**. |
-| **paskolinta** | Daiktas atiduotas teikėjui. | Valdytojas pažymi **grąžinta**. |
-| **grąžinta** | Daiktas grąžintas, užfiksuotas grąžinimo laikas. | Galutinė būsena. |
-| **atmesta** | Valdytojas atmetė užklausą. Priežastis – pastabose arba komentaruose. | Galutinė būsena. |
-| **atšaukta** | Teikėjas atšaukė užklausą iki atsiėmimo. | Galutinė būsena. |
+| Būsena         | Reikšmė                                                               | Kas toliau                                                                                         |
+| -------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **pateikta**   | Užklausa pateikta, laukiama valdytojo sprendimo.                      | Valdytojas **tvirtina** → rezervuota, arba **atmeta** → atmesta. Teikėjas gali **atšaukti**.       |
+| **rezervuota** | Valdytojas patvirtino, daiktas laukia atsiėmimo.                      | Valdytojas **išduoda** arba teikėjas pažymi, kad pasiėmė → paskolinta. Teikėjas gali **atšaukti**. |
+| **paskolinta** | Daiktas atiduotas teikėjui.                                           | Valdytojas pažymi **grąžinta**.                                                                    |
+| **grąžinta**   | Daiktas grąžintas, užfiksuotas grąžinimo laikas.                      | Galutinė būsena.                                                                                   |
+| **atmesta**    | Valdytojas atmetė užklausą. Priežastis – pastabose arba komentaruose. | Galutinė būsena.                                                                                   |
+| **atšaukta**   | Teikėjas atšaukė užklausą iki atsiėmimo.                              | Galutinė būsena.                                                                                   |
 
 ## Veiksmai
 
@@ -146,6 +146,7 @@ Sujungti galima, kai gali peržiūrėti visus pasirinktus įrašus, keisti palie
 <DocScreenshot name="reservations-index" alt="Rezervacijų sąrašas su greitaisiais filtrais ir būsenomis" caption="Rezervacijų sąrašas: galima filtruoti pagal būseną, vėlavimą arba perjungti tarp savo ir administruojamų rezervacijų." href="/mano/reservations" />
 
 Rezervacijų sąraše (`/mano/reservations`) pateikiama visų pasiekiamų rezervacijų suvestinė. Greitieji filtrai viršuje leidžia vienu paspaudimu atsirinkti:
+
 - **Laukia sprendimo** – pateiktos rezervacijos, kuriose yra tavo administruojamų daiktų.
 - **Mano rezervacijos** – rezervacijos, kurių teikėjas esi tu (rodoma, jei turi teisę matyti ir kitų rezervacijas).
 - **Administruoju** – visos rezervacijos, kuriose yra bent vienas tavo padalinio išteklius.
@@ -239,15 +240,15 @@ pakeitimai neišsaugomi ir forma parodo klaidą. Galima rezervuoti ir kitų pada
 Čia svarbios rezervacijos **teikėjo** ir
 [išteklių administravimo](/rezervacijos/#istekliu-administratorius) teisės.
 
-| Veiksmas | Bet kuris narys | Teikėjas | Išteklių administratoriai | Visų rezervacijų administratoriai |
-|---|---|---|---|---|
-| Sukurti rezervaciją | ✓ | ✓ | ✓ | ✓ |
-| Matyti rezervaciją | – | ✓ | ✓, savo padalinio daiktų ar teikėjų | ✓, visų padalinių |
-| Pridėti ar keisti išteklius, pridėti teikėjų | – | ✓ | ✓, savo padalinio | ✓, visų padalinių |
-| Atšaukti išteklių (kol neišduotas) | – | ✓ | – | – |
-| Tvirtinti, atmesti, išduoti, grąžinti, užbaigti | – | – | ✓, tik savo padalinio daiktus | ✓, visų padalinių daiktus |
-| Atšaukti paskutinį veiksmą | – | – | ✓, tik savo padalinio daiktus | ✓, visų padalinių daiktus |
-| Ištrinti rezervaciją | – | ✓, kol nė vienas daiktas nepatvirtintas | ✓, savo padalinio | ✓, visų padalinių |
+| Veiksmas                                        | Bet kuris narys | Teikėjas                                | Išteklių administratoriai           | Visų rezervacijų administratoriai |
+| ----------------------------------------------- | --------------- | --------------------------------------- | ----------------------------------- | --------------------------------- |
+| Sukurti rezervaciją                             | ✓               | ✓                                       | ✓                                   | ✓                                 |
+| Matyti rezervaciją                              | –               | ✓                                       | ✓, savo padalinio daiktų ar teikėjų | ✓, visų padalinių                 |
+| Pridėti ar keisti išteklius, pridėti teikėjų    | –               | ✓                                       | ✓, savo padalinio                   | ✓, visų padalinių                 |
+| Atšaukti išteklių (kol neišduotas)              | –               | ✓                                       | –                                   | –                                 |
+| Tvirtinti, atmesti, išduoti, grąžinti, užbaigti | –               | –                                       | ✓, tik savo padalinio daiktus       | ✓, visų padalinių daiktus         |
+| Atšaukti paskutinį veiksmą                      | –               | –                                       | ✓, tik savo padalinio daiktus       | ✓, visų padalinių daiktus         |
+| Ištrinti rezervaciją                            | –               | ✓, kol nė vienas daiktas nepatvirtintas | ✓, savo padalinio                   | ✓, visų padalinių                 |
 
 Šias atsakomybes turi:
 
@@ -298,15 +299,15 @@ lieka susieta su žmonėmis, kurie tuos sprendimus priėmė.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-| Kada | Kas gauna | Ką |
-|---|---|---|
-| Pateikiama rezervacija arba pridedamas išteklius | Rezervacijų administravimo paskirtį tam padaliniui turintys žmonės | Pranešimą „laukia patvirtinimo“ ir **tvirtinimo užduotį** |
-| Pasikeičia išteklio būsena | Visi teikėjai, išskyrus pakeitusįjį | Pranešimą su nauja būsena. Jei ištekliaus laikas pasibaigė daugiau nei prieš 14 d., nepranešama |
-| Išteklius tampa „rezervuota“ | Teikėjai | Užduotį **„Atsiimti rezervacijos išteklius“**, kurios terminas yra vėliausias atsiėmimo laikas |
-| Išteklius tampa „paskolinta“ | Teikėjai | Užduotį **„Grąžinti rezervacijos išteklius“**, kurios terminas yra vėliausias grąžinimo laikas |
-| Visi ištekliai atsiimti / grąžinti | Teikėjai | Užduotis pažymima atlikta automatiškai |
-| Kito pateikta rezervacija užima tavo krepšelio daiktus | Krepšelio savininkas | Pranešimą, kurių daiktų nebeužtenka |
-| Pridedamas naujas teikėjas | Pridėtas naudotojas | Pranešimą apie priskyrimą |
+| Kada                                                   | Kas gauna                                                          | Ką                                                                                              |
+| ------------------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| Pateikiama rezervacija arba pridedamas išteklius       | Rezervacijų administravimo paskirtį tam padaliniui turintys žmonės | Pranešimą „laukia patvirtinimo“ ir **tvirtinimo užduotį**                                       |
+| Pasikeičia išteklio būsena                             | Visi teikėjai, išskyrus pakeitusįjį                                | Pranešimą su nauja būsena. Jei ištekliaus laikas pasibaigė daugiau nei prieš 14 d., nepranešama |
+| Išteklius tampa „rezervuota“                           | Teikėjai                                                           | Užduotį **„Atsiimti rezervacijos išteklius“**, kurios terminas yra vėliausias atsiėmimo laikas  |
+| Išteklius tampa „paskolinta“                           | Teikėjai                                                           | Užduotį **„Grąžinti rezervacijos išteklius“**, kurios terminas yra vėliausias grąžinimo laikas  |
+| Visi ištekliai atsiimti / grąžinti                     | Teikėjai                                                           | Užduotis pažymima atlikta automatiškai                                                          |
+| Kito pateikta rezervacija užima tavo krepšelio daiktus | Krepšelio savininkas                                               | Pranešimą, kurių daiktų nebeužtenka                                                             |
+| Pridedamas naujas teikėjas                             | Pridėtas naudotojas                                                | Pranešimą apie priskyrimą                                                                       |
 
 Užduočių eiga (pvz., „2 iš 3“) skaičiuojama pagal išteklių būsenas. Rankiniu būdu jų užbaigti
 nereikia. Plačiau apie užduotis – [Užduotys](/mano/uzduotys).

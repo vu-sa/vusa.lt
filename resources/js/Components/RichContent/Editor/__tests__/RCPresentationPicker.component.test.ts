@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 import { ref } from 'vue';
 
 import RCPresentationPicker from '../RCPresentationPicker.vue';
@@ -28,7 +28,9 @@ describe('RCPresentationPicker', () => {
 
   it('emits the selected plain padding', async () => {
     const wrapper = mount(RCPresentationPicker, { props: { modelValue: 'plain' } });
-    const compact = wrapper.findAll('button').find(button => button.text().includes('rich-content.plain_padding_compact'));
+    const compact = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('rich-content.plain_padding_compact'));
 
     await compact!.trigger('click');
 
@@ -37,7 +39,9 @@ describe('RCPresentationPicker', () => {
 
   it('shows default padding as selected when plain has no explicit padding value', () => {
     const wrapper = mount(RCPresentationPicker, { props: { modelValue: 'plain' } });
-    const defaultPadding = wrapper.findAll('button').find(button => button.text().includes('rich-content.plain_padding_default'));
+    const defaultPadding = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('rich-content.plain_padding_default'));
 
     expect(defaultPadding!.classes()).toContain('border-brand');
   });
@@ -51,7 +55,7 @@ describe('RCPresentationPicker', () => {
 
     await buttons[0]!.trigger('click');
 
-    expect(buttons.every(button => button.attributes('disabled') !== undefined)).toBe(true);
+    expect(buttons.every((button) => button.attributes('disabled') !== undefined)).toBe(true);
     expect(wrapper.text()).toContain('rich-content.section_padding_inherited');
     expect(wrapper.emitted('update:modelValue')).toBeUndefined();
   });

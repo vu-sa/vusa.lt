@@ -9,7 +9,14 @@
       <p class="text-sm text-muted-foreground">
         {{ emptyText }}
       </p>
-      <Button type="button" variant="outline" size="sm" class="mt-3" :disabled="!canAdd" @click="addItem">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        class="mt-3"
+        :disabled="!canAdd"
+        @click="addItem"
+      >
         <Plus class="mr-2 size-4" />
         {{ addFirstText }}
       </Button>
@@ -23,12 +30,12 @@
           :key="itemKey?.(item) ?? itemKeys[index]"
           data-dynamic-list-row
           class="relative u-panel"
-          :class="compact ? 'py-3 pl-7 pr-13' : 'p-4'"
+          :class="compact ? 'py-3 pr-13 pl-7' : 'p-4'"
         >
           <div
             v-if="compact && !sortingDisabled"
             :data-sort-handle="handleId"
-            class="absolute inset-y-0 left-0 flex w-6 cursor-grab rounded-l-[calc(var(--radius-lg)-1px)] touch-none items-center justify-center text-muted-foreground hover:bg-foreground/[0.07] active:cursor-grabbing"
+            class="absolute inset-y-0 left-0 flex w-6 cursor-grab touch-none items-center justify-center rounded-l-[calc(var(--radius-lg)-1px)] text-muted-foreground hover:bg-foreground/[0.07] active:cursor-grabbing"
             aria-hidden="true"
           >
             <GripVertical class="size-3.5" />
@@ -40,7 +47,7 @@
             variant="ghost"
             size="icon-sm"
             :aria-label="$t('common.delete')"
-            class="absolute right-1.5 top-1.5 text-muted-foreground hover:text-destructive"
+            class="absolute top-1.5 right-1.5 text-muted-foreground hover:text-destructive"
             :disabled="!canRemoveFromList"
             @click="removeItem(index)"
           >
@@ -51,14 +58,14 @@
             <div
               v-if="!sortingDisabled"
               :data-sort-handle="handleId"
-              class="flex size-7 shrink-0 cursor-grab pointer-coarse:size-11 rounded-md touch-none items-center justify-center text-muted-foreground hover:bg-foreground/[0.07] active:cursor-grabbing"
+              class="flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-foreground/[0.07] active:cursor-grabbing pointer-coarse:size-11"
               aria-hidden="true"
             >
               <GripVertical class="size-4" />
             </div>
 
             <!-- Item number -->
-            <span class="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
+            <span class="text-2xs font-bold tracking-wider text-muted-foreground uppercase">
               #{{ index + 1 }}
             </span>
 
@@ -100,46 +107,49 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { computed, ref, useId, useTemplateRef, watch, type Component } from 'vue';
 import { GripVertical, Plus, Trash2 } from '@lucide/vue';
+import { computed, ref, useId, useTemplateRef, watch, type Component } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
 
-const props = withDefaults(defineProps<{
-  /** Maximum number of items allowed */
-  max?: number;
-  disabled?: boolean;
-  /** Allow removing all items (empty list) */
-  allowEmpty?: boolean;
-  canRemove?: (item: T) => boolean;
-  /** Text for empty state */
-  emptyText?: string;
-  /** Text for "Add first" button */
-  addFirstText?: string;
-  /** Text for "Add" button */
-  addText?: string;
-  /** Icon for empty state */
-  emptyIcon?: Component;
-  /** Factory function to create new items */
-  createItem: () => T;
-  itemKey?: (item: T) => string | number;
-  sortable?: boolean;
-  /**
-   * Drop the full-width header row (drag handle + #N + delete) above every item in
-   * favor of a left rail + top-right delete icon — reclaims vertical
-   * space for editors that stack many short items (accordion entries, carousel slides).
-   */
-  compact?: boolean;
-}>(), {
-  allowEmpty: false,
-  canRemove: () => true,
-  emptyText: 'No items added yet',
-  addFirstText: 'Add first item',
-  addText: 'Add item',
-  compact: false,
-  sortable: true,
-});
+const props = withDefaults(
+  defineProps<{
+    /** Maximum number of items allowed */
+    max?: number;
+    disabled?: boolean;
+    /** Allow removing all items (empty list) */
+    allowEmpty?: boolean;
+    canRemove?: (item: T) => boolean;
+    /** Text for empty state */
+    emptyText?: string;
+    /** Text for "Add first" button */
+    addFirstText?: string;
+    /** Text for "Add" button */
+    addText?: string;
+    /** Icon for empty state */
+    emptyIcon?: Component;
+    /** Factory function to create new items */
+    createItem: () => T;
+    itemKey?: (item: T) => string | number;
+    sortable?: boolean;
+    /**
+     * Drop the full-width header row (drag handle + #N + delete) above every item in
+     * favor of a left rail + top-right delete icon — reclaims vertical
+     * space for editors that stack many short items (accordion entries, carousel slides).
+     */
+    compact?: boolean;
+  }>(),
+  {
+    allowEmpty: false,
+    canRemove: () => true,
+    emptyText: 'No items added yet',
+    addFirstText: 'Add first item',
+    addText: 'Add item',
+    compact: false,
+    sortable: true,
+  },
+);
 
 const items = defineModel<T[]>({ default: () => [] });
 
@@ -153,8 +163,7 @@ function resyncKeys(currentLength: number) {
     for (let i = itemKeys.value.length; i < currentLength; i++) {
       itemKeys.value.push(keyCounter++);
     }
-  }
-  else {
+  } else {
     itemKeys.value.length = currentLength;
   }
 }
@@ -162,17 +171,23 @@ function resyncKeys(currentLength: number) {
 // Keep keys in sync whenever the items array changes length — including a wholesale
 // replacement from outside this component (form load, undo/redo), which previously
 // left itemKeys stale since only additions were handled here.
-watch(() => items.value?.length, (newLen) => {
-  if (newLen === undefined) return;
-  resyncKeys(newLen);
-}, { immediate: true });
+watch(
+  () => items.value?.length,
+  (newLen) => {
+    if (newLen === undefined) return;
+    resyncKeys(newLen);
+  },
+  { immediate: true },
+);
 
 const list = useTemplateRef<HTMLElement>('list');
 const handleId = useId();
 const sortingDisabled = computed(() => !props.sortable || props.disabled || items.value.length < 2);
 const belowMaximum = computed(() => props.max === undefined || items.value.length < props.max);
 const canAdd = computed(() => !props.disabled && belowMaximum.value);
-const canRemoveFromList = computed(() => !props.disabled && (props.allowEmpty || items.value.length > 1));
+const canRemoveFromList = computed(
+  () => !props.disabled && (props.allowEmpty || items.value.length > 1),
+);
 
 const sortableOptions = {
   handle: `[data-sort-handle="${handleId}"]`,
@@ -184,14 +199,25 @@ const sortableOptions = {
   ghostClass: 'opacity-40',
   watchElement: true,
   disabled: sortingDisabled.value,
-  onUpdate: ({ item, from, oldIndex, newIndex }: { item: HTMLElement; from: HTMLElement; oldIndex?: number; newIndex?: number }) => {
+  onUpdate: ({
+    item,
+    from,
+    oldIndex,
+    newIndex,
+  }: {
+    item: HTMLElement;
+    from: HTMLElement;
+    oldIndex?: number;
+    newIndex?: number;
+  }) => {
     if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) return;
 
     // Restore the DOM before Vue moves the keyed rows.
     const originalSibling = from.children[oldIndex + Number(newIndex < oldIndex)] ?? null;
     from.insertBefore(item, originalSibling);
 
-    if (sortingDisabled.value || oldIndex >= items.value.length || newIndex >= items.value.length) return;
+    if (sortingDisabled.value || oldIndex >= items.value.length || newIndex >= items.value.length)
+      return;
 
     const nextItems = [...items.value];
     const nextKeys = [...itemKeys.value];
@@ -206,7 +232,9 @@ const sortableOptions = {
 
 const sortableList = useMotionAwareSortable(list, items, sortableOptions);
 
-watch([sortingDisabled, list], () => sortableList.option('disabled', sortingDisabled.value), { flush: 'post' });
+watch([sortingDisabled, list], () => sortableList.option('disabled', sortingDisabled.value), {
+  flush: 'post',
+});
 
 function addItem() {
   if (!canAdd.value) return;

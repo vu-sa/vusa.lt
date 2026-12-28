@@ -14,12 +14,11 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
+import IFluentLive24Regular from '~icons/fluent/live-24-regular';
 
 import { Button } from '@/Components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { useStartFm } from '@/Composables/useStartFm';
-
-import IFluentLive24Regular from '~icons/fluent/live-24-regular';
 
 const player = useStartFm();
 </script>

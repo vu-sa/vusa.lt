@@ -1,8 +1,8 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
-import StateClusters from '@/Components/Statistics/charts/StateClusters.vue';
 import ChartPanel from '@/Components/Statistics/ChartPanel.vue';
+import StateClusters from '@/Components/Statistics/charts/StateClusters.vue';
 
 import AgendaTemplatePanel from '../AgendaTemplatePanel.vue';
 import type { TemplateRecord, TemplateStatistics } from '../types';
@@ -24,28 +24,62 @@ function mountPanel(items: TemplateRecord[], single = false) {
   const template: TemplateStatistics = {
     key: 'staff_evaluation',
     label: 'Atestacija',
-    dimensions: [{ key: 'position', label: 'Pareigos', options: [{ value: 'professor', label: 'Profesorius' }, { value: 'assistant', label: 'Asistentas' }] }],
+    dimensions: [
+      {
+        key: 'position',
+        label: 'Pareigos',
+        options: [
+          { value: 'professor', label: 'Profesorius' },
+          { value: 'assistant', label: 'Asistentas' },
+        ],
+      },
+    ],
     items,
     plain: 3,
   };
 
-  return mount(AgendaTemplatePanel, { props: { template, tenants: [{ id: 1, shortname: 'MIF' }], single } });
+  return mount(AgendaTemplatePanel, {
+    props: { template, tenants: [{ id: 1, shortname: 'MIF' }], single },
+  });
 }
 
 describe('AgendaTemplatePanel', () => {
   it('groups items in the field’s order and splits those the students voted otherwise on', () => {
-    const wrapper = mountPanel([record({ values: { position: 'assistant' }, decision: 'negative' }), record({}), record({ values: { position: null }, decision: null })]);
+    const wrapper = mountPanel([
+      record({ values: { position: 'assistant' }, decision: 'negative' }),
+      record({}),
+      record({ values: { position: null }, decision: null }),
+    ]);
     const groups = wrapper.getComponent(StateClusters).props('groups');
 
-    expect(groups.map(({ key, figure }) => [key, figure])).toEqual([['professor', '1'], ['assistant', '1'], ['unknown', '1']]);
-    expect(groups[1]!.marks[0]).toMatchObject({ state: 'bad', second: 'good', title: 'Vardenis Pavardenis — profesorius (atestacija)', href: '/mano/agendaItems/1' });
+    expect(groups.map(({ key, figure }) => [key, figure])).toEqual([
+      ['professor', '1'],
+      ['assistant', '1'],
+      ['unknown', '1'],
+    ]);
+    expect(groups[1]!.marks[0]).toMatchObject({
+      state: 'bad',
+      second: 'good',
+      title: 'Vardenis Pavardenis — profesorius (atestacija)',
+      href: '/mano/agendaItems/1',
+    });
     expect(groups[0]!.marks[0]!.second).toBeUndefined();
     expect(groups[2]!.marks[0]).toMatchObject({ state: 'open', second: undefined });
   });
 
   it('offers units only when several are compared', () => {
-    expect(mountPanel([record({})]).getComponent(ChartPanel).props('views').map(({ id }) => id)).toEqual(['position', 'unit']);
-    expect(mountPanel([record({})], true).getComponent(ChartPanel).props('views').map(({ id }) => id)).toEqual(['position']);
+    expect(
+      mountPanel([record({})])
+        .getComponent(ChartPanel)
+        .props('views')
+        .map(({ id }) => id),
+    ).toEqual(['position', 'unit']);
+    expect(
+      mountPanel([record({})], true)
+        .getComponent(ChartPanel)
+        .props('views')
+        .map(({ id }) => id),
+    ).toEqual(['position']);
   });
 
   it('gives a percentage only from ten decisions up', () => {

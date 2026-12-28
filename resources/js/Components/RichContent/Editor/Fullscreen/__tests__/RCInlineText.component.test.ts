@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import RCInlineText from '../RCInlineText.vue';
 
@@ -64,7 +64,9 @@ describe('RCInlineText', () => {
   });
 
   it('repopulates the DOM text on a second entry into edit mode (view → edit → view → edit)', async () => {
-    const wrapper = mount(RCInlineText, { props: { modelValue: 'Sükelt tekstas', editable: true } });
+    const wrapper = mount(RCInlineText, {
+      props: { modelValue: 'Sükelt tekstas', editable: true },
+    });
     expect(wrapper.element.textContent).toBe('Sükelt tekstas');
 
     // Toggle to view (a static, non-editable span) and back to edit — `v-if`/`v-else`
@@ -79,7 +81,9 @@ describe('RCInlineText', () => {
     vi.useFakeTimers();
     // A listener, not emitted(): test-utils clears the emit history on unmount.
     const onUpdate = vi.fn();
-    const wrapper = mount(RCInlineText, { props: { 'modelValue': 'Old', 'editable': true, 'onUpdate:modelValue': onUpdate } });
+    const wrapper = mount(RCInlineText, {
+      props: { modelValue: 'Old', editable: true, 'onUpdate:modelValue': onUpdate },
+    });
 
     await wrapper.trigger('focus');
     wrapper.element.textContent = 'Kept before preview';

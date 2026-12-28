@@ -10,13 +10,16 @@ import TaskCompletionControl from './TaskCompletionControl.vue';
 import TaskDetailDialog from './TaskDetailDialog.vue';
 import TaskRow from './TaskRow.vue';
 
-const orphaned = taskRow('task-7', 'Patikslinti dalyvių sąrašą', { taskable: null, can_update: false });
+const orphaned = taskRow('task-7', 'Patikslinti dalyvių sąrašą', {
+  taskable: null,
+  can_update: false,
+});
 const states = {
-  'Manual': taskRows[4]!,
-  'Overdue': taskRows[0]!,
+  Manual: taskRows[4]!,
+  Overdue: taskRows[0]!,
   'Automatic with progress': taskRows[1]!,
-  'Automatic': taskRows[2]!,
-  'Completed': completedTask,
+  Automatic: taskRows[2]!,
+  Completed: completedTask,
   'Subject deleted': orphaned,
 };
 

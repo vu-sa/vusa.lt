@@ -2,7 +2,15 @@ import { expect, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import { descriptionHtml, marksHtml, marksLinkHtml, marksWikiHtml, pageHtml, quoteHtml, wikiTargets } from '@/mocks/editorFixtures';
+import {
+  descriptionHtml,
+  marksHtml,
+  marksLinkHtml,
+  marksWikiHtml,
+  pageHtml,
+  quoteHtml,
+  wikiTargets,
+} from '@/mocks/editorFixtures';
 import { formStage } from '@/mocks/formStory';
 
 import TiptapEditor from './TiptapEditor.vue';
@@ -16,7 +24,8 @@ const meta = preview.meta({
     formStage(),
     () => ({
       components: { FormFieldWrapper },
-      template: '<div class="max-w-2xl p-6"><FormFieldWrapper id="story-editor" label="Tekstas"><story /></FormFieldWrapper></div>',
+      template:
+        '<div class="max-w-2xl p-6"><FormFieldWrapper id="story-editor" label="Tekstas"><story /></FormFieldWrapper></div>',
     }),
   ],
   args: { modelValue: descriptionHtml, html: true },
@@ -32,7 +41,9 @@ export const DescriptionEmpty = Description.extend({
   args: { modelValue: '' },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const textbox = await canvas.findByRole('textbox');
-    const box = canvasElement.querySelector<HTMLElement>('.tiptap-content')!.getBoundingClientRect();
+    const box = canvasElement
+      .querySelector<HTMLElement>('.tiptap-content')!
+      .getBoundingClientRect();
     const target = document.elementFromPoint(box.left + box.width / 2, box.bottom - 24)!;
 
     await expect(textbox).toContainElement(target as HTMLElement);
@@ -49,7 +60,7 @@ export const ShortText = meta.story({
 /** Wiki article summary: links may point only at other articles. */
 export const WikiSummary = meta.story({
   args: { modelValue: marksWikiHtml, preset: 'marks', wikiLinksOnly: true, maxCharacters: 200 },
-  render: args => ({
+  render: (args) => ({
     components: { TiptapEditor },
     // The extension is created per editor, as KnowledgeItemForm does.
     setup: () => ({ args, extensions: [wikiTargets()] }),

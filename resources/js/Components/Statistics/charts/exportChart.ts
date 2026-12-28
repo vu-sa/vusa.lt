@@ -54,10 +54,13 @@ export async function chartToPng(element: HTMLElement): Promise<Blob> {
   const originals = [element, ...element.querySelectorAll('*')];
   [copy, ...copy.querySelectorAll('*')].forEach((node, index) => {
     const style = getComputedStyle(originals[index]!);
-    node.setAttribute('style', PROPERTIES.map(name => `${name}:${style.getPropertyValue(name)}`).join(';'));
+    node.setAttribute(
+      'style',
+      PROPERTIES.map((name) => `${name}:${style.getPropertyValue(name)}`).join(';'),
+    );
     node.removeAttribute('class');
   });
-  copy.querySelectorAll('[data-export="hide"]').forEach(node => node.remove());
+  copy.querySelectorAll('[data-export="hide"]').forEach((node) => node.remove());
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%">${new XMLSerializer().serializeToString(copy)}</foreignObject></svg>`;
   const image = new Image();
@@ -74,7 +77,10 @@ export async function chartToPng(element: HTMLElement): Promise<Blob> {
   context.drawImage(image, 0, 0);
 
   return new Promise((resolve, reject) => {
-    canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('The chart could not be drawn.'))), 'image/png');
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('The chart could not be drawn.'))),
+      'image/png',
+    );
   });
 }
 
@@ -89,4 +95,9 @@ export function saveFile(blob: Blob, name: string): void {
 }
 
 export const tableToCsv = (rows: ChartTable): Blob =>
-  new Blob([`\uFEFF${rows.map(row => row.map(cell => `"${String(cell).replaceAll('"', '""')}"`).join(';')).join('\n')}`], { type: 'text/csv;charset=utf-8' });
+  new Blob(
+    [
+      `\uFEFF${rows.map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(';')).join('\n')}`,
+    ],
+    { type: 'text/csv;charset=utf-8' },
+  );

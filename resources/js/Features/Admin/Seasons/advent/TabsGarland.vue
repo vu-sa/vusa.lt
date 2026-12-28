@@ -1,7 +1,12 @@
 <template>
   <!-- Runs the width of the tab bar and hangs into the page's top padding, never over a label or a heading. -->
   <div ref="root" class="pointer-events-none relative h-[22px] w-full" data-slot="tabs-garland">
-    <svg v-if="width > 0" :viewBox="`0 0 ${width} 22`" class="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+    <svg
+      v-if="width > 0"
+      :viewBox="`0 0 ${width} 22`"
+      class="absolute inset-0 h-full w-full overflow-visible"
+      aria-hidden="true"
+    >
       <defs>
         <radialGradient :id="`${uid}-glow`">
           <stop offset="0%" style="stop-color: var(--season-light-glow); stop-opacity: 0.7" />
@@ -9,11 +14,21 @@
         </radialGradient>
       </defs>
 
-      <path :d="garland.wire" fill="none" class="season-enter-fade stroke-season-straw dark:stroke-(--season-fir-edge)" stroke-width="1.3" />
+      <path
+        :d="garland.wire"
+        fill="none"
+        class="season-enter-fade stroke-season-straw dark:stroke-(--season-fir-edge)"
+        stroke-width="1.3"
+      />
 
       <!-- At night the wire carries a string of small lights. -->
       <g class="season-enter-fade hidden dark:inline">
-        <g v-for="(light, i) in garland.lights" :key="i" class="season-garland-light" :style="{ animationDelay: `-${(i * 0.7) % 3}s` }">
+        <g
+          v-for="(light, i) in garland.lights"
+          :key="i"
+          class="season-garland-light"
+          :style="{ animationDelay: `-${(i * 0.7) % 3}s` }"
+        >
           <circle :cx="light.x" :cy="light.y + 2" r="6" :fill="`url(#${uid}-glow)`" />
           <circle :cx="light.x" :cy="light.y + 2" r="1.8" style="fill: var(--season-light)" />
         </g>
@@ -73,8 +88,12 @@ const { sparkling, sparkle } = useSparkle();
 <style scoped>
 /* Keyframes are the one thing utilities can't express here. */
 @keyframes season-garland-twinkle {
-  from { opacity: 0.45; }
-  to { opacity: 1; }
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .season-garland-light {

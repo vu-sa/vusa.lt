@@ -1,12 +1,5 @@
 <template>
-  <GoalForm
-    :goal
-    :tenants
-    :cadences
-    :statuses
-    :duties
-    @submit:form="handleSubmit"
-  />
+  <GoalForm :goal :tenants :cadences :statuses :duties @submit:form="handleSubmit" />
 </template>
 
 <script setup lang="ts">

@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import DocumentFileActions from '../DocumentFileActions.vue';
 
@@ -15,14 +15,21 @@ const file = {
 
 describe('DocumentFileActions', () => {
   const actionsOf = (overrides: object) => {
-    const wrapper = mount(DocumentFileActions, { props: { file: { ...file, ...overrides } } as never });
+    const wrapper = mount(DocumentFileActions, {
+      props: { file: { ...file, ...overrides } } as never,
+    });
     const actions = wrapper.findComponent({ name: 'CollectionRowActions' }).props('actions');
-    return { wrapper, find: (key: string) => actions.find(action => action.key === key) };
+    return { wrapper, find: (key: string) => actions.find((action) => action.key === key) };
   };
 
   it('leads managers to SharePoint and gives the title its own pencil', async () => {
     const { wrapper, find } = actionsOf({ can: { update: true, edit_title: true } });
-    expect(find('sharepoint')).toMatchObject({ role: 'open', primary: true, external: true, href: file.sharepoint_web_url });
+    expect(find('sharepoint')).toMatchObject({
+      role: 'open',
+      primary: true,
+      external: true,
+      href: file.sharepoint_web_url,
+    });
     expect(find('public')).toMatchObject({ role: undefined, primary: false });
     await wrapper.get('button[data-action="title"]').trigger('click');
     expect(wrapper.emitted('title')).toHaveLength(1);

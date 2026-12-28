@@ -30,33 +30,43 @@
     />
     <ConfirmDialog
       v-model:open="deleteDialogOpen"
-      v-bind="deleteDialog(pendingDelete?.title, { entity: 'agendaItem', irreversible: true, note: $t('meetings.item.delete_description') })"
+      v-bind="
+        deleteDialog(pendingDelete?.title, {
+          entity: 'agendaItem',
+          irreversible: true,
+          note: $t('meetings.item.delete_description'),
+        })
+      "
       @confirm="confirmDelete"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ref } from 'vue';
 
 import AgendaItemEditSheet from '@/Components/AgendaItems/AgendaItemEditSheet.vue';
 import { meetingMoment } from '@/Components/AgendaItems/agendaItemTypes';
+import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import MeetingAgendaList from '@/Components/Meetings/MeetingAgendaList.vue';
 import type { MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
-import { useApi } from '@/Composables/useApi';
-import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import type { EditableAgendaItemSource } from '@/Composables/useAgendaItemAutosave';
+import { useApi } from '@/Composables/useApi';
 import type { AgendaListItem, FullAgendaItem, MeetingRecord } from '@/Types/MeetingPage';
 import { formatTime } from '@/Utils/dateTime';
-import { isEmailMeeting } from '@/Utils/MeetingDisplay';
 import { deleteDialog } from '@/Utils/deleteDialog';
+import { isEmailMeeting } from '@/Utils/MeetingDisplay';
 
 import type { AddAgendaMode } from './AddAgendaItemsSheet.vue';
 
-type EditableItem = EditableAgendaItemSource & { id: string; order: number; template_schema?: AgendaTemplateSchema | null };
+type EditableItem = EditableAgendaItemSource & {
+  id: string;
+  order: number;
+  template_schema?: AgendaTemplateSchema | null;
+};
 
 /** A meeting's agenda tab: the list, its edit sheet (each translation loaded on open) and delete confirmation. */
 const props = defineProps<{
@@ -84,7 +94,7 @@ const editorUrl = ref('');
 const editorApi = useApi<EditableItem>(editorUrl, { immediate: false, refetch: false });
 
 async function openEditor({ id }: Pick<AgendaListItem, 'id'>): Promise<void> {
-  const item = props.meeting.agenda_items.find(candidate => candidate.id === id);
+  const item = props.meeting.agenda_items.find((candidate) => candidate.id === id);
   if (!item) return;
 
   editorLoadingId.value = item.id;
@@ -105,7 +115,9 @@ async function openEditor({ id }: Pick<AgendaListItem, 'id'>): Promise<void> {
 
 function previousItemEnd(order: number): string | null {
   const previous = (props.meeting.agenda_items ?? [])
-    .filter((item): item is FullAgendaItem => !item.is_redacted && item.order < order && !!item.end_time)
+    .filter(
+      (item): item is FullAgendaItem => !item.is_redacted && item.order < order && !!item.end_time,
+    )
     .sort((a, b) => b.order - a.order)[0];
 
   return previous?.end_time ? String(previous.end_time).slice(0, 5) : null;

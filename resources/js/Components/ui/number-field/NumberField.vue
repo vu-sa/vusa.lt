@@ -24,7 +24,7 @@
       :size="size === 'sm' ? 'xs' : 'default'"
       :data-slot="size === 'sm' ? 'number-field-input' : 'input'"
       :class="size === 'sm' ? 'pointer-coarse:min-h-11' : undefined"
-      class="text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+      class="[appearance:textfield] text-center [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       @input="onInputChange"
     />
     <Button
@@ -42,47 +42,54 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { MinusIcon, PlusIcon } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
-import { useFieldLabel } from '@/Composables/useFieldLabel';
-import { cn } from '@/Utils/Shadcn/utils';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
+import { useFieldLabel } from '@/Composables/useFieldLabel';
+import { cn } from '@/Utils/Shadcn/utils';
 
 const fieldLabelId = useFieldLabel();
 
-const props = withDefaults(defineProps<{
-  modelValue: number | null | undefined;
-  min?: number;
-  max?: number;
-  step?: number;
-  disabled?: boolean;
-  /** `sm` for rows in a list: it opts out of the forms' 40px fields. */
-  size?: 'default' | 'sm';
-  placeholder?: string;
-  class?: string;
-  id?: string;
-  ariaLabel?: string;
-}>(), {
-  min: 0,
-  max: Infinity,
-  step: 1,
-  disabled: false,
-  size: 'default',
-  placeholder: undefined,
-  class: undefined,
-  id: undefined,
-  ariaLabel: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    modelValue: number | null | undefined;
+    min?: number;
+    max?: number;
+    step?: number;
+    disabled?: boolean;
+    /** `sm` for rows in a list: it opts out of the forms' 40px fields. */
+    size?: 'default' | 'sm';
+    placeholder?: string;
+    class?: string;
+    id?: string;
+    ariaLabel?: string;
+  }>(),
+  {
+    min: 0,
+    max: Infinity,
+    step: 1,
+    disabled: false,
+    size: 'default',
+    placeholder: undefined,
+    class: undefined,
+    id: undefined,
+    ariaLabel: undefined,
+  },
+);
 
 const emit = defineEmits<(e: 'update:modelValue', value: number | null) => void>();
 
-const displayValue = computed(() => props.modelValue == null ? '' : String(props.modelValue));
+const displayValue = computed(() => (props.modelValue == null ? '' : String(props.modelValue)));
 
-const canDecrement = computed(() => !props.disabled && props.modelValue != null && props.modelValue > props.min);
-const canIncrement = computed(() => !props.disabled && (props.modelValue == null || props.modelValue < props.max));
+const canDecrement = computed(
+  () => !props.disabled && props.modelValue != null && props.modelValue > props.min,
+);
+const canIncrement = computed(
+  () => !props.disabled && (props.modelValue == null || props.modelValue < props.max),
+);
 
 const increment = () => {
   if (canIncrement.value) {

@@ -1,33 +1,54 @@
 <template>
   <RCSection
-    :id="anchorId ? `rc-${anchorId}` : undefined" :title="element.options?.title" :subtitle="element.options?.subtitle"
-    :eyebrow="element.options?.eyebrow" :band
-    :align="element.options?.align ?? 'center'" :heading-level="element.options?.headingLevel"
-    :show-separator="element.options?.showSeparator" :inner
-    :editable @update:header="updateOptions"
+    :id="anchorId ? `rc-${anchorId}` : undefined"
+    :title="element.options?.title"
+    :subtitle="element.options?.subtitle"
+    :eyebrow="element.options?.eyebrow"
+    :band
+    :align="element.options?.align ?? 'center'"
+    :heading-level="element.options?.headingLevel"
+    :show-separator="element.options?.showSeparator"
+    :inner
+    :editable
+    @update:header="updateOptions"
   >
     <div class="relative">
       <Accordion
-        :type="editable ? 'multiple' : 'single'" :collapsible="!editable"
+        :type="editable ? 'multiple' : 'single'"
+        :collapsible="!editable"
         :model-value="editable ? openItemValues : undefined"
         class="space-y-4"
         @update:model-value="onOpenChange"
       >
-        <div v-for="(item, index) in element.json_content" :key="index" class="group flex items-start gap-2">
+        <div
+          v-for="(item, index) in element.json_content"
+          :key="index"
+          class="group flex items-start gap-2"
+        >
           <!-- `last:border-b` cancels ui/accordion's own `last:border-b-0` (meant for a
                flush, divider-style list) — every item here is its own bordered card, so the
                last one needs the same bottom edge as the rest, not a missing one. -->
-          <AccordionItem :value="`item-${index + 1}`"
-            class="min-w-0 flex-1 overflow-hidden rounded-lg border border-border bg-card last:border-b">
+          <AccordionItem
+            :value="`item-${index + 1}`"
+            class="min-w-0 flex-1 overflow-hidden rounded-lg border border-border bg-card last:border-b"
+          >
             <!-- While editable the label sits beside the trigger: inside a <button> it could not hold
                  the caret, and a <div> trigger can be neither focused nor announced. -->
-            <div v-if="editable" class="flex items-center hover:bg-secondary/60 has-[[data-slot=accordion-trigger][data-state=open]]:bg-secondary/60">
+            <div
+              v-if="editable"
+              class="flex items-center hover:bg-secondary/60 has-[[data-slot=accordion-trigger][data-state=open]]:bg-secondary/60"
+            >
               <RCInlineText
-                as="span" class="min-w-0 flex-1 py-3 pl-4 text-sm font-medium text-foreground @xl/rc-block:py-4 @xl/rc-block:pl-6 @xl/rc-block:text-base"
-                :model-value="item.label" :editable :placeholder="$t('rich-content.title')"
+                as="span"
+                class="min-w-0 flex-1 py-3 pl-4 text-sm font-medium text-foreground @xl/rc-block:py-4 @xl/rc-block:pl-6 @xl/rc-block:text-base"
+                :model-value="item.label"
+                :editable
+                :placeholder="$t('rich-content.title')"
                 @update:model-value="updateItem(index, { ...item, label: $event })"
               />
-              <AccordionTrigger class="min-h-11 min-w-11 items-center justify-center px-4 py-3 @xl/rc-block:px-6">
+              <AccordionTrigger
+                class="min-h-11 min-w-11 items-center justify-center px-4 py-3 @xl/rc-block:px-6"
+              >
                 <span class="sr-only">{{ $t('Išskleisti') }}: {{ item.label }}</span>
               </AccordionTrigger>
             </div>
@@ -35,25 +56,34 @@
               v-else
               class="px-4 py-3 text-left hover:bg-secondary/60 @xl/rc-block:px-6 @xl/rc-block:py-4 [&[data-state=open]]:bg-secondary/60"
             >
-              <span class="text-sm font-medium text-foreground @xl/rc-block:text-base">{{ item.label }}</span>
+              <span class="text-sm font-medium text-foreground @xl/rc-block:text-base">{{
+                item.label
+              }}</span>
             </AccordionTrigger>
-            <AccordionContent class="px-4 pb-4 pt-2 @xl/rc-block:px-6 @xl/rc-block:pb-6">
+            <AccordionContent class="px-4 pt-2 pb-4 @xl/rc-block:px-6 @xl/rc-block:pb-6">
               <div
-                class="text-muted-foreground mt-3 leading-relaxed text-sm @xl/rc-block:text-base
-                  [&_a]:text-brand [&_a]:decoration-brand
-                  [&_a:hover]:text-brand/80
-                "
+                class="mt-3 text-sm leading-relaxed text-muted-foreground @xl/rc-block:text-base [&_a]:text-brand [&_a]:decoration-brand [&_a:hover]:text-brand/80"
               >
-                <div v-if="editable && activeInlineField === contentFieldId(index)" data-rc-interactive data-rc-accordion-live-content>
+                <div
+                  v-if="editable && activeInlineField === contentFieldId(index)"
+                  data-rc-interactive
+                  data-rc-accordion-live-content
+                >
                   <TiptapEditor
-                    :model-value="item.content" preset="full"
+                    :model-value="item.content"
+                    preset="full"
                     :placeholder="$t('rich-content.content')"
                     @update:model-value="updateItem(index, { ...item, content: $event })"
                   />
                 </div>
                 <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- a click swaps in the live editor -->
-                <div v-else-if="editable" data-rc-interactive data-rc-accordion-content @click="$emit('claim-inline-field', contentFieldId(index))">
-                  <p v-if="!hasContent(item.content)" class="italic text-muted-foreground/60">
+                <div
+                  v-else-if="editable"
+                  data-rc-interactive
+                  data-rc-accordion-content
+                  @click="$emit('claim-inline-field', contentFieldId(index))"
+                >
+                  <p v-if="!hasContent(item.content)" class="text-muted-foreground/60 italic">
                     {{ $t('rich-content.content') }}
                   </p>
                   <template v-else>
@@ -71,7 +101,9 @@
             </AccordionContent>
           </AccordionItem>
 
-          <button v-if="editable" type="button"
+          <button
+            v-if="editable"
+            type="button"
             :class="[
               'mt-1 flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground',
               'opacity-0 transition-opacity group-hover:opacity-100',
@@ -92,7 +124,7 @@
         v-if="editable"
         :label="$t('rich-content.add_accordion_item')"
         data-rc-accordion-add-item
-        class="left-1/2 -bottom-2 -translate-x-1/2 translate-y-full"
+        class="-bottom-2 left-1/2 -translate-x-1/2 translate-y-full"
         @click="addItem"
       />
     </div>
@@ -100,24 +132,30 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-
-import type { ShadcnAccordion } from '@/Types/contentParts';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
-
-import RCSection from './RCSection.vue';
-import type { BandResolution } from './bandLayout';
-import type { SectionInner } from './sectionClasses';
-
+import { computed, defineAsyncComponent, ref } from 'vue';
 import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
+
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/Components/ui/accordion';
+import type { ShadcnAccordion } from '@/Types/contentParts';
+
+import type { BandResolution } from './bandLayout';
+import RCSection from './RCSection.vue';
+import type { SectionInner } from './sectionClasses';
 
 const RichContentTiptapHTML = defineAsyncComponent(() => import('./RichContentTiptapHTML.vue'));
 // Lazy-loaded: only ever mounted while `editable` — a static import would bundle the
 // full-screen editor's inline-text/add-placeholder controls into every public page
 // that renders an accordion, which never reaches these branches at all.
 const RCInlineText = defineAsyncComponent(() => import('./Editor/Fullscreen/RCInlineText.vue'));
-const RCAddPlaceholder = defineAsyncComponent(() => import('./Editor/Fullscreen/RCAddPlaceholder.vue'));
+const RCAddPlaceholder = defineAsyncComponent(
+  () => import('./Editor/Fullscreen/RCAddPlaceholder.vue'),
+);
 // Lazy-loaded: TiptapEditor (and its extension set) is only needed while a field is
 // actually being edited in the full-screen editor. A static import would bundle it into
 // every public page that renders an accordion, which never mounts this branch at all.
@@ -148,20 +186,24 @@ const emit = defineEmits<{
 }>();
 
 // Full width widens the ground only; the items stay with the text above and below.
-const inner = computed<SectionInner>(() => ((props.element.options?.width ?? 'full') === 'full' ? 'prose' : 'full'));
+const inner = computed<SectionInner>(() =>
+  (props.element.options?.width ?? 'full') === 'full' ? 'prose' : 'full',
+);
 
 // Independent of `activeInlineField` — which item is *open* has nothing to do with which
 // item's content field is *live*. Starts closed, same as the public accordion — nothing
 // is forced open; `addItem()` below is the one deliberate exception (a freshly created
 // item opens itself so there's something to click into).
 const openIndices = ref<Set<number>>(new Set());
-const openItemValues = computed(() => [...openIndices.value].sort((a, b) => a - b).map(index => `item-${index + 1}`));
+const openItemValues = computed(() =>
+  [...openIndices.value].sort((a, b) => a - b).map((index) => `item-${index + 1}`),
+);
 
 function onOpenChange(value: string | string[] | undefined): void {
   if (!props.editable) return;
 
-  const values = Array.isArray(value) ? value : (value ? [value] : []);
-  openIndices.value = new Set(values.map(entry => Number(entry.replace('item-', '')) - 1));
+  const values = Array.isArray(value) ? value : value ? [value] : [];
+  openIndices.value = new Set(values.map((entry) => Number(entry.replace('item-', '')) - 1));
 }
 
 function contentFieldId(index: number): string {
@@ -190,7 +232,10 @@ function updateItem(index: number, value: AccordionItemData): void {
 }
 
 function removeItem(index: number): void {
-  emit('update:element', { ...props.element, json_content: props.element.json_content.filter((_, itemIndex) => itemIndex !== index) });
+  emit('update:element', {
+    ...props.element,
+    json_content: props.element.json_content.filter((_, itemIndex) => itemIndex !== index),
+  });
 
   const nextOpen = new Set<number>();
   openIndices.value.forEach((openIndex) => {
@@ -206,7 +251,10 @@ function removeItem(index: number): void {
 
 function addItem(): void {
   const newIndex = props.element.json_content.length;
-  const next: AccordionItemData = { label: '', content: { type: 'doc', content: [] } as AccordionItemData['content'] };
+  const next: AccordionItemData = {
+    label: '',
+    content: { type: 'doc', content: [] } as AccordionItemData['content'],
+  };
   emit('update:element', { ...props.element, json_content: [...props.element.json_content, next] });
   openIndices.value = new Set([...openIndices.value, newIndex]);
   // Claim the new item's content field immediately — the just-added item has nothing

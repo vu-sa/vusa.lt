@@ -24,11 +24,15 @@ export function tierText(tier: PremiumTier, rewards: SeasonRewardsData | null | 
   if (tenants.length === 0) {
     return $t('season.tree.tier_padalinys_none');
   }
-  const list = tenants.map(entry => $t('season.tree.tier_padalinys_tenant', {
-    name: entry.name,
-    green: String(entry.green),
-    total: String(entry.total),
-    needed: String(entry.needed),
-  })).join('; ');
+  const list = tenants
+    .map((entry) =>
+      $t('season.tree.tier_padalinys_tenant', {
+        name: entry.name,
+        green: String(entry.green),
+        total: String(entry.total),
+        needed: String(entry.needed),
+      }),
+    )
+    .join('; ');
   return $t('season.tree.tier_padalinys_progress', { list });
 }

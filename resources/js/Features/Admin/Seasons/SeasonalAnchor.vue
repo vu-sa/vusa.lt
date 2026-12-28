@@ -20,5 +20,7 @@ const PACKS: Record<string, Partial<Record<SeasonalAnchorName, Component>>> = {
 
 const { season, decorationsOn } = useSeason();
 
-const piece = computed(() => (decorationsOn.value && season.value ? PACKS[season.value.key]?.[props.name] ?? null : null));
+const piece = computed(() =>
+  decorationsOn.value && season.value ? (PACKS[season.value.key]?.[props.name] ?? null) : null,
+);
 </script>

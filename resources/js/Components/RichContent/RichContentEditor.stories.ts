@@ -9,7 +9,10 @@ const meta = preview.meta({
   title: 'Admin UI/Form fields/Content list',
   component: RichContentEditor,
   globals: { surface: 'admin' },
-  decorators: [() => ({ template: '<div class="max-w-2xl p-4 sm:p-6"><story /></div>' }), formStage()],
+  decorators: [
+    () => ({ template: '<div class="max-w-2xl p-4 sm:p-6"><story /></div>' }),
+    formStage(),
+  ],
 });
 
 export default meta;

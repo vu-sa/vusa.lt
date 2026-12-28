@@ -32,17 +32,17 @@ Locally everything runs through **Laravel Sail** (Docker).
 
 ## Where things live
 
-| Folder | What it holds |
-| --- | --- |
-| `bootstrap/app.php` | Middleware groups, route file registration, exception handling |
-| `routes/admin.php`, `routes/web.php`, `routes/api.php` | `/mano/*`, public and `/api/v1/*` routes |
-| `app/Http/Controllers` | Controllers: `Admin/`, `Public/`, `Api/` |
-| `app/Http/Requests` | FormRequest classes – permissions (`authorize()`) and validation (`rules()`) |
-| `app/Policies`, `app/Services/ModelAuthorizer.php` | Who may do what |
-| `app/Models` | Eloquent models |
-| `app/Services`, `app/Actions` | Logic shared by several controllers |
-| `resources/js/Pages` | Vue pages returned by `Inertia::render()` |
-| `resources/js/Components` | Components: `ui/` → `Patterns/` → domain folders → `Layouts/` |
+| Folder                                                 | What it holds                                                                |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `bootstrap/app.php`                                    | Middleware groups, route file registration, exception handling               |
+| `routes/admin.php`, `routes/web.php`, `routes/api.php` | `/mano/*`, public and `/api/v1/*` routes                                     |
+| `app/Http/Controllers`                                 | Controllers: `Admin/`, `Public/`, `Api/`                                     |
+| `app/Http/Requests`                                    | FormRequest classes – permissions (`authorize()`) and validation (`rules()`) |
+| `app/Policies`, `app/Services/ModelAuthorizer.php`     | Who may do what                                                              |
+| `app/Models`                                           | Eloquent models                                                              |
+| `app/Services`, `app/Actions`                          | Logic shared by several controllers                                          |
+| `resources/js/Pages`                                   | Vue pages returned by `Inertia::render()`                                    |
+| `resources/js/Components`                              | Components: `ui/` → `Patterns/` → domain folders → `Layouts/`                |
 
 ## Reading the diagrams
 

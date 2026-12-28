@@ -1,10 +1,28 @@
 <template>
-  <CollectionRowList :items="alerts" frame="panel" :item-key="alert => alert.key" data-slot="overview-alerts">
+  <CollectionRowList
+    :items="alerts"
+    frame="panel"
+    :item-key="(alert) => alert.key"
+    data-slot="overview-alerts"
+  >
     <template #default="{ item: alert }">
-      <Link :href="alert.href" :class="cn(ROW_LINK_CLASS, 'group items-center')" :data-alert="alert.key">
+      <Link
+        :href="alert.href"
+        :class="cn(ROW_LINK_CLASS, 'group items-center')"
+        :data-alert="alert.key"
+      >
         <span :class="[ROW_TITLE_CLASS, 'min-w-0 flex-1 truncate']">{{ alert.label }}</span>
-        <span :class="['shrink-0 text-sm font-semibold tabular-nums', alert.quiet ? 'text-muted-foreground' : 'text-status-attention']">{{ alert.count }}</span>
-        <ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-data-loading:invisible" aria-hidden="true" />
+        <span
+          :class="[
+            'shrink-0 text-sm font-semibold tabular-nums',
+            alert.quiet ? 'text-muted-foreground' : 'text-status-attention',
+          ]"
+          >{{ alert.count }}</span
+        >
+        <ChevronRight
+          class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-data-loading:invisible"
+          aria-hidden="true"
+        />
       </Link>
     </template>
   </CollectionRowList>

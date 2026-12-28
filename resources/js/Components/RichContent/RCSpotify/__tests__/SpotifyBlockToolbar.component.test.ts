@@ -1,8 +1,8 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
-import SpotifyBlockToolbar from '../SpotifyBlockToolbar.vue';
 import type { ContentPart } from '../../Types';
+import SpotifyBlockToolbar from '../SpotifyBlockToolbar.vue';
 
 function makeContent(overrides: Partial<ContentPart> = {}): ContentPart {
   return {
@@ -62,7 +62,9 @@ describe('SpotifyBlockToolbar', () => {
 
     expect(wrapper.emitted('update:content')).toBeTruthy();
     const emitted = wrapper.emitted('update:content')?.[0]?.[0] as ContentPart;
-    expect((emitted.json_content as Record<string, unknown>).url).toBe('https://open.spotify.com/track/456');
+    expect((emitted.json_content as Record<string, unknown>).url).toBe(
+      'https://open.spotify.com/track/456',
+    );
   });
 
   it('renders promo-specific controls when variant is promo', () => {

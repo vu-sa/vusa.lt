@@ -44,7 +44,6 @@ Sukūrus puslapį, atveriama jo redagavimo forma. Įrašius pakeitimus jau atver
 
 Paieška randa išsaugotą pavadinimą, aprašymą, žymas ir turinio tekstą. Ištrauka po rezultato pavadinimu padeda suprasti atitikimą. Viešoje paieškoje išlieka tik viešai skelbiami įrašai. [Paieška ir filtrų skaičiai](/pagrindai/platforma#paieska-ir-pasirinkimas).
 
-
 ### Struktūra ir hierarchija
 
 Puslapiai organizuojami medžio principu:
@@ -59,10 +58,10 @@ turinio tekstas (sutrumpinamas iki 160 simbolių).
 
 ### Būsenos
 
-| Būsena | Reikšmė | Matomumas |
-|---|---|---|
+| Būsena         | Reikšmė                            | Matomumas                                 |
+| -------------- | ---------------------------------- | ----------------------------------------- |
 | **Juodraštis** | Puslapis kuriamas ar atnaujinamas. | Matomas tik prisijungusiems redaktoriams. |
-| **Paskelbta** | Puslapis paruoštas skaitytojams. | Matomas viešoje svetainėje ir paieškoje. |
+| **Paskelbta**  | Puslapis paruoštas skaitytojams.   | Matomas viešoje svetainėje ir paieškoje.  |
 
 ### Temos {#kategorijos}
 
@@ -129,7 +128,7 @@ Rašant toliau sąrašas trumpėja (pvz., **/sar** palieka sąrašus), o **Enter
 Nuorodą galima parodyti kaip mygtuką: nuorodos lange pažymima **Rodyti kaip mygtuką**. Tai tinka
 vienam svarbiausiam veiksmui, pvz., registracijai.
 
-Kabutės ir brūkšniai pataisomi rašant: `"tekstas"` virsta „tekstas“, o ` -- ` – ilguoju brūkšniu.
+Kabutės ir brūkšniai pataisomi rašant: `"tekstas"` virsta „tekstas“, o `--` – ilguoju brūkšniu.
 **Ctrl + Z** grąžina tai, kas buvo įrašyta. Angliškame tekste dedamos angliškos kabutės.
 
 ### Svarbiausi punktai {#svarbiausi-punktai}
@@ -233,15 +232,15 @@ Sąraše pažymėjęs kelis puslapius varnelėmis, viršutinėje veiksmų juosto
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be atsakomybės | Padalinio administratoriai | vusa.lt administratoriai |
-|---|---|---|---|
-| Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visus) |
-| Redaguoti esamus puslapius | – | ✓ (savo padalinio) | ✓ (visus) |
-| Kurti naujus puslapius | – | ✓ (savo padaliniui) | ✓ (visiems) |
-| Trinti puslapius į šiukšliadėžę | – | ✓ (savo padalinio) | ✓ (visus) |
-| Keisti tėvinį puslapį / struktūrą | – | ✓ (savo padalinio) | ✓ (visų) |
-| Atkurti iš šiukšliadėžės | – | ✓ (savo padalinio) | ✓ (visų) |
-| Ištrinti visam laikui | – | – | ✓ |
+| Veiksmas                          | Narys be atsakomybės | Padalinio administratoriai | vusa.lt administratoriai |
+| --------------------------------- | -------------------- | -------------------------- | ------------------------ |
+| Matyti sąrašą                     | –                    | ✓ (savo padalinio)         | ✓ (visus)                |
+| Redaguoti esamus puslapius        | –                    | ✓ (savo padalinio)         | ✓ (visus)                |
+| Kurti naujus puslapius            | –                    | ✓ (savo padaliniui)        | ✓ (visiems)              |
+| Trinti puslapius į šiukšliadėžę   | –                    | ✓ (savo padalinio)         | ✓ (visus)                |
+| Keisti tėvinį puslapį / struktūrą | –                    | ✓ (savo padalinio)         | ✓ (visų)                 |
+| Atkurti iš šiukšliadėžės          | –                    | ✓ (savo padalinio)         | ✓ (visų)                 |
+| Ištrinti visam laikui             | –                    | –                          | ✓                        |
 
 Šias atsakomybes turi:
 

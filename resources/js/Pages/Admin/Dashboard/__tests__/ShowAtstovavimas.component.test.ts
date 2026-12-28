@@ -1,11 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick, ref } from 'vue';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
+import type { HomeFollowedInstitutions } from '@/Components/Home/types';
 import ShowAtstovavimas from '@/Pages/Admin/Dashboard/ShowAtstovavimas.vue';
 import type { AtstovavimasUser } from '@/Pages/Admin/Dashboard/types';
-import type { HomeFollowedInstitutions } from '@/Components/Home/types';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { commonStubs } from '@/tests/stubs';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
@@ -25,24 +25,43 @@ function stubTimelineBreakpoint(matches: boolean) {
 // personal overview's contract — every number is a link, the padalinys view is a link away for those
 // who may see it, and nothing tenant-wide leaks onto this page.
 
-const institution = (id: string, status: string | null, incompleteMeetings = 0, overrides: Record<string, unknown> = {}) => ({
+const institution = (
+  id: string,
+  status: string | null,
+  incompleteMeetings = 0,
+  overrides: Record<string, unknown> = {},
+) => ({
   id,
   name: `Institucija ${id}`,
   tenant: { id: '1', shortname: 'VU SA 1' },
   tracks_periodicity: status !== null,
-  activity_status: status === null
-    ? null
-    : {
-        status,
-        requires_action: ['overdue', 'no_activity', 'approaching'].includes(status),
-        priority: ({ overdue: 50, no_activity: 40, approaching: 30, covered_by_upcoming_meeting: 10, healthy: 0 } as Record<string, number>)[status] ?? 0,
-        effective_days_since_activity: 40,
-      },
+  activity_status:
+    status === null
+      ? null
+      : {
+          status,
+          requires_action: ['overdue', 'no_activity', 'approaching'].includes(status),
+          priority:
+            (
+              {
+                overdue: 50,
+                no_activity: 40,
+                approaching: 30,
+                covered_by_upcoming_meeting: 10,
+                healthy: 0,
+              } as Record<string, number>
+            )[status] ?? 0,
+          effective_days_since_activity: 40,
+        },
   incomplete_meetings_count: incompleteMeetings,
   ...overrides,
 });
 
-const institutions = ref([institution('1', 'overdue', 1), institution('2', 'healthy'), institution('3', 'approaching')]);
+const institutions = ref([
+  institution('1', 'overdue', 1),
+  institution('2', 'healthy'),
+  institution('3', 'approaching'),
+]);
 
 vi.mock('@/Pages/Admin/Dashboard/Composables/useAtstovavimasData', () => ({
   useAtstovavimasData: () => ({
@@ -82,7 +101,9 @@ vi.mock('@/Composables/useProductTour', () => ({
   useProductTour: () => ({ startTour, startTourIfNew }),
 }));
 const provideTour = vi.fn();
-vi.mock('@/Composables/useTourProvider', () => ({ provideTour: (fn: () => void) => provideTour(fn) }));
+vi.mock('@/Composables/useTourProvider', () => ({
+  provideTour: (fn: () => void) => provideTour(fn),
+}));
 
 const marker = (name: string) => ({ name, template: `<div data-testid="${name}" />` });
 
@@ -108,7 +129,7 @@ function createWrapper(
   canViewTenantOverview: boolean,
   followedInstitutions?: HomeFollowedInstitutions,
   coordinators: { id: string; name: string }[] = [],
-  ownInstitutionIds: string[] = institutions.value.map(row => String(row.id)),
+  ownInstitutionIds: string[] = institutions.value.map((row) => String(row.id)),
 ) {
   return mount(ShowAtstovavimas, {
     // isVisible() reads computed style, which jsdom only resolves for attached elements.
@@ -130,9 +151,16 @@ function createWrapper(
 let wrapper: ReturnType<typeof mount>;
 
 beforeEach(() => {
-  institutions.value = [institution('1', 'overdue', 1), institution('2', 'healthy'), institution('3', 'approaching')];
-  stubGlobal('route', (name: string, params?: Record<string, string>) =>
-    `/mano/${name}${params ? `?${new URLSearchParams(params).toString()}` : ''}`);
+  institutions.value = [
+    institution('1', 'overdue', 1),
+    institution('2', 'healthy'),
+    institution('3', 'approaching'),
+  ];
+  stubGlobal(
+    'route',
+    (name: string, params?: Record<string, string>) =>
+      `/mano/${name}${params ? `?${new URLSearchParams(params).toString()}` : ''}`,
+  );
 });
 
 afterEach(() => {
@@ -167,7 +195,9 @@ describe('layout', () => {
 
     const status = wrapper.get('[data-slot="overview-status-list"]');
     const timeline = wrapper.get('[data-slot="atstovavimas-timeline-phone-note"]');
-    expect(timeline.element.compareDocumentPosition(status.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      timeline.element.compareDocumentPosition(status.element) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('shows followed institutions below the timeline on wider screens', async () => {
@@ -180,7 +210,9 @@ describe('layout', () => {
 
     const timeline = wrapper.get('[data-tour="visak-timeline"]');
     const followed = wrapper.get('[data-slot="followed-institutions"]');
-    expect(timeline.element.compareDocumentPosition(followed.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      timeline.element.compareDocumentPosition(followed.element) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('moves empty followed institutions into the all-clear list', () => {
@@ -219,7 +251,12 @@ describe('layout', () => {
     expect(list.props('href')).toBe('/mano/institutions.index?mine=1');
     expect(list.props('hrefLabel')).toBe('entity_actions.all:institution');
     expect(list.props('count')).toBe(4);
-    expect((list.props('institutions') as { id: string; status: string | null }[]).map(row => [row.id, row.status])).toEqual([
+    expect(
+      (list.props('institutions') as { id: string; status: string | null }[]).map((row) => [
+        row.id,
+        row.status,
+      ]),
+    ).toEqual([
       ['overdue', 'overdue'],
       ['approaching', 'approaching'],
       ['healthy', 'healthy'],
@@ -238,7 +275,10 @@ describe('layout', () => {
     const primary = wrapper.get('[data-slot="atstovavimas-primary-section"]');
     expect(primary.isVisible()).toBe(true);
     const list = wrapper.findComponent({ name: 'InstitutionsNeedingAttention' });
-    expect((list.props('institutions') as { id: string }[]).map(row => row.id)).toEqual(['healthy', 'non-rep']);
+    expect((list.props('institutions') as { id: string }[]).map((row) => row.id)).toEqual([
+      'healthy',
+      'non-rep',
+    ]);
     expect(list.props('hrefLabel')).toBe('entity_actions.all:institution');
   });
 
@@ -251,7 +291,9 @@ describe('layout', () => {
     wrapper = createWrapper(false, undefined, [], ['current']);
 
     const list = wrapper.findComponent({ name: 'InstitutionsNeedingAttention' });
-    expect((list.props('institutions') as { id: string }[]).map(row => row.id)).toEqual(['current']);
+    expect((list.props('institutions') as { id: string }[]).map((row) => row.id)).toEqual([
+      'current',
+    ]);
   });
 });
 

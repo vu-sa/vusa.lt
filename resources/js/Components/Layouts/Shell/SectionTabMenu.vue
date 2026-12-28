@@ -1,7 +1,13 @@
 <template>
   <!-- The whole tab is the hover target and what the menu lines up with; the trigger stays a real
        button for touch and the keyboard. -->
-  <div ref="tabRef" :data-slot="tabClass ? 'section-tab-crumb' : undefined" :class="tabClass" @pointerenter="openOnHover" @pointerleave="leave">
+  <div
+    ref="tabRef"
+    :data-slot="tabClass ? 'section-tab-crumb' : undefined"
+    :class="tabClass"
+    @pointerenter="openOnHover"
+    @pointerleave="leave"
+  >
     <slot name="tab" :close />
     <DropdownMenu :open :modal="false" @update:open="onOpenChange">
       <DropdownMenuTrigger v-bind="$attrs">
@@ -27,18 +33,33 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, type HTMLAttributes } from 'vue';
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/Components/ui/dropdown-menu';
 import { useHoverPopover } from '@/Composables/useHoverPopover';
 
 defineOptions({ inheritAttrs: false });
 
-withDefaults(defineProps<{
-  align?: 'start' | 'end';
-  tabClass?: HTMLAttributes['class'];
-}>(), { align: 'start', tabClass: undefined });
+withDefaults(
+  defineProps<{
+    align?: 'start' | 'end';
+    tabClass?: HTMLAttributes['class'];
+  }>(),
+  { align: 'start', tabClass: undefined },
+);
 
 const tabRef = ref<HTMLElement | null>(null);
-const { open, openedByHover, openNow, cancelClose, close: closeNow, scheduleClose, onOpenChange } = useHoverPopover();
+const {
+  open,
+  openedByHover,
+  openNow,
+  cancelClose,
+  close: closeNow,
+  scheduleClose,
+  onOpenChange,
+} = useHoverPopover();
 
 /** Long enough to cross the bar on the way elsewhere without a menu opening. */
 const OPEN_DELAY_MS = 100;

@@ -20,7 +20,7 @@ New texts get a short key. Which area, which file and which English word: [.ai/r
 
 ## Other localization methods used in the application
 
-These methods are also used in the application to *translate* strings.
+These methods are also used in the application to _translate_ strings.
 
 ### Localization imported directly to the components
 
@@ -33,12 +33,8 @@ This usage case should be phased out in the future.
 #### Component.vue
 
 ```html
-<template v-if="$page.props.app.locale === 'lt'">
-Lietuviškas tekstas
-</template>
-<template v-else>
-English text
-</template>
+<template v-if="$page.props.app.locale === 'lt'"> Lietuviškas tekstas </template>
+<template v-else> English text </template>
 ```
 
 ### In database model translations
@@ -49,4 +45,4 @@ More on model translations: <https://spatie.be/docs/laravel-translatable/v6/intr
 
 ### Different records for different languages
 
-Some models have different records for different languages, e.g.  `Page` or `News` models. It should only be used when the content is completely different for different languages. In database model translations should be used instead.
+Some models have different records for different languages, e.g. `Page` or `News` models. It should only be used when the content is completely different for different languages. In database model translations should be used instead.

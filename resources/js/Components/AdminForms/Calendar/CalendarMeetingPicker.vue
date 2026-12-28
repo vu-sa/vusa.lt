@@ -22,7 +22,11 @@
       >
         <template #trigger>
           <Button id="meeting_id" type="button" variant="field" class="w-full">
-            <span class="truncate" :title="title ?? undefined" :class="{ 'text-muted-foreground': !selected }">
+            <span
+              class="truncate"
+              :title="title ?? undefined"
+              :class="{ 'text-muted-foreground': !selected }"
+            >
               {{ selected ? title : entityText('choose', 'meeting') }}
             </span>
             <ChevronsUpDown class="size-4 opacity-50" aria-hidden="true" />
@@ -32,15 +36,19 @@
     </FormFieldWrapper>
 
     <FormCallout v-if="selected">
-      {{ isDraft ? $t('meetings.announce.form_alert_draft') : $t('meetings.announce.form_alert_published') }}
+      {{
+        isDraft
+          ? $t('meetings.announce.form_alert_draft')
+          : $t('meetings.announce.form_alert_published')
+      }}
     </FormCallout>
   </FormPanel>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { CalendarClock, ChevronsUpDown } from '@lucide/vue';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import { meetingRecordTitle } from '@/Components/Meetings/meetingRecordTitle';
 import { titleWithoutGeneratedDate } from '@/Components/Meetings/meetingTitle';
@@ -69,7 +77,13 @@ const title = computed(() => {
     return null;
   }
 
-  const { start_time_formatted, type, title: stored, institution_names: names = [], institution_name_en } = selected.value.raw as {
+  const {
+    start_time_formatted,
+    type,
+    title: stored,
+    institution_names: names = [],
+    institution_name_en,
+  } = selected.value.raw as {
     start_time_formatted: string;
     type?: string;
     title: string;

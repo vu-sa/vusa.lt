@@ -1,19 +1,19 @@
 <template>
   <div class="padalinys-map">
-    <div class="relative h-[350px] w-full bg-muted overflow-hidden">
+    <div class="relative h-[350px] w-full overflow-hidden bg-muted">
       <div id="padalinys-leaflet-map" class="h-full w-full !bg-muted" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useDark } from '@vueuse/core';
+import { trans as $t } from 'laravel-vue-i18n';
 import type * as Leaflet from 'leaflet';
 import type { Layer, LeafletMap, TileLayer } from 'leaflet';
 import type { MarkerClusterGroup } from 'leaflet.markercluster';
+import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
@@ -83,15 +83,16 @@ const isActivePadalinys = (key: string): boolean => {
 const vilniusFaculties = computed(() => {
   if (!props.searchQuery) {
     return props.faculties.filter(
-      option => props.facultyLocations[option.key]?.city === 'vilnius',
+      (option) => props.facultyLocations[option.key]?.city === 'vilnius',
     );
   }
 
-  return props.faculties.filter(option =>
-    props.facultyLocations[option.key]?.city === 'vilnius' && (
-      option.label.toLowerCase().includes(props.searchQuery.toLowerCase())
-      || option.key.toLowerCase().includes(props.searchQuery.toLowerCase())
-    ));
+  return props.faculties.filter(
+    (option) =>
+      props.facultyLocations[option.key]?.city === 'vilnius' &&
+      (option.label.toLowerCase().includes(props.searchQuery.toLowerCase()) ||
+        option.key.toLowerCase().includes(props.searchQuery.toLowerCase())),
+  );
 });
 
 const filteredFaculties = computed(() => {
@@ -99,9 +100,11 @@ const filteredFaculties = computed(() => {
     return props.faculties;
   }
 
-  return props.faculties.filter(option =>
-    option.label.toLowerCase().includes(props.searchQuery.toLowerCase())
-    || option.key.toLowerCase().includes(props.searchQuery.toLowerCase()));
+  return props.faculties.filter(
+    (option) =>
+      option.label.toLowerCase().includes(props.searchQuery.toLowerCase()) ||
+      option.key.toLowerCase().includes(props.searchQuery.toLowerCase()),
+  );
 });
 
 // Set hovered location and emit to parent
@@ -145,11 +148,15 @@ onMounted(async () => {
 });
 
 // Watch for changes to the faculties or search query
-watch(() => [props.faculties, props.searchQuery], () => {
-  if (isMapInitialized.value) {
-    updateMapMarkers();
-  }
-}, { deep: true });
+watch(
+  () => [props.faculties, props.searchQuery],
+  () => {
+    if (isMapInitialized.value) {
+      updateMapMarkers();
+    }
+  },
+  { deep: true },
+);
 
 watch(isReducedMotion, () => {
   if (leafletMap) {
@@ -164,7 +171,8 @@ watch(isDark, (newIsDark) => {
     tileLayer.remove();
 
     tileLayer = new L.TileLayer(newIsDark ? mapTileUrls.dark : mapTileUrls.light, {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
       subdomains: 'abcd',
       maxZoom: 19,
     }).addTo(leafletMap);
@@ -190,7 +198,9 @@ const initializeOrUpdateMap = async () => {
   isInitializingMap = true;
 
   try {
-    const previousView = leafletMap ? { center: leafletMap.getCenter(), zoom: leafletMap.getZoom() } : null;
+    const previousView = leafletMap
+      ? { center: leafletMap.getCenter(), zoom: leafletMap.getZoom() }
+      : null;
     // Clean up any existing map
     if (leafletMap) {
       removeMapSafely(leafletMap);
@@ -233,7 +243,8 @@ const initializeOrUpdateMap = async () => {
 
       // Add tile layer based on current theme
       tileLayer = new L.TileLayer(isDark.value ? mapTileUrls.dark : mapTileUrls.light, {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
         subdomains: 'abcd',
         maxZoom: 19,
       }).addTo(leafletMap);
@@ -242,7 +253,11 @@ const initializeOrUpdateMap = async () => {
       new L.AttributionControl({
         position: 'bottomright',
         prefix: '',
-      }).addAttribution('© <a href="https://www.openstreetmap.org/copyright" class="text-xs opacity-70">OpenStreetMap</a>').addTo(leafletMap);
+      })
+        .addAttribution(
+          '© <a href="https://www.openstreetmap.org/copyright" class="text-xs opacity-70">OpenStreetMap</a>',
+        )
+        .addTo(leafletMap);
 
       // Add custom zoom control in a more subtle position
       new L.ZoomControl({
@@ -277,12 +292,10 @@ const initializeOrUpdateMap = async () => {
 
       isMapInitialized.value = true;
     }
-  }
-  catch (error) {
+  } catch (error) {
     console.error('Failed to load map libraries:', error);
     isMapInitialized.value = false;
-  }
-  finally {
+  } finally {
     isInitializingMap = false;
   }
 };
@@ -326,10 +339,9 @@ const updateMapMarkers = (fitView = true) => {
 
       // Replacing a focused marker after cluster zoom can close the hover-driven popover.
       marker = new L.Marker([location.lat, location.lng], { icon: customIcon, keyboard: false });
-    }
-    else {
+    } else {
       // Fallback to minimal circle marker
-      const markerColor = isActive ? '#ef4444' : (isDark.value ? '#94a3b8' : '#64748b');
+      const markerColor = isActive ? '#ef4444' : isDark.value ? '#94a3b8' : '#64748b';
       marker = new L.CircleMarker([location.lat, location.lng], {
         radius: 8,
         fillColor: markerColor,
@@ -371,8 +383,7 @@ const updateMapMarkers = (fitView = true) => {
       padding: [30, 30],
       maxZoom: 14, // Prevent excessive zoom on small areas
     });
-  }
-  else {
+  } else {
     // If no markers (e.g., all filtered out), reset to Vilnius center
     leafletMap.setView([54.683333, 25.286944], 13, { animate: !isReducedMotion.value });
   }
@@ -408,7 +419,10 @@ onBeforeUnmount(() => {
   border: 1px solid white;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   background-color: white;
-  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 :deep(.map-avatar:hover) {
@@ -486,7 +500,9 @@ onBeforeUnmount(() => {
   font-size: 1.125rem;
   line-height: 1;
   text-indent: 0;
-  transition: color 150ms ease, background-color 150ms ease;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
 }
 
 :deep(.leaflet-control-zoom a:last-child) {

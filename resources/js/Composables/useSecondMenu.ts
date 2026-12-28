@@ -1,5 +1,5 @@
-import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { computed, ref, onMounted, onUnmounted } from 'vue';
 
 import { SCROLL_THRESHOLD } from '@/Constants/navigation';
 
@@ -44,8 +44,7 @@ export function useSecondMenu() {
   });
 
   // Second menu is visible when tenant has it AND user hasn't scrolled down
-  const isSecondMenuVisible = computed(() =>
-    hasSecondMenu.value && !hasScrolledDown.value);
+  const isSecondMenuVisible = computed(() => hasSecondMenu.value && !hasScrolledDown.value);
 
   // Calculate the main content offset based on navigation state
   // This ensures content doesn't overlap with the fixed navigation

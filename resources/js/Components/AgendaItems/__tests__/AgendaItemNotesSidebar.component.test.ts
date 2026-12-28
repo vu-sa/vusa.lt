@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { ref } from 'vue';
 
 import { commonStubs } from '@/tests/stubs';
@@ -42,7 +42,10 @@ function mountSidebar() {
     global: {
       stubs: {
         ...commonStubs,
-        AgendaItemNotesEditor: { name: 'AgendaItemNotesEditor', template: '<div class="notes-editor-stub" />' },
+        AgendaItemNotesEditor: {
+          name: 'AgendaItemNotesEditor',
+          template: '<div class="notes-editor-stub" />',
+        },
         UserAvatar: { name: 'UserAvatar', template: '<span class="user-avatar-stub" />' },
       },
     },

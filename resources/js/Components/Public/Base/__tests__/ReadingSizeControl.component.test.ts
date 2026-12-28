@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import ReadingSizeControl from '../ReadingSizeControl.vue';
 
@@ -24,7 +24,9 @@ function render() {
  * not grow as you press it.
  */
 function scaleOf(wrapper: ReturnType<typeof mount>): string | undefined {
-  return (wrapper.find('.reading-scale').element as HTMLElement).style.getPropertyValue('--reading-scale');
+  return (wrapper.find('.reading-scale').element as HTMLElement).style.getPropertyValue(
+    '--reading-scale',
+  );
 }
 
 const decrease = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('button')[0]!;

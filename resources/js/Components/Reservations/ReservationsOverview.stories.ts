@@ -23,8 +23,17 @@ const categories = [
   { id: 4, name: 'Elektra', filter_value: 'Elektra', count: 14 },
 ];
 
-function pageProps({ manages, approve = [], handOver = [], takeBack = [], close = [], closeCount, mine = [] }: PageArgs) {
-  const isLate = (row: DashboardReservation) => row.resources.some(({ pivot }) => new Date(pivot.end_time!) < new Date());
+function pageProps({
+  manages,
+  approve = [],
+  handOver = [],
+  takeBack = [],
+  close = [],
+  closeCount,
+  mine = [],
+}: PageArgs) {
+  const isLate = (row: DashboardReservation) =>
+    row.resources.some(({ pivot }) => new Date(pivot.end_time!) < new Date());
 
   return {
     managesResources: manages,
@@ -54,7 +63,7 @@ const meta = preview.type<{ args: PageArgs }>().meta({
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },
   args: { manages: true, approve: [], handOver: [], takeBack: [], close: [], mine: [] },
-  render: args => ({
+  render: (args) => ({
     components: { ShowReservations },
     setup: () => ({ pageProps: computed(() => pageProps(args)) }),
     template: '<div class="p-4 md:p-8"><ShowReservations v-bind="pageProps" /></div>',
@@ -78,8 +87,12 @@ export const BusyAdministrator = meta.story({
 
 export const QuietAdministrator = meta.story({ args: { takeBack: [r.onLoan] } });
 
-export const OnlyOldRecords = meta.story({ args: { close: [r.expiredRequest, r.expiredApproval], closeCount: 19 } });
+export const OnlyOldRecords = meta.story({
+  args: { close: [r.expiredRequest, r.expiredApproval], closeCount: 19 },
+});
 
-export const Member = meta.story({ args: { manages: false, mine: [r.mixed, r.ready, r.needsApproval] } });
+export const Member = meta.story({
+  args: { manages: false, mine: [r.mixed, r.ready, r.needsApproval] },
+});
 
 export const NewMember = meta.story({ args: { manages: false } });

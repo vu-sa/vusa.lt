@@ -52,32 +52,25 @@ export const pluralizeLithuanian = (word: string): { word: string; visi: string 
   if (lowercased.endsWith('ija')) {
     // komisija -> komisijos
     pluralized = `${word.slice(0, -1)}os`;
-  }
-  else if (lowercased.endsWith('yba')) {
+  } else if (lowercased.endsWith('yba')) {
     // taryba -> tarybos
     pluralized = `${word.slice(0, -1)}os`;
-  }
-  else if (lowercased.endsWith('a') && !lowercased.endsWith('as')) {
+  } else if (lowercased.endsWith('a') && !lowercased.endsWith('as')) {
     // -a -> -os (feminine)
     pluralized = `${word.slice(0, -1)}os`;
-  }
-  else if (lowercased.endsWith('ė')) {
+  } else if (lowercased.endsWith('ė')) {
     // grupė -> grupės
     pluralized = `${word.slice(0, -1)}ės`;
-  }
-  else if (lowercased.endsWith('as')) {
+  } else if (lowercased.endsWith('as')) {
     // dekanatas -> dekanatuose? No, just keep nominative plural: dekanatai
     pluralized = `${word.slice(0, -2)}ai`;
-  }
-  else if (lowercased.endsWith('is')) {
+  } else if (lowercased.endsWith('is')) {
     // -is -> -iai (masculine)
     pluralized = `${word.slice(0, -2)}iai`;
-  }
-  else if (lowercased.endsWith('us')) {
+  } else if (lowercased.endsWith('us')) {
     // -us -> -ūs or -ai
     pluralized = `${word.slice(0, -2)}ai`;
-  }
-  else if (lowercased.endsWith('ys')) {
+  } else if (lowercased.endsWith('ys')) {
     // -ys -> -iai
     pluralized = `${word.slice(0, -2)}iai`;
   }
@@ -203,7 +196,7 @@ interface DutyHeadNoun extends DutyAgentNoun {
  */
 const findDutyHeadNoun = (name: string): DutyHeadNoun | null => {
   // Blanked rather than removed so indices still line up with the original string.
-  const searchable = name.replace(PARENTHESISED, match => ' '.repeat(match.length));
+  const searchable = name.replace(PARENTHESISED, (match) => ' '.repeat(match.length));
 
   let found: DutyHeadNoun | null = null;
 
@@ -241,17 +234,11 @@ type DutyNameGender = 'masculine' | 'feminine' | 'plural';
  */
 const inflectDutyNameEnding = (name: string, gender: DutyNameGender): string => {
   if (gender === 'feminine') {
-    return name
-      .replace(/ius$/, 'ė')
-      .replace(/as$/, 'ė')
-      .replace(/ys$/, 'ė');
+    return name.replace(/ius$/, 'ė').replace(/as$/, 'ė').replace(/ys$/, 'ė');
   }
 
   if (gender === 'plural') {
-    return name
-      .replace(/ius$/, 'iai')
-      .replace(/as$/, 'ai')
-      .replace(/ys$/, 'iai');
+    return name.replace(/ius$/, 'iai').replace(/as$/, 'ai').replace(/ys$/, 'iai');
   }
 
   return name
@@ -276,15 +263,23 @@ const inflectDutyName = (name: string, gender: DutyNameGender): string => {
     return name;
   }
 
-  const ending = gender === 'feminine'
-    ? head.feminineEnding
-    : gender === 'plural' ? head.pluralEnding : head.masculineEnding;
+  const ending =
+    gender === 'feminine'
+      ? head.feminineEnding
+      : gender === 'plural'
+        ? head.pluralEnding
+        : head.masculineEnding;
 
   // Slicing the stem out of the original name keeps whatever casing was typed ("Kuratorė").
   return name.slice(0, head.start + head.stem.length) + ending + name.slice(head.end);
 };
 
-export type DutyPronouns = string | { lt?: string | null; en?: string | null } | [] | null | undefined;
+export type DutyPronouns =
+  | string
+  | { lt?: string | null; en?: string | null }
+  | []
+  | null
+  | undefined;
 
 export interface DutyNameHolder {
   name?: string | null;
@@ -304,7 +299,7 @@ export const resolveDutyPronouns = (pronouns: DutyPronouns, locale: string): str
   if (Array.isArray(pronouns)) return '';
   const preferred = pronouns?.[locale === 'en' ? 'en' : 'lt'];
   if (pronounGender(preferred)) return preferred ?? '';
-  return [pronouns?.lt, pronouns?.en].find(value => pronounGender(value)) ?? '';
+  return [pronouns?.lt, pronouns?.en].find((value) => pronounGender(value)) ?? '';
 };
 
 export const resolveDutyNameGender = (
@@ -404,13 +399,11 @@ export const getDutyNameGenderVariants = (
     // `name` matched a masculine ending (-ius/-as/-ys).
     masculine = name;
     feminine = feminized;
-  }
-  else if (masculinized !== name) {
+  } else if (masculinized !== name) {
     // `name` matched a feminine ending (-vė/-rė/-kė).
     masculine = masculinized;
     feminine = name;
-  }
-  else {
+  } else {
     // Neither direction changed anything — not a gendered noun (e.g. "Grupė", "Taryba").
     return null;
   }
@@ -432,7 +425,8 @@ export const getDutyNameGenderVariants = (
 export function slugify(str: string) {
   str = str.replace(/^\s+|\s+$/g, ''); // trim leading/trailing white space
   str = str.toLowerCase(); // convert string to lowercase
-  str = str.replace(/[^a-z0-9 -]/g, '') // remove any non-alphanumeric characters
+  str = str
+    .replace(/[^a-z0-9 -]/g, '') // remove any non-alphanumeric characters
     .replace(/\s+/g, '-') // replace spaces with hyphens
     .replace(/-+/g, '-'); // remove consecutive hyphens
   return str;
@@ -474,7 +468,7 @@ const LITHUANIAN_CHAR_MAP: Record<string, string> = {
  * translitLithuanian('Būti čia') // 'Buti cia'
  */
 export function translitLithuanian(text: string): string {
-  return text.replace(/[ĄąČčĘęĖėĮįŠšŲųŪūŽž]/g, char => LITHUANIAN_CHAR_MAP[char] || char);
+  return text.replace(/[ĄąČčĘęĖėĮįŠšŲųŪūŽž]/g, (char) => LITHUANIAN_CHAR_MAP[char] || char);
 }
 
 /**
@@ -567,9 +561,7 @@ export function escapeHtml(value: unknown): string {
  * Convert a string (e.g. kebab-case or snake_case) to camelCase.
  */
 export const camelCase = (str: string): string => {
-  return str
-    .toLowerCase()
-    .replace(/[-_]+(.)?/g, (_, c) => (c ? c.toUpperCase() : ''));
+  return str.toLowerCase().replace(/[-_]+(.)?/g, (_, c) => (c ? c.toUpperCase() : ''));
 };
 
 /** Two-letter uppercase initials (first + last word, or first two letters of one word). */

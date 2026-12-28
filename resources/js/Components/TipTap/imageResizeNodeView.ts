@@ -71,7 +71,9 @@ export function createImageResizeNodeView(): NodeViewRenderer {
       let width = startWidth;
 
       const onMove = (moveEvent: PointerEvent): void => {
-        width = Math.round(clamp(startWidth + (moveEvent.clientX - startX) * factor, MIN_WIDTH_PX, maxWidth));
+        width = Math.round(
+          clamp(startWidth + (moveEvent.clientX - startX) * factor, MIN_WIDTH_PX, maxWidth),
+        );
         wrapper.style.width = `${width}px`;
         wrapper.dataset.resizing = `${width}px`;
         image.style.width = '100%';
@@ -122,7 +124,7 @@ export function createImageResizeNodeView(): NodeViewRenderer {
       },
       // The node has no editable content; every mutation here is our own styling.
       ignoreMutation: () => true,
-      stopEvent: event => event.target instanceof Node && handle.contains(event.target),
+      stopEvent: (event) => event.target instanceof Node && handle.contains(event.target),
       destroy() {
         handle.removeEventListener('pointerdown', startResize);
       },

@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import MailingListRecipients from '../MailingListRecipients.vue';
 import type { MailingListDiffPayload, MailingListRosterEntry } from '../types';
@@ -43,7 +43,11 @@ describe('MailingListRecipients', () => {
 
   it('shows why each recipient is on the list', () => {
     const wrapper = mountRecipients([
-      { email: 'member@stud.vu.lt', display_name: 'Narys', reasons: ['Taryba · Narys · fallback', 'Senatas · Narys'] },
+      {
+        email: 'member@stud.vu.lt',
+        display_name: 'Narys',
+        reasons: ['Taryba · Narys · fallback', 'Senatas · Narys'],
+      },
       { email: 'unknown@vusa.lt', display_name: null, reasons: null },
     ]);
 
@@ -52,6 +56,8 @@ describe('MailingListRecipients', () => {
   });
 
   it('hides the Mailman differences from people who cannot change the list', () => {
-    expect(mountRecipients([], false).find('[data-testid="mailing-list-diff"]').exists()).toBe(false);
+    expect(mountRecipients([], false).find('[data-testid="mailing-list-diff"]').exists()).toBe(
+      false,
+    );
   });
 });

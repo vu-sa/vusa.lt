@@ -9,10 +9,10 @@
 </template>
 
 <script setup lang="ts">
-import type { ComboboxItemIndicatorProps } from 'reka-ui';
-import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
+import type { ComboboxItemIndicatorProps } from 'reka-ui';
 import { ComboboxItemIndicator, useForwardProps } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 

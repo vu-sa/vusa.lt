@@ -1,6 +1,12 @@
 <template>
   <ChartPanel
-    :title="$t(tenantIds.length === 1 ? 'visak.statistics.panels.status_one' : 'visak.institution_summary.title')"
+    :title="
+      $t(
+        tenantIds.length === 1
+          ? 'visak.statistics.panels.status_one'
+          : 'visak.institution_summary.title',
+      )
+    "
     :icon="ChartArea"
     :views
     :table
@@ -9,12 +15,28 @@
     <template #default="{ view }">
       <StatisticsLoadState v-if="statusHistory.error.value" failed @retry="loadHistory" />
       <template v-else>
-        <p v-if="trend && view !== 'shift'" class="flex items-baseline gap-1.5" data-testid="trend-headline">
+        <p
+          v-if="trend && view !== 'shift'"
+          class="flex items-baseline gap-1.5"
+          data-testid="trend-headline"
+        >
           <span class="text-2xl leading-none font-semibold tabular-nums">{{ trend.to }}</span>
-          <ChangeMark :by="trend.to - trend.from" :from="trend.from" lower-is-better :against="formatRecordDate(points[0]!.date)" />
-          <span class="text-sm text-muted-foreground">{{ $t('visak.statistics.panels.status.overdue') }}</span>
+          <ChangeMark
+            :by="trend.to - trend.from"
+            :from="trend.from"
+            lower-is-better
+            :against="formatRecordDate(points[0]!.date)"
+          />
+          <span class="text-sm text-muted-foreground">{{
+            $t('visak.statistics.panels.status.overdue')
+          }}</span>
         </p>
-        <StateShift v-if="view === 'shift' && shift" :rows="shift.rows" :from="shift.from" :to="shift.to" />
+        <StateShift
+          v-if="view === 'shift' && shift"
+          :rows="shift.rows"
+          :from="shift.from"
+          :to="shift.to"
+        />
         <InstitutionStatusTrendChart
           v-else
           :data="points"
@@ -27,10 +49,13 @@
 
     <template #info>
       <p>{{ $t('visak.statistics.panels.status.how') }}</p>
-      <p v-if="points.some(point => point.reconstructed)">
+      <p v-if="points.some((point) => point.reconstructed)">
         {{ $t('visak.statistics.panels.status.rebuilt') }}
       </p>
-      <a :href="guideHref" class="inline-flex items-center font-medium underline underline-offset-4 pointer-coarse:min-h-11">
+      <a
+        :href="guideHref"
+        class="inline-flex items-center font-medium underline underline-offset-4 pointer-coarse:min-h-11"
+      >
         {{ $t('visak.institution_summary.trend_guide') }}
       </a>
     </template>
@@ -57,8 +82,8 @@ import { useDocsHref } from '@/Composables/useDocsHref';
 import { formatRecordDate } from '@/Utils/dateTime';
 
 import InstitutionStatusTrendChart from './InstitutionStatusTrendChart.vue';
-import StatisticsLoadState from './StatisticsLoadState.vue';
 import { activityStateOrder, activityStates } from './periodStates';
+import StatisticsLoadState from './StatisticsLoadState.vue';
 import { statusShift } from './statisticsViews';
 import { summarizeStatusTrend } from './statusTrend';
 import { useTenantStatusHistory } from './useTenantStatusHistory';
@@ -77,24 +102,42 @@ const statusHistory = useTenantStatusHistory();
 const historyTypeKeys = computed(() => (props.canScopeStatusHistoryByType ? props.typeIds : []));
 const points = computed(() => statusHistory.data.value ?? []);
 
-const showsAllTypes = computed(() => !props.canScopeStatusHistoryByType && props.typeIds.length > 0);
+const showsAllTypes = computed(
+  () => !props.canScopeStatusHistoryByType && props.typeIds.length > 0,
+);
 
 const trend = computed(() => summarizeStatusTrend(points.value));
-const sentence = computed(() => (trend.value
-  ? $t(`visak.statistics.panels.status.${trend.value.direction}`, { from: String(trend.value.from), to: String(trend.value.to), start: formatRecordDate(points.value[0]?.date) ?? '' })
-  : null));
+const sentence = computed(() =>
+  trend.value
+    ? $t(`visak.statistics.panels.status.${trend.value.direction}`, {
+        from: String(trend.value.from),
+        to: String(trend.value.to),
+        start: formatRecordDate(points.value[0]?.date) ?? '',
+      })
+    : null,
+);
 
 const shift = computed(() => {
   const ends = statusShift(points.value);
   if (!ends) {
     return null;
   }
-  const label = { good: 'current', mid: 'approaching', bad: 'overdue', open: 'no_activity' } as const;
+  const label = {
+    good: 'current',
+    mid: 'approaching',
+    bad: 'overdue',
+    open: 'no_activity',
+  } as const;
 
   return {
     from: formatRecordDate(ends.from) ?? ends.from,
     to: formatRecordDate(ends.to) ?? ends.to,
-    rows: (['good', 'mid', 'bad', 'open'] as const).map(state => ({ state, label: $t(activityStates[label[state]].labelKey), before: ends.before[state], now: ends.now[state] })),
+    rows: (['good', 'mid', 'bad', 'open'] as const).map((state) => ({
+      state,
+      label: $t(activityStates[label[state]].labelKey),
+      before: ends.before[state],
+      now: ends.now[state],
+    })),
   };
 });
 
@@ -104,8 +147,11 @@ const views = computed(() => [
 ]);
 
 const table = computed(() => [
-  [$t('visak.statistics.panels.status.date'), ...activityStateOrder.map(state => $t(activityStates[state].labelKey))],
-  ...points.value.map(point => [point.date, ...activityStateOrder.map(state => point[state])]),
+  [
+    $t('visak.statistics.panels.status.date'),
+    ...activityStateOrder.map((state) => $t(activityStates[state].labelKey)),
+  ],
+  ...points.value.map((point) => [point.date, ...activityStateOrder.map((state) => point[state])]),
 ]);
 
 function loadHistory(): void {
@@ -115,5 +161,9 @@ function loadHistory(): void {
   }
 }
 
-watch(() => [props.tenantIds.join(','), props.from, props.to, historyTypeKeys.value.join(',')], loadHistory, { immediate: true });
+watch(
+  () => [props.tenantIds.join(','), props.from, props.to, historyTypeKeys.value.join(',')],
+  loadHistory,
+  { immediate: true },
+);
 </script>

@@ -55,7 +55,7 @@ export interface InstitutionOverviewData {
   meetings_count: number;
   /** The institution has meetings, but they are not public and the reader has no access. */
   meetings_hidden?: boolean;
-};
+}
 
 export interface PastMemberTerm {
   id: string;
@@ -64,7 +64,13 @@ export interface PastMemberTerm {
   profile_photo_focal_point: string | null;
   /** What the duty was called then, when it differs from now. */
   duty_name: string | null;
-  pivot: { id: string; start_date: string; end_date: string | null; additional_photo: string | null; additional_photo_focal_point: string | null };
+  pivot: {
+    id: string;
+    start_date: string;
+    end_date: string | null;
+    additional_photo: string | null;
+    additional_photo_focal_point: string | null;
+  };
 }
 
 export interface InstitutionPastDuty {

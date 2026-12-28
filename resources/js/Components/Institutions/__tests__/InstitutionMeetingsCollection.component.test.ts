@@ -1,12 +1,14 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { computed, ref } from 'vue';
 
 import InstitutionMeetingsCollection from '../InstitutionMeetingsCollection.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-const sourceOptions = vi.hoisted(() => ({ value: undefined as Record<string, unknown> | undefined }));
+const sourceOptions = vi.hoisted(() => ({
+  value: undefined as Record<string, unknown> | undefined,
+}));
 
 vi.mock('@/Composables/useCollectionSource', () => ({
   useTypesenseCollectionSource: (options: Record<string, unknown>) => {

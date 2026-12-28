@@ -63,8 +63,8 @@ Užklausos puslapyje esančioje diskusijoje galima pateikti patikslinimus ir apt
 
 1. Srityje **Mano** pasirink **Užklausos → Pagalbos užklausos**, tada **Naujas pranešimas** (arba eik adresu `/mano/my-support-requests/create`).
 2. Įrašyk **Pavadinimą** (trumpą problemos esmę).
-3. Pasirink **Tipą** (pvz., *Klaida*, *Patobulinimas*, *Pagalba*) ir **Sritį** (pvz., *Posėdžiai*, *Rezervacijos*, *Svetainė*).
-4. Pasirink **Matomumą** (*Privatu*, *Pasirinktoms rolėms* arba *Visiems prisijungusiems*) ir, jei reikia, pridėk **Susijusius žmones**.
+3. Pasirink **Tipą** (pvz., _Klaida_, _Patobulinimas_, _Pagalba_) ir **Sritį** (pvz., _Posėdžiai_, _Rezervacijos_, _Svetainė_).
+4. Pasirink **Matomumą** (_Privatu_, _Pasirinktoms rolėms_ arba _Visiems prisijungusiems_) ir, jei reikia, pridėk **Susijusius žmones**.
 5. Išsamiai aprašyk problemą ar pasiūlymą laukelyje **Aprašymas**.
 6. Jei turi, prisek ekrano nuotraukas skiltyje **Ekrano nuotraukos ir failai**. Laukelyje **Susijęs puslapis (URL)** įrašyk puslapio adresą.
 7. Išsaugok pranešimą.
@@ -83,6 +83,7 @@ per tiesioginę nuorodą gali atverti.
 ### Užklausos peržiūra ir valdymas (`/mano/support-requests/{id}`)
 
 Užklausos puslapyje:
+
 - **Būsenos keitimas**: administratorius spaudžia būseną pirmoje kortelėje ir pasirenka naują.
 - **Atsakingo asmens priskyrimas**: administratorius priskiria užklausą komandos nariui arba pašalina priskyrimą.
 - **Susiję žmonės**: administratorius mygtuku **Susiję žmonės** prideda arba pašalina susijusius žmones.
@@ -92,18 +93,18 @@ Užklausos puslapyje:
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Užklausos autorius | Administratorius | Superadministratorius |
-|---|---|---|---|---|
-| Sukurti pagalbos užklausą | ✓ | ✓ | ✓ | ✓ |
-| Matyti savo užklausą | – | ✓ | ✓ | ✓ |
-| Matyti viešą ar savo atsakomybės užklausą | ✓ | ✓ | ✓ | ✓ |
-| Matyti užklausą, prie kurios esi pridėtas | ✓ | ✓ | ✓ | ✓ |
-| Pridėti susijusius žmones kuriant užklausą | ✓ | ✓ | ✓ | ✓ |
-| Keisti susijusius žmones vėliau | – | – | ✓ | ✓ |
-| Redaguoti užklausos tekstą | – | ✓ (tik būsenoje „Naujas“) | ✓ | ✓ |
-| Matyti visas užklausas (eilę) | – | – | ✓ | ✓ |
-| Keisti būseną ir priskirti asmenį | – | – | ✓ | ✓ |
-| Šalinti užklausą | – | – | ✓ | ✓ |
+| Veiksmas                                   | Bet kuris narys | Užklausos autorius        | Administratorius | Superadministratorius |
+| ------------------------------------------ | --------------- | ------------------------- | ---------------- | --------------------- |
+| Sukurti pagalbos užklausą                  | ✓               | ✓                         | ✓                | ✓                     |
+| Matyti savo užklausą                       | –               | ✓                         | ✓                | ✓                     |
+| Matyti viešą ar savo atsakomybės užklausą  | ✓               | ✓                         | ✓                | ✓                     |
+| Matyti užklausą, prie kurios esi pridėtas  | ✓               | ✓                         | ✓                | ✓                     |
+| Pridėti susijusius žmones kuriant užklausą | ✓               | ✓                         | ✓                | ✓                     |
+| Keisti susijusius žmones vėliau            | –               | –                         | ✓                | ✓                     |
+| Redaguoti užklausos tekstą                 | –               | ✓ (tik būsenoje „Naujas“) | ✓                | ✓                     |
+| Matyti visas užklausas (eilę)              | –               | –                         | ✓                | ✓                     |
+| Keisti būseną ir priskirti asmenį          | –               | –                         | ✓                | ✓                     |
+| Šalinti užklausą                           | –               | –                         | ✓                | ✓                     |
 
 Čia administratoriumi vadinamas narys, kuriam atskirai suteikta visos platformos pagalbos užklausų peržiūros arba keitimo teisė; užklausas taip pat administruoja superadministratorius (standartinės atsakomybės šių teisių neturi). Atsakingas asmuo gali peržiūrėti privačią užklausą, bet negali jos redaguoti ar administruoti.
 
@@ -112,7 +113,7 @@ Užklausos puslapyje:
 - **Nauja užklausa**: pateikus užklausą, pranešimą gauna platformos administratoriai (superadministratoriai), nepriklausomai nuo matomumo. Visiems prisijungusiems nariams apie viešas užklausas nepranešama.
 - **Būsenos pasikeitimas**: administratoriui pakeitus užklausos būseną, pranešimą gauna autorius ir susiję žmonės (išskyrus tą, kuris būseną pakeitė).
 - **Priskyrimas ir pridėjimas**: naujai priskirtas atsakingas asmuo ir pridėtas susijęs žmogus gauna po pranešimą su nuoroda į užklausą. Administratorius, jau gavęs pranešimą apie naują užklausą, antro negauna.
-- Kaip gauti kiekvieną iš šių pranešimų (laiškas iškart, suvestinėje ar be laiško), pasirenkama **Pranešimų nustatymuose**, skiltyje *Sistema*.
+- Kaip gauti kiekvieną iš šių pranešimų (laiškas iškart, suvestinėje ar be laiško), pasirenkama **Pranešimų nustatymuose**, skiltyje _Sistema_.
 - **Komentarų pranešimai**: apie naują komentarą sužino autorius, atsakingas asmuo ir susiję žmonės; rolių nariai – tik kai jie paminimi.
 - **Sprendimo laiko fiksavimas**: nustačius būseną „Išspręsta“ arba „Atmesta“, automatiškai užfiksuojamas sprendimo laikas. Užklausą atvėrus pakartotinai, sprendimo laikas išvalomas.
 - **Šalinimas**: pašalinta užklausa saugoma duomenų bazėje; jos atkūrimo maršrutas skirtas administravimui ir sąraše nepateikiamas.

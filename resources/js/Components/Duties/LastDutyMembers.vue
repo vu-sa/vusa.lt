@@ -1,11 +1,23 @@
 <template>
-  <span class="inline-flex max-w-full min-w-0 items-center gap-1.5 text-xs text-muted-foreground" data-slot="last-duty-members">
+  <span
+    class="inline-flex max-w-full min-w-0 items-center gap-1.5 text-xs text-muted-foreground"
+    data-slot="last-duty-members"
+  >
     <span class="sr-only">{{ $t('dutiables.last_member') }}:</span>
-    <UserAvatar v-for="member in shown" :key="member.id" :user="member" size="xxs" decorative class="shrink-0" />
+    <UserAvatar
+      v-for="member in shown"
+      :key="member.id"
+      :user="member"
+      size="xxs"
+      decorative
+      class="shrink-0"
+    />
     <span class="min-w-0" :class="stacked ? 'flex flex-col' : 'break-words'">
       <span :class="stacked && 'truncate'">{{ names }}</span>
       <span v-if="!stacked" aria-hidden="true"> · </span>
-      <span class="whitespace-nowrap tabular-nums">{{ $t('organizacija.overview.ends_on', { date: formatDate(members[0]!.end_date) }) }}</span>
+      <span class="whitespace-nowrap tabular-nums">{{
+        $t('organizacija.overview.ends_on', { date: formatDate(members[0]!.end_date) })
+      }}</span>
     </span>
   </span>
 </template>
@@ -28,6 +40,9 @@ const props = defineProps<{
 }>();
 
 const shown = computed(() => props.members.slice(0, NAMED_LIMIT));
-const names = computed(() => shown.value.map(member => member.name).join(', ')
-  + (props.members.length > NAMED_LIMIT ? ` +${props.members.length - NAMED_LIMIT}` : ''));
+const names = computed(
+  () =>
+    shown.value.map((member) => member.name).join(', ') +
+    (props.members.length > NAMED_LIMIT ? ` +${props.members.length - NAMED_LIMIT}` : ''),
+);
 </script>

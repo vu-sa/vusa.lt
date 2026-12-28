@@ -19,22 +19,25 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-import TreeOrnament from '../ornament/TreeOrnament.vue';
 import type { OrnamentFinish } from '../ornament/premium';
+import TreeOrnament from '../ornament/TreeOrnament.vue';
 import { BULB_SWATCHES, type OrnamentKind } from '../ornament/types';
 
-const props = withDefaults(defineProps<{
-  kind: OrnamentKind;
-  color?: string | null;
-  secondColor?: string | null;
-  spin?: number;
-  finish?: OrnamentFinish;
-}>(), {
-  color: null,
-  secondColor: null,
-  finish: 'plywood',
-  spin: 0.5,
-});
+const props = withDefaults(
+  defineProps<{
+    kind: OrnamentKind;
+    color?: string | null;
+    secondColor?: string | null;
+    spin?: number;
+    finish?: OrnamentFinish;
+  }>(),
+  {
+    color: null,
+    secondColor: null,
+    finish: 'plywood',
+    spin: 0.5,
+  },
+);
 
 const PAD = 3;
 
@@ -54,7 +57,9 @@ const fit = async () => {
     return;
   }
   let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const shape of root.querySelectorAll<SVGGraphicsElement>('path, circle, ellipse, rect, line, polygon')) {
+  for (const shape of root.querySelectorAll<SVGGraphicsElement>(
+    'path, circle, ellipse, rect, line, polygon',
+  )) {
     // Clipped shapes (a sheen, facets, grain) reach past the outline that holds them; the outline is measured itself.
     if (shape.closest('clipPath, defs, [data-glow], [clip-path]')) {
       continue;
@@ -65,7 +70,12 @@ const fit = async () => {
       continue;
     }
     const local = toRoot.multiply(matrix);
-    for (const [x, y] of [[box.x, box.y], [box.x + box.width, box.y], [box.x, box.y + box.height], [box.x + box.width, box.y + box.height]] as const) {
+    for (const [x, y] of [
+      [box.x, box.y],
+      [box.x + box.width, box.y],
+      [box.x, box.y + box.height],
+      [box.x + box.width, box.y + box.height],
+    ] as const) {
       const point = new DOMPoint(x, y).matrixTransform(local);
       minX = Math.min(minX, point.x);
       minY = Math.min(minY, point.y);

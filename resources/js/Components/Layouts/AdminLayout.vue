@@ -33,36 +33,39 @@
 <script setup lang="ts">
 import { Head, usePage } from '@inertiajs/vue3';
 import { useDebounceFn, useEventListener, useOnline } from '@vueuse/core';
-import { defineAsyncComponent, onMounted, watch, ref, nextTick, computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { defineAsyncComponent, onMounted, watch, ref, nextTick, computed } from 'vue';
 
-import { usePWA } from '@/Composables/usePWA';
-import { useToasts } from '@/Composables/useToasts';
-import { useUnreadNotificationCount } from '@/Composables/useUnreadNotificationCount';
-import 'vue-sonner/style.css';
-
-import InstallBanner from '@/Components/PWA/InstallBanner.vue';
-import UpdateBanner from '@/Components/PWA/UpdateBanner.vue';
-import { Toaster } from '@/Components/ui/sonner';
-import { TooltipProvider } from '@/Components/ui/tooltip';
-import AdminShell from '@/Components/Layouts/Shell/AdminShell.vue';
-import ImpersonateDialog from '@/Components/Layouts/Shell/ImpersonateDialog.vue';
-import StagingDetailsDialog from '@/Components/StagingDetailsDialog.vue';
-import { useImpersonation } from '@/Composables/useImpersonation';
-import { usePersistentToast } from '@/Composables/usePersistentToast';
-import { useStaging } from '@/Composables/useStaging';
-import { useStagingToast } from '@/Composables/useStagingToast';
-import { createTourProvider } from '@/Composables/useTourProvider';
-import { createActionWindowProvider } from '@/Composables/useActionWindow';
-import { createShellFocusProvider } from '@/Composables/useShellFocus';
-import { createCommandPaletteProvider } from '@/Composables/useCommandPalette';
-import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
-import { createStartFmProvider } from '@/Composables/useStartFm';
+import ActionWindow from '@/Components/ActionWindow/ActionWindow.vue';
 import AdminCommandPalette from '@/Components/CommandPalette/AdminCommandPalette.vue';
 import { loadPaletteResults } from '@/Components/CommandPalette/loadPaletteResults';
-import ActionWindow from '@/Components/ActionWindow/ActionWindow.vue';
 
-const KeyboardShortcutsDialog = defineAsyncComponent(() => import('@/Components/Layouts/Shell/KeyboardShortcutsDialog.vue'));
+import 'vue-sonner/style.css';
+
+import AdminShell from '@/Components/Layouts/Shell/AdminShell.vue';
+import ImpersonateDialog from '@/Components/Layouts/Shell/ImpersonateDialog.vue';
+import InstallBanner from '@/Components/PWA/InstallBanner.vue';
+import UpdateBanner from '@/Components/PWA/UpdateBanner.vue';
+import StagingDetailsDialog from '@/Components/StagingDetailsDialog.vue';
+import { Toaster } from '@/Components/ui/sonner';
+import { TooltipProvider } from '@/Components/ui/tooltip';
+import { createActionWindowProvider } from '@/Composables/useActionWindow';
+import { createCommandPaletteProvider } from '@/Composables/useCommandPalette';
+import { useImpersonation } from '@/Composables/useImpersonation';
+import { usePersistentToast } from '@/Composables/usePersistentToast';
+import { usePWA } from '@/Composables/usePWA';
+import { createShellFocusProvider } from '@/Composables/useShellFocus';
+import { useStaging } from '@/Composables/useStaging';
+import { useStagingToast } from '@/Composables/useStagingToast';
+import { createStartFmProvider } from '@/Composables/useStartFm';
+import { useToasts } from '@/Composables/useToasts';
+import { createTourProvider } from '@/Composables/useTourProvider';
+import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
+import { useUnreadNotificationCount } from '@/Composables/useUnreadNotificationCount';
+
+const KeyboardShortcutsDialog = defineAsyncComponent(
+  () => import('@/Components/Layouts/Shell/KeyboardShortcutsDialog.vue'),
+);
 
 const props = defineProps<{
   title?: string;
@@ -74,9 +77,13 @@ const { setAppBadge } = usePWA();
 const unreadNotificationsCount = useUnreadNotificationCount();
 
 // Update PWA app badge when notification count changes
-watch(unreadNotificationsCount, (count) => {
-  setAppBadge(count);
-}, { immediate: true });
+watch(
+  unreadNotificationsCount,
+  (count) => {
+    setAppBadge(count);
+  },
+  { immediate: true },
+);
 
 // Initialize tour provider - pages can register their tours via provideTour()
 const { clearTour } = createTourProvider();
@@ -100,7 +107,8 @@ const { isOpen: commandPaletteOpen } = createCommandPaletteProvider({
 // Once the page has settled, so the first Ctrl+K has its results ready. Safari has no requestIdleCallback.
 onMounted(() => {
   const preload = () => void loadPaletteResults().catch(() => {});
-  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(preload, { timeout: 3000 });
+  if (typeof window.requestIdleCallback === 'function')
+    window.requestIdleCallback(preload, { timeout: 3000 });
   else setTimeout(preload, 1000);
 });
 const radio = createStartFmProvider();
@@ -120,18 +128,32 @@ const isTypingTarget = (target: EventTarget | null): boolean => {
 };
 
 useEventListener('keydown', (event: KeyboardEvent) => {
-  if (event.key === '?' && !event.metaKey && !event.ctrlKey && !event.altKey && !isTypingTarget(event.target)) {
+  if (
+    event.key === '?' &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.altKey &&
+    !isTypingTarget(event.target)
+  ) {
     event.preventDefault();
     keyboardShortcutsOpen.value = true;
 
     return;
   }
 
-  if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || isTypingTarget(event.target)) {
+  if (
+    event.key !== '/' ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.altKey ||
+    isTypingTarget(event.target)
+  ) {
     return;
   }
 
-  const search = document.querySelector<HTMLInputElement>('[data-admin-collection-search]:not(:disabled)');
+  const search = document.querySelector<HTMLInputElement>(
+    '[data-admin-collection-search]:not(:disabled)',
+  );
   if (search) {
     event.preventDefault();
     search.focus();
@@ -159,27 +181,31 @@ function resolveVisitTitle(): string | undefined {
   return undefined; // useUIPreferences falls back to catalog label / route
 }
 
-watch(() => usePage().component, () => {
-  if (typeof window === 'undefined') {
-    return;
-  }
-  const routeName = route().current();
-  if (!routeName || EXCLUDED_ROUTES.has(routeName)) {
-    return;
-  }
-  if (ADMIN_HOME_PATH.test(window.location.pathname)) {
-    return;
-  }
-  const params = (route().params ?? {}) as Record<string, unknown>;
-  // Identity is the path WITHOUT the query string: query params (?page=2,
-  // filters, …) are still the same page and must not create duplicates.
-  const url = window.location.pathname;
+watch(
+  () => usePage().component,
+  () => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const routeName = route().current();
+    if (!routeName || EXCLUDED_ROUTES.has(routeName)) {
+      return;
+    }
+    if (ADMIN_HOME_PATH.test(window.location.pathname)) {
+      return;
+    }
+    const params = (route().params ?? {}) as Record<string, unknown>;
+    // Identity is the path WITHOUT the query string: query params (?page=2,
+    // filters, …) are still the same page and must not create duplicates.
+    const url = window.location.pathname;
 
-  // Defer past the child page's setup so its breadcrumbs / <Head> are set.
-  nextTick(() => {
-    debouncedTrackVisit(routeName, params, resolveVisitTitle(), url);
-  });
-}, { flush: 'post', immediate: true });
+    // Defer past the child page's setup so its breadcrumbs / <Head> are set.
+    nextTick(() => {
+      debouncedTrackVisit(routeName, params, resolveVisitTitle(), url);
+    });
+  },
+  { flush: 'post', immediate: true },
+);
 
 // Debounce rapid navigations (pagination, tab switching, etc.) so we don't
 // flood the server with PATCH requests.
@@ -194,12 +220,16 @@ const debouncedTrackVisit = useDebounceFn(
 // Clear tour registration when navigating to a new page
 // Use flush: 'sync' to ensure this runs immediately when the prop changes,
 // before the new page component's setup runs and registers its tour
-watch(() => usePage().component, (component, oldComponent) => {
-  // Only clear tour when actually navigating (not on initial load)
-  if (oldComponent && oldComponent !== component) {
-    clearTour();
-  }
-}, { flush: 'sync' });
+watch(
+  () => usePage().component,
+  (component, oldComponent) => {
+    // Only clear tour when actually navigating (not on initial load)
+    if (oldComponent && oldComponent !== component) {
+      clearTour();
+    }
+  },
+  { flush: 'sync' },
+);
 
 const mounted = ref(false);
 const online = useOnline();
@@ -208,42 +238,44 @@ const online = useOnline();
 const toasts = useToasts();
 
 const { isStaging, detailsOpen: stagingDetailsOpen } = useStaging();
-useStagingToast(() => (isStaging.value
-  ? {
-      title: $t('staging.title'),
-      description: $t('staging.summary'),
-      action: {
-        label: $t('staging.details'),
-        onClick: () => {
-          stagingDetailsOpen.value = true;
+useStagingToast(() =>
+  isStaging.value
+    ? {
+        title: $t('staging.title'),
+        description: $t('staging.summary'),
+        action: {
+          label: $t('staging.details'),
+          onClick: () => {
+            stagingDetailsOpen.value = true;
+          },
         },
-      },
-    }
-  : null));
+      }
+    : null,
+);
 
 const { canImpersonate, pickerOpen: impersonatePickerOpen } = useImpersonation();
 usePersistentToast({
   id: 'impersonate',
   appearance: { class: 'impersonation-toast' },
-  content: () => (canImpersonate.value
-    ? {
-        title: $t('Apsimesti nariu'),
-        action: {
-          label: $t('common.select'),
-          onClick: () => {
-            impersonatePickerOpen.value = true;
+  content: () =>
+    canImpersonate.value
+      ? {
+          title: $t('Apsimesti nariu'),
+          action: {
+            label: $t('common.select'),
+            onClick: () => {
+              impersonatePickerOpen.value = true;
+            },
           },
-        },
-      }
-    : null),
+        }
+      : null,
 });
 
 // Handle online/offline status with Sonner
 const handleOnlineStatus = (isOnline: boolean) => {
   if (!isOnline) {
     toasts.error($t('shell.connection.lost'));
-  }
-  else if (mounted.value) {
+  } else if (mounted.value) {
     toasts.success($t('shell.connection.restored'));
   }
 };

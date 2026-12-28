@@ -1,18 +1,18 @@
 import fs from 'fs';
 import path from 'path';
 
-import { searchForWorkspaceRoot } from 'vite';
-import { defineConfig } from 'vitest/config';
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
+import IconsResolver from 'unplugin-icons/resolver';
+import Icons from 'unplugin-icons/vite';
 import { VueUseComponentsResolver } from 'unplugin-vue-components/resolvers';
 import Components from 'unplugin-vue-components/vite';
-import Icons from 'unplugin-icons/vite';
-import IconsResolver from 'unplugin-icons/resolver';
-import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
-import { playwright } from '@vitest/browser-playwright';
 import { VitePWA } from 'vite-plugin-pwa';
+import { searchForWorkspaceRoot } from 'vite-plus';
+import { defineConfig } from 'vite-plus';
+import { playwright } from 'vite-plus/test/browser-playwright';
 
 import { generateI18nTranslationFiles } from './vite-plugins/i18n-split';
 
@@ -36,13 +36,12 @@ const sfcPlugins = () => [
   vue(),
   vueJsx(),
   Components({
-    resolvers: [
-      IconsResolver(),
-      VueUseComponentsResolver(),
-    ],
+    resolvers: [IconsResolver(), VueUseComponentsResolver()],
     // https://github.com/unplugin/unplugin-icons/issues/317#issuecomment-1789146323
     importPathTransform(path) {
-      return path === '~icons/fluent/speaker224-regular' ? '~icons/fluent/speaker2-24-regular' : path;
+      return path === '~icons/fluent/speaker224-regular'
+        ? '~icons/fluent/speaker2-24-regular'
+        : path;
     },
     // Codegen is `vite.config.mts`'s job. Each project instantiates its own plugin chain, so
     // leaving this on has three test projects racing to rewrite the same declaration file.
@@ -115,7 +114,10 @@ export default defineConfig({
         ],
       ),
       // Component tests project - Vue components
-      jsdomProject('component', ['resources/js/**/__tests__/**/*.component.test.ts', 'docs/.vitepress/theme/__tests__/**/*.component.test.ts']),
+      jsdomProject('component', [
+        'resources/js/**/__tests__/**/*.component.test.ts',
+        'docs/.vitepress/theme/__tests__/**/*.component.test.ts',
+      ]),
       // Storybook tests project - Stories with browser testing
       {
         plugins: [
@@ -149,7 +151,10 @@ export default defineConfig({
         // the root, so the browser could not load the Storybook setup from the symlink's target.
         server: {
           fs: {
-            allow: [searchForWorkspaceRoot(__dirname), fs.realpathSync(path.resolve(__dirname, 'node_modules'))],
+            allow: [
+              searchForWorkspaceRoot(__dirname),
+              fs.realpathSync(path.resolve(__dirname, 'node_modules')),
+            ],
           },
         },
         test: {

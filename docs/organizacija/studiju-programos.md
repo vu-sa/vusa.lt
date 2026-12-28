@@ -99,11 +99,11 @@ Programų sąraše (`/mano/studyPrograms`) pateikiamos visos pasiekiamos studij�
 
 - **Paieška**: galima ieškoti pagal programos pavadinimą, valstybinį kodą, laipsnį ar padalinio trumpinį.
 - **Filtrai**:
-  - *Laipsnis* – atrenka programas pagal pakopą (Bakalauras, Magistras ir kt.).
-  - *Dėstymo kalba* – atrenka programas pagal kalbą; *Nenurodyta* parodo, kur ją dar reikia įrašyti.
-  - *Būsena* – parodo ir archyvuotas programas; iš pradžių jos nerodomos.
-  - *Komitetas* ir *Kuratorius* – parodo, kurios programos dar be komiteto arba be dabartinio kuratoriaus.
-  - *Padalinys* – atrenka konkretaus padalinio programas (aktualu Centrinio biuro koordinatoriams).
+  - _Laipsnis_ – atrenka programas pagal pakopą (Bakalauras, Magistras ir kt.).
+  - _Dėstymo kalba_ – atrenka programas pagal kalbą; _Nenurodyta_ parodo, kur ją dar reikia įrašyti.
+  - _Būsena_ – parodo ir archyvuotas programas; iš pradžių jos nerodomos.
+  - _Komitetas_ ir _Kuratorius_ – parodo, kurios programos dar be komiteto arba be dabartinio kuratoriaus.
+  - _Padalinys_ – atrenka konkretaus padalinio programas (aktualu Centrinio biuro koordinatoriams).
 - **Stulpeliai**: lentelėje galima įjungti **Komitetas** ir **Kuratorius**. Prie kuratorių rodomi ir tie, kurie kuruoja visą programos pakopą tame padalinyje.
 - **Rikiavimas**: pagal pavadinimą nuo A iki Z arba nuo Z iki A.
 - **Šiukšliadėžė**: viršuje rodo ištrintų programų skaičių ir leidžia peržiūrėti bei atkurti pašalintus įrašus.
@@ -127,7 +127,7 @@ Sąrašą užtenka atnaujinti kartą per metus, pasibaigus priėmimui. Naudojami
 2. Atsisiųsk ir įkelk abu šaltinius; patikrintų failų nuorodos yra puslapyje. Jei jau paskelbti naujesni, juos rasi ten pat nurodytuose vu.lt puslapiuose. Registro failas kartais atsidaro tik po kelių minučių.
 3. Spausk **Palyginti**. Kol nepatvirtinsi, niekas nepasikeis.
 4. Skiltyje **Reikia tavo sprendimo** nurodyk, kuri tai oficiali programa, arba pasirink jos nebesiūlyti ar palikti kaip yra. Ko nenuspręsi, tas nepasikeis.
-5. Jei viename įraše buvo kelios programos, pvz., *Medicina/Slauga*, arba visa pakopa, pvz., *Magistrantai*, jis rodomas skiltyje **Sudėtinės programos** ir bus išskaidytas. Jei atpažintos ne visos dalys, sprendime pasirink **Tai kelios programos arba visa pakopa** ir papildyk sąrašą. Kitos pakopos programa tuo pačiu pavadinimu savaime nesiūloma: jei įrašas yra magistrantūros, o sąraše tokia tik bakalauro, sprendimą priimk pats.
+5. Jei viename įraše buvo kelios programos, pvz., _Medicina/Slauga_, arba visa pakopa, pvz., _Magistrantai_, jis rodomas skiltyje **Sudėtinės programos** ir bus išskaidytas. Jei atpažintos ne visos dalys, sprendime pasirink **Tai kelios programos arba visa pakopa** ir papildyk sąrašą. Kitos pakopos programa tuo pačiu pavadinimu savaime nesiūloma: jei įrašas yra magistrantūros, o sąraše tokia tik bakalauro, sprendimą priimk pats.
 6. Peržiūrėk kitas skiltis ir nuimk varnelę nuo pakeitimų, kurių nereikia.
 7. Skiltyje **Nepavyko susieti su registru** rodomos VU programos, kurių kodo registre nėra arba jis neaiškus. Jei kurios trūksta, [sukurk ją ranka](#kurimas).
 8. Jei prie naujos programos sąraše nenurodytas padalinys, pasirink jį. Kitaip programa nebus pridėta.
@@ -141,8 +141,8 @@ Medicinos rezidentūros programos neįtraukiamos, o doktorantūros programų ši
 
 Nauja studijų programa kuriama paspaudus **Nauja studijų programa** sąrašo viršuje (`/mano/studyPrograms/create`):
 
-1. **Pavadinimas** – įrašyk programos pavadinimą lietuvių ir anglų kalbomis (pvz., *Programų sistemos* / *Software Engineering*).
-2. **Laipsnis** – dešinėje esančiame bloke *Priskyrimas* pasirink studijų pakopą.
+1. **Pavadinimas** – įrašyk programos pavadinimą lietuvių ir anglų kalbomis (pvz., _Programų sistemos_ / _Software Engineering_).
+2. **Laipsnis** – dešinėje esančiame bloke _Priskyrimas_ pasirink studijų pakopą.
 3. **Dėstymo kalba** – pasirink, kuria kalba ar kalbomis programa dėstoma.
 4. **Padalinys** – pasirink padalinį, kuriam ši programa priklauso.
 5. **Studijų programos komitetai** – jei reikia, pasirink programą kuruojančius komitetus.
@@ -181,15 +181,15 @@ peržiūrėti, rodomas tik jų skaičius.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Atstovauti studentams (-ėms) savo darinyje | Padalinio administratoriai | Stebėtojai | vusa.lt administratoriai |
-|---|---|---|---|---|
-| Matyti studijų programas | – | ✓, savo padalinio | ✓, visų padalinių | ✓ |
-| Sukurti naują programą | – | ✓, savo padalinyje | – | ✓ |
-| Redaguoti programą | – | ✓, savo padalinyje | – | ✓ |
-| Sujungti programas | – | ✓, savo padalinyje | – | ✓ |
-| Atnaujinti sąrašą pagal oficialius duomenis | – | – | – | ✓ |
-| Ištrinti programą (jei nenaudojama) / atkurti | – | ✓, savo padalinyje | – | ✓ |
-| Ištrinti programą visam laikui | – | – | – | ✓ (tik be istorijos) |
+| Veiksmas                                      | Atstovauti studentams (-ėms) savo darinyje | Padalinio administratoriai | Stebėtojai        | vusa.lt administratoriai |
+| --------------------------------------------- | ------------------------------------------ | -------------------------- | ----------------- | ------------------------ |
+| Matyti studijų programas                      | –                                          | ✓, savo padalinio          | ✓, visų padalinių | ✓                        |
+| Sukurti naują programą                        | –                                          | ✓, savo padalinyje         | –                 | ✓                        |
+| Redaguoti programą                            | –                                          | ✓, savo padalinyje         | –                 | ✓                        |
+| Sujungti programas                            | –                                          | ✓, savo padalinyje         | –                 | ✓                        |
+| Atnaujinti sąrašą pagal oficialius duomenis   | –                                          | –                          | –                 | ✓                        |
+| Ištrinti programą (jei nenaudojama) / atkurti | –                                          | ✓, savo padalinyje         | –                 | ✓                        |
+| Ištrinti programą visam laikui                | –                                          | –                          | –                 | ✓ (tik be istorijos)     |
 
 Šias atsakomybes turi:
 

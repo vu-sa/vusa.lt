@@ -1,5 +1,9 @@
 <template>
-  <ul v-if="users.length <= NAMED_LIMIT" class="flex flex-col gap-1" data-slot="representatives-list">
+  <ul
+    v-if="users.length <= NAMED_LIMIT"
+    class="flex flex-col gap-1"
+    data-slot="representatives-list"
+  >
     <li v-for="user in users" :key="user.id">
       <UserPopover :user show-name :size="28" />
     </li>

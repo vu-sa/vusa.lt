@@ -26,8 +26,16 @@
           type="button"
           size="icon-xs"
           variant="ghost"
-          :title="allCollapsed ? $t('dutiables.timeline.expand_all') : $t('dutiables.timeline.collapse_all')"
-          :aria-label="allCollapsed ? $t('dutiables.timeline.expand_all') : $t('dutiables.timeline.collapse_all')"
+          :title="
+            allCollapsed
+              ? $t('dutiables.timeline.expand_all')
+              : $t('dutiables.timeline.collapse_all')
+          "
+          :aria-label="
+            allCollapsed
+              ? $t('dutiables.timeline.expand_all')
+              : $t('dutiables.timeline.collapse_all')
+          "
           @click="emit('toggle-all')"
         >
           <ChevronsDownUp v-if="!allCollapsed" class="size-3.5" />
@@ -37,7 +45,12 @@
         <!-- Only where a programme is actually recorded: a sort nobody can use is noise. -->
         <DropdownMenu v-if="sortable">
           <DropdownMenuTrigger as-child>
-            <Button type="button" size="xs" variant="ghost" class="min-w-0 px-1.5 text-xs font-normal">
+            <Button
+              type="button"
+              size="xs"
+              variant="ghost"
+              class="min-w-0 px-1.5 text-xs font-normal"
+            >
               <ArrowDownNarrowWide class="size-3.5 shrink-0" />
               <span class="truncate">{{ $t(`dutiables.timeline.sort.${sortMode}`) }}</span>
             </Button>
@@ -49,7 +62,7 @@
             </DropdownMenuLabel>
             <DropdownMenuRadioGroup
               :model-value="sortMode"
-              @update:model-value="value => emit('update:sortMode', value as RowSortMode)"
+              @update:model-value="(value) => emit('update:sortMode', value as RowSortMode)"
             >
               <DropdownMenuRadioItem value="default">
                 {{ $t('dutiables.timeline.sort.default') }}
@@ -74,12 +87,17 @@
               <button
                 type="button"
                 class="shrink-0 p-0.5 hover:bg-accent"
-                :aria-label="collapsed.has(lane.key)
-                  ? $t('dutiables.timeline.expand_group')
-                  : $t('dutiables.timeline.collapse_group')"
+                :aria-label="
+                  collapsed.has(lane.key)
+                    ? $t('dutiables.timeline.expand_group')
+                    : $t('dutiables.timeline.collapse_group')
+                "
                 @click="emit('toggle-group', lane.key)"
               >
-                <ChevronRight class="size-3 transition-transform" :class="{ 'rotate-90': !collapsed.has(lane.key) }" />
+                <ChevronRight
+                  class="size-3 transition-transform"
+                  :class="{ 'rotate-90': !collapsed.has(lane.key) }"
+                />
               </button>
               <Checkbox
                 :model-value="groupSelection(lane.key)"
@@ -98,10 +116,12 @@
                   {{ lane.group.label }}
                 </template>
               </Link>
-              <span v-else class="truncate" :title="lane.group.label"><InflectedDutyName v-if="lane.group.kind === 'duty'" :name="lane.group.label" />
+              <span v-else class="truncate" :title="lane.group.label"
+                ><InflectedDutyName v-if="lane.group.kind === 'duty'" :name="lane.group.label" />
                 <template v-else>
                   {{ lane.group.label }}
-                </template></span>
+                </template></span
+              >
               <span
                 v-if="lane.group.sublabel"
                 class="truncate text-xs font-normal text-muted-foreground"
@@ -112,15 +132,18 @@
               <!-- Collapsed, the header is all there is, so it carries the count the rows
                    would otherwise have shown by simply existing. -->
               <template v-if="collapsed.has(lane.key) && groupSummaries.get(lane.key)">
-                <Badge
-                  variant="secondary"
-                  data-slot="group-row-count"
-                  class="ml-auto shrink-0"
-                >
+                <Badge variant="secondary" data-slot="group-row-count" class="ml-auto shrink-0">
                   {{ groupSummaries.get(lane.key)!.count }}
                 </Badge>
-                <span class="shrink-0 whitespace-nowrap text-xs font-normal tabular-nums opacity-60">
-                  {{ formatDuration(groupSummaries.get(lane.key)!.start, groupSummaries.get(lane.key)!.end) }}
+                <span
+                  class="shrink-0 text-xs font-normal whitespace-nowrap tabular-nums opacity-60"
+                >
+                  {{
+                    formatDuration(
+                      groupSummaries.get(lane.key)!.start,
+                      groupSummaries.get(lane.key)!.end,
+                    )
+                  }}
                 </span>
               </template>
             </div>
@@ -170,7 +193,7 @@
               -->
               <span
                 v-if="lane.row && !narrowLabels"
-                class="ml-auto shrink-0 whitespace-nowrap text-xs tabular-nums opacity-60"
+                class="ml-auto shrink-0 text-xs whitespace-nowrap tabular-nums opacity-60"
                 :title="$t('dutiables.timeline.duration.label')"
               >
                 {{ formatDuration(lane.row.startDate, lane.row.endDate) }}
@@ -182,7 +205,7 @@
 
       <!-- Drag handle for the label column width. -->
       <div
-        class="absolute -right-1 top-0 z-10 h-full w-2 cursor-col-resize"
+        class="absolute top-0 -right-1 z-10 h-full w-2 cursor-col-resize"
         @pointerdown="startResize"
       />
     </div>
@@ -192,11 +215,7 @@
       <div ref="headerScroller" class="shrink-0 overflow-hidden border-b border-border">
         <svg ref="headerSvg" :height="HEADER_HEIGHT" :width="chartWidth" />
       </div>
-      <div
-        ref="scrollContainer"
-        class="min-h-0 flex-1 overflow-auto"
-        @scroll="onScroll"
-      >
+      <div ref="scrollContainer" class="min-h-0 flex-1 overflow-auto" @scroll="onScroll">
         <svg ref="chartSvg" :width="chartWidth" :height="totalHeight" />
       </div>
     </div>
@@ -204,19 +223,27 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
-import * as d3 from 'd3';
 import { Link, usePage } from '@inertiajs/vue3';
+import {
+  ArrowDownNarrowWide,
+  ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
+  Link2,
+} from '@lucide/vue';
+import * as d3 from 'd3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowDownNarrowWide, ChevronRight, ChevronsDownUp, ChevronsUpDown, Link2 } from '@lucide/vue';
+import { computed, onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
 
-import { useBelow } from '@/Composables/useAtLeast';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
-import { renderTodayLine } from '@/Components/Graphs/renderers/renderTodayLine';
-import { renderBackground } from '@/Components/Graphs/renderers/renderBackground';
 import { useColumnResize } from '@/Components/Graphs/composables/useColumnResize';
-import { horizontalScrollbarSize } from '@/Components/Graphs/scrollbarSize';
 import { ganttColors } from '@/Components/Graphs/ganttColors';
+import { renderBackground } from '@/Components/Graphs/renderers/renderBackground';
+import { renderTodayLine } from '@/Components/Graphs/renderers/renderTodayLine';
+import { horizontalScrollbarSize } from '@/Components/Graphs/scrollbarSize';
+import { Badge } from '@/Components/ui/badge';
+import { Button } from '@/Components/ui/button';
+import { Checkbox } from '@/Components/ui/checkbox';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -225,58 +252,59 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
-import { Checkbox } from '@/Components/ui/checkbox';
-import { Button } from '@/Components/ui/button';
-import { Badge } from '@/Components/ui/badge';
+import { useBelow } from '@/Composables/useAtLeast';
 
-import { timelineDutyName } from './dutyNames';
+import { useBarDrag, type BarDragState, type DragEntry } from './composables/useBarDrag';
+import type { GroupSummary, RowSortMode } from './composables/useDutiableLayout';
+import { toDateString } from './composables/useDutiableTimelineData';
+import { TIMELINE_HEADER_HEIGHT as HEADER_HEIGHT, DEFAULT_MONTH_WIDTH } from './constants';
 import { formatDuration } from './duration';
-import { timelineColors } from './timelineColors';
 import DutiableExtrasBadge from './DutiableExtrasBadge.vue';
+import { timelineDutyName } from './dutyNames';
 import { renderCadenceBands, renderCadenceLabels } from './renderers/renderCadenceBands';
 import { renderCollapsedGroupBars } from './renderers/renderCollapsedGroupBars';
 import { renderDragGhost } from './renderers/renderDragGhost';
 import { renderDutiableBars } from './renderers/renderDutiableBars';
 import { renderMonthGrid, renderMonthHeader } from './renderers/renderMonthGrid';
 import { renderTimelineDiagnostics } from './renderers/renderTimelineDiagnostics';
-import { useBarDrag, type BarDragState, type DragEntry } from './composables/useBarDrag';
-import type { GroupSummary, RowSortMode } from './composables/useDutiableLayout';
-import { toDateString } from './composables/useDutiableTimelineData';
-import { TIMELINE_HEADER_HEIGHT as HEADER_HEIGHT, DEFAULT_MONTH_WIDTH } from './constants';
+import { timelineColors } from './timelineColors';
 import type { ParsedCadence, ParsedRow, StagedDates, TimelineLayoutRow } from './types';
 
-const props = withDefaults(defineProps<{
-  layoutRows: TimelineLayoutRow[];
-  /** Every term in play. Drag snapping narrows this per row; the bands do not draw it. */
-  cadences: ParsedCadence[];
-  /** The one ladder drawn behind the bars — see cadencePools.bandLadder(). */
-  bandCadences: ParsedCadence[];
-  /** Terms the cadence filter selected; empty means unfiltered. */
-  highlightedCadenceIds?: Set<string>;
-  domain: [Date, Date];
-  totalHeight: number;
-  collapsed: Set<string>;
-  /** Per-group span and count — what a collapsed header shows in place of its rows. */
-  groupSummaries: Map<string, GroupSummary>;
-  allCollapsed: boolean;
-  sortMode: RowSortMode;
-  /** Whether any visible row records a study programme; hides the sort when none do. */
-  sortable: boolean;
-  rows: ParsedRow[];
-  monthWidthPx?: number;
-  selectedIds?: Set<string>;
-  staged?: Map<string, StagedDates>;
-  diagnosticSeverityByRow?: Map<string, 'error' | 'warning' | 'info'>;
-  rowTop: (key: string | number) => number;
-  rowHeightFor: (key: string | number) => number;
-  rowIndex: (key: string | number) => number;
-}>(), {
-  monthWidthPx: DEFAULT_MONTH_WIDTH,
-  highlightedCadenceIds: () => new Set<string>(),
-  selectedIds: () => new Set<string>(),
-  staged: () => new Map(),
-  diagnosticSeverityByRow: () => new Map(),
-});
+const props = withDefaults(
+  defineProps<{
+    layoutRows: TimelineLayoutRow[];
+    /** Every term in play. Drag snapping narrows this per row; the bands do not draw it. */
+    cadences: ParsedCadence[];
+    /** The one ladder drawn behind the bars — see cadencePools.bandLadder(). */
+    bandCadences: ParsedCadence[];
+    /** Terms the cadence filter selected; empty means unfiltered. */
+    highlightedCadenceIds?: Set<string>;
+    domain: [Date, Date];
+    totalHeight: number;
+    collapsed: Set<string>;
+    /** Per-group span and count — what a collapsed header shows in place of its rows. */
+    groupSummaries: Map<string, GroupSummary>;
+    allCollapsed: boolean;
+    sortMode: RowSortMode;
+    /** Whether any visible row records a study programme; hides the sort when none do. */
+    sortable: boolean;
+    rows: ParsedRow[];
+    monthWidthPx?: number;
+    selectedIds?: Set<string>;
+    staged?: Map<string, StagedDates>;
+    diagnosticSeverityByRow?: Map<string, 'error' | 'warning' | 'info'>;
+    rowTop: (key: string | number) => number;
+    rowHeightFor: (key: string | number) => number;
+    rowIndex: (key: string | number) => number;
+  }>(),
+  {
+    monthWidthPx: DEFAULT_MONTH_WIDTH,
+    highlightedCadenceIds: () => new Set<string>(),
+    selectedIds: () => new Set<string>(),
+    staged: () => new Map(),
+    diagnosticSeverityByRow: () => new Map(),
+  },
+);
 
 const emit = defineEmits<{
   'toggle-group': [key: string];
@@ -284,8 +312,8 @@ const emit = defineEmits<{
   'update:sortMode': [value: RowSortMode];
   'toggle-selection': [rowId: string];
   'toggle-group-selection': [key: string];
-  'select': [row: ParsedRow, event: MouseEvent];
-  'stage': [edits: Array<{ rowId: string; dates: StagedDates }>];
+  select: [row: ParsedRow, event: MouseEvent];
+  stage: [edits: Array<{ rowId: string; dates: StagedDates }>];
 }>();
 
 const scrollContainer = ref<HTMLElement | null>(null);
@@ -302,7 +330,9 @@ const scrollTop = ref(0);
 const narrowLabels = computed(() => labelWidth.value < 200);
 
 const { startResize } = useColumnResize(
-  (width) => { labelWidth.value = width; },
+  (width) => {
+    labelWidth.value = width;
+  },
   () => labelWidth.value,
   { minWidth: 140, maxWidth: 420 },
 );
@@ -322,7 +352,10 @@ const maxHeightPx = computed(
 const monthCount = computed(() => {
   const [start, end] = props.domain;
 
-  return Math.max(1, (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()) + 1);
+  return Math.max(
+    1,
+    (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()) + 1,
+  );
 });
 
 const chartWidth = computed(() => monthCount.value * props.monthWidthPx);
@@ -332,7 +365,9 @@ const scale = computed(() => d3.scaleTime().domain(props.domain).range([0, chart
 function laneLabel(lane: TimelineLayoutRow): string {
   // A duty-scoped chart groups by holder, so the lane names the duty, and vice versa.
   return lane.group.kind === 'user'
-    ? (lane.row ? timelineDutyName(lane.row, usePage().props.app.locale) : '—')
+    ? lane.row
+      ? timelineDutyName(lane.row, usePage().props.app.locale)
+      : '—'
     : (lane.row?.holder_name ?? '—');
 }
 
@@ -341,11 +376,11 @@ function laneLabel(lane: TimelineLayoutRow): string {
  * it is the only way a header can say "some of these, not all".
  */
 function groupSelection(key: string): boolean | 'indeterminate' {
-  const rows = props.layoutRows.filter(lane => lane.row && lane.group.key === key);
+  const rows = props.layoutRows.filter((lane) => lane.row && lane.group.key === key);
 
   if (rows.length === 0) return false;
 
-  const selected = rows.filter(lane => props.selectedIds.has(lane.row!.id)).length;
+  const selected = rows.filter((lane) => props.selectedIds.has(lane.row!.id)).length;
 
   if (selected === 0) return false;
 
@@ -411,7 +446,12 @@ function render(): void {
   renderBackground({
     g,
     x,
-    layoutRows: props.layoutRows.map(r => ({ key: r.key, type: r.type, top: r.top, height: r.height })),
+    layoutRows: props.layoutRows.map((r) => ({
+      key: r.key,
+      type: r.type,
+      top: r.top,
+      height: r.height,
+    })),
     innerWidth,
     innerHeight,
     colors: ganttColors,
@@ -488,7 +528,13 @@ function render(): void {
   header.selectAll('*').remove();
   const hg = header.append('g');
 
-  renderMonthHeader({ g: hg, x, colors: ganttColors, monthWidthPx: props.monthWidthPx, headerHeight: HEADER_HEIGHT });
+  renderMonthHeader({
+    g: hg,
+    x,
+    colors: ganttColors,
+    monthWidthPx: props.monthWidthPx,
+    headerHeight: HEADER_HEIGHT,
+  });
   renderCadenceLabels({
     g: hg,
     x,
@@ -507,21 +553,24 @@ function render(): void {
  * Worked as a width ratio rather than by inverting the scale, because the watcher already
  * sees the *new* scale — the old one is gone by the time it runs.
  */
-watch(() => props.monthWidthPx, (next, previous) => {
-  const el = scrollContainer.value;
+watch(
+  () => props.monthWidthPx,
+  (next, previous) => {
+    const el = scrollContainer.value;
 
-  if (!el || !previous || previous === next) return;
+    if (!el || !previous || previous === next) return;
 
-  const centreOffset = el.clientWidth / 2;
-  const fraction = (el.scrollLeft + centreOffset) / (monthCount.value * previous);
+    const centreOffset = el.clientWidth / 2;
+    const fraction = (el.scrollLeft + centreOffset) / (monthCount.value * previous);
 
-  void nextTick(() => {
-    if (!scrollContainer.value) return;
+    void nextTick(() => {
+      if (!scrollContainer.value) return;
 
-    scrollContainer.value.scrollLeft = Math.max(0, fraction * chartWidth.value - centreOffset);
-    onScroll();
-  });
-});
+      scrollContainer.value.scrollLeft = Math.max(0, fraction * chartWidth.value - centreOffset);
+      onScroll();
+    });
+  },
+);
 
 // A single rAF-coalesced render: several props change together on every data load,
 // and re-entering d3's enter/update/exit per change is what makes charts stutter.
@@ -579,7 +628,7 @@ function drawGhost(state: BarDragState | null): void {
     innerWidth: chartWidth.value,
     innerHeight: props.totalHeight,
     state,
-    laneFor: rowId => laneByRowId.value.get(rowId),
+    laneFor: (rowId) => laneByRowId.value.get(rowId),
   });
 }
 
@@ -601,10 +650,17 @@ const drag = useBarDrag({
     dragState = state;
     drawGhost(state);
   },
-  onCommit: (entries: DragEntry[]) => emit('stage', entries.map(entry => ({
-    rowId: entry.rowId,
-    dates: { start_date: toDateString(entry.start), end_date: entry.end ? toDateString(entry.end) : null },
-  }))),
+  onCommit: (entries: DragEntry[]) =>
+    emit(
+      'stage',
+      entries.map((entry) => ({
+        rowId: entry.rowId,
+        dates: {
+          start_date: toDateString(entry.start),
+          end_date: entry.end ? toDateString(entry.end) : null,
+        },
+      })),
+    ),
 });
 
 onMounted(async () => {

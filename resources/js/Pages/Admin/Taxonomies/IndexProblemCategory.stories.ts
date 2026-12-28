@@ -8,7 +8,10 @@ const sampleCategories = [
     id: 1,
     slug: 'studiju-procesas',
     name: { lt: 'Studijų procesas', en: 'Study process' },
-    description: { lt: 'Paskaitų, atsiskaitymų ir studijų programų kokybės klausimai.', en: 'Lecture, assessment and programme quality issues.' },
+    description: {
+      lt: 'Paskaitų, atsiskaitymų ir studijų programų kokybės klausimai.',
+      en: 'Lecture, assessment and programme quality issues.',
+    },
     problems_count: 3,
     visible_problems_count: 2,
     created_at: '2025-10-01T10:00:00Z',
@@ -18,7 +21,10 @@ const sampleCategories = [
     id: 2,
     slug: 'infrastruktura',
     name: { lt: 'Infrastruktūra', en: 'Infrastructure' },
-    description: { lt: 'Auditorijos, bendrabučiai ir prieinamumas.', en: 'Lecture halls, dormitories and accessibility.' },
+    description: {
+      lt: 'Auditorijos, bendrabučiai ir prieinamumas.',
+      en: 'Lecture halls, dormitories and accessibility.',
+    },
     problems_count: 24,
     visible_problems_count: 24,
     created_at: '2025-10-02T10:00:00Z',

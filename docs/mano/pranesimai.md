@@ -39,8 +39,8 @@ Pranešimų puslapyje rodomi tau skirti pranešimai, naujausi – pirmiausia:
 
 - **Pranešimo kortelė**: rodo pranešimo pavadinimą, paaiškinantį tekstą, gavimo laiką ir susijusią
   informaciją (pvz., instituciją, rezervuotą daiktą ar terminą).
-- **Tiesioginis veiksmas**: dauguma pranešimų turi veiksmo mygtuką (pvz., *Peržiūrėti posėdį*,
-  *Peržiūrėti užduotis*, *Peržiūrėti rezervaciją*), vedantį tiesiai prie darbo.
+- **Tiesioginis veiksmas**: dauguma pranešimų turi veiksmo mygtuką (pvz., _Peržiūrėti posėdį_,
+  _Peržiūrėti užduotis_, _Peržiūrėti rezervaciją_), vedantį tiesiai prie darbo.
 - **Atsakymas į „Ar vyko posėdis?“**: nuoroda atveria atsakymo puslapį – vien jį atverti nepakanka,
   atsakymą reikia patvirtinti.
 - **Greitieji filtrai viršuje**:
@@ -79,11 +79,11 @@ Viršuje esantis mygtukas **Pranešimų nustatymai** nukreipia į tavo profilio 
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Administratorius |
-|---|---|---|
-| Matyti pranešimus | ✓ Tik savo | ✓ Tik savo |
-| Žymėti skaitytais ir trinti | ✓ Tik savo | ✓ Tik savo |
-| Matyti kito nario pranešimus | – | – |
+| Veiksmas                     | Bet kuris narys | Administratorius |
+| ---------------------------- | --------------- | ---------------- |
+| Matyti pranešimus            | ✓ Tik savo      | ✓ Tik savo       |
+| Žymėti skaitytais ir trinti  | ✓ Tik savo      | ✓ Tik savo       |
+| Matyti kito nario pranešimus | –               | –                |
 
 Šioje skiltyje kiekvienas narys mato ir valdo **tik savo pranešimus**. Čia ir superadministratorius
 mato savo, o ne kitų narių pranešimų dėžutę.

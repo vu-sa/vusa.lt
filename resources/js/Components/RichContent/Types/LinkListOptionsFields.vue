@@ -8,7 +8,7 @@
           :options="sourceOptions"
           :label="$t('rich-content.link_list_source')"
           stack-when-narrow
-          @update:model-value="v => patchOptions({ source: v })"
+          @update:model-value="(v) => patchOptions({ source: v })"
         />
       </Field>
       <Field>
@@ -17,7 +17,7 @@
           :model-value="options.style ?? 'photo'"
           :options="styleOptions"
           :label="$t('rich-content.style')"
-          @update:model-value="v => patchOptions({ style: v })"
+          @update:model-value="(v) => patchOptions({ style: v })"
         />
       </Field>
     </div>
@@ -25,7 +25,7 @@
     <!-- Manual links: toolbar mode (scrollable list) -->
     <div v-if="options.source === 'manual' && toolbar" class="flex flex-col gap-2">
       <div class="flex items-center justify-between border-b border-border pb-2">
-        <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           {{ $t('rich-content.links') }} ({{ manualLinks.length }})
         </span>
         <Button variant="outline" size="sm" data-rc-toolbar-add-link @click="addManualLink">
@@ -34,17 +34,20 @@
         </Button>
       </div>
 
-      <div v-if="manualLinks.length > 0" class="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-0.5">
+      <div
+        v-if="manualLinks.length > 0"
+        class="flex max-h-48 flex-col gap-1.5 overflow-y-auto pr-0.5"
+      >
         <div
           v-for="(item, index) in manualLinks"
           :key="index"
           class="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 p-1.5 text-xs"
         >
-          <div class="flex items-center gap-2 min-w-0 flex-1">
+          <div class="flex min-w-0 flex-1 items-center gap-2">
             <button
               v-if="options.style === 'photo'"
               type="button"
-              class="relative size-8 shrink-0 overflow-hidden rounded-sm border border-border bg-muted flex items-center justify-center hover:opacity-80 transition-opacity"
+              class="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border bg-muted transition-opacity hover:opacity-80"
               :title="$t('rich-content.link_image')"
               @click="activeLinkIndexForImage = index"
             >
@@ -53,10 +56,13 @@
                 :src="item.imageUrl"
                 alt=""
                 class="size-full object-cover"
-              >
+              />
               <IFluentImage24Regular v-else class="size-4 text-muted-foreground" />
             </button>
-            <div v-else class="flex size-7 shrink-0 items-center justify-center rounded-sm border border-border bg-muted text-muted-foreground">
+            <div
+              v-else
+              class="flex size-7 shrink-0 items-center justify-center rounded-sm border border-border bg-muted text-muted-foreground"
+            >
               <IFluentLink24Regular class="size-3.5" />
             </div>
 
@@ -70,7 +76,7 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-1 shrink-0">
+          <div class="flex shrink-0 items-center gap-1">
             <Button
               type="button"
               variant="ghost"
@@ -127,18 +133,27 @@
       :add-first-text="$t('rich-content.add_first_link')"
       :add-text="$t('rich-content.add_link')"
       compact
-      allow-empty>
+      allow-empty
+    >
       <template #item="{ item, update }">
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field>
             <FieldLabel>{{ $t('rich-content.link_title') }}</FieldLabel>
-            <Input :model-value="item.title" type="text" :placeholder="$t('rich-content.example_link_title')"
-              @update:model-value="update({ ...item, title: $event })" />
+            <Input
+              :model-value="item.title"
+              type="text"
+              :placeholder="$t('rich-content.example_link_title')"
+              @update:model-value="update({ ...item, title: $event })"
+            />
           </Field>
           <Field>
             <FieldLabel>{{ $t('rich-content.link_url') }}</FieldLabel>
-            <Input :model-value="item.url" type="url" placeholder="https://…"
-              @update:model-value="update({ ...item, url: $event })" />
+            <Input
+              :model-value="item.url"
+              type="url"
+              placeholder="https://…"
+              @update:model-value="update({ ...item, url: $event })"
+            />
           </Field>
           <!-- Only rendered by the 'photo' style — compact never shows an image, so this
                field would be dead input for that style. -->
@@ -146,11 +161,12 @@
             <FieldLabel>{{ $t('rich-content.link_image') }}</FieldLabel>
             <TiptapImageButton
               v-if="!item.imageUrl"
-              @submit:object="(img) => update({ ...item, imageUrl: img.src })">
+              @submit:object="(img) => update({ ...item, imageUrl: img.src })"
+            >
               {{ $t('rich-content.select_image') }}
             </TiptapImageButton>
             <div v-else class="flex items-center gap-3">
-              <img :src="item.imageUrl" alt="" class="aspect-video h-16 rounded-lg object-cover">
+              <img :src="item.imageUrl" alt="" class="aspect-video h-16 rounded-lg object-cover" />
               <Button variant="destructive" size="sm" @click="update({ ...item, imageUrl: '' })">
                 {{ $t('rich-content.delete_image') }}
               </Button>
@@ -169,13 +185,17 @@
             :model-value="options.mode ?? 'latest'"
             :options="modeOptions"
             :label="$t('rich-content.link_list_mode')"
-            @update:model-value="v => patchOptions({ mode: v })"
+            @update:model-value="(v) => patchOptions({ mode: v })"
           />
         </Field>
         <Field>
           <FieldLabel>{{ $t('rich-content.limit') }}</FieldLabel>
-          <NumberField :model-value="options.limit ?? 3" :min="1" :max="12"
-            @update:model-value="patchOptions({ limit: $event })" />
+          <NumberField
+            :model-value="options.limit ?? 3"
+            :min="1"
+            :max="12"
+            @update:model-value="patchOptions({ limit: $event })"
+          />
         </Field>
       </div>
 
@@ -189,10 +209,14 @@
           :initial-hits
           :title="pinnedFieldLabel"
           :confirm-label="$t('rich-content.confirm_selection')"
-          @confirm="onConfirm">
+          @confirm="onConfirm"
+        >
           <template #trigger>
             <Button type="button" variant="field" class="w-full">
-              <span class="truncate" :class="{ 'text-muted-foreground': pinnedSnapshot.length === 0 }">
+              <span
+                class="truncate"
+                :class="{ 'text-muted-foreground': pinnedSnapshot.length === 0 }"
+              >
                 {{ pinnedSummary }}
               </span>
               <IFluentChevronUpDown24Regular class="size-4 opacity-50" />
@@ -202,7 +226,10 @@
       </Field>
       <Field v-else>
         <FieldLabel>{{ $t('rich-content.topic_alias') }}</FieldLabel>
-        <RCTopicAliasSelect :model-value="options.topicAlias" @update:model-value="(v) => patchOptions({ topicAlias: v })" />
+        <RCTopicAliasSelect
+          :model-value="options.topicAlias"
+          @update:model-value="(v) => patchOptions({ topicAlias: v })"
+        />
       </Field>
 
       <Field>
@@ -217,7 +244,14 @@
     </template>
 
     <!-- Dialog for editing link in toolbar mode -->
-    <Dialog :open="editingLinkIndex !== null" @update:open="(val) => { if (!val) editingLinkIndex = null; }">
+    <Dialog
+      :open="editingLinkIndex !== null"
+      @update:open="
+        (val) => {
+          if (!val) editingLinkIndex = null;
+        }
+      "
+    >
       <DialogContent v-if="editingLinkIndex !== null && manualLinks[editingLinkIndex]">
         <DialogHeader>
           <DialogTitle>{{ $t('rich-content.edit_link') }}</DialogTitle>
@@ -244,7 +278,11 @@
           <Field v-if="options.style === 'photo'">
             <FieldLabel>{{ $t('rich-content.link_image') }}</FieldLabel>
             <div v-if="manualLinks[editingLinkIndex].imageUrl" class="flex items-center gap-3">
-              <img :src="manualLinks[editingLinkIndex].imageUrl" alt="" class="aspect-video h-16 rounded-lg object-cover">
+              <img
+                :src="manualLinks[editingLinkIndex].imageUrl"
+                alt=""
+                class="aspect-video h-16 rounded-lg object-cover"
+              />
               <Button variant="destructive" size="sm" @click="updateEditingLink({ imageUrl: '' })">
                 {{ $t('rich-content.delete_image') }}
               </Button>
@@ -266,13 +304,18 @@
     <ImageSelector
       :show-modal="activeLinkIndexForImage !== null"
       selection-type="image"
-      @update:show-modal="(open) => { if (!open) activeLinkIndexForImage = null; }"
+      @update:show-modal="
+        (open) => {
+          if (!open) activeLinkIndexForImage = null;
+        }
+      "
       @submit="onLinkImageSubmit"
     />
   </div>
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * `link-list`'s fetch-configuration fields (source/mode/limit/pinned items/category/tenant
  * scope) — everything beyond the shared title/subtitle/eyebrow header (`RCSectionOptions`).
@@ -288,24 +331,6 @@
  * block is reopened (see the type's doc comment).
  */
 import { computed, ref } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
-
-import type { LinkList } from '@/Types/contentParts';
-import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
-import CollectionSelectDialog from '@/Components/Pickers/CollectionSelectDialog.vue';
-import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
-import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
-import TiptapImageButton from '@/Components/TipTap/TiptapImageButton.vue';
-import { Button } from '@/Components/ui/button';
-import { Field, FieldLabel } from '@/Components/ui/field';
-import { Input } from '@/Components/ui/input';
-import { NumberField } from '@/Components/ui/number-field';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
-import ImageSelector from '@/Components/TipTap/ImageSelector.vue';
-import { entityText } from '@/Utils/entityText';
-
-import RCTopicAliasSelect from '../Editor/RCTopicAliasSelect.vue';
-
 import IFluentAdd12Regular from '~icons/fluent/add12-regular';
 import IFluentArrowDown24Regular from '~icons/fluent/arrow-down24-regular';
 import IFluentArrowUp24Regular from '~icons/fluent/arrow-up24-regular';
@@ -313,6 +338,24 @@ import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
 import IFluentEdit24Regular from '~icons/fluent/edit24-regular';
 import IFluentImage24Regular from '~icons/fluent/image24-regular';
 import IFluentLink24Regular from '~icons/fluent/link24-regular';
+
+import FormSegmentedControl, {
+  type FormSegmentOption,
+} from '@/Components/Patterns/FormSegmentedControl.vue';
+import CollectionSelectDialog from '@/Components/Pickers/CollectionSelectDialog.vue';
+import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import ImageSelector from '@/Components/TipTap/ImageSelector.vue';
+import TiptapImageButton from '@/Components/TipTap/TiptapImageButton.vue';
+import { Button } from '@/Components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
+import { Field, FieldLabel } from '@/Components/ui/field';
+import { Input } from '@/Components/ui/input';
+import { NumberField } from '@/Components/ui/number-field';
+import type { LinkList } from '@/Types/contentParts';
+import { entityText } from '@/Utils/entityText';
+
+import RCTopicAliasSelect from '../Editor/RCTopicAliasSelect.vue';
 
 defineProps<{ toolbar?: boolean }>();
 
@@ -339,7 +382,7 @@ function patchContent(patch: Partial<LinkList['json_content']>): void {
 
 const manualLinks = computed({
   get: () => content.value.links ?? [],
-  set: value => patchContent({ links: value }),
+  set: (value) => patchContent({ links: value }),
 });
 
 function createManualLink(): LinkList['json_content']['links'][number] {
@@ -359,8 +402,7 @@ function removeManualLink(index: number): void {
   patchContent({ links: current });
   if (editingLinkIndex.value === index) {
     editingLinkIndex.value = null;
-  }
-  else if (editingLinkIndex.value !== null && editingLinkIndex.value > index) {
+  } else if (editingLinkIndex.value !== null && editingLinkIndex.value > index) {
     editingLinkIndex.value -= 1;
   }
 }
@@ -378,8 +420,7 @@ function moveManualLink(from: number, to: number): void {
   patchContent({ links: current });
   if (editingLinkIndex.value === from) {
     editingLinkIndex.value = to;
-  }
-  else if (editingLinkIndex.value === to) {
+  } else if (editingLinkIndex.value === to) {
     editingLinkIndex.value = from;
   }
 }
@@ -411,48 +452,61 @@ function onLinkImageSubmit(img: { src: string }): void {
   activeLinkIndexForImage.value = null;
 }
 
-const pinnedCollection = computed<'news' | 'pages'>(() => (options.value.source === 'pages' ? 'pages' : 'news'));
+const pinnedCollection = computed<'news' | 'pages'>(() =>
+  options.value.source === 'pages' ? 'pages' : 'news',
+);
 
-const pinnedFieldLabel = computed(() => (pinnedCollection.value === 'pages'
-  ? $t('rich-content.pinned_pages')
-  : $t('rich-content.pinned_news')));
+const pinnedFieldLabel = computed(() =>
+  pinnedCollection.value === 'pages'
+    ? $t('rich-content.pinned_pages')
+    : $t('rich-content.pinned_news'),
+);
 
-const pinnedSnapshot = computed(() => (pinnedCollection.value === 'pages'
-  ? content.value.pinnedPages ?? []
-  : content.value.pinnedNews ?? []));
+const pinnedSnapshot = computed(() =>
+  pinnedCollection.value === 'pages'
+    ? (content.value.pinnedPages ?? [])
+    : (content.value.pinnedNews ?? []),
+);
 
-const initialHits = computed<NormalizedSearchHit[]>(() => pinnedSnapshot.value.map(
-  item => normalizeHit(pinnedCollection.value, { id: item.id, title: item.title }),
-));
+const initialHits = computed<NormalizedSearchHit[]>(() =>
+  pinnedSnapshot.value.map((item) =>
+    normalizeHit(pinnedCollection.value, { id: item.id, title: item.title }),
+  ),
+);
 
-const pinnedSummary = computed(() => (pinnedSnapshot.value.length > 0
-  ? pinnedSnapshot.value.map(item => item.title).join(', ')
-  : $t('rich-content.select_items')));
+const pinnedSummary = computed(() =>
+  pinnedSnapshot.value.length > 0
+    ? pinnedSnapshot.value.map((item) => item.title).join(', ')
+    : $t('rich-content.select_items'),
+);
 
 function onConfirm(hits: NormalizedSearchHit[]) {
-  const ids = hits.map(hit => Number(hit.recordId));
-  const snapshot = hits.map(hit => ({ id: Number(hit.recordId), title: hit.title }));
+  const ids = hits.map((hit) => Number(hit.recordId));
+  const snapshot = hits.map((hit) => ({ id: Number(hit.recordId), title: hit.title }));
 
   if (pinnedCollection.value === 'pages') {
     patchOptions({ pageIds: ids });
     patchContent({ pinnedPages: snapshot });
-  }
-  else {
+  } else {
     patchOptions({ newsIds: ids });
     patchContent({ pinnedNews: snapshot });
   }
 }
 
-const sourceOptions = computed<FormSegmentOption<NonNullable<LinkList['options']['source']>>[]>(() => [
-  { value: 'news', label: $t('rich-content.link_list_source_news') },
-  { value: 'pages', label: $t('rich-content.link_list_source_pages') },
-  { value: 'manual', label: $t('rich-content.link_list_source_manual') },
-]);
+const sourceOptions = computed<FormSegmentOption<NonNullable<LinkList['options']['source']>>[]>(
+  () => [
+    { value: 'news', label: $t('rich-content.link_list_source_news') },
+    { value: 'pages', label: $t('rich-content.link_list_source_pages') },
+    { value: 'manual', label: $t('rich-content.link_list_source_manual') },
+  ],
+);
 
-const styleOptions = computed<FormSegmentOption<NonNullable<LinkList['options']['style']>>[]>(() => [
-  { value: 'photo', label: $t('rich-content.link_list_style_photo') },
-  { value: 'compact', label: $t('rich-content.link_list_style_compact') },
-]);
+const styleOptions = computed<FormSegmentOption<NonNullable<LinkList['options']['style']>>[]>(
+  () => [
+    { value: 'photo', label: $t('rich-content.link_list_style_photo') },
+    { value: 'compact', label: $t('rich-content.link_list_style_compact') },
+  ],
+);
 
 const modeOptions = computed<FormSegmentOption<NonNullable<LinkList['options']['mode']>>[]>(() => [
   { value: 'latest', label: $t('rich-content.link_list_mode_latest') },
@@ -464,7 +518,9 @@ const tenantScopeOptions = computed<FormSegmentOption<'current' | 'all'>[]>(() =
   { value: 'all', label: entityText('all', 'tenant') },
 ]);
 
-const tenantScopeToggle = computed<'current' | 'all'>(() => (options.value.tenantScope === 'all' ? 'all' : 'current'));
+const tenantScopeToggle = computed<'current' | 'all'>(() =>
+  options.value.tenantScope === 'all' ? 'all' : 'current',
+);
 
 function onTenantScopeChange(value: unknown) {
   patchOptions({ tenantScope: value === 'all' ? 'all' : 'current' });

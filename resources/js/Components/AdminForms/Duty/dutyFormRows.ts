@@ -11,8 +11,12 @@ export interface FormerNameRow {
 }
 
 /** A delegated admin sees only their own unit's seat; whoever edits the duty sees every unit. */
-export function visibleAssignableTenantRows(rows: AssignableTenantRow[], canEditDuty: boolean, actingTenantIds: number[]): AssignableTenantRow[] {
+export function visibleAssignableTenantRows(
+  rows: AssignableTenantRow[],
+  canEditDuty: boolean,
+  actingTenantIds: number[],
+): AssignableTenantRow[] {
   if (canEditDuty) return rows;
   const acting = new Set(actingTenantIds);
-  return rows.filter(row => acting.has(row.tenant_id));
+  return rows.filter((row) => acting.has(row.tenant_id));
 }

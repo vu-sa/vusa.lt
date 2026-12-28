@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -19,14 +19,34 @@ function makeGroupedResolved(): EventListResolved {
         key: '1',
         label: 'VU SA MIF',
         items: [
-          { id: 1, title: 'MIF stovykla', date: '2026-08-25T09:00:00+00:00', endDate: null, location: 'Trakai', isAllDay: false, ctoUrl: null, imageUrl: '/mif.jpg', href: '/events/1' },
+          {
+            id: 1,
+            title: 'MIF stovykla',
+            date: '2026-08-25T09:00:00+00:00',
+            endDate: null,
+            location: 'Trakai',
+            isAllDay: false,
+            ctoUrl: null,
+            imageUrl: '/mif.jpg',
+            href: '/events/1',
+          },
         ],
       },
       {
         key: '2',
         label: 'VU SA FF',
         items: [
-          { id: 2, title: 'FF stovykla', date: '2026-08-20T09:00:00+00:00', endDate: null, location: 'Druskininkai', isAllDay: false, ctoUrl: null, imageUrl: '/ff.jpg', href: '/events/2' },
+          {
+            id: 2,
+            title: 'FF stovykla',
+            date: '2026-08-20T09:00:00+00:00',
+            endDate: null,
+            location: 'Druskininkai',
+            isAllDay: false,
+            ctoUrl: null,
+            imageUrl: '/ff.jpg',
+            href: '/events/2',
+          },
         ],
       },
     ],
@@ -40,7 +60,17 @@ function makeFlatResolved(): EventListResolved {
     type: 'event-list',
     groups: [],
     items: [
-      { id: 1, title: 'Susirinkimas', date: '2026-02-01T18:00:00+00:00', endDate: null, location: 'MIF', isAllDay: false, ctoUrl: null, imageUrl: null, href: '/events/1' },
+      {
+        id: 1,
+        title: 'Susirinkimas',
+        date: '2026-02-01T18:00:00+00:00',
+        endDate: null,
+        location: 'MIF',
+        isAllDay: false,
+        ctoUrl: null,
+        imageUrl: null,
+        href: '/events/1',
+      },
     ],
     meta: { total: 1, truncated: false, style: 'list' },
   };
@@ -50,7 +80,11 @@ describe('EventListDisplay', () => {
   it('grouped cards style renders one card per tenant group', () => {
     const wrapper = mount(EventListDisplay, {
       props: {
-        element: { type: 'event-list', json_content: {}, options: { style: 'cards', groupBy: 'tenant' } },
+        element: {
+          type: 'event-list',
+          json_content: {},
+          options: { style: 'cards', groupBy: 'tenant' },
+        },
         resolved: makeGroupedResolved(),
       },
       global: { stubs },
@@ -77,7 +111,12 @@ describe('EventListDisplay', () => {
     const wrapper = mount(EventListDisplay, {
       props: {
         element: { type: 'event-list', json_content: {}, options: { style: 'cards' } },
-        resolved: { type: 'event-list', groups: [], items: [], meta: { total: 0, truncated: false, style: 'cards' } },
+        resolved: {
+          type: 'event-list',
+          groups: [],
+          items: [],
+          meta: { total: 0, truncated: false, style: 'cards' },
+        },
       },
       global: { stubs },
     });
@@ -87,8 +126,17 @@ describe('EventListDisplay', () => {
   it('shows a custom emptyMessage over the default when set', () => {
     const wrapper = mount(EventListDisplay, {
       props: {
-        element: { type: 'event-list', json_content: {}, options: { emptyMessage: 'Nieko čia nėra' } },
-        resolved: { type: 'event-list', groups: [], items: [], meta: { total: 0, truncated: false, style: 'cards' } },
+        element: {
+          type: 'event-list',
+          json_content: {},
+          options: { emptyMessage: 'Nieko čia nėra' },
+        },
+        resolved: {
+          type: 'event-list',
+          groups: [],
+          items: [],
+          meta: { total: 0, truncated: false, style: 'cards' },
+        },
       },
       global: { stubs },
     });
@@ -98,7 +146,11 @@ describe('EventListDisplay', () => {
   it('editable: the header becomes click-to-edit and patches emit through update:element', async () => {
     const wrapper = mount(EventListDisplay, {
       props: {
-        element: { type: 'event-list', json_content: {}, options: { title: 'Renginiai', style: 'list' } },
+        element: {
+          type: 'event-list',
+          json_content: {},
+          options: { title: 'Renginiai', style: 'list' },
+        },
         resolved: makeFlatResolved(),
         editable: true,
       },

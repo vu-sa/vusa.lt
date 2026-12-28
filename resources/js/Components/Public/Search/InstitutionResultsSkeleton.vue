@@ -1,5 +1,5 @@
 <template>
-  <div class="u-panel flex flex-col gap-4 p-4 sm:p-5">
+  <div class="flex flex-col gap-4 u-panel p-4 sm:p-5">
     <div class="space-y-2">
       <Skeleton class="h-3 w-24" />
       <Skeleton class="h-5 w-3/4" />

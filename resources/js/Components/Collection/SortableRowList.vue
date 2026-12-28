@@ -9,7 +9,7 @@
       >
         <button
           type="button"
-          class="handle flex min-h-11 w-8 shrink-0 cursor-grab touch-none pointer-coarse:w-11 items-center justify-center self-stretch text-muted-foreground active:cursor-grabbing"
+          class="handle flex min-h-11 w-8 shrink-0 cursor-grab touch-none items-center justify-center self-stretch text-muted-foreground active:cursor-grabbing pointer-coarse:w-11"
           :aria-label="$t('Tempti, kad pakeistum tvarką')"
           tabindex="-1"
           :disabled
@@ -20,10 +20,28 @@
           <slot :item :index />
         </div>
         <div class="flex shrink-0 items-center self-center pr-1">
-          <Button type="button" variant="ghost" size="icon-sm" :disabled="disabled || index === 0" :aria-label="$t('Perkelti aukščiau')" :title="labelOf(item)" data-testid="move-up" @click="move(index, -1)">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            :disabled="disabled || index === 0"
+            :aria-label="$t('Perkelti aukščiau')"
+            :title="labelOf(item)"
+            data-testid="move-up"
+            @click="move(index, -1)"
+          >
             <ArrowUp class="size-4" aria-hidden="true" />
           </Button>
-          <Button type="button" variant="ghost" size="icon-sm" :disabled="disabled || index === items.length - 1" :aria-label="$t('Perkelti žemiau')" :title="labelOf(item)" data-testid="move-down" @click="move(index, 1)">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            :disabled="disabled || index === items.length - 1"
+            :aria-label="$t('Perkelti žemiau')"
+            :title="labelOf(item)"
+            data-testid="move-down"
+            @click="move(index, 1)"
+          >
             <ArrowDown class="size-4" aria-hidden="true" />
           </Button>
         </div>
@@ -33,8 +51,8 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { computed, ref, watch } from 'vue';
 import { ArrowDown, ArrowUp, GripVertical } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
@@ -58,9 +76,18 @@ const props = defineProps<{
 const root = ref<HTMLElement | null>(null);
 const list = computed(() => root.value?.querySelector('ul') ?? null);
 // The list's backdrop blur would trap and clip the dragged copy, so it goes on the body.
-const sortableOptions = { handle: '.handle', forceFallback: true, fallbackOnBody: true, animation: 100, watchElement: true, disabled: props.disabled };
+const sortableOptions = {
+  handle: '.handle',
+  forceFallback: true,
+  fallbackOnBody: true,
+  animation: 100,
+  watchElement: true,
+  disabled: props.disabled,
+};
 const sortable = useMotionAwareSortable<T>(list, items, sortableOptions);
-watch([() => props.disabled, list], () => sortable.option('disabled', Boolean(props.disabled)), { flush: 'post' });
+watch([() => props.disabled, list], () => sortable.option('disabled', Boolean(props.disabled)), {
+  flush: 'post',
+});
 
 const keyOf = (item: T, index: number) => props.itemKey?.(item) ?? index;
 const labelOf = (item: T) => props.itemLabel?.(item);

@@ -4,9 +4,8 @@ import { computed, ref } from 'vue';
 
 import { apiRequest } from '@/Composables/apiRequest';
 import { useToasts } from '@/Composables/useToasts';
-import { reloadDocument } from '@/Utils/reloadDocument';
-
 import type { PageProps } from '@/Types/index';
+import { reloadDocument } from '@/Utils/reloadDocument';
 
 /** Shared, so the toast, the account menu and the phone Meniu open the one dialog in AdminLayout. */
 const pickerOpen = ref(false);
@@ -17,19 +16,28 @@ export function useImpersonation() {
   const page = usePage<PageProps>();
   const toasts = useToasts();
 
-  const impersonatorName = computed(() => page.props.auth?.impersonating?.impersonator_name ?? null);
+  const impersonatorName = computed(
+    () => page.props.auth?.impersonating?.impersonator_name ?? null,
+  );
   const isImpersonating = computed(() => impersonatorName.value !== null);
-  const canImpersonate = computed(() =>
-    ['local', 'staging'].includes(page.props.app?.env)
-    && Boolean(page.props.auth?.user?.isSuperAdmin)
-    && !isImpersonating.value);
+  const canImpersonate = computed(
+    () =>
+      ['local', 'staging'].includes(page.props.app?.env) &&
+      Boolean(page.props.auth?.user?.isSuperAdmin) &&
+      !isImpersonating.value,
+  );
 
   /** Resolves to an error message, or null once the page is reloading as the member. */
   async function start(userId: string): Promise<string | null> {
-    const result = await apiRequest(route('api.v1.admin.impersonate.start'), { method: 'POST', body: { user_id: userId } });
+    const result = await apiRequest(route('api.v1.admin.impersonate.start'), {
+      method: 'POST',
+      body: { user_id: userId },
+    });
 
     if (!result.ok) {
-      return (result.status === 0 ? null : result.message) ?? $t('Nepavyko prisijungti kaip šis narys.');
+      return (
+        (result.status === 0 ? null : result.message) ?? $t('Nepavyko prisijungti kaip šis narys.')
+      );
     }
 
     // Not router.reload(): the persistent admin layout would keep the previous user's preferences and caches.
@@ -47,13 +55,14 @@ export function useImpersonation() {
       const result = await apiRequest(route('api.v1.admin.impersonate.stop'), { method: 'POST' });
 
       if (!result.ok) {
-        toasts.error((result.status === 0 ? null : result.message) ?? $t('Nepavyko grįžti į savo paskyrą.'));
+        toasts.error(
+          (result.status === 0 ? null : result.message) ?? $t('Nepavyko grįžti į savo paskyrą.'),
+        );
         return;
       }
 
       reloadDocument();
-    }
-    finally {
+    } finally {
       stopping.value = false;
     }
   }

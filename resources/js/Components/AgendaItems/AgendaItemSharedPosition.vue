@@ -1,10 +1,10 @@
 <template>
   <dl class="max-w-prose space-y-4 text-sm" data-slot="shared-position">
     <div v-for="part in position" :key="part.label">
-      <dt class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <dt class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         {{ part.label }}
       </dt>
-      <dd class="mt-1 leading-relaxed whitespace-pre-line text-foreground wrap-anywhere">
+      <dd class="mt-1 leading-relaxed wrap-anywhere whitespace-pre-line text-foreground">
         {{ part.value }}
       </dd>
     </div>

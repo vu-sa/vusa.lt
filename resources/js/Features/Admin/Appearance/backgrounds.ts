@@ -19,14 +19,18 @@ export interface Background {
  */
 export const BACKGROUNDS: Record<BackgroundKey, Background> = {
   plain: { key: 'plain', scene: null, constantSnow: false },
-  winter: { key: 'winter', scene: defineAsyncComponent(() => import('./scenes/WinterScene.vue')), constantSnow: true },
+  winter: {
+    key: 'winter',
+    scene: defineAsyncComponent(() => import('./scenes/WinterScene.vue')),
+    constantSnow: true,
+  },
 };
 
 /** What Automatinis shows while a season runs; plain paper at any other time. */
 const AUTOMATIC: Partial<Record<string, BackgroundKey>> = { advent: 'winter' };
 
 export function resolveBackground(choice: BackgroundChoice, season: string | null): Background {
-  const key = choice === 'auto' ? AUTOMATIC[season ?? ''] ?? 'plain' : choice;
+  const key = choice === 'auto' ? (AUTOMATIC[season ?? ''] ?? 'plain') : choice;
 
   return BACKGROUNDS[key] ?? BACKGROUNDS.plain;
 }

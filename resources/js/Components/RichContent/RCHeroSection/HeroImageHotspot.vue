@@ -10,17 +10,21 @@
     <RCAddPlaceholder
       v-if="!hasImage"
       :label="$t('rich-content.add_image')"
-      class="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+      class="top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
       @click="hotspots.openPopover(imageHotspotId)"
     />
-    <img v-else-if="variant === 'panel'"
+    <img
+      v-else-if="variant === 'panel'"
       :src="jsonContent.imageSrc"
       :alt="jsonContent.imageAlt"
-      :style="jsonContent.objectPosition ? { objectPosition: jsonContent.objectPosition } : undefined"
+      :style="
+        jsonContent.objectPosition ? { objectPosition: jsonContent.objectPosition } : undefined
+      "
       class="hidden aspect-square w-32 shrink-0 border border-border object-cover sm:block lg:w-40"
       loading="lazy"
-    >
-    <ImageWithDecorations v-else
+    />
+    <ImageWithDecorations
+      v-else
       :src="jsonContent.imageSrc"
       :alt="jsonContent.imageAlt"
       height-class="aspect-[16/10] h-auto"
@@ -54,11 +58,15 @@
         />
       </template>
     </ImageWithDecorations>
-    <div v-if="hasImage" data-testid="hero-image-spotlight-rail" class="flex flex-col items-center gap-3 pt-3">
+    <div
+      v-if="hasImage"
+      data-testid="hero-image-spotlight-rail"
+      class="flex flex-col items-center gap-3 pt-3"
+    >
       <button
         ref="imageSpotlightRef"
         type="button"
-        class="size-3 shrink-0 rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+        class="size-3 shrink-0 animate-pulse rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)] transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none"
         data-rc-interactive
         :aria-label="$t('rich-content.edit_image')"
         :title="$t('rich-content.edit_image')"
@@ -67,12 +75,16 @@
         <span class="sr-only">{{ $t('rich-content.edit_image') }}</span>
       </button>
 
-      <Popover v-if="variant === 'split'" :open="hotspots.isPopoverOpen(overlayHotspotId)" @update:open="onOverlayOpenChange">
+      <Popover
+        v-if="variant === 'split'"
+        :open="hotspots.isPopoverOpen(overlayHotspotId)"
+        @update:open="onOverlayOpenChange"
+      >
         <PopoverAnchor :reference="overlaySpotlightRef ?? undefined" />
         <button
           ref="overlaySpotlightRef"
           type="button"
-          class="size-3 shrink-0 rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+          class="size-3 shrink-0 animate-pulse rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)] transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none"
           data-rc-interactive
           :aria-label="$t('rich-content.overlay_content')"
           :title="$t('rich-content.overlay_content')"
@@ -109,7 +121,12 @@
               <div class="grid grid-cols-1 gap-3">
                 <Field>
                   <FieldLabel>{{ $t('rich-content.overlay_corner') }}</FieldLabel>
-                  <Select :model-value="jsonContent.overlayCorner ?? 'bottom-left'" @update:model-value="patchJson({ overlayCorner: $event as Hero['json_content']['overlayCorner'] })">
+                  <Select
+                    :model-value="jsonContent.overlayCorner ?? 'bottom-left'"
+                    @update:model-value="
+                      patchJson({ overlayCorner: $event as Hero['json_content']['overlayCorner'] })
+                    "
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -131,7 +148,14 @@
                 </Field>
                 <Field>
                   <FieldLabel>{{ $t('rich-content.overlay_padding') }}</FieldLabel>
-                  <Select :model-value="jsonContent.overlayPadding ?? 'md'" @update:model-value="patchJson({ overlayPadding: $event as Hero['json_content']['overlayPadding'] })">
+                  <Select
+                    :model-value="jsonContent.overlayPadding ?? 'md'"
+                    @update:model-value="
+                      patchJson({
+                        overlayPadding: $event as Hero['json_content']['overlayPadding'],
+                      })
+                    "
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -149,7 +173,10 @@
                   </Select>
                 </Field>
                 <div class="flex items-center gap-3">
-                  <Switch :model-value="!!jsonContent.overlayOverhang" @update:model-value="patchJson({ overlayOverhang: $event as boolean })" />
+                  <Switch
+                    :model-value="!!jsonContent.overlayOverhang"
+                    @update:model-value="patchJson({ overlayOverhang: $event as boolean })"
+                  />
                   <span class="text-sm text-foreground">
                     {{ $t('rich-content.overlay_overhang') }}
                   </span>
@@ -160,12 +187,16 @@
         </PopoverContent>
       </Popover>
 
-      <Popover v-if="variant === 'split'" :open="hotspots.isPopoverOpen(decorationsHotspotId)" @update:open="onDecorationsOpenChange">
+      <Popover
+        v-if="variant === 'split'"
+        :open="hotspots.isPopoverOpen(decorationsHotspotId)"
+        @update:open="onDecorationsOpenChange"
+      >
         <PopoverAnchor :reference="decorationsSpotlightRef ?? undefined" />
         <button
           ref="decorationsSpotlightRef"
           type="button"
-          class="size-3 shrink-0 rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+          class="size-3 shrink-0 animate-pulse rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)] transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none"
           data-rc-interactive
           :aria-label="$t('rich-content.image_decorations')"
           :title="$t('rich-content.image_decorations')"
@@ -198,7 +229,11 @@
             {{ $t('rich-content.select_image') }}
           </TiptapImageButton>
           <div v-else class="flex items-center gap-3">
-            <img :src="jsonContent.imageSrc" alt="" class="aspect-video h-16 rounded-lg object-cover">
+            <img
+              :src="jsonContent.imageSrc"
+              alt=""
+              class="aspect-video h-16 rounded-lg object-cover"
+            />
             <TiptapImageButton size="sm" @submit:object="onImageSubmit">
               {{ $t('rich-content.select_image') }}
             </TiptapImageButton>
@@ -233,6 +268,7 @@
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * The hero's main image: a `RCAddPlaceholder` when `imageSrc` is empty, or the real
  * rendered image (`ImageWithDecorations` for `split`, a plain thumbnail `<img>` for
@@ -241,23 +277,28 @@
  * of the controls obscures the image or decorations rendered over it.
  */
 import { computed, ref, watch } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
-import type { DecorationConfig, Hero } from '@/Types/contentParts';
 import ImageWithDecorations from '@/Components/RichContent/ImageWithDecorations.vue';
 import TiptapImageButton from '@/Components/TipTap/TiptapImageButton.vue';
-import FocalPointPicker from '@/Components/ui/upload/FocalPointPicker.vue';
 import { Button } from '@/Components/ui/button';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
 import { Popover, PopoverAnchor, PopoverContent } from '@/Components/ui/popover';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
 import { Switch } from '@/Components/ui/switch';
+import FocalPointPicker from '@/Components/ui/upload/FocalPointPicker.vue';
+import type { DecorationConfig, Hero } from '@/Types/contentParts';
 
-import { injectActiveHotspot } from '../Editor/Fullscreen/useActiveHotspot';
-import RCInlineText from '../Editor/Fullscreen/RCInlineText.vue';
-import RCDecorationListEditor from '../Editor/RCDecorationListEditor.vue';
 import RCAddPlaceholder from '../Editor/Fullscreen/RCAddPlaceholder.vue';
+import RCInlineText from '../Editor/Fullscreen/RCInlineText.vue';
+import { injectActiveHotspot } from '../Editor/Fullscreen/useActiveHotspot';
+import RCDecorationListEditor from '../Editor/RCDecorationListEditor.vue';
 
 const props = defineProps<{
   content: Hero;
@@ -281,7 +322,11 @@ const hasImage = computed(() => !!jsonContent.value.imageSrc);
 
 const decorations = computed<DecorationConfig[]>({
   get: () => props.content.options?.imageDecorations ?? [],
-  set: value => emit('update:content', { ...props.content, options: { ...(props.content.options ?? {}), imageDecorations: value } }),
+  set: (value) =>
+    emit('update:content', {
+      ...props.content,
+      options: { ...(props.content.options ?? {}), imageDecorations: value },
+    }),
 });
 
 function patchJson(patch: Partial<Hero['json_content']>): void {
@@ -289,7 +334,12 @@ function patchJson(patch: Partial<Hero['json_content']>): void {
 }
 
 function patchOverlayContent(patch: Partial<{ title: string; subtitle: string }>): void {
-  patchJson({ overlayContent: { ...(jsonContent.value.overlayContent ?? { title: '', subtitle: '' }), ...patch } });
+  patchJson({
+    overlayContent: {
+      ...(jsonContent.value.overlayContent ?? { title: '', subtitle: '' }),
+      ...patch,
+    },
+  });
 }
 
 function onImageSubmit(img: { src: string; alt: string }): void {

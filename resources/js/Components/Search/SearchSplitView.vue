@@ -46,7 +46,14 @@
       >
         <!-- Where only one pane fits -->
         <div ref="backBar" class="shrink-0 border-b border-border p-2 @3xl/split:hidden">
-          <Button type="button" variant="ghost" size="sm" voice="sentence" data-testid="search-split-back" @click="backToList">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            voice="sentence"
+            data-testid="search-split-back"
+            @click="backToList"
+          >
             <ChevronLeft aria-hidden="true" />
             {{ $t('Atgal į sąrašą') }}
           </Button>
@@ -62,56 +69,62 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, provide, ref, useTemplateRef, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronLeft } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, nextTick, provide, ref, useTemplateRef, watch } from 'vue';
 
 import { previewNewTabKey } from '@/Components/Patterns/previewNavigation';
+import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Button } from '@/Components/ui/button';
 import { useListDetailSelection } from '@/Composables/useListDetailSelection';
-import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 
-import SearchResultList from './SearchResultList.vue';
 import SearchDetailPane from './SearchDetailPane.vue';
+import SearchResultList from './SearchResultList.vue';
 
-const props = withDefaults(defineProps<{
-  hits: NormalizedSearchHit[];
-  selectedHit: NormalizedSearchHit | null;
-  pickerRoot?: HTMLElement | null;
-  isLoading?: boolean;
-  isLoadingMore?: boolean;
-  hasMore?: boolean;
-  hasSearched?: boolean;
-  error?: string | null;
-  emptyMessage?: string;
-  /** Selection mode: rows show a checkbox/radio and Enter toggles instead of navigating. */
-  selectable?: boolean;
-  multiple?: boolean;
-  /** Ids currently in the selection. */
-  selectedIds?: Set<string>;
-  /** Ids that cannot be toggled. */
-  disabledIds?: Set<string>;
-}>(), {
-  isLoading: false,
-  isLoadingMore: false,
-  hasMore: false,
-  hasSearched: false,
-  error: null,
-  emptyMessage: '',
-  selectable: false,
-  multiple: false,
-});
+const props = withDefaults(
+  defineProps<{
+    hits: NormalizedSearchHit[];
+    selectedHit: NormalizedSearchHit | null;
+    pickerRoot?: HTMLElement | null;
+    isLoading?: boolean;
+    isLoadingMore?: boolean;
+    hasMore?: boolean;
+    hasSearched?: boolean;
+    error?: string | null;
+    emptyMessage?: string;
+    /** Selection mode: rows show a checkbox/radio and Enter toggles instead of navigating. */
+    selectable?: boolean;
+    multiple?: boolean;
+    /** Ids currently in the selection. */
+    selectedIds?: Set<string>;
+    /** Ids that cannot be toggled. */
+    disabledIds?: Set<string>;
+  }>(),
+  {
+    isLoading: false,
+    isLoadingMore: false,
+    hasMore: false,
+    hasSearched: false,
+    error: null,
+    emptyMessage: '',
+    selectable: false,
+    multiple: false,
+  },
+);
 
 const emit = defineEmits<{
   'update:selectedHit': [hit: NormalizedSearchHit | null];
-  'toggleSelect': [hit: NormalizedSearchHit];
-  'loadMore': [];
+  toggleSelect: [hit: NormalizedSearchHit];
+  loadMore: [];
 }>();
 
 const singlePaneShowsDetail = ref(false);
 const openedId = ref<string | null>(null);
-provide(previewNewTabKey, computed(() => props.selectable));
+provide(
+  previewNewTabKey,
+  computed(() => props.selectable),
+);
 
 const splitRoot = useTemplateRef<HTMLElement>('splitRoot');
 const listPane = useTemplateRef<HTMLElement>('listPane');
@@ -121,8 +134,7 @@ function onSelect(hit: NormalizedSearchHit): void {
   if (props.selectable) {
     singlePaneShowsDetail.value = false;
     emit('update:selectedHit', hit);
-  }
-  else {
+  } else {
     void openDetail(hit);
   }
 }
@@ -130,22 +142,28 @@ function onSelect(hit: NormalizedSearchHit): void {
 async function openDetail(hit: NormalizedSearchHit): Promise<void> {
   openedId.value = hit.id;
   emit('update:selectedHit', hit);
-  singlePaneShowsDetail.value = Boolean(backBar.value && getComputedStyle(backBar.value).display !== 'none');
+  singlePaneShowsDetail.value = Boolean(
+    backBar.value && getComputedStyle(backBar.value).display !== 'none',
+  );
   await nextTick();
   backBar.value?.querySelector('button')?.focus();
 }
 
 function rowOf(key: string | null): HTMLElement | undefined {
-  return Array.from(listPane.value?.querySelectorAll<HTMLElement>('[data-hit-id]') ?? [])
-    .find(row => row.dataset.hitId === key);
+  return Array.from(listPane.value?.querySelectorAll<HTMLElement>('[data-hit-id]') ?? []).find(
+    (row) => row.dataset.hitId === key,
+  );
 }
 
 async function backToList(): Promise<void> {
   singlePaneShowsDetail.value = false;
   await nextTick();
   const row = rowOf(openedId.value);
-  const trigger = props.selectable && row?.parentElement?.querySelector<HTMLElement>('[data-preview-hit]');
-  (trigger || row || listPane.value?.querySelector<HTMLElement>('[data-hit-id]'))?.focus({ preventScroll: true });
+  const trigger =
+    props.selectable && row?.parentElement?.querySelector<HTMLElement>('[data-preview-hit]');
+  (trigger || row || listPane.value?.querySelector<HTMLElement>('[data-hit-id]'))?.focus({
+    preventScroll: true,
+  });
 }
 
 // A new search or a changed selection would otherwise swap the preview while the list stays hidden.
@@ -157,9 +175,9 @@ watch([() => props.isLoading, () => props.selectedHit?.id], ([loading, id]) => {
 
 useListDetailSelection({
   items: () => props.hits,
-  itemKey: hit => hit.id,
+  itemKey: (hit) => hit.id,
   selectedKey: () => props.selectedHit?.id ?? null,
-  select: key => emit('update:selectedHit', props.hits.find(hit => hit.id === key) ?? null),
+  select: (key) => emit('update:selectedHit', props.hits.find((hit) => hit.id === key) ?? null),
   root: () => props.pickerRoot ?? splitRoot.value,
   listenOnRoot: true,
   arrowsFromInput: '[data-picker-search] > [data-slot="search-field"] > input[type="search"]',
@@ -175,7 +193,8 @@ useListDetailSelection({
     row.focus({ preventScroll: true });
     const bounds = row.getBoundingClientRect();
     const viewport = scroller.getBoundingClientRect();
-    scroller.scrollTop += Math.min(0, bounds.top - viewport.top) + Math.max(0, bounds.bottom - viewport.bottom);
+    scroller.scrollTop +=
+      Math.min(0, bounds.top - viewport.top) + Math.max(0, bounds.bottom - viewport.bottom);
   },
   onEnter: (hit) => {
     if (props.selectable || !hit.href) {
@@ -184,8 +203,7 @@ useListDetailSelection({
     // External links (document URLs) open in a new tab; internal routes stay in the SPA.
     if (/^https?:\/\//.test(hit.href)) {
       window.open(hit.href, '_blank', 'noopener');
-    }
-    else {
+    } else {
       router.visit(hit.href);
     }
   },

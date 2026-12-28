@@ -18,13 +18,14 @@
           v-if="identity"
           :type="identity.entity"
           :label="$t(identity.label)"
-          class="min-w-0 text-xs font-(--label-weight) uppercase tracking-wider text-foreground [&>span:last-child]:truncate"
+          class="min-w-0 text-xs font-(--label-weight) tracking-wider text-foreground uppercase [&>span:last-child]:truncate"
         />
         <h2 v-else class="min-w-0 truncate text-sm font-semibold text-foreground">
           {{ $t('action_window.personas.title') }}
         </h2>
-        <p v-if="progress" class="shrink-0 text-xs tabular-nums text-muted-foreground">
-          <span class="sr-only">{{ $t('action_window.common.step') }}</span> {{ progress.step }} / {{ progress.total }}
+        <p v-if="progress" class="shrink-0 text-xs text-muted-foreground tabular-nums">
+          <span class="sr-only">{{ $t('action_window.common.step') }}</span> {{ progress.step }} /
+          {{ progress.total }}
         </p>
         <p v-else-if="review" class="shrink-0 text-xs text-muted-foreground">
           {{ $t('action_window.common.review') }}
@@ -49,7 +50,7 @@
     >
       <span v-for="step in progress.total" :key="step" class="flex h-0.5 flex-1 gap-0.5">
         <span
-          v-for="part in step === progress.step ? progress.parts ?? 1 : 1"
+          v-for="part in step === progress.step ? (progress.parts ?? 1) : 1"
           :key="part"
           :class="['flex-1 transition-colors', partClass(step, part)]"
         />

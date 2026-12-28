@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 
 import ShowAdministration from '@/Pages/Admin/ShowAdministration.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -41,18 +41,32 @@ describe('ShowAdministration', () => {
   });
 
   it('renders the Organizacija tools (duty_update, duty_periods) as tiles', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      adminNavigation: {
-        workspaces: [
-          workspace({
-            createActions: [
-              { key: 'duty_update', label: 'shell.actions.duty_update.title', description: null, entityType: 'duty', target: { kind: 'route', routeName: 'duties.updateUsersWizard' } },
-              { key: 'duty_periods', label: 'shell.actions.duty_periods.title', description: null, entityType: 'dutiable', target: { kind: 'route', routeName: 'dutiables.timeline' } },
-            ],
-          }),
-        ],
-      },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        adminNavigation: {
+          workspaces: [
+            workspace({
+              createActions: [
+                {
+                  key: 'duty_update',
+                  label: 'shell.actions.duty_update.title',
+                  description: null,
+                  entityType: 'duty',
+                  target: { kind: 'route', routeName: 'duties.updateUsersWizard' },
+                },
+                {
+                  key: 'duty_periods',
+                  label: 'shell.actions.duty_periods.title',
+                  description: null,
+                  entityType: 'dutiable',
+                  target: { kind: 'route', routeName: 'dutiables.timeline' },
+                },
+              ],
+            }),
+          ],
+        },
+      }),
+    );
 
     wrapper = createWrapper();
 
@@ -66,22 +80,40 @@ describe('ShowAdministration', () => {
   });
 
   it('renders one section per visible workspace, Pradžia included', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      adminNavigation: {
-        workspaces: [
-          workspace({
-            key: 'pradzia',
-            label: 'shell.workspaces.pradzia.title',
-            sections: [{ key: 'apzvalga', label: 'shell.sections.apzvalga', routeName: 'dashboard', routeParams: {}, entityType: null }],
-          }),
-          workspace({
-            key: 'svetaine',
-            label: 'shell.workspaces.svetaine.title',
-            sections: [{ key: 'naujienos', label: 'shell.sections.naujienos', routeName: 'news.index', routeParams: {}, entityType: 'news' }],
-          }),
-        ],
-      },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        adminNavigation: {
+          workspaces: [
+            workspace({
+              key: 'pradzia',
+              label: 'shell.workspaces.pradzia.title',
+              sections: [
+                {
+                  key: 'apzvalga',
+                  label: 'shell.sections.apzvalga',
+                  routeName: 'dashboard',
+                  routeParams: {},
+                  entityType: null,
+                },
+              ],
+            }),
+            workspace({
+              key: 'svetaine',
+              label: 'shell.workspaces.svetaine.title',
+              sections: [
+                {
+                  key: 'naujienos',
+                  label: 'shell.sections.naujienos',
+                  routeName: 'news.index',
+                  routeParams: {},
+                  entityType: 'news',
+                },
+              ],
+            }),
+          ],
+        },
+      }),
+    );
 
     wrapper = createWrapper();
 
@@ -92,20 +124,34 @@ describe('ShowAdministration', () => {
   });
 
   it('filters sections and tools by the search query', async () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      adminNavigation: {
-        workspaces: [
-          workspace({
-            key: 'svetaine',
-            label: 'shell.workspaces.svetaine.title',
-            sections: [
-              { key: 'naujienos', label: 'shell.sections.naujienos', routeName: 'news.index', routeParams: {}, entityType: 'news' },
-              { key: 'puslapiai', label: 'shell.sections.puslapiai', routeName: 'pages.index', routeParams: {}, entityType: 'page' },
-            ],
-          }),
-        ],
-      },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        adminNavigation: {
+          workspaces: [
+            workspace({
+              key: 'svetaine',
+              label: 'shell.workspaces.svetaine.title',
+              sections: [
+                {
+                  key: 'naujienos',
+                  label: 'shell.sections.naujienos',
+                  routeName: 'news.index',
+                  routeParams: {},
+                  entityType: 'news',
+                },
+                {
+                  key: 'puslapiai',
+                  label: 'shell.sections.puslapiai',
+                  routeName: 'pages.index',
+                  routeParams: {},
+                  entityType: 'page',
+                },
+              ],
+            }),
+          ],
+        },
+      }),
+    );
 
     wrapper = createWrapper();
 
@@ -117,41 +163,69 @@ describe('ShowAdministration', () => {
   });
 
   it('matches the search query against section descriptions too', async () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      adminNavigation: {
-        workspaces: [
-          workspace({
-            key: 'svetaine',
-            label: 'shell.workspaces.svetaine.title',
-            sections: [
-              { key: 'naujienos', label: 'shell.sections.naujienos', description: 'shell.section_descriptions.naujienos', routeName: 'news.index', routeParams: {}, entityType: 'news' },
-              { key: 'puslapiai', label: 'shell.sections.puslapiai', description: 'shell.section_descriptions.puslapiai', routeName: 'pages.index', routeParams: {}, entityType: 'page' },
-            ],
-          }),
-        ],
-      },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        adminNavigation: {
+          workspaces: [
+            workspace({
+              key: 'svetaine',
+              label: 'shell.workspaces.svetaine.title',
+              sections: [
+                {
+                  key: 'naujienos',
+                  label: 'shell.sections.naujienos',
+                  description: 'shell.section_descriptions.naujienos',
+                  routeName: 'news.index',
+                  routeParams: {},
+                  entityType: 'news',
+                },
+                {
+                  key: 'puslapiai',
+                  label: 'shell.sections.puslapiai',
+                  description: 'shell.section_descriptions.puslapiai',
+                  routeName: 'pages.index',
+                  routeParams: {},
+                  entityType: 'page',
+                },
+              ],
+            }),
+          ],
+        },
+      }),
+    );
 
     wrapper = createWrapper();
 
     await wrapper.find('input').setValue('section_descriptions.puslapiai');
 
-    expect(wrapper.find('a[href="/mocked-route/pages.index"]').text()).toContain('shell.section_descriptions.puslapiai');
+    expect(wrapper.find('a[href="/mocked-route/pages.index"]').text()).toContain(
+      'shell.section_descriptions.puslapiai',
+    );
     expect(wrapper.find('a[href="/mocked-route/news.index"]').exists()).toBe(false);
   });
 
   it('shows the empty state when the query matches nothing', async () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      adminNavigation: {
-        workspaces: [
-          workspace({
-            key: 'svetaine',
-            label: 'shell.workspaces.svetaine.title',
-            sections: [{ key: 'naujienos', label: 'shell.sections.naujienos', routeName: 'news.index', routeParams: {}, entityType: 'news' }],
-          }),
-        ],
-      },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        adminNavigation: {
+          workspaces: [
+            workspace({
+              key: 'svetaine',
+              label: 'shell.workspaces.svetaine.title',
+              sections: [
+                {
+                  key: 'naujienos',
+                  label: 'shell.sections.naujienos',
+                  routeName: 'news.index',
+                  routeParams: {},
+                  entityType: 'news',
+                },
+              ],
+            }),
+          ],
+        },
+      }),
+    );
 
     wrapper = createWrapper();
 

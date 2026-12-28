@@ -20,62 +20,66 @@
 </template>
 
 <script setup lang="ts">
-import '@xyflow/vue/style.css'
+import '@xyflow/vue/style.css';
+import { Controls, MarkerType, VueFlow, type Edge, type Node } from '@xyflow/vue';
+import { computed, ref, watch } from 'vue';
 
-import { Controls, MarkerType, VueFlow, type Edge, type Node } from '@xyflow/vue'
-import { computed, ref, watch } from 'vue'
-import FlowStepNode, { type StepData } from './FlowStepNode.vue'
-import type { Flow, Locale } from './flows'
+import type { Flow, Locale } from './flows';
+import FlowStepNode, { type StepData } from './FlowStepNode.vue';
 
 const props = defineProps<{
-  flow: Flow
-  locale: Locale
-}>()
+  flow: Flow;
+  locale: Locale;
+}>();
 
-const bottom = computed(() => Math.max(...props.flow.nodes.map(node => node.position.y)))
+const bottom = computed(() => Math.max(...props.flow.nodes.map((node) => node.position.y)));
 
-const steps = computed<Node<StepData>[]>(() => props.flow.nodes.map(node => ({
-  id: node.id,
-  type: 'step',
-  position: node.position,
-  class: ['af-node', `af-node--${node.kind}`],
-  ariaLabel: node.label[props.locale],
-  data: {
-    label: breakable(node.label[props.locale]),
-    detail: node.detail[props.locale],
-    file: node.file,
-    // The canvas clips its content, so steps in the lower part open their tooltip upwards.
-    placement: node.position.y > bottom.value * 0.6 ? 'above' : 'below',
-  },
-})))
+const steps = computed<Node<StepData>[]>(() =>
+  props.flow.nodes.map((node) => ({
+    id: node.id,
+    type: 'step',
+    position: node.position,
+    class: ['af-node', `af-node--${node.kind}`],
+    ariaLabel: node.label[props.locale],
+    data: {
+      label: breakable(node.label[props.locale]),
+      detail: node.detail[props.locale],
+      file: node.file,
+      // The canvas clips its content, so steps in the lower part open their tooltip upwards.
+      placement: node.position.y > bottom.value * 0.6 ? 'above' : 'below',
+    },
+  })),
+);
 
 // Identifiers like `StoreCalendarRequest::authorize()` have no spaces; let them wrap after `::` and `/`.
 function breakable(label: string): string {
-  return label.replace(/(::|\/)/g, '$1\u200B')
+  return label.replace(/(::|\/)/g, '$1\u200B');
 }
 
 // Tall flows would otherwise be shrunk to fit a fixed box and their labels become unreadable.
-const height = computed(() => Math.min(Math.max(bottom.value * 0.8 + 120, 420), 1000))
+const height = computed(() => Math.min(Math.max(bottom.value * 0.8 + 120, 420), 1000));
 
-const lines = computed<Edge[]>(() => props.flow.edges.map(edge => ({
-  id: `${edge.source}-${edge.target}`,
-  source: edge.source,
-  target: edge.target,
-  label: edge.label?.[props.locale],
-  type: 'smoothstep',
-  selectable: false,
-  animated: edge.branch === 'async',
-  class: edge.branch ? `af-edge--${edge.branch}` : undefined,
-  markerEnd: MarkerType.ArrowClosed,
-})))
+const lines = computed<Edge[]>(() =>
+  props.flow.edges.map((edge) => ({
+    id: `${edge.source}-${edge.target}`,
+    source: edge.source,
+    target: edge.target,
+    label: edge.label?.[props.locale],
+    type: 'smoothstep',
+    selectable: false,
+    animated: edge.branch === 'async',
+    class: edge.branch ? `af-edge--${edge.branch}` : undefined,
+    markerEnd: MarkerType.ArrowClosed,
+  })),
+);
 
 // Bound with v-model so Vue Flow can write the selection back; it opens a step's tooltip.
-const nodes = ref<Node[]>(steps.value)
-const edges = ref<Edge[]>(lines.value)
+const nodes = ref<Node[]>(steps.value);
+const edges = ref<Edge[]>(lines.value);
 watch([steps, lines], () => {
-  nodes.value = steps.value
-  edges.value = lines.value
-})
+  nodes.value = steps.value;
+  edges.value = lines.value;
+});
 </script>
 
 <style>

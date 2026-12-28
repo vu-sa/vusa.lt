@@ -18,14 +18,23 @@
         data-slot="reservation-unit-group"
         :data-unit-approvable="group.hasApprovable || undefined"
       >
-        <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-2.5">
+        <header
+          class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-2.5"
+        >
           <div class="min-w-0 space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
               <h3 class="text-xs u-caps text-foreground">
                 {{ group.shortname }}
               </h3>
-              <span v-if="groupedResources.length > 1" class="text-xs text-muted-foreground tabular-nums">
-                {{ $tChoice('reservations.cart.items', group.items.length, { count: String(group.items.length) }) }}
+              <span
+                v-if="groupedResources.length > 1"
+                class="text-xs text-muted-foreground tabular-nums"
+              >
+                {{
+                  $tChoice('reservations.cart.items', group.items.length, {
+                    count: String(group.items.length),
+                  })
+                }}
               </span>
               <span
                 v-if="viewerManagesAny && !group.hasApprovable"
@@ -69,14 +78,30 @@
             :group="step"
             :mine="isMine"
             :action="selecting ? null : step.action"
-            @decide="decision => onDecide(decision, step.target)"
+            @decide="(decision) => onDecide(decision, step.target)"
           >
             <template v-if="selecting && eligibleIds(step.resources).length" #selection>
-              <Button variant="ghost" size="sm" voice="sentence" class="u-touch" @click="toggle(eligibleIds(step.resources))">
-                {{ $t(eligibleIds(step.resources).every(id => selected.has(id)) ? 'activity_requests.deselect_all' : 'activity_requests.select_all') }}
+              <Button
+                variant="ghost"
+                size="sm"
+                voice="sentence"
+                class="u-touch"
+                @click="toggle(eligibleIds(step.resources))"
+              >
+                {{
+                  $t(
+                    eligibleIds(step.resources).every((id) => selected.has(id))
+                      ? 'activity_requests.deselect_all'
+                      : 'activity_requests.select_all',
+                  )
+                }}
               </Button>
             </template>
-            <CollectionRowList :items="step.resources" :item-key="resource => resource.pivot.id" frame="panel">
+            <CollectionRowList
+              :items="step.resources"
+              :item-key="(resource) => resource.pivot.id"
+              frame="panel"
+            >
               <template #default="{ item: resource }">
                 <ReservationResourceRow
                   :resource
@@ -84,12 +109,22 @@
                   :selecting
                   :selected="selected.has(String(resource.pivot.id))"
                   :selectable="eligible.has(String(resource.pivot.id))"
-                  :custom-period="hasCustomPeriod(resource) ? formatCustomPeriod(resource.pivot.start_time!, resource.pivot.end_time!) : null"
+                  :custom-period="
+                    hasCustomPeriod(resource)
+                      ? formatCustomPeriod(resource.pivot.start_time!, resource.pivot.end_time!)
+                      : null
+                  "
                   :overbooked="isOverbooked(resource)"
                   :class="changedIds?.has(String(resource.pivot.id)) && LIVE_WASH_CLASS"
                   @toggle="toggle([String(resource.pivot.id)])"
-                  @select="key => selectResourceAction(resource, key)"
-                  @open-photo="event => lightbox?.open(photos.findIndex(photo => photo.id === resource.pivot.id), event)"
+                  @select="(key) => selectResourceAction(resource, key)"
+                  @open-photo="
+                    (event) =>
+                      lightbox?.open(
+                        photos.findIndex((photo) => photo.id === resource.pivot.id),
+                        event,
+                      )
+                  "
                 />
               </template>
             </CollectionRowList>
@@ -139,21 +174,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Trash2 } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
+import UserPopover from '@/Components/Avatars/UserPopover.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import CollectionSelectionBar from '@/Components/Collection/CollectionSelectionBar.vue';
-import { Button } from '@/Components/ui/button';
-import UserPopover from '@/Components/Avatars/UserPopover.vue';
-import { useLiveRowMotion } from '@/Composables/useLiveRowMotion';
-import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { ResourceIcon } from '@/Components/icons';
 import { ConfirmDialog, EmptyState, LIVE_WASH_CLASS } from '@/Components/Patterns';
 import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import PhotoLightbox from '@/Components/Shared/PhotoLightbox.vue';
+import { Button } from '@/Components/ui/button';
+import { useLiveRowMotion } from '@/Composables/useLiveRowMotion';
+import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { formatEventDateSpan, parseDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 import {
   getLendablePivotIds,
   getPrimaryAction,
@@ -162,16 +199,18 @@ import {
   type DashboardReservation,
   type ReservationStepGroup as StepGroup,
 } from '@/Utils/ReservationStatus';
-import { formatEventDateSpan, parseDate } from '@/Utils/dateTime';
-import { entityText } from '@/Utils/entityText';
 
-import { reservationRowActions } from './reservationRowActions';
 import ReservationDecisionDialog from './ReservationDecisionDialog.vue';
 import ReservationResourceRow from './ReservationResourceRow.vue';
+import { reservationRowActions } from './reservationRowActions';
 import ReservationStepGroup from './ReservationStepGroup.vue';
-import { useReservationResourceSelection } from './useReservationResourceSelection';
-import type { ReservationDecision, ReservationRecordApproval, ReservationRecordResource } from './types';
 import type { ResourceManagerContact } from './ResourceManagers.vue';
+import type {
+  ReservationDecision,
+  ReservationRecordApproval,
+  ReservationRecordResource,
+} from './types';
+import { useReservationResourceSelection } from './useReservationResourceSelection';
 
 /** Accepts the full record resource shape as well as minimal fixtures in component tests. */
 type ListResource = DashboardReservation['resources'][number] & {
@@ -206,9 +245,9 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'add-resource': [];
-  'edit': [resource: ListResource];
+  edit: [resource: ListResource];
   /** A decision or removal went through; the page refreshes its props. */
-  'changed': [];
+  changed: [];
 }>();
 
 useLiveRowMotion(() => props.changedIds);
@@ -217,7 +256,8 @@ const page = usePage();
 const locale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale ?? 'lt');
 
 const viewerManagesAny = computed(() =>
-  props.target.resources.some(resource => resource.pivot.approvable));
+  props.target.resources.some((resource) => resource.pivot.approvable),
+);
 
 /** Whoever may edit but manages none of the items is on the reservation, so the page speaks to them. */
 const isMine = computed(() => Boolean(props.canEdit) && !viewerManagesAny.value);
@@ -231,20 +271,26 @@ interface UnitStep extends StepGroup<ListResource> {
 
 /** Every item carries its own button; several at one step also share one. */
 function unitStep(step: StepGroup<ListResource>): UnitStep {
-  const pivotIds = new Set(step.resources.map(item => String(item.pivot.id)));
-  const target = { ...props.target, resources: props.target.resources.filter(item => pivotIds.has(String(item.pivot.id))) };
+  const pivotIds = new Set(step.resources.map((item) => String(item.pivot.id)));
+  const target = {
+    ...props.target,
+    resources: props.target.resources.filter((item) => pivotIds.has(String(item.pivot.id))),
+  };
   const primary = getPrimaryAction(target);
   const actionIds = primary?.pivotIds ?? getLendablePivotIds(target);
-  const isCovered = actionIds.length > 0 && (props.coveredPivotIds ?? []).some(covered => actionIds.every(id => covered.includes(id)));
+  const isCovered =
+    actionIds.length > 0 &&
+    (props.coveredPivotIds ?? []).some((covered) => actionIds.every((id) => covered.includes(id)));
   const verb = $t(primary ? getPrimaryActionLabelKey(primary) : 'reservations.actions.mark_lent');
 
   return {
     ...step,
     target,
     isRepeated: isCovered && actionIds.length === 1,
-    action: actionIds.length > 1
-      ? { label: `${verb} (${actionIds.length})`, decision: primary?.decision ?? 'lent' }
-      : null,
+    action:
+      actionIds.length > 1
+        ? { label: `${verb} (${actionIds.length})`, decision: primary?.decision ?? 'lent' }
+        : null,
   };
 }
 
@@ -262,12 +308,17 @@ interface UnitGroup {
  * with the current administrator's own units placed first.
  */
 const groupedResources = computed<UnitGroup[]>(() => {
-  const byKey = new Map<string, { shortname: string; items: ListResource[]; managers: Map<string, ResourceManagerContact> }>();
+  const byKey = new Map<
+    string,
+    { shortname: string; items: ListResource[]; managers: Map<string, ResourceManagerContact> }
+  >();
 
   for (const resource of props.resources as ListResource[]) {
     const key = resource.tenant ? String(resource.tenant.id) : 'none';
     const existing = byKey.get(key) ?? {
-      shortname: resource.tenant?.shortname ? $t(resource.tenant.shortname) : $t('reservations.record.no_unit'),
+      shortname: resource.tenant?.shortname
+        ? $t(resource.tenant.shortname)
+        : $t('reservations.record.no_unit'),
       items: [],
       managers: new Map<string, ResourceManagerContact>(),
     };
@@ -282,7 +333,7 @@ const groupedResources = computed<UnitGroup[]>(() => {
   }
 
   const groups: UnitGroup[] = [...byKey.entries()].map(([key, group]) => {
-    const pivotIds = new Set(group.items.map(item => String(item.pivot.id)));
+    const pivotIds = new Set(group.items.map((item) => String(item.pivot.id)));
     const period = {
       start_time: props.reservationStartTime ?? props.target.start_time,
       end_time: props.reservationEndTime ?? props.target.end_time,
@@ -293,7 +344,9 @@ const groupedResources = computed<UnitGroup[]>(() => {
       shortname: group.shortname,
       items: group.items,
       managers: [...group.managers.values()],
-      hasApprovable: props.target.resources.some(item => pivotIds.has(String(item.pivot.id)) && item.pivot.approvable),
+      hasApprovable: props.target.resources.some(
+        (item) => pivotIds.has(String(item.pivot.id)) && item.pivot.approvable,
+      ),
       steps: groupByStep(group.items, period).map(unitStep),
     };
   });
@@ -305,16 +358,20 @@ const groupedResources = computed<UnitGroup[]>(() => {
 const lightbox = useTemplateRef<InstanceType<typeof PhotoLightbox>>('lightbox');
 
 /** Every photo in the order the rows stand, so the arrows walk through the reservation. */
-const photos = computed(() => groupedResources.value.flatMap(group => group.steps.flatMap(step => step.resources))
-  .flatMap(({ pivot, name, image_url, photo_url }) => {
-    const src = photo_url ?? image_url;
+const photos = computed(() =>
+  groupedResources.value
+    .flatMap((group) => group.steps.flatMap((step) => step.resources))
+    .flatMap(({ pivot, name, image_url, photo_url }) => {
+      const src = photo_url ?? image_url;
 
-    return src ? [{ id: pivot.id, src, title: name, alt: name }] : [];
-  }));
+      return src ? [{ id: pivot.id, src, title: name, alt: name }] : [];
+    }),
+);
 
 const isEditable = (resource: ListResource) => resource.pivot.state === 'created';
 
-const isRemovable = (resource: ListResource) => ['created', 'reserved'].includes(resource.pivot.state);
+const isRemovable = (resource: ListResource) =>
+  ['created', 'reserved'].includes(resource.pivot.state);
 
 const isOverbooked = (resource: ListResource) =>
   isRemovable(resource) && (resource.lowestCapacityAtDateTimeRange ?? 0) < 0;
@@ -336,7 +393,12 @@ function hasCustomPeriod(resource: ListResource): boolean {
   const parentStart = parseDate(props.reservationStartTime)?.getTime();
   const parentEnd = parseDate(props.reservationEndTime)?.getTime();
 
-  if (itemStart === undefined || itemEnd === undefined || parentStart === undefined || parentEnd === undefined) {
+  if (
+    itemStart === undefined ||
+    itemEnd === undefined ||
+    parentStart === undefined ||
+    parentEnd === undefined
+  ) {
     return true;
   }
 
@@ -351,18 +413,36 @@ function formatCustomPeriod(start: string, end: string): string {
 
 /** One row = the target reduced to that item, so the shared row actions and dialog act on it alone. */
 const rowTarget = (resource: ListResource): DashboardReservation => {
-  const flagged = props.target.resources.find(item => String(item.pivot.id) === String(resource.pivot.id));
+  const flagged = props.target.resources.find(
+    (item) => String(item.pivot.id) === String(resource.pivot.id),
+  );
 
   return { ...props.target, resources: flagged ? [flagged] : [] };
 };
 
-const visiblePivotIds = computed(() => new Set(props.resources.map(resource => String(resource.pivot.id))));
-const { active: selecting, selected, eligible, target: selectionTarget, choices, toggle, clear } = useReservationResourceSelection(
-  () => ({ ...props.target, resources: props.target.resources.filter(item => visiblePivotIds.value.has(String(item.pivot.id))) }),
+const visiblePivotIds = computed(
+  () => new Set(props.resources.map((resource) => String(resource.pivot.id))),
+);
+const {
+  active: selecting,
+  selected,
+  eligible,
+  target: selectionTarget,
+  choices,
+  toggle,
+  clear,
+} = useReservationResourceSelection(
+  () => ({
+    ...props.target,
+    resources: props.target.resources.filter((item) =>
+      visiblePivotIds.value.has(String(item.pivot.id)),
+    ),
+  }),
   () => props.tenantFilter,
 );
 
-const eligibleIds = (resources: ListResource[]) => resources.map(({ pivot }) => String(pivot.id)).filter(id => eligible.value.has(id));
+const eligibleIds = (resources: ListResource[]) =>
+  resources.map(({ pivot }) => String(pivot.id)).filter((id) => eligible.value.has(id));
 
 const decision = ref<ReservationDecision>('approved');
 const decisionOpen = ref(false);
@@ -378,7 +458,11 @@ function decisionDone(): void {
   emit('changed');
 }
 
-const onDecide = (next: ReservationDecision, reservation: DashboardReservation, fromSelection = false) => {
+const onDecide = (
+  next: ReservationDecision,
+  reservation: DashboardReservation,
+  fromSelection = false,
+) => {
   selectionDecision.value = fromSelection;
   decision.value = next;
   decisionTargets.value = [reservation];
@@ -398,25 +482,45 @@ const remove = () => {
     return;
   }
 
-  router.delete(route('reservationResources.destroy', { reservationResource: removing.value.pivot.id }), {
-    preserveScroll: true,
-    onSuccess: () => emit('changed'),
-  });
+  router.delete(
+    route('reservationResources.destroy', { reservationResource: removing.value.pivot.id }),
+    {
+      preserveScroll: true,
+      onSuccess: () => emit('changed'),
+    },
+  );
 };
 
 /** `folded` keeps the step's action in the menu, where the page already offers exactly that. */
 function resourceActions(resource: ListResource, folded: boolean): AdminRecordAction[] {
   const itemTarget = rowTarget(resource);
-  const hasWorkflowPrimary = Boolean(getPrimaryAction(itemTarget)) || getLendablePivotIds(itemTarget).length > 0;
+  const hasWorkflowPrimary =
+    Boolean(getPrimaryAction(itemTarget)) || getLendablePivotIds(itemTarget).length > 0;
 
   return [
-    ...reservationRowActions(itemTarget, false, { includeOpen: false, includeResolve: true })
-      .map(action => (folded ? { ...action, primary: false, menuOnly: true } : action)),
+    ...reservationRowActions(itemTarget, false, { includeOpen: false, includeResolve: true }).map(
+      (action) => (folded ? { ...action, primary: false, menuOnly: true } : action),
+    ),
     ...(props.canEdit && isEditable(resource)
-      ? [{ key: 'edit', label: $t('common.edit'), role: 'edit' as const, menuOnly: hasWorkflowPrimary && !folded }]
+      ? [
+          {
+            key: 'edit',
+            label: $t('common.edit'),
+            role: 'edit' as const,
+            menuOnly: hasWorkflowPrimary && !folded,
+          },
+        ]
       : []),
     ...(props.canEdit && isRemovable(resource)
-      ? [{ key: 'remove', label: $t('common.remove'), icon: Trash2, destructive: true, menuOnly: true }]
+      ? [
+          {
+            key: 'remove',
+            label: $t('common.remove'),
+            icon: Trash2,
+            destructive: true,
+            menuOnly: true,
+          },
+        ]
       : []),
   ];
 }

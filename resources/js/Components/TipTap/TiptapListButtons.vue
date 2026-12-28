@@ -15,8 +15,8 @@
 </template>
 
 <script setup lang="ts">
-import type { Editor } from '@tiptap/core';
 import { List, ListOrdered } from '@lucide/vue';
+import type { Editor } from '@tiptap/core';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import TiptapToolButton from './TiptapToolButton.vue';

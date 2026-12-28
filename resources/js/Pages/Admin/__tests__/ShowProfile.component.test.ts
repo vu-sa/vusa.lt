@@ -1,13 +1,13 @@
 import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { Dialog } from '@/Components/ui/dialog';
+import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 import { createMockForm } from '@/tests/helpers/createMockForm';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { commonStubs } from '@/tests/stubs';
 import { ModelEnum } from '@/Types/enums';
-import { Dialog } from '@/Components/ui/dialog';
-import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
 import ShowProfile from '../ShowProfile.vue';
 
@@ -30,23 +30,47 @@ vi.mock('@/Composables/useTutorialProgress', () => ({
 }));
 
 beforeEach(() => {
-  stubGlobal('route', (name?: string) => (name === undefined ? { current: () => false } : `/mocked/${name}`));
+  stubGlobal('route', (name?: string) =>
+    name === undefined ? { current: () => false } : `/mocked/${name}`,
+  );
 });
 
 const stubs = {
   ...commonStubs,
   Dialog: false,
   FormPage: {
-    props: ['title', 'barTitle', 'headTitle', 'mode', 'processing', 'dirty', 'errors', 'backHref', 'entityType'],
+    props: [
+      'title',
+      'barTitle',
+      'headTitle',
+      'mode',
+      'processing',
+      'dirty',
+      'errors',
+      'backHref',
+      'entityType',
+    ],
     emits: ['submit'],
-    template: '<form data-testid="form-page" :data-mode="mode" :data-entity="entityType" @submit.prevent="$emit(\'submit\')"><h1>{{ title }}</h1><slot /><slot name="aside" /></form>',
+    template:
+      '<form data-testid="form-page" :data-mode="mode" :data-entity="entityType" @submit.prevent="$emit(\'submit\')"><h1>{{ title }}</h1><slot /><slot name="aside" /></form>',
   },
-  FormPanel: { props: ['title', 'flush'], template: '<div data-testid="form-panel" :data-panel="title" :data-flush="flush"><slot /></div>' },
-  FormSection: { props: ['title', 'description', 'badge'], template: '<section :data-section="title"><slot /></section>' },
-  FormFieldWrapper: { props: ['id', 'label', 'error'], template: '<div :data-field="id" :data-error="error"><slot /></div>' },
+  FormPanel: {
+    props: ['title', 'flush'],
+    template:
+      '<div data-testid="form-panel" :data-panel="title" :data-flush="flush"><slot /></div>',
+  },
+  FormSection: {
+    props: ['title', 'description', 'badge'],
+    template: '<section :data-section="title"><slot /></section>',
+  },
+  FormFieldWrapper: {
+    props: ['id', 'label', 'error'],
+    template: '<div :data-field="id" :data-error="error"><slot /></div>',
+  },
   Input: {
     props: ['modelValue', 'disabled', 'id', 'type'],
-    template: '<input :id="id" :type="type" data-testid="input" :disabled="disabled" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+    template:
+      '<input :id="id" :type="type" data-testid="input" :disabled="disabled" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
   },
   Checkbox: false,
   MultiLocaleInput: {
@@ -121,7 +145,9 @@ describe('ShowProfile.vue', () => {
     expect(wrapper.text()).not.toContain('Tavo paskyros ir tapatybės informacija sistemoje.');
     expect(wrapper.text()).not.toContain('Kaip su tavimi susisiekti?');
     expect(wrapper.text()).not.toContain('Matoma vusa.lt');
-    expect(wrapper.text()).not.toContain('Nuotrauka ir kontaktai rodomi viešame vusa.lt puslapyje, kai turi pareigybę.');
+    expect(wrapper.text()).not.toContain(
+      'Nuotrauka ir kontaktai rodomi viešame vusa.lt puslapyje, kai turi pareigybę.',
+    );
   });
 
   it('renders the name as locked, pointing to an administrator', () => {
@@ -177,7 +203,7 @@ describe('ShowProfile.vue', () => {
 
     // Submitting closes the section on success; validation errors reopen it.
     await wrapper.get('[data-slot="password-submit-button"]').trigger('click');
-    expect(patchCalls.some(call => call.url === '/mocked/profile.updatePassword')).toBe(true);
+    expect(patchCalls.some((call) => call.url === '/mocked/profile.updatePassword')).toBe(true);
     expect(wrapper.find('[data-field="current-password"]').exists()).toBe(false);
 
     const passwordForm = forms[1]!;
@@ -204,11 +230,13 @@ describe('ShowProfile.vue', () => {
 
     expect(wrapper.find('[data-field="user-pronouns"]').exists()).toBe(true);
 
-    expect(wrapper.get('[data-slot="profile-accessibility-trigger"]').text()).toContain('accessibility.manage_settings');
+    expect(wrapper.get('[data-slot="profile-accessibility-trigger"]').text()).toContain(
+      'accessibility.manage_settings',
+    );
 
     // Flush link rows for related pages built on CollectionRowList
     const links = wrapper.findAll('[data-slot="collection-row-list"] a');
-    expect(links.map(link => link.attributes('href'))).toEqual([
+    expect(links.map((link) => link.attributes('href'))).toEqual([
       expect.stringContaining('profile.appearance'),
       expect.stringContaining('profile.notifications'),
       expect.stringContaining('profile.roles'),
@@ -222,7 +250,9 @@ describe('ShowProfile.vue', () => {
     expect(wrapper.findComponent(Dialog).props('open')).toBe(true);
     await wrapper.get('[data-preference="reduce-motion"]').trigger('click');
 
-    expect(wrapper.get('[data-preference="reduce-motion"]').attributes('aria-checked')).toBe('true');
+    expect(wrapper.get('[data-preference="reduce-motion"]').attributes('aria-checked')).toBe(
+      'true',
+    );
     expect(document.documentElement.classList.contains('reduce-motion')).toBe(true);
     wrapper.unmount();
   });
@@ -232,7 +262,7 @@ describe('ShowProfile.vue', () => {
 
     await wrapper.find('form').trigger('submit');
 
-    expect(patchCalls.some(call => call.url === '/mocked/profile.update')).toBe(true);
+    expect(patchCalls.some((call) => call.url === '/mocked/profile.update')).toBe(true);
   });
 
   it('triggers tutorials reset when clicking reset tutorials button', async () => {

@@ -26,10 +26,17 @@ export function shouldShowLinkBubbleMenu({ editor, from, to }: BubbleMenuContext
 }
 
 export function shouldShowTableBubbleMenu({ editor, from, to }: BubbleMenuContext): boolean {
-  return editor.isFocused && !editor.isActive('image') && from === to && !editor.isActive('link') && editor.isActive('table');
+  return (
+    editor.isFocused &&
+    !editor.isActive('image') &&
+    from === to &&
+    !editor.isActive('link') &&
+    editor.isActive('table')
+  );
 }
 
-export const textBubbleClass = 'z-50 flex items-center gap-0.5 rounded-md border border-border bg-popover p-1 text-foreground shadow-md';
+export const textBubbleClass =
+  'z-50 flex items-center gap-0.5 rounded-md border border-border bg-popover p-1 text-foreground shadow-md';
 
 const TEXT_BUBBLE_GAP = 8;
 
@@ -39,7 +46,13 @@ const TEXT_BUBBLE_GAP = 8;
  * once at creation and offsets on every move.
  */
 export function textBubbleOffset(editor: Editor) {
-  return ({ rects, placement }: { rects: { reference: { height: number }; floating: { height: number } }; placement: string }): number => {
+  return ({
+    rects,
+    placement,
+  }: {
+    rects: { reference: { height: number }; floating: { height: number } };
+    placement: string;
+  }): number => {
     if (!placement.startsWith('top')) return TEXT_BUBBLE_GAP;
 
     const { selection, doc } = editor.state;
@@ -57,5 +70,9 @@ export function textBubbleOffset(editor: Editor) {
 
 /** Outside the editor's scroll box, which would clip the menu, but still inside the editor so moving focus to it is not a blur. */
 export function bubbleMenuParent(editor: Editor): HTMLElement {
-  return editor.view.dom.closest<HTMLElement>('.tiptap-editor') ?? editor.view.dom.parentElement ?? document.body;
+  return (
+    editor.view.dom.closest<HTMLElement>('.tiptap-editor') ??
+    editor.view.dom.parentElement ??
+    document.body
+  );
 }

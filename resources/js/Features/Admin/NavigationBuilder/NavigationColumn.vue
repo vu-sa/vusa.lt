@@ -2,7 +2,7 @@
   <div
     ref="el"
     :data-column="index"
-    class="flex min-w-0 min-h-[3rem] flex-col gap-1.5 rounded-md border border-dashed border-transparent p-1 transition-colors"
+    class="flex min-h-[3rem] min-w-0 flex-col gap-1.5 rounded-md border border-dashed border-transparent p-1 transition-colors"
     :class="[isEmpty && 'border-border']"
   >
     <NavigationLinkCard
@@ -10,7 +10,7 @@
       :key="link.id"
       :link
       :pending
-      @toggle-active="val => $emit('toggle-active', link, val)"
+      @toggle-active="(val) => $emit('toggle-active', link, val)"
       @delete="$emit('delete', link)"
     />
     <p v-if="isEmpty" class="p-2 text-center text-xs text-muted-foreground">
@@ -20,8 +20,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 
 import NavigationLinkCard from './NavigationLinkCard.vue';
 import type { AdminNavigationLink } from './types';

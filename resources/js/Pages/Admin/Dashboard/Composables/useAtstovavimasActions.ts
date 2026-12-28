@@ -1,24 +1,30 @@
-import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 import { useActionWindow, type ActionWindowInstitutionRef } from '@/Composables/useActionWindow';
 
-export function useAtstovavimasActions(
-  accessibleInstitutions: App.Entities.Institution[],
-) {
+export function useAtstovavimasActions(accessibleInstitutions: App.Entities.Institution[]) {
   const actionWindow = useActionWindow();
 
   /** `is_internal` decides whether the window may offer to announce the meeting. */
-  const institutionRef = (
-    institution?: { id: string | number; name: string; is_internal?: boolean },
-  ): ActionWindowInstitutionRef | null => institution
-    ? { id: String(institution.id), name: institution.name, isInternal: institution.is_internal }
-    : null;
+  const institutionRef = (institution?: {
+    id: string | number;
+    name: string;
+    is_internal?: boolean;
+  }): ActionWindowInstitutionRef | null =>
+    institution
+      ? { id: String(institution.id), name: institution.name, isInternal: institution.is_internal }
+      : null;
 
   // Modal state
   const showAllMeetingModal = ref(false);
   const showAllInstitutionModal = ref(false);
-  const showCreateCheckIn = ref<{ open: boolean; institutionId?: string; startDate?: Date; endDate?: Date } | null>(null);
+  const showCreateCheckIn = ref<{
+    open: boolean;
+    institutionId?: string;
+    startDate?: Date;
+    endDate?: Date;
+  } | null>(null);
 
   // Check-in actions
   const handleAddCheckIn = (institutionId: string) => {
@@ -26,7 +32,11 @@ export function useAtstovavimasActions(
   };
 
   // Check-in creation from Gantt drag selection
-  const onGapCreateCheckIn = (payload: { institution_id: string | number; startDate: Date; endDate: Date }) => {
+  const onGapCreateCheckIn = (payload: {
+    institution_id: string | number;
+    startDate: Date;
+    endDate: Date;
+  }) => {
     showCreateCheckIn.value = {
       open: true,
       institutionId: String(payload.institution_id),
@@ -37,7 +47,7 @@ export function useAtstovavimasActions(
 
   // Meeting actions
   const handleScheduleMeeting = (institutionId: string) => {
-    const inst = accessibleInstitutions.find(i => i.id === institutionId);
+    const inst = accessibleInstitutions.find((i) => i.id === institutionId);
     actionWindow.open({ flow: 'meeting.create', institution: institutionRef(inst) });
   };
 
@@ -45,9 +55,13 @@ export function useAtstovavimasActions(
 
   // Gantt and meeting creation
   // payload.institutionName is optional - provided when institution is external (not in user's accessible list)
-  const onGapCreateMeeting = (payload: { institution_id: string | number; suggestedAt: Date; institutionName?: string }) => {
+  const onGapCreateMeeting = (payload: {
+    institution_id: string | number;
+    suggestedAt: Date;
+    institutionName?: string;
+  }) => {
     const tInstitutions = accessibleInstitutions;
-    let inst = tInstitutions.find((i: any) => i && i.id === payload.institution_id);
+    let inst = tInstitutions.find((i) => i && i.id === payload.institution_id);
 
     // If institution not found in accessible list, create a minimal external institution object
     if (!inst && payload.institutionName) {
@@ -55,7 +69,7 @@ export function useAtstovavimasActions(
         id: String(payload.institution_id),
         name: payload.institutionName,
         isExternal: true, // Flag to indicate this is an external institution
-      } as any;
+      } as unknown as typeof inst;
     }
 
     actionWindow.open({
@@ -68,7 +82,13 @@ export function useAtstovavimasActions(
   // Navigation and refresh
   const handleRefresh = (tenantIds: string[] = []) => {
     router.reload({
-      only: ['user', 'userInstitutions', 'relatedInstitutions', 'tenantInstitutions', 'mayHaveRelatedInstitutions'],
+      only: [
+        'user',
+        'userInstitutions',
+        'relatedInstitutions',
+        'tenantInstitutions',
+        'mayHaveRelatedInstitutions',
+      ],
       data: { tenantIds },
     });
   };

@@ -3,7 +3,7 @@
     v-if="$slots.default || content"
     role="alert"
     data-slot="field-error"
-    :class="cn('text-destructive text-sm font-normal', props.class)"
+    :class="cn('text-sm font-normal text-destructive', props.class)"
   >
     <slot v-if="$slots.default" />
 
@@ -31,15 +31,12 @@ const props = defineProps<{
 }>();
 
 const content = computed(() => {
-  if (!props.errors || props.errors.length === 0)
-    return null;
+  if (!props.errors || props.errors.length === 0) return null;
 
   if (props.errors.length === 1 && props.errors[0]?.message) {
     return props.errors[0].message;
   }
 
-  return props.errors.some(e => e?.message)
-    ? props.errors
-    : null;
+  return props.errors.some((e) => e?.message) ? props.errors : null;
 });
 </script>

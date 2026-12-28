@@ -1,10 +1,19 @@
+import {
+  Download,
+  ExternalLink,
+  Eye,
+  FolderInput,
+  Info,
+  Link2,
+  PencilLine,
+  Trash2,
+} from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Download, ExternalLink, Eye, FolderInput, Info, Link2, PencilLine, Trash2 } from '@lucide/vue';
 
 import { entityText } from '@/Utils/entityText';
 
-import type { DirectoryEntry, FileEntry, FileManagerAbilities, ItemAction } from './types';
 import { getFilesArchive } from './fileApi';
+import type { DirectoryEntry, FileEntry, FileManagerAbilities, ItemAction } from './types';
 import { previewKind, publicUrl } from './utils';
 
 export type FolderLike = Pick<DirectoryEntry, 'path' | 'name' | 'items'>;
@@ -36,7 +45,10 @@ export function fileActionsFor(file: FileEntry, abilities: FileManagerAbilities)
 }
 
 /** A folder's ⋯ menu; a folder with contents cannot be deleted, so it gets a note instead. */
-export function folderActionsFor(directory: FolderLike, abilities: FileManagerAbilities): { actions: ItemAction[]; note?: string } {
+export function folderActionsFor(
+  directory: FolderLike,
+  abilities: FileManagerAbilities,
+): { actions: ItemAction[]; note?: string } {
   const actions: ItemAction[] = [];
   let note: string | undefined;
 
@@ -45,9 +57,13 @@ export function folderActionsFor(directory: FolderLike, abilities: FileManagerAb
   }
   if (abilities.deleteDirectory) {
     if ((directory.items ?? 0) === 0) {
-      actions.push({ key: 'delete', label: entityText('delete', 'folder'), icon: Trash2, destructive: true });
-    }
-    else {
+      actions.push({
+        key: 'delete',
+        label: entityText('delete', 'folder'),
+        icon: Trash2,
+        destructive: true,
+      });
+    } else {
       note = $t('files.ui.delete_folder_not_empty', { count: String(directory.items) });
     }
   }

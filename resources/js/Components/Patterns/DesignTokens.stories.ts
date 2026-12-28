@@ -6,7 +6,11 @@ import DesignTokens from '@/Components/Shared/DesignTokens.vue';
 import { Badge } from '@/Components/ui/badge';
 import { controlVariants } from '@/Components/ui/control';
 import { entityTypeRegistry, FAMILY, familyColor } from '@/Constants/entityTypes';
-import { contentStatuses, reservationResourceStatuses, taskStatuses } from '@/Constants/statusIcons';
+import {
+  contentStatuses,
+  reservationResourceStatuses,
+  taskStatuses,
+} from '@/Constants/statusIcons';
 
 import EntityTypeMark from './EntityTypeMark.vue';
 import PreviewChipList from './PreviewChipList.vue';
@@ -31,10 +35,12 @@ export const Colours = meta.story({
   args: { show: 'colours', surface: 'admin' },
   play: async ({ canvasElement }) => {
     // A token the sheet cannot paint would leave a see-through swatch.
-    await waitFor(() => expect(canvasElement.querySelectorAll('[data-token]').length).toBeGreaterThan(50));
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll('[data-token]').length).toBeGreaterThan(50),
+    );
     const unpainted = [...canvasElement.querySelectorAll<HTMLElement>('[data-token]')]
-      .filter(swatch => getComputedStyle(swatch).backgroundColor === 'rgba(0, 0, 0, 0)')
-      .map(swatch => swatch.dataset.token);
+      .filter((swatch) => getComputedStyle(swatch).backgroundColor === 'rgba(0, 0, 0, 0)')
+      .map((swatch) => swatch.dataset.token);
     await expect(unpainted).toEqual([]);
   },
 });
@@ -77,7 +83,9 @@ export const Categories = meta.story({
         name,
         category,
         color: familyColor(category),
-        types: Object.values(entityTypeRegistry).filter(definition => definition.category === category),
+        types: Object.values(entityTypeRegistry).filter(
+          (definition) => definition.category === category,
+        ),
       })),
     }),
     template: `
@@ -97,14 +105,25 @@ export const Categories = meta.story({
 /** Every small tag the admin draws. Pick one by what it says, not by how it looks. */
 export const Tags = meta.story({
   render: () => ({
-    components: { Badge, CalendarClock, EntityTypeMark, PreviewChipList, StatusBadge, StatusMark, StatusText },
+    components: {
+      Badge,
+      CalendarClock,
+      EntityTypeMark,
+      PreviewChipList,
+      StatusBadge,
+      StatusMark,
+      StatusText,
+    },
     setup: () => ({
       ReservationIcon: entityTypeRegistry.reservation.icon,
       approved: taskStatuses.completed,
       controlVariants,
       late: taskStatuses.overdue,
       lent: reservationResourceStatuses.lent,
-      people: [{ id: 1, name: 'Ona Onaitė', initials: 'OO' }, { id: 2, name: 'Jonas Jonaitis', initials: 'JJ' }],
+      people: [
+        { id: 1, name: 'Ona Onaitė', initials: 'OO' },
+        { id: 2, name: 'Jonas Jonaitis', initials: 'JJ' },
+      ],
     }),
     template: `
       <dl class="max-w-3xl divide-y divide-border bg-background p-6 text-sm text-foreground [&>div]:grid [&>div]:gap-x-6 [&>div]:gap-y-2 [&>div]:py-4 sm:[&>div]:grid-cols-[14rem_1fr] [&_dd]:flex [&_dd]:flex-wrap [&_dd]:items-center [&_dd]:gap-2">

@@ -1,5 +1,11 @@
 <template>
-  <LoadMoreButton :has-more :loading class="pt-6" data-slot="collection-load-more" @load="emit('load')">
+  <LoadMoreButton
+    :has-more
+    :loading
+    class="pt-6"
+    data-slot="collection-load-more"
+    @load="emit('load')"
+  >
     <template #spinner>
       <Spinner class="size-4" />
     </template>

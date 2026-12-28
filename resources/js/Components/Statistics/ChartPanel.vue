@@ -3,7 +3,7 @@
     <template #actions>
       <slot name="actions" :view="current" />
       <div class="flex max-w-full min-w-0 items-center gap-2" data-export="hide">
-        <div v-if="views.length > 1" class="min-w-0 overflow-x-auto [scrollbar-width:none]">
+        <div v-if="views.length > 1" class="min-w-0 [scrollbar-width:none] overflow-x-auto">
           <StatisticsModeSwitch :options :label="$t('charts.view_of', { title })" @toggle="show" />
         </div>
         <Button
@@ -20,7 +20,12 @@
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger as-child>
-            <Button class="shrink-0" variant="ghost" size="icon" :aria-label="$t('charts.download_of', { title })">
+            <Button
+              class="shrink-0"
+              variant="ghost"
+              size="icon"
+              :aria-label="$t('charts.download_of', { title })"
+            >
               <Download class="size-4" aria-hidden="true" />
             </Button>
           </DropdownMenuTrigger>
@@ -41,11 +46,22 @@
     </template>
 
     <div class="flex min-w-0 flex-col gap-4">
-      <div v-if="current === 'table'" class="overflow-x-auto" tabindex="0" role="region" :aria-label="title">
+      <div
+        v-if="current === 'table'"
+        class="overflow-x-auto"
+        tabindex="0"
+        role="region"
+        :aria-label="title"
+      >
         <table class="w-full text-sm tabular-nums">
           <thead>
             <tr class="border-b border-border text-left text-xs text-muted-foreground">
-              <th v-for="(column, index) in table[0]" :key="index" scope="col" class="py-2 pr-4 font-medium">
+              <th
+                v-for="(column, index) in table[0]"
+                :key="index"
+                scope="col"
+                class="py-2 pr-4 font-medium"
+              >
                 {{ column }}
               </th>
             </tr>
@@ -75,7 +91,12 @@ import { computed, ref, type Component, type ComponentPublicInstance } from 'vue
 import { toast } from 'vue-sonner';
 
 import { Button } from '@/Components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/Components/ui/dropdown-menu';
 
 import { chartToPng, saveFile, tableToCsv, type ChartTable } from './charts/exportChart';
 import StatisticsModeSwitch from './StatisticsModeSwitch.vue';
@@ -96,9 +117,13 @@ const panel = ref<ComponentPublicInstance>();
 const chosen = ref<string>();
 const tableOpen = ref(false);
 /** Follows the first view until the reader picks one, since the views can change after mounting. */
-const chart = computed(() => (props.views.find(view => view.id === chosen.value) ?? props.views[0])?.id ?? 'table');
+const chart = computed(
+  () => (props.views.find((view) => view.id === chosen.value) ?? props.views[0])?.id ?? 'table',
+);
 const current = computed(() => (tableOpen.value ? 'table' : chart.value));
-const options = computed(() => props.views.map(view => ({ ...view, active: view.id === current.value })));
+const options = computed(() =>
+  props.views.map((view) => ({ ...view, active: view.id === current.value })),
+);
 
 function show(id: string): void {
   chosen.value = id;
@@ -108,8 +133,7 @@ function show(id: string): void {
 async function savePicture(): Promise<void> {
   try {
     saveFile(await chartToPng(panel.value!.$el as HTMLElement), `${props.title}.png`);
-  }
-  catch {
+  } catch {
     toast.error($t('charts.picture_failed'));
   }
 }

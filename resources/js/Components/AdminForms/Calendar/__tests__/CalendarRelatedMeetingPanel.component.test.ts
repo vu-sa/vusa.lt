@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { transChoice } from 'laravel-vue-i18n';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import CalendarRelatedMeetingPanel from '../CalendarRelatedMeetingPanel.vue';
 
@@ -16,16 +16,17 @@ const meeting = {
   documents_count: 2,
 };
 
-const mountPanel = (props: Record<string, unknown> = {}) => mount(CalendarRelatedMeetingPanel, {
-  props: { meeting, isDraft: false, ...props },
-  global: { stubs: { FormPanel: { template: '<div><slot /></div>' } } },
-});
+const mountPanel = (props: Record<string, unknown> = {}) =>
+  mount(CalendarRelatedMeetingPanel, {
+    props: { meeting, isDraft: false, ...props },
+    global: { stubs: { FormPanel: { template: '<div><slot /></div>' } } },
+  });
 
 describe('CalendarRelatedMeetingPanel', () => {
   it('links the announced meeting and lists its agenda and documents', () => {
     const wrapper = mountPanel();
     expect(wrapper.get('a').text()).toBe('2026 m. gegužės 1 d. VU SA Valdybos posėdis');
-    expect(wrapper.findAll('li').map(item => item.text())).toEqual([
+    expect(wrapper.findAll('li').map((item) => item.text())).toEqual([
       'meetings.announce.agenda_items_count',
       'meetings.announce.documents_count',
     ]);
@@ -35,7 +36,14 @@ describe('CalendarRelatedMeetingPanel', () => {
   });
 
   it('lists the bodies of a joint meeting beside its title', () => {
-    const wrapper = mountPanel({ meeting: { ...meeting, title_noun: 'jungtinis posėdis', is_joint: true, institution_name: 'VU SA Valdyba, VU SA Taryba' } });
+    const wrapper = mountPanel({
+      meeting: {
+        ...meeting,
+        title_noun: 'jungtinis posėdis',
+        is_joint: true,
+        institution_name: 'VU SA Valdyba, VU SA Taryba',
+      },
+    });
     expect(wrapper.get('a').text()).toBe('2026 m. gegužės 1 d. jungtinis posėdis');
     expect(wrapper.text()).toContain('VU SA Valdyba, VU SA Taryba');
   });

@@ -1,5 +1,9 @@
 <template>
-  <section class="flex flex-col gap-3" data-slot="institution-attention-skeleton" aria-hidden="true">
+  <section
+    class="flex flex-col gap-3"
+    data-slot="institution-attention-skeleton"
+    aria-hidden="true"
+  >
     <div class="flex items-center gap-2 border-b border-border pb-3">
       <Skeleton class="size-4" />
       <Skeleton class="h-4 w-44 max-w-full" />

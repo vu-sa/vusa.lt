@@ -1,6 +1,10 @@
 <template>
   <div>
-    <PageTitleBand :eyebrow="goal.cadence ? `${$t('goals.public.term')} ${goal.cadence}` : undefined" :title="goal.title" :lead="goal.expected_result ?? undefined">
+    <PageTitleBand
+      :eyebrow="goal.cadence ? `${$t('goals.public.term')} ${goal.cadence}` : undefined"
+      :title="goal.title"
+      :lead="goal.expected_result ?? undefined"
+    >
       <template #breadcrumbs>
         <PublicBreadcrumbs variant="inline" />
       </template>
@@ -10,12 +14,17 @@
       <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
         <GoalStatusTag :status="goal.status" :label="goal.status_label" />
         <span v-if="goal.responsible_duty" class="text-muted-foreground">
-          {{ $t('goals.public.responsible') }}: <span class="text-foreground">{{ goal.responsible_duty }}</span>
+          {{ $t('goals.public.responsible') }}:
+          <span class="text-foreground">{{ goal.responsible_duty }}</span>
         </span>
       </div>
 
       <!-- v-html: sanitized on write (Goal::sanitizedHtmlTranslations) -->
-      <div v-if="goal.description" class="prose prose-zinc dark:prose-invert mt-8 max-w-3xl" v-html="goal.description" />
+      <div
+        v-if="goal.description"
+        class="prose prose-zinc dark:prose-invert mt-8 max-w-3xl"
+        v-html="goal.description"
+      />
     </SectionBand>
 
     <SectionBand v-if="goal.evaluation" divider="bottom" spacing="tight">
@@ -33,29 +42,51 @@
 
       <ol v-if="steps.length" class="max-w-3xl divide-y divide-border border-y border-border">
         <li v-for="step in steps" :key="step.id" class="flex gap-4 py-4 sm:gap-6">
-          <time :datetime="step.happened_on" class="w-24 shrink-0 text-sm tabular-nums text-muted-foreground">
+          <time
+            :datetime="step.happened_on"
+            class="w-24 shrink-0 text-sm text-muted-foreground tabular-nums"
+          >
             {{ formatDate(step.happened_on) }}
           </time>
           <div class="min-w-0">
             <p class="font-medium text-foreground">
               {{ step.title }}
             </p>
-            <p v-if="step.description" class="mt-1 whitespace-pre-line text-sm text-muted-foreground">
+            <p
+              v-if="step.description"
+              class="mt-1 text-sm whitespace-pre-line text-muted-foreground"
+            >
               {{ step.description }}
             </p>
-            <ul v-if="step.meeting_url || step.document || step.url" class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+            <ul
+              v-if="step.meeting_url || step.document || step.url"
+              class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs"
+            >
               <li v-if="step.meeting_url">
-                <SmartLink :href="step.meeting_url" class="inline-flex min-h-11 items-center gap-1 text-muted-foreground underline underline-offset-4 hover:text-brand sm:min-h-0">
+                <SmartLink
+                  :href="step.meeting_url"
+                  class="inline-flex min-h-11 items-center gap-1 text-muted-foreground underline underline-offset-4 hover:text-brand sm:min-h-0"
+                >
                   {{ $t('goals.public.meeting') }}
                 </SmartLink>
               </li>
               <li v-if="step.document">
-                <a :href="safeHref(step.document.url)" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 text-muted-foreground underline underline-offset-4 hover:text-brand sm:min-h-0">
+                <a
+                  :href="safeHref(step.document.url)"
+                  target="_blank"
+                  rel="noopener"
+                  class="inline-flex min-h-11 items-center gap-1 text-muted-foreground underline underline-offset-4 hover:text-brand sm:min-h-0"
+                >
                   {{ step.document.title }}
                 </a>
               </li>
               <li v-if="step.url">
-                <a :href="safeHref(step.url)" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 text-muted-foreground underline underline-offset-4 hover:text-brand sm:min-h-0">
+                <a
+                  :href="safeHref(step.url)"
+                  target="_blank"
+                  rel="noopener"
+                  class="inline-flex min-h-11 items-center gap-1 text-muted-foreground underline underline-offset-4 hover:text-brand sm:min-h-0"
+                >
                   {{ $t('goals.public.link') }}
                 </a>
               </li>
@@ -69,7 +100,7 @@
 
       <SmartLink
         :href="route('publicGoals.index', { subdomain })"
-        class="mt-8 inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-wide text-foreground transition-colors hover:text-brand"
+        class="mt-8 inline-flex min-h-11 items-center gap-2 text-xs font-bold tracking-wide text-foreground uppercase transition-colors hover:text-brand"
       >
         <IFluentArrowLeft16Regular class="size-4" aria-hidden="true" />
         {{ $t('goals.public.all_goals') }}
@@ -82,6 +113,7 @@
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
+import IFluentArrowLeft16Regular from '~icons/fluent/arrow-left-16-regular';
 
 import EyebrowLabel from '@/Components/Brand/EyebrowLabel.vue';
 import PageTitleBand from '@/Components/Public/Base/PageTitleBand.vue';
@@ -93,8 +125,6 @@ import { BreadcrumbHelpers, usePageBreadcrumbs } from '@/Composables/useBreadcru
 import type { GoalStatus } from '@/Types/enums';
 import { formatDate } from '@/Utils/dateTime';
 import { safeHref } from '@/Utils/safeHref';
-
-import IFluentArrowLeft16Regular from '~icons/fluent/arrow-left-16-regular';
 
 const props = defineProps<{
   goal: {
@@ -123,8 +153,15 @@ const props = defineProps<{
 const page = usePage();
 const subdomain = computed(() => page.props.tenant?.subdomain ?? 'www');
 
-usePageBreadcrumbs(() => BreadcrumbHelpers.publicContent([
-  BreadcrumbHelpers.createBreadcrumbItem($t('goals.public.index_title'), route('publicGoals.index', { subdomain: subdomain.value })),
-  BreadcrumbHelpers.createBreadcrumbItem(props.goal.title),
-]), { placement: 'band' });
+usePageBreadcrumbs(
+  () =>
+    BreadcrumbHelpers.publicContent([
+      BreadcrumbHelpers.createBreadcrumbItem(
+        $t('goals.public.index_title'),
+        route('publicGoals.index', { subdomain: subdomain.value }),
+      ),
+      BreadcrumbHelpers.createBreadcrumbItem(props.goal.title),
+    ]),
+  { placement: 'band' },
+);
 </script>

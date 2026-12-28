@@ -32,69 +32,69 @@ jobs:
       types: ${{ steps.filter.outputs.types }}
       guidance: ${{ steps.filter.outputs.guidance }}
     steps:
-    - uses: actions/checkout@v7
-    - uses: dorny/paths-filter@v4
-      id: filter
-      with:
-        filters: |
-          docs:
-            - 'docs/**'
-            - 'package-lock.json'
-            - '.github/workflows/ci.yml'
-          php:
-            - '**/*.php'
-            - '.github/actions/**'
-            - '.github/workflows/ci.yml'
-            - '.github/workflows/setup.yml'
-            - '.github/workflows/deploy*.yml'
-            - 'composer.json'
-            - 'composer.lock'
-            - 'phpunit.xml'
-            - 'phpstan.neon'
-            - 'phpmd.yml'
-          js:
-            - '**/*.vue'
-            - '**/*.js'
-            - '**/*.ts'
-            - '**/*.tsx'
-            - 'package.json'
-            - 'package-lock.json'
-            - 'vite.config.mts'
-            - 'tsconfig.json'
-            - 'knip.jsonc'
-            - 'vite-plugins/**'
-            - 'dev/*.mjs'
-            - 'eslint*.mjs'
-            - 'scripts/*.mjs'
-            - 'scripts/__tests__/*.test.mjs'
-            - '.github/actions/**'
-            - '.github/workflows/ci.yml'
-            - '.github/workflows/setup.yml'
-          css:
-            - 'resources/css/**'
-            - '.storybook/**/*.css'
-          types:
-            - 'app/Models/**'
-            - 'app/Enums/**'
-            - 'app/Http/Controllers/**'
-            - 'composer.json'
-            - 'composer.lock'
-            - 'tsconfig.json'
-            - 'package.json'
-            - 'package-lock.json'
-            - 'resources/js/Types/**'
-            - 'scripts/typecheck-ratchet.mjs'
-          guidance:
-            - 'AGENTS.md'
-            - 'GEMINI.md'
-            - '**/CLAUDE.md'
-            - '.ai/**'
-            - '.agents/**'
-            - '.claude/skills/**'
-            - 'boost.json'
-            - 'config/boost.php'
-            - 'composer.lock'
-            - 'tests/Feature/System/RuleReferencesTest.php'
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            docs:
+              - 'docs/**'
+              - 'package-lock.json'
+              - '.github/workflows/ci.yml'
+            php:
+              - '**/*.php'
+              - '.github/actions/**'
+              - '.github/workflows/ci.yml'
+              - '.github/workflows/setup.yml'
+              - '.github/workflows/deploy*.yml'
+              - 'composer.json'
+              - 'composer.lock'
+              - 'phpunit.xml'
+              - 'phpstan.neon'
+              - 'phpmd.yml'
+            js:
+              - '**/*.vue'
+              - '**/*.js'
+              - '**/*.ts'
+              - '**/*.tsx'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'vite.config.mts'
+              - 'tsconfig*.json'
+              - 'knip.jsonc'
+              - 'vite-plugins/**'
+              - 'dev/*.mjs'
+              - 'eslint*.mjs'
+              - 'scripts/*.mjs'
+              - 'scripts/__tests__/*.test.mjs'
+              - '.github/actions/**'
+              - '.github/workflows/ci.yml'
+              - '.github/workflows/setup.yml'
+            css:
+              - 'resources/css/**'
+              - '.storybook/**/*.css'
+            types:
+              - 'app/Models/**'
+              - 'app/Enums/**'
+              - 'app/Http/Controllers/**'
+              - 'composer.json'
+              - 'composer.lock'
+              - 'tsconfig*.json'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'resources/js/Types/**'
+              - 'scripts/typecheck-ratchet.mjs'
+            guidance:
+              - 'AGENTS.md'
+              - 'GEMINI.md'
+              - '**/CLAUDE.md'
+              - '.ai/**'
+              - '.agents/**'
+              - '.claude/skills/**'
+              - 'boost.json'
+              - 'config/boost.php'
+              - 'composer.lock'
+              - 'tests/Feature/System/RuleReferencesTest.php'
 
   setup:
     needs: changes
@@ -235,105 +235,105 @@ jobs:
     permissions:
       contents: read
     steps:
-    - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-    # In the background, so the download overlaps the steps before `Start Typesense`.
-    - name: Pull Typesense
-      run: docker pull -q typesense/typesense:30.2 > /tmp/typesense-pull.log 2>&1 &
+      # In the background, so the download overlaps the steps before `Start Typesense`.
+      - name: Pull Typesense
+        run: docker pull -q typesense/typesense:30.2 > /tmp/typesense-pull.log 2>&1 &
 
-    - name: Download build artifacts
-      uses: actions/download-artifact@v8
-      with:
-        name: build-assets
-        path: ./
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: build-assets
+          path: ./
 
-    - name: Unpack vendor
-      run: tar -xzf vendor.tar.gz
+      - name: Unpack vendor
+        run: tar -xzf vendor.tar.gz
 
-    - name: Setup PHP with PCOV
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: 8.5
-        extensions: dom, curl, libxml, mbstring, zip, fileinfo
-        coverage: pcov
+      - name: Setup PHP with PCOV
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.5
+          extensions: dom, curl, libxml, mbstring, zip, fileinfo
+          coverage: pcov
 
-    # DocumentTextExtractionTest reads real PDFs with pdftotext.
-    - name: Install poppler-utils
-      run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends poppler-utils
+      # DocumentTextExtractionTest reads real PDFs with pdftotext.
+      - name: Install poppler-utils
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends poppler-utils
 
-    - name: Create .env
-      run: |
-        cp .env.example .env
-        php artisan key:generate --force
+      - name: Create .env
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
 
-    - name: Start Typesense
-      run: |
-        docker run -d --name typesense \
-          -p 8108:8108 \
-          -v /tmp/typesense-data:/data \
-          typesense/typesense:30.2 \
-          --data-dir /data \
-          --api-key=xyz \
-          --enable-cors
-        # Wait for Typesense to be ready
-        until curl -s http://localhost:8108/health | grep -q '"ok"'; do sleep 1; done
+      - name: Start Typesense
+        run: |
+          docker run -d --name typesense \
+            -p 8108:8108 \
+            -v /tmp/typesense-data:/data \
+            typesense/typesense:30.2 \
+            --data-dir /data \
+            --api-key=xyz \
+            --enable-cors
+          # Wait for Typesense to be ready
+          until curl -s http://localhost:8108/health | grep -q '"ok"'; do sleep 1; done
 
-    # --ci keeps Pest's local-only TIA (tests/Pest.php) off: every CI run is a full run.
-    # Not `artisan test`: since Collision 8.10 it adds --runner, which Pest rejects while listing tests for --shard.
-    # No `--coverage`: next to --shard, Pest then drops --coverage-clover and Codecov gets nothing.
-    - name: Execute tests with coverage
-      env:
-        SCOUT_DRIVER: database
-        TYPESENSE_HOST: localhost
-        TYPESENSE_PORT: 8108
-        TYPESENSE_API_KEY: xyz
-        TYPESENSE_PROTOCOL: http
-      run: php vendor/bin/pest --ci --shard=${{ matrix.shard }}/4 --parallel --coverage-clover ./coverage.xml --log-junit ./test-results.xml
+      # --ci keeps Pest's local-only TIA (tests/Pest.php) off: every CI run is a full run.
+      # Not `artisan test`: since Collision 8.10 it adds --runner, which Pest rejects while listing tests for --shard.
+      # No `--coverage`: next to --shard, Pest then drops --coverage-clover and Codecov gets nothing.
+      - name: Execute tests with coverage
+        env:
+          SCOUT_DRIVER: database
+          TYPESENSE_HOST: localhost
+          TYPESENSE_PORT: 8108
+          TYPESENSE_API_KEY: xyz
+          TYPESENSE_PROTOCOL: http
+        run: php vendor/bin/pest --ci --shard=${{ matrix.shard }}/4 --parallel --coverage-clover ./coverage.xml --log-junit ./test-results.xml
 
-    # Codecov's upload succeeds without a file, so a missing report has to fail here.
-    - name: Check the coverage report
-      run: test -s coverage.xml
+      # Codecov's upload succeeds without a file, so a missing report has to fail here.
+      - name: Check the coverage report
+        run: test -s coverage.xml
 
-    - name: Upload test results to Codecov
-      if: ${{ !cancelled() }}
-      uses: codecov/codecov-action@v7
-      with:
-        report_type: test_results
-        files: ./test-results.xml
-        disable_search: true
-      env:
-        CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@v7
+        with:
+          report_type: test_results
+          files: ./test-results.xml
+          disable_search: true
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-    - name: Upload coverage to Codecov
-      if: always()
-      uses: codecov/codecov-action@v7
-      with:
-        files: ./coverage.xml
-        flags: backend
-        name: backend-coverage
-      env:
-        CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - name: Upload coverage to Codecov
+        if: always()
+        uses: codecov/codecov-action@v7
+        with:
+          files: ./coverage.xml
+          flags: backend
+          name: backend-coverage
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-    # SQLite has no row locks, so the sharded run above skips these. The data is throwaway: memory only, no flushing.
-    - name: Start MariaDB
-      if: matrix.shard == 1
-      timeout-minutes: 3
-      run: |
-        docker run -d --name mariadb \
-          -p 3306:3306 \
-          -e MARIADB_ROOT_PASSWORD=root \
-          --tmpfs /var/lib/mysql \
-          mariadb:10.11 --innodb-flush-log-at-trx-commit=0
-        until docker exec mariadb healthcheck.sh --connect --innodb_initialized; do sleep 1; done
+      # SQLite has no row locks, so the sharded run above skips these. The data is throwaway: memory only, no flushing.
+      - name: Start MariaDB
+        if: matrix.shard == 1
+        timeout-minutes: 3
+        run: |
+          docker run -d --name mariadb \
+            -p 3306:3306 \
+            -e MARIADB_ROOT_PASSWORD=root \
+            --tmpfs /var/lib/mysql \
+            mariadb:10.11 --innodb-flush-log-at-trx-commit=0
+          until docker exec mariadb healthcheck.sh --connect --innodb_initialized; do sleep 1; done
 
-    - name: Execute reservation row-lock tests
-      if: matrix.shard == 1
-      env:
-        RUN_MYSQL_CONCURRENCY_TESTS: '1'
-        DB_HOST: 127.0.0.1
-        DB_USERNAME: root
-        DB_PASSWORD: root
-      run: php vendor/bin/pest --ci --compact tests/Feature/Admin/Reservations/ReservationResourceConcurrencyTest.php
+      - name: Execute reservation row-lock tests
+        if: matrix.shard == 1
+        env:
+          RUN_MYSQL_CONCURRENCY_TESTS: '1'
+          DB_HOST: 127.0.0.1
+          DB_USERNAME: root
+          DB_PASSWORD: root
+        run: php vendor/bin/pest --ci --compact tests/Feature/Admin/Reservations/ReservationResourceConcurrencyTest.php
 
   # JS Jobs - run in parallel with PHP jobs
   #
@@ -352,52 +352,52 @@ jobs:
         # Full branch runs split across two runners. PRs resolve the changed-file graph once.
         shard: ${{ fromJSON(github.event_name == 'pull_request' && '["1/1"]' || '["1/2", "2/2"]') }}
     steps:
-    - uses: actions/checkout@v7
-      with:
-        # Vitest's --changed resolves the diff with git, so the base branch has to be reachable.
-        fetch-depth: 0
+      - uses: actions/checkout@v7
+        with:
+          # Vitest's --changed resolves the diff with git, so the base branch has to be reachable.
+          fetch-depth: 0
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version: '24'
-        cache: 'npm'
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
 
-    - name: Install npm dependencies
-      run: npm ci
+      - name: Install npm dependencies
+        run: npm ci
 
-    # PRs select affected specs. Shared-file changes can trigger a full run via forceRerunTriggers.
-    - name: Execute tests with coverage
-      env:
-        BASE_REF: ${{ github.base_ref }}
-        SHARD: ${{ matrix.shard }}
-      run: |
-        if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-          git fetch --no-tags origin "$BASE_REF"
-          npm run coverage:ci -- --changed "origin/$BASE_REF" --passWithNoTests
-        else
-          npm run coverage:ci -- --shard "$SHARD"
-        fi
+      # PRs select affected specs. Shared-file changes can trigger a full run via forceRerunTriggers.
+      - name: Execute tests with coverage
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            git fetch --no-tags origin "$BASE_REF"
+            npx vp run coverage --changed "origin/$BASE_REF" --passWithNoTests
+          else
+            npx vp run coverage --shard "$SHARD"
+          fi
 
-    - name: Upload test results to Codecov
-      if: ${{ !cancelled() }}
-      uses: codecov/codecov-action@v7
-      with:
-        report_type: test_results
-        files: ./test-results.junit.xml
-        disable_search: true
-      env:
-        CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@v7
+        with:
+          report_type: test_results
+          files: ./test-results.junit.xml
+          disable_search: true
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-    - name: Upload coverage to Codecov
-      if: always()
-      uses: codecov/codecov-action@v7
-      with:
-        files: ./coverage/clover.xml
-        flags: frontend
-        name: frontend-coverage-${{ strategy.job-index }}
-      env:
-        CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - name: Upload coverage to Codecov
+        if: always()
+        uses: codecov/codecov-action@v7
+        with:
+          files: ./coverage/clover.xml
+          flags: frontend
+          name: frontend-coverage-${{ strategy.job-index }}
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   # `.codecov.yml` sets manual_trigger, so Codecov reports once here instead of after the first shard.
   # `setup` uploads the bundle report; waiting on it also covers runs that skip both test jobs.
@@ -411,14 +411,14 @@ jobs:
     permissions:
       contents: read
     steps:
-    - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-    - name: Send Codecov notifications
-      uses: codecov/codecov-action@v7
-      with:
-        run_command: send-notifications
-      env:
-        CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      - name: Send Codecov notifications
+        uses: codecov/codecov-action@v7
+        with:
+          run_command: send-notifications
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   # Storybook stories, run as tests in a real Chromium (@storybook/addon-vitest + @vitest/browser).
   #
@@ -438,41 +438,41 @@ jobs:
       matrix:
         shard: [1, 2]
     steps:
-    - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-    - name: Setup PHP
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: 8.5
-        extensions: dom, curl, libxml, mbstring, zip, fileinfo
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.5
+          extensions: dom, curl, libxml, mbstring, zip, fileinfo
 
-    - name: Install Composer dependencies
-      uses: ./.github/actions/composer-install
+      - name: Install Composer dependencies
+        uses: ./.github/actions/composer-install
 
-    - name: Generate translation catalogues
-      run: |
-        cp .env.example .env
-        php artisan key:generate --force
-        php artisan typescript:transform
+      - name: Generate translation catalogues
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan typescript:transform
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version: '24'
-        cache: 'npm'
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
 
-    - name: Install dependencies
-      run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
-    - name: Install Playwright Browsers
-      uses: ./.github/actions/playwright-chromium
+      - name: Install Playwright Browsers
+        uses: ./.github/actions/playwright-chromium
 
-    # Here because `vitest --changed` in js-tests cannot tell that this spec reads the story files.
-    - name: Check story conventions
-      run: npx vitest run --project unit resources/js/mocks/__tests__/storyConventions.test.ts
+      # Here because `vitest --changed` in js-tests cannot tell that this spec reads the story files.
+      - name: Check story conventions
+        run: npx vp test run --project unit resources/js/mocks/__tests__/storyConventions.test.ts
 
-    - name: Run Storybook stories as tests
-      run: npm run test:storybook -- --run --shard=${{ matrix.shard }}/2
+      - name: Run Storybook stories as tests
+        run: npx vp run test:storybook --shard=${{ matrix.shard }}/2
 
   # Real-browser tests (Playwright via pestphp/pest-plugin-browser). Separate from php-tests
   # because it needs Node + Playwright browser binaries, which that job doesn't otherwise use.
@@ -489,119 +489,119 @@ jobs:
       matrix:
         shard: [1, 2, 3]
     steps:
-    - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-    # In the background, so the download overlaps the steps before `Start Typesense`.
-    - name: Pull Typesense
-      run: docker pull -q typesense/typesense:30.2 > /tmp/typesense-pull.log 2>&1 &
+      # In the background, so the download overlaps the steps before `Start Typesense`.
+      - name: Pull Typesense
+        run: docker pull -q typesense/typesense:30.2 > /tmp/typesense-pull.log 2>&1 &
 
-    - name: Download build artifacts
-      uses: actions/download-artifact@v8
-      with:
-        name: build-assets
-        path: ./
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: build-assets
+          path: ./
 
-    - name: Unpack vendor
-      run: tar -xzf vendor.tar.gz
+      - name: Unpack vendor
+        run: tar -xzf vendor.tar.gz
 
-    - name: Fix permissions
-      run: chmod -R +x vendor/bin
+      - name: Fix permissions
+        run: chmod -R +x vendor/bin
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version: '24'
-        cache: 'npm'
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
 
-    - name: Install dependencies
-      run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
-    - name: Install Playwright Browsers
-      uses: ./.github/actions/playwright-chromium
+      - name: Install Playwright Browsers
+        uses: ./.github/actions/playwright-chromium
 
-    - name: Setup PHP
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: 8.5
-        extensions: dom, curl, libxml, mbstring, zip, fileinfo, sockets
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.5
+          extensions: dom, curl, libxml, mbstring, zip, fileinfo, sockets
 
-    - name: Set up environment
-      run: |
-        cp .env.example .env
-        php artisan key:generate --force
-        php artisan storage:link
+      - name: Set up environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan storage:link
 
-    # routes/web.php registers public routes under Route::domain('{subdomain}.vusa.test') groups;
-    # the plugin's ephemeral test server always binds to 127.0.0.1, so the runner needs to resolve
-    # that hostname to itself for tenant-subdomain routing to work at all. See tests/Browser/README.md.
-    - name: Add local domain to /etc/hosts
-      run: echo "127.0.0.1 www.vusa.test" | sudo tee -a /etc/hosts
+      # routes/web.php registers public routes under Route::domain('{subdomain}.vusa.test') groups;
+      # the plugin's ephemeral test server always binds to 127.0.0.1, so the runner needs to resolve
+      # that hostname to itself for tenant-subdomain routing to work at all. See tests/Browser/README.md.
+      - name: Add local domain to /etc/hosts
+        run: echo "127.0.0.1 www.vusa.test" | sudo tee -a /etc/hosts
 
-    # Admin collections search Typesense from the browser; usesTypesenseInBrowser() (tests/Pest.php)
-    # addresses it as `typesense:8108`, the Sail hostname, so the runner maps that name to itself too.
-    - name: Start Typesense
-      run: |
-        docker run -d --name typesense \
-          -p 8108:8108 \
-          -v /tmp/typesense-data:/data \
-          typesense/typesense:30.2 \
-          --data-dir /data \
-          --api-key=xyz \
-          --enable-cors
-        echo "127.0.0.1 typesense" | sudo tee -a /etc/hosts
-        until curl -s http://typesense:8108/health | grep -q '"ok"'; do sleep 1; done
+      # Admin collections search Typesense from the browser; usesTypesenseInBrowser() (tests/Pest.php)
+      # addresses it as `typesense:8108`, the Sail hostname, so the runner maps that name to itself too.
+      - name: Start Typesense
+        run: |
+          docker run -d --name typesense \
+            -p 8108:8108 \
+            -v /tmp/typesense-data:/data \
+            typesense/typesense:30.2 \
+            --data-dir /data \
+            --api-key=xyz \
+            --enable-cors
+          echo "127.0.0.1 typesense" | sudo tee -a /etc/hosts
+          until curl -s http://typesense:8108/health | grep -q '"ok"'; do sleep 1; done
 
-    - name: Start public SSR renderer for hydration tests
-      run: |
-        npm run build:ssr
-        node --max-old-space-size=384 bootstrap/ssr/ssr.js > /tmp/inertia-ssr.log 2>&1 &
-        for attempt in 1 2 3 4 5; do
-          if curl --fail --silent http://127.0.0.1:13714/health; then exit 0; fi
-          sleep 1
-        done
-        cat /tmp/inertia-ssr.log
-        exit 1
+      - name: Start public SSR renderer for hydration tests
+        run: |
+          npx vp run build:ssr
+          node --max-old-space-size=384 bootstrap/ssr/ssr.js > /tmp/inertia-ssr.log 2>&1 &
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent http://127.0.0.1:13714/health; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/inertia-ssr.log
+          exit 1
 
-    # DOCS_SCREENSHOTS also saves the docs' reference frames (tests/Browser/README.md "Docs screenshots").
-    # Traces run on one shard until its duration is compared with the other two.
-    - name: Run browser tests
-      run: vendor/bin/pest tests/Browser --parallel --compact ${{ matrix.shard == 1 && '--trace' || '' }} --shard=${{ matrix.shard }}/3 --log-junit storage/logs/browser-junit.xml
-      env:
-        DOCS_SCREENSHOTS: '1'
+      # DOCS_SCREENSHOTS also saves the docs' reference frames (tests/Browser/README.md "Docs screenshots").
+      # Traces run on one shard until its duration is compared with the other two.
+      - name: Run browser tests
+        run: vendor/bin/pest tests/Browser --parallel --compact ${{ matrix.shard == 1 && '--trace' || '' }} --shard=${{ matrix.shard }}/3 --log-junit storage/logs/browser-junit.xml
+        env:
+          DOCS_SCREENSHOTS: '1'
 
-    - name: Upload docs screenshots
-      if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@v7
-      with:
-        name: docs-screenshots-${{ matrix.shard }}
-        path: tests/Browser/Screenshots/docs
-        retention-days: 1
-        if-no-files-found: ignore
+      - name: Upload docs screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-screenshots-${{ matrix.shard }}
+          path: tests/Browser/Screenshots/docs
+          retention-days: 1
+          if-no-files-found: ignore
 
-    # Per-test durations: where the browser suite's minutes go, and how evenly the shards split.
-    - name: Upload browser test timings
-      if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@v7
-      with:
-        name: browser-test-timings-${{ matrix.shard }}
-        path: storage/logs/browser-junit.xml
-        retention-days: 7
-        if-no-files-found: ignore
+      # Per-test durations: where the browser suite's minutes go, and how evenly the shards split.
+      - name: Upload browser test timings
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-test-timings-${{ matrix.shard }}
+          path: storage/logs/browser-junit.xml
+          retention-days: 7
+          if-no-files-found: ignore
 
-    # A bare Playwright timeout says nothing about *why* the page never rendered. The screenshot
-    # and captured HTML (see captureBrowserDiagnostics() in tests/Pest.php) separate "still
-    # rendering" from a 500/404, without pushing speculative commits to find out.
-    - name: Upload browser failure diagnostics
-      if: failure()
-      uses: actions/upload-artifact@v7
-      with:
-        name: browser-test-diagnostics-${{ matrix.shard }}
-        path: |
-          tests/Browser/Screenshots
-          tests/Browser/Traces
-          storage/logs
-        retention-days: 7
-        if-no-files-found: ignore
+      # A bare Playwright timeout says nothing about *why* the page never rendered. The screenshot
+      # and captured HTML (see captureBrowserDiagnostics() in tests/Pest.php) separate "still
+      # rendering" from a 500/404, without pushing speculative commits to find out.
+      - name: Upload browser failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-test-diagnostics-${{ matrix.shard }}
+          path: |
+            tests/Browser/Screenshots
+            tests/Browser/Traces
+            storage/logs
+          retention-days: 7
+          if-no-files-found: ignore
 
   # deploy-common.yml fetches one `docs-screenshots` artifact per branch.
   browser-docs-screenshots:
@@ -611,107 +611,81 @@ jobs:
     timeout-minutes: 20
     name: Merge docs screenshots
     steps:
-    - uses: actions/upload-artifact/merge@v7
-      with:
-        name: docs-screenshots
-        pattern: docs-screenshots-*
-        retention-days: 30
-        delete-merged: true
+      - uses: actions/upload-artifact/merge@v7
+        with:
+          name: docs-screenshots
+          pattern: docs-screenshots-*
+          retention-days: 30
+          delete-merged: true
 
   typecheck:
     needs: [changes, setup]
     if: ${{ needs.changes.outputs.js == 'true' || needs.changes.outputs.types == 'true' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    name: TypeScript Ratchet
+    name: Types and Lint
     steps:
-    - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-    - name: Download build artifacts
-      uses: actions/download-artifact@v8
-      with:
-        name: build-assets
-        path: ./
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: build-assets
+          path: ./
 
-    - name: Unpack vendor
-      run: tar -xzf vendor.tar.gz
+      - name: Unpack vendor
+        run: tar -xzf vendor.tar.gz
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version: '24'
-        cache: 'npm'
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
 
-    - name: Install npm dependencies
-      run: npm ci
+      - name: Install npm dependencies
+        run: npm ci
 
-    - name: Setup PHP
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: 8.5
-        extensions: dom, curl, libxml, mbstring, zip, fileinfo
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.5
+          extensions: dom, curl, libxml, mbstring, zip, fileinfo
 
-    - name: Set up environment
-      run: |
-        cp .env.example .env
-        php artisan key:generate --force
+      - name: Set up environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
 
-    - name: Generate Ziggy route types
-      run: php artisan ziggy:generate --types-only node_modules/vite-plugin-ziggy/routes --no-interaction
+      - name: Generate Ziggy route types
+        run: php artisan ziggy:generate --types-only node_modules/vite-plugin-ziggy/routes --no-interaction
 
-    - name: Check TypeScript baseline
-      run: npm run typecheck:ratchet -- --strict-baseline
+      - name: Check TypeScript baseline
+        run: npx vp run typecheck --strict-baseline
 
-    - name: Component tier boundaries
-      if: ${{ !cancelled() }}
-      run: npm run lint:boundaries
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npx vp run lint
 
-  # ESLint remains advisory.
-  js-quality:
-    needs: [changes, setup]
-    if: ${{ needs.changes.outputs.js == 'true' || github.ref == 'refs/heads/main' }}
+  # Covers Markdown, JSON and YAML too, so it runs on every change without waiting for setup.
+  format:
+    needs: changes
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    continue-on-error: true
-    name: ESLint (Advisory)
+    timeout-minutes: 10
+    name: Formatting
     steps:
-    - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-    - name: Download build artifacts
-      uses: actions/download-artifact@v8
-      with:
-        name: build-assets
-        path: ./
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
 
-    - name: Unpack vendor
-      run: tar -xzf vendor.tar.gz
+      - name: Install npm dependencies
+        run: npm ci
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version: '24'
-        cache: 'npm'
-
-    - name: Install npm dependencies
-      run: npm ci
-
-    - name: Setup PHP
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: 8.5
-        extensions: dom, curl, libxml, mbstring, zip, fileinfo
-
-    - name: Set up environment
-      run: |
-        cp .env.example .env
-        php artisan key:generate --force
-
-    - name: Generate Ziggy route types
-      run: php artisan ziggy:generate --types-only node_modules/vite-plugin-ziggy/routes --no-interaction
-
-    - name: ESLint Check
-      run: npm run lint
-      continue-on-error: true
+      - name: Check formatting
+        run: npx vp fmt --check
 
   js-knip:
     needs: [changes, setup]
@@ -721,52 +695,52 @@ jobs:
     continue-on-error: true
     name: Unused Code (Advisory)
     steps:
-    - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-    - name: Download build artifacts
-      uses: actions/download-artifact@v8
-      with:
-        name: build-assets
-        path: ./
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: build-assets
+          path: ./
 
-    - name: Unpack vendor
-      run: tar -xzf vendor.tar.gz
+      - name: Unpack vendor
+        run: tar -xzf vendor.tar.gz
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version: '24'
-        cache: 'npm'
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
 
-    - name: Install npm dependencies
-      run: npm ci
+      - name: Install npm dependencies
+        run: npm ci
 
-    - name: Comprehensive Knip analysis
-      continue-on-error: true
-      shell: bash
-      run: npx knip --reporter markdown | tee knip-comprehensive.md
+      - name: Comprehensive Knip analysis
+        continue-on-error: true
+        shell: bash
+        run: npx knip --reporter markdown | tee knip-comprehensive.md
 
-    - name: Production Knip analysis
-      continue-on-error: true
-      shell: bash
-      run: npx knip --production --reporter markdown | tee knip-production.md
+      - name: Production Knip analysis
+        continue-on-error: true
+        shell: bash
+        run: npx knip --production --reporter markdown | tee knip-production.md
 
-    - name: Publish Knip summary
-      if: always()
-      run: |
-        {
-          echo '## Knip: comprehensive analysis'
-          cat knip-comprehensive.md
-          echo '## Knip: production analysis'
-          cat knip-production.md
-        } >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish Knip summary
+        if: always()
+        run: |
+          {
+            echo '## Knip: comprehensive analysis'
+            cat knip-comprehensive.md
+            echo '## Knip: production analysis'
+            cat knip-production.md
+          } >> "$GITHUB_STEP_SUMMARY"
 
-    - name: Upload Knip reports
-      if: always()
-      uses: actions/upload-artifact@v7
-      with:
-        name: knip-reports
-        path: knip-*.md
+      - name: Upload Knip reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: knip-reports
+          path: knip-*.md
 
   # deploy-common.yml tolerates a failed PDF, so a broken guide link has to fail here.
   docs-build:
@@ -776,25 +750,25 @@ jobs:
     timeout-minutes: 15
     name: Docs Build
     steps:
-    - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version: '24'
-        cache: 'npm'
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
 
-    - name: Install npm dependencies
-      run: npm ci
+      - name: Install npm dependencies
+        run: npm ci
 
-    - name: Setup Typst
-      uses: typst-community/setup-typst@v5
+      - name: Setup Typst
+        uses: typst-community/setup-typst@v5
 
-    - name: Build docs PDF
-      run: npm run docs:pdf
+      - name: Build docs PDF
+        run: npx vp run docs:pdf
 
-    - name: Build docs
-      run: npm run docs:build
+      - name: Build docs
+        run: npx vp run docs:build
 
   # Informational, so it is not in `CI Status`. It builds the base itself: Codecov has nothing to
   # compare with when a stack is pushed at once, and never measures single pages or the SSR build.
@@ -806,61 +780,74 @@ jobs:
     continue-on-error: true
     name: Home page sizes
     steps:
-    # The merge commit and its parents: HEAD^1 is the base this pull request was merged with.
-    - uses: actions/checkout@v7
-      with:
-        fetch-depth: 2
+      # The merge commit and its parents: HEAD^1 is the base this pull request was merged with.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
 
-    - name: Download build artifacts
-      uses: actions/download-artifact@v8
-      with:
-        name: build-assets
-        path: ./
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: build-assets
+          path: ./
 
-    - name: Unpack vendor
-      run: tar -xzf vendor.tar.gz
+      - name: Unpack vendor
+        run: tar -xzf vendor.tar.gz
 
-    - name: Setup PHP
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: 8.5
-        extensions: dom, curl, libxml, mbstring, zip, fileinfo
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.5
+          extensions: dom, curl, libxml, mbstring, zip, fileinfo
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version: '24'
-        cache: 'npm'
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
 
-    - name: Install dependencies
-      run: |
-        npm ci
-        cp .env.example .env
-        php artisan key:generate --force
+      - name: Install dependencies
+        run: |
+          npm ci
+          cp .env.example .env
+          php artisan key:generate --force
 
-    - name: Build SSR for the pull request
-      run: |
-        npm run build:ssr -- --manifest
-        mkdir -p "$RUNNER_TEMP/head/public" "$RUNNER_TEMP/head/bootstrap"
-        mv public/build "$RUNNER_TEMP/head/public/build"
-        mv bootstrap/ssr "$RUNNER_TEMP/head/bootstrap/ssr"
-        cp scripts/page-sizes.mjs "$RUNNER_TEMP/page-sizes.mjs"
-        cp package-lock.json composer.lock "$RUNNER_TEMP/"
+      - name: Build SSR for the pull request
+        run: |
+          npx vp run build:ssr --manifest
+          mkdir -p "$RUNNER_TEMP/head/public" "$RUNNER_TEMP/head/bootstrap"
+          mv public/build "$RUNNER_TEMP/head/public/build"
+          mv bootstrap/ssr "$RUNNER_TEMP/head/bootstrap/ssr"
+          cp scripts/page-sizes.mjs "$RUNNER_TEMP/page-sizes.mjs"
+          cp package-lock.json composer.lock "$RUNNER_TEMP/"
 
-    - name: Build the base
-      run: |
-        git checkout --force --detach HEAD^1
-        cmp -s composer.lock "$RUNNER_TEMP/composer.lock" || composer install -q --no-interaction --no-scripts --prefer-dist
-        cmp -s package-lock.json "$RUNNER_TEMP/package-lock.json" || npm ci
-        npm run build
-        npm run build:ssr -- --manifest
+      - name: Build the base
+        run: |
+          git checkout --force --detach HEAD^1
+          cmp -s composer.lock "$RUNNER_TEMP/composer.lock" || composer install -q --no-interaction --no-scripts --prefer-dist
+          cmp -s package-lock.json "$RUNNER_TEMP/package-lock.json" || npm ci
+          npx vp run build
+          npx vp run build:ssr --manifest
 
-    - name: Compare
-      run: node "$RUNNER_TEMP/page-sizes.mjs" . "$RUNNER_TEMP/head" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Compare
+        run: node "$RUNNER_TEMP/page-sizes.mjs" . "$RUNNER_TEMP/head" | tee -a "$GITHUB_STEP_SUMMARY"
 
   status-check:
     name: CI Status
-    needs: [changes, setup, agent-guidance, php-static-analysis, php-tests, js-tests, typecheck, js-quality, browser-tests, storybook-tests, docs-build]
+    needs:
+      [
+        changes,
+        setup,
+        agent-guidance,
+        php-static-analysis,
+        php-tests,
+        js-tests,
+        typecheck,
+        format,
+        browser-tests,
+        storybook-tests,
+        docs-build,
+      ]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -899,7 +886,7 @@ jobs:
           PHP_TESTS_RESULT="${{ needs.php-tests.result }}"
           JS_TESTS_RESULT="${{ needs.js-tests.result }}"
           TYPECHECK_RESULT="${{ needs.typecheck.result }}"
-          JS_QUALITY_RESULT="${{ needs.js-quality.result }}"
+          FORMAT_RESULT="${{ needs.format.result }}"
           BROWSER_TESTS_RESULT="${{ needs.browser-tests.result }}"
           STORYBOOK_TESTS_RESULT="${{ needs.storybook-tests.result }}"
           DOCS_RESULT="${{ needs.docs-build.result }}"
@@ -907,7 +894,7 @@ jobs:
           GUIDANCE_REQUIRED="${{ needs.changes.outputs.guidance == 'true' || needs.changes.outputs.php == 'true' || needs.changes.outputs.js == 'true' || github.ref == 'refs/heads/main' }}"
           BROWSER_TESTS_REQUIRED="${{ needs.changes.outputs.php == 'true' || needs.changes.outputs.js == 'true' || needs.changes.outputs.css == 'true' || github.ref == 'refs/heads/main' }}"
 
-          echo "Results: Changes=$CHANGES_RESULT, Setup=$SETUP_RESULT, Docs=$DOCS_RESULT, Guidance=$GUIDANCE_RESULT, Static Analysis=$STATIC_ANALYSIS_RESULT, PHP Tests=$PHP_TESTS_RESULT, JS Tests=$JS_TESTS_RESULT, Typecheck=$TYPECHECK_RESULT, JS Quality=$JS_QUALITY_RESULT, Browser Tests=$BROWSER_TESTS_RESULT, Storybook Tests=$STORYBOOK_TESTS_RESULT"
+          echo "Results: Changes=$CHANGES_RESULT, Setup=$SETUP_RESULT, Docs=$DOCS_RESULT, Guidance=$GUIDANCE_RESULT, Static Analysis=$STATIC_ANALYSIS_RESULT, PHP Tests=$PHP_TESTS_RESULT, JS Tests=$JS_TESTS_RESULT, Typecheck=$TYPECHECK_RESULT, Format=$FORMAT_RESULT, Browser Tests=$BROWSER_TESTS_RESULT, Storybook Tests=$STORYBOOK_TESTS_RESULT"
 
           # Without its outputs every other job is skipped, which would read as a pass below.
           if [[ "$CHANGES_RESULT" != "success" ]]; then
@@ -921,7 +908,7 @@ jobs:
           fi
 
           if [[ "$TYPECHECK_REQUIRED" == "true" && "$TYPECHECK_RESULT" != "success" ]]; then
-            echo "❌ TypeScript ratchet or tier boundaries did not pass"
+            echo "❌ Type check or lint did not pass"
             exit 1
           fi
 
@@ -930,18 +917,13 @@ jobs:
             exit 1
           fi
 
-          # js-quality is non-blocking. A timed-out job reports `cancelled`.
-          for result in "$SETUP_RESULT" "$GUIDANCE_RESULT" "$STATIC_ANALYSIS_RESULT" "$PHP_TESTS_RESULT" "$JS_TESTS_RESULT" "$BROWSER_TESTS_RESULT" "$STORYBOOK_TESTS_RESULT" "$DOCS_RESULT"; do
+          # A timed-out job reports `cancelled`.
+          for result in "$SETUP_RESULT" "$GUIDANCE_RESULT" "$STATIC_ANALYSIS_RESULT" "$PHP_TESTS_RESULT" "$JS_TESTS_RESULT" "$FORMAT_RESULT" "$BROWSER_TESTS_RESULT" "$STORYBOOK_TESTS_RESULT" "$DOCS_RESULT"; do
             if [[ "$result" != "success" && "$result" != "skipped" ]]; then
               echo "❌ Some checks failed or were cancelled"
               exit 1
             fi
           done
-
-          # Report non-blocking job status (informational only)
-          if [[ "$JS_QUALITY_RESULT" == "failure" ]]; then
-            echo "⚠️ ESLint check has issues (non-blocking)"
-          fi
 
           # All required jobs either succeeded or were skipped
           echo "✅ All required checks passed or were skipped"

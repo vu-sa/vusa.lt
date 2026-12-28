@@ -1,6 +1,6 @@
+import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
-import { usePage } from '@inertiajs/vue3';
 
 import type { PageProps } from '@/Types/index';
 
@@ -18,9 +18,10 @@ export function useTaskBadge() {
 
     return {
       count: pending,
-      label: overdue > 0
-        ? $t('shell.badges.tasks_overdue', { count: String(pending), overdue: String(overdue) })
-        : $t('shell.badges.tasks_pending', { count: String(pending) }),
+      label:
+        overdue > 0
+          ? $t('shell.badges.tasks_overdue', { count: String(pending), overdue: String(overdue) })
+          : $t('shell.badges.tasks_pending', { count: String(pending) }),
     };
   });
 }

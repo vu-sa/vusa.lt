@@ -1,7 +1,21 @@
 <template>
-  <OverviewSection variant="home" content-ruled :title :icon="Link2" :count="links.length" data-slot="relationship-link-list">
+  <OverviewSection
+    variant="home"
+    content-ruled
+    :title
+    :icon="Link2"
+    :count="links.length"
+    data-slot="relationship-link-list"
+  >
     <template v-if="canManage && links.length" #actions>
-      <Button size="sm" variant="outline" voice="sentence" class="u-touch" data-testid="relationship-link-add" @click="openCreate">
+      <Button
+        size="sm"
+        variant="outline"
+        voice="sentence"
+        class="u-touch"
+        data-testid="relationship-link-add"
+        @click="openCreate"
+      >
         <Plus class="size-4" aria-hidden="true" />
         {{ entityText('add', 'relationship') }}
       </Button>
@@ -10,12 +24,23 @@
     <p v-if="links.length" class="text-xs text-muted-foreground">
       {{ description }}
     </p>
-    <CollectionRowList v-if="links.length" :items="links" :item-key="link => link.id" frame="panel">
+    <CollectionRowList
+      v-if="links.length"
+      :items="links"
+      :item-key="(link) => link.id"
+      frame="panel"
+    >
       <template #default="{ item: link }">
         <CollectionRow :class="ROW_PADDING_CLASS" data-testid="relationship-link-row">
           <div class="flex min-h-8 flex-wrap items-center gap-3">
             <component
-              :is="link.mutual ? ArrowLeftRight : link.direction === 'outgoing' ? ArrowRight : ArrowLeft"
+              :is="
+                link.mutual
+                  ? ArrowLeftRight
+                  : link.direction === 'outgoing'
+                    ? ArrowRight
+                    : ArrowLeft
+              "
               class="size-4 shrink-0 text-muted-foreground"
               :aria-label="directionLabel(link)"
             />
@@ -27,18 +52,37 @@
                 :href="otherHref(link)"
                 class="text-sm font-medium text-foreground"
               />
-              <Link v-else :href="otherHref(link)" class="block truncate text-sm font-medium text-foreground hover:underline">
+              <Link
+                v-else
+                :href="otherHref(link)"
+                class="block truncate text-sm font-medium text-foreground hover:underline"
+              >
                 {{ otherName(link) }}
               </Link>
               <span class="block text-xs text-muted-foreground">
-                {{ link.kind_label }} · {{ directionLabel(link) }}<template v-if="link.scope && link.scope !== InstitutionTypeLinkScope.SameTenant"> · {{ link.scope_label }}</template>
+                {{ link.kind_label }} · {{ directionLabel(link)
+                }}<template v-if="link.scope && link.scope !== InstitutionTypeLinkScope.SameTenant">
+                  · {{ link.scope_label }}</template
+                >
               </span>
             </span>
             <template v-if="canManage">
-              <Button variant="ghost" size="sm" voice="sentence" data-testid="relationship-link-edit" @click="openEdit(link)">
+              <Button
+                variant="ghost"
+                size="sm"
+                voice="sentence"
+                data-testid="relationship-link-edit"
+                @click="openEdit(link)"
+              >
                 {{ $t('common.edit') }}
               </Button>
-              <Button variant="ghost" size="sm" voice="sentence" data-testid="relationship-link-remove" @click="removeTarget = link">
+              <Button
+                variant="ghost"
+                size="sm"
+                voice="sentence"
+                data-testid="relationship-link-remove"
+                @click="removeTarget = link"
+              >
                 {{ $t('common.remove') }}
               </Button>
             </template>
@@ -74,16 +118,20 @@
     :description="$t('Susietų institucijų nariai gali nebematyti vieni kitų posėdžių.')"
     :confirm-label="$t('common.remove')"
     destructive
-    @update:open="value => { if (!value) removeTarget = null; }"
+    @update:open="
+      (value) => {
+        if (!value) removeTarget = null;
+      }
+    "
     @confirm="remove"
   />
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowLeft, ArrowLeftRight, ArrowRight, Link2, Plus } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
@@ -94,8 +142,14 @@ import { Button } from '@/Components/ui/button';
 import { InstitutionTypeLinkScope } from '@/Types/enums';
 import { entityText } from '@/Utils/entityText';
 
-import type { PassTemplateOption, RelationKindOption, RelationshipLinkRow, RelationshipSubject, RelationshipTypeOption } from './types';
 import RelationshipLinkSheet from './RelationshipLinkSheet.vue';
+import type {
+  PassTemplateOption,
+  RelationKindOption,
+  RelationshipLinkRow,
+  RelationshipSubject,
+  RelationshipTypeOption,
+} from './types';
 
 const props = defineProps<{
   subject: RelationshipSubject;
@@ -108,21 +162,31 @@ const props = defineProps<{
   typeOptions?: RelationshipTypeOption[];
 }>();
 
-const title = computed(() => props.subject === 'institution' ? $t('Tiesioginiai ryšiai') : $t('Tipų ryšiai'));
-const description = computed(() => props.subject === 'institution'
-  ? $t('Ryšys leidžia vienos institucijos nariams matyti kitos posėdžius ir darbotvarkes.')
-  : $t('Tipų ryšys galioja visoms šių tipų institucijoms: padalinio viduje, tarp Centrinio biuro ir padalinių arba tarp visų padalinių.'));
+const title = computed(() =>
+  props.subject === 'institution' ? $t('Tiesioginiai ryšiai') : $t('Tipų ryšiai'),
+);
+const description = computed(() =>
+  props.subject === 'institution'
+    ? $t('Ryšys leidžia vienos institucijos nariams matyti kitos posėdžius ir darbotvarkes.')
+    : $t(
+        'Tipų ryšys galioja visoms šių tipų institucijoms: padalinio viduje, tarp Centrinio biuro ir padalinių arba tarp visų padalinių.',
+      ),
+);
 
 const sheetOpen = ref(false);
 const editing = ref<RelationshipLinkRow | null>(null);
 const removeTarget = ref<RelationshipLinkRow | null>(null);
 
 function otherName(link: RelationshipLinkRow): string | null {
-  return props.subject === 'type' && link.other.id === props.recordId ? $t('To paties tipo institucijos') : link.other.name;
+  return props.subject === 'type' && link.other.id === props.recordId
+    ? $t('To paties tipo institucijos')
+    : link.other.name;
 }
 
 function otherHref(link: RelationshipLinkRow): string {
-  return props.subject === 'institution' ? route('institutions.show', link.other.id) : route('institutionTypes.show', link.other.id);
+  return props.subject === 'institution'
+    ? route('institutions.show', link.other.id)
+    : route('institutionTypes.show', link.other.id);
 }
 
 function directionLabel(link: RelationshipLinkRow): string {
@@ -150,9 +214,17 @@ function remove(): void {
     return;
   }
 
-  router.delete(route(props.subject === 'institution' ? 'institutionLinks.destroy' : 'institutionTypeLinks.destroy', link.id), {
-    preserveScroll: true,
-    onFinish: () => { removeTarget.value = null; },
-  });
+  router.delete(
+    route(
+      props.subject === 'institution' ? 'institutionLinks.destroy' : 'institutionTypeLinks.destroy',
+      link.id,
+    ),
+    {
+      preserveScroll: true,
+      onFinish: () => {
+        removeTarget.value = null;
+      },
+    },
+  );
 }
 </script>

@@ -1,14 +1,17 @@
-import { nextTick, type Ref } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { useTransition } from '@vueuse/core';
+import { describe, expect, it, vi } from 'vite-plus/test';
+import { nextTick, type Ref } from 'vue';
 
 let intersectionCallback: ((entries: { isIntersecting: boolean }[]) => void) | undefined;
 
-vi.mock('@vueuse/core', async importOriginal => ({
-  ...await importOriginal<typeof import('@vueuse/core')>(),
+vi.mock('@vueuse/core', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@vueuse/core')>()),
   TransitionPresets: { easeOutCubic: undefined },
-  useIntersectionObserver: (_target: unknown, callback: (entries: { isIntersecting: boolean }[]) => void) => {
+  useIntersectionObserver: (
+    _target: unknown,
+    callback: (entries: { isIntersecting: boolean }[]) => void,
+  ) => {
     intersectionCallback = callback;
     return { stop: vi.fn() };
   },

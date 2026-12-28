@@ -1,5 +1,5 @@
-import { describe, test, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, test, expect } from 'vite-plus/test';
 
 import AccessChangeWarningDialog from '../AccessChangeWarningDialog.vue';
 

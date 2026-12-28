@@ -34,34 +34,37 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 
-import type { AdminCollection } from '@/Search/admin/Types/AdminSearchTypes';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import type { AdminCollection } from '@/Search/admin/Types/AdminSearchTypes';
 import type { MapperContext } from '@/Search/admin/Utils/searchHitMappers';
 
-import SearchSelectDialog from './SearchSelectDialog.vue';
 import CollectionSelectContent from './CollectionSelectContent.vue';
+import SearchSelectDialog from './SearchSelectDialog.vue';
 
-withDefaults(defineProps<{
-  open: boolean;
-  collection: AdminCollection;
-  title: string;
-  multiple?: boolean;
-  description?: string;
-  confirmLabel?: string;
-  baseFilterBy?: string;
-  disabledIds?: Set<string>;
-  initialHits?: NormalizedSearchHit[];
-  allowEmpty?: boolean;
-  clearLabel?: string;
-  mapperCtx?: MapperContext;
-  emptyMessage?: string;
-  searchPlaceholder?: string;
-}>(), {
-  multiple: false,
-});
+withDefaults(
+  defineProps<{
+    open: boolean;
+    collection: AdminCollection;
+    title: string;
+    multiple?: boolean;
+    description?: string;
+    confirmLabel?: string;
+    baseFilterBy?: string;
+    disabledIds?: Set<string>;
+    initialHits?: NormalizedSearchHit[];
+    allowEmpty?: boolean;
+    clearLabel?: string;
+    mapperCtx?: MapperContext;
+    emptyMessage?: string;
+    searchPlaceholder?: string;
+  }>(),
+  {
+    multiple: false,
+  },
+);
 
 defineEmits<{
   'update:open': [open: boolean];
-  'confirm': [hits: NormalizedSearchHit[]];
+  confirm: [hits: NormalizedSearchHit[]];
 }>();
 </script>

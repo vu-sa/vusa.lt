@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import * as Y from 'yjs';
 
 import { ReverbYjsProvider, type WhisperTransport } from '../useYjsReverbProvider';
@@ -13,7 +13,7 @@ function createWhisperPair(): { a: WhisperTransport; b: WhisperTransport } {
 
   const make = (own: typeof listenersA, peer: typeof listenersB): WhisperTransport => ({
     whisper: (event, data) => {
-      (peer[event] ?? []).forEach(cb => cb(data));
+      (peer[event] ?? []).forEach((cb) => cb(data));
     },
     listenForWhisper: (event, cb) => {
       (own[event] ??= []).push(cb);

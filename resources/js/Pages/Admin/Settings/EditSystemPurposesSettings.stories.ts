@@ -17,9 +17,24 @@ const meta = preview.meta({
   },
   args: {
     canEdit: true,
-    purposes: [{ key: 'reservation_handling', label: 'Rezervacijų administravimas', drives: 'Gauna pranešimus apie naujas rezervacijas.', responsibility_id: 'role-1' }],
+    purposes: [
+      {
+        key: 'reservation_handling',
+        label: 'Rezervacijų administravimas',
+        drives: 'Gauna pranešimus apie naujas rezervacijas.',
+        responsibility_id: 'role-1',
+      },
+    ],
     responsibilities,
-    dutyTypes: [{ key: 'coordinator', label: 'Koordinatoriai', drives: 'Rodomi viešuose kontaktuose.', type_id: 3, effective_type_id: 3 }],
+    dutyTypes: [
+      {
+        key: 'coordinator',
+        label: 'Koordinatoriai',
+        drives: 'Rodomi viešuose kontaktuose.',
+        type_id: 3,
+        effective_type_id: 3,
+      },
+    ],
     dutyTypeOptions: dutyTypes,
     boardTypeId: 5,
     institutionTypeOptions: institutionTypes,

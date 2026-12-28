@@ -1,13 +1,16 @@
-import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { router, useForm, usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi, afterEach } from 'vite-plus/test';
 import { nextTick, reactive, ref } from 'vue';
 
+import DutyResponsibilitiesSection from '@/Features/Admin/Responsibilities/DutyResponsibilitiesSection.vue';
 import { inheritedResponsibility as viaType } from '@/Features/Admin/Responsibilities/dutyResponsibilityFixtures';
+import type {
+  DutyResponsibilityItem,
+  DutyResponsibilityOptions,
+} from '@/Features/Admin/Responsibilities/types';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
-import DutyResponsibilitiesSection from '@/Features/Admin/Responsibilities/DutyResponsibilitiesSection.vue';
-import type { DutyResponsibilityItem, DutyResponsibilityOptions } from '@/Features/Admin/Responsibilities/types';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -19,8 +22,20 @@ vi.mock('@/Composables/useFeatureSpotlight', () => ({
 
 const options: DutyResponsibilityOptions = {
   responsibilities: [
-    { id: 'role-coordination', title: 'Studentų atstovų koordinavimas', description: null, purpose_label: 'Studentų atstovų koordinavimas', scopes: ['tenant', 'institution_type', 'institution'] },
-    { id: 'role-communication', title: 'Komunikacija', description: null, purpose_label: null, scopes: [] },
+    {
+      id: 'role-coordination',
+      title: 'Studentų atstovų koordinavimas',
+      description: null,
+      purpose_label: 'Studentų atstovų koordinavimas',
+      scopes: ['tenant', 'institution_type', 'institution'],
+    },
+    {
+      id: 'role-communication',
+      title: 'Komunikacija',
+      description: null,
+      purpose_label: null,
+      scopes: [],
+    },
   ],
   tenants: [{ id: 1, shortname: 'MIF' }],
   types: [{ id: '2', title: 'VU Senatas', parent_id: null }],
@@ -38,13 +53,15 @@ const stubs = {
   AccessChangeWarningDialog: {
     props: ['open'],
     emits: ['confirm'],
-    template: '<button v-if="open" data-testid="confirm-access-change" @click="$emit(\'confirm\')">Confirm</button>',
+    template:
+      '<button v-if="open" data-testid="confirm-access-change" @click="$emit(\'confirm\')">Confirm</button>',
   },
   FormFieldWrapper: { template: '<div><slot /></div>' },
   FormSegmentedControl: {
     props: ['modelValue', 'options'],
     emits: ['update:modelValue'],
-    template: '<button v-for="option in options" :key="option.value" :data-testid="`scope-${option.value}`" @click="$emit(\'update:modelValue\', option.value)">{{ option.label }}</button>',
+    template:
+      '<button v-for="option in options" :key="option.value" :data-testid="`scope-${option.value}`" @click="$emit(\'update:modelValue\', option.value)">{{ option.label }}</button>',
   },
   SingleSelect: true,
   NativeSelect: true,
@@ -78,18 +95,20 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(usePage).mockReturnValue(reactive(createMockPage()));
   stubGlobal('route', (name: string) => `/mocked/${name}`);
-  vi.mocked(useForm).mockReturnValue(reactive({
-    role_id: 'role-coordination',
-    scope_type: 'tenant',
-    scope_id: '1',
-    errors: {},
-    processing: false,
-    isDirty: false,
-    reset: vi.fn(),
-    clearErrors: vi.fn(),
-    post: vi.fn(),
-    defaults: vi.fn(),
-  }) as ReturnType<typeof useForm>);
+  vi.mocked(useForm).mockReturnValue(
+    reactive({
+      role_id: 'role-coordination',
+      scope_type: 'tenant',
+      scope_id: '1',
+      errors: {},
+      processing: false,
+      isDirty: false,
+      reset: vi.fn(),
+      clearErrors: vi.fn(),
+      post: vi.fn(),
+      defaults: vi.fn(),
+    }) as ReturnType<typeof useForm>,
+  );
 });
 
 describe('DutyResponsibilitiesSection', () => {
@@ -100,11 +119,16 @@ describe('DutyResponsibilitiesSection', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]!.text()).toContain('MIF');
     expect(rows[0]!.find('[data-testid="responsibility-gap"]').exists()).toBe(true);
-    expect(rows[1]!.find('[data-testid="responsibility-source"]').text()).toContain('responsibilities.duty.via_duty_type');
+    expect(rows[1]!.find('[data-testid="responsibility-source"]').text()).toContain(
+      'responsibilities.duty.via_duty_type',
+    );
   });
 
   it('shows descriptions to viewers and omits empty descriptions', () => {
-    const wrapper = mountSection([{ ...direct, description: 'Padėk atstovams pasiruošti.' }, viaType], false);
+    const wrapper = mountSection(
+      [{ ...direct, description: 'Padėk atstovams pasiruošti.' }, viaType],
+      false,
+    );
     const descriptions = wrapper.findAll('[data-testid="responsibility-description"]');
 
     expect(descriptions).toHaveLength(1);
@@ -125,18 +149,28 @@ describe('DutyResponsibilitiesSection', () => {
     const wrapper = mountSection([viaType]);
 
     await wrapper.get('[data-testid="responsibility-toggle-exemption"]').trigger('click');
-    expect(router.post).toHaveBeenCalledExactlyOnceWith('/mocked/duties.responsibilities.exempt', {
-      role_id: viaType.role_id,
-      acknowledge_access_change: false,
-    }, { preserveScroll: true });
+    expect(router.post).toHaveBeenCalledExactlyOnceWith(
+      '/mocked/duties.responsibilities.exempt',
+      {
+        role_id: viaType.role_id,
+        acknowledge_access_change: false,
+      },
+      { preserveScroll: true },
+    );
 
-    Object.assign(page.props.flash, { access_change_warning: { lostRoles: [viaType.title], severity: 'warning' } });
+    Object.assign(page.props.flash, {
+      access_change_warning: { lostRoles: [viaType.title], severity: 'warning' },
+    });
     await nextTick();
     await wrapper.get('[data-testid="confirm-access-change"]').trigger('click');
-    expect(router.post).toHaveBeenLastCalledWith('/mocked/duties.responsibilities.exempt', {
-      role_id: viaType.role_id,
-      acknowledge_access_change: true,
-    }, { preserveScroll: true });
+    expect(router.post).toHaveBeenLastCalledWith(
+      '/mocked/duties.responsibilities.exempt',
+      {
+        role_id: viaType.role_id,
+        acknowledge_access_change: true,
+      },
+      { preserveScroll: true },
+    );
     wrapper.unmount();
   });
 
@@ -147,15 +181,26 @@ describe('DutyResponsibilitiesSection', () => {
     const action = wrapper.get('[data-testid="responsibility-toggle-exemption"]');
     expect(action.text()).toBe('responsibilities.duty.unexempt');
     await action.trigger('click');
-    expect(router.delete).toHaveBeenCalledExactlyOnceWith('/mocked/duties.responsibilities.unexempt', {
-      data: { role_id: viaType.role_id, acknowledge_access_change: false },
-      preserveScroll: true,
-    });
+    expect(router.delete).toHaveBeenCalledExactlyOnceWith(
+      '/mocked/duties.responsibilities.unexempt',
+      {
+        data: { role_id: viaType.role_id, acknowledge_access_change: false },
+        preserveScroll: true,
+      },
+    );
   });
 
   it('hides the inheritance action without both abilities', () => {
-    expect(mountSection([{ ...viaType, can_exempt: false }]).find('[data-testid="responsibility-toggle-exemption"]').exists()).toBe(false);
-    expect(mountSection([viaType], false).find('[data-testid="responsibility-toggle-exemption"]').exists()).toBe(false);
+    expect(
+      mountSection([{ ...viaType, can_exempt: false }])
+        .find('[data-testid="responsibility-toggle-exemption"]')
+        .exists(),
+    ).toBe(false);
+    expect(
+      mountSection([viaType], false)
+        .find('[data-testid="responsibility-toggle-exemption"]')
+        .exists(),
+    ).toBe(false);
   });
 
   it('shows a compact empty line', () => {

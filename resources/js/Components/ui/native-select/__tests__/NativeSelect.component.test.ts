@@ -1,6 +1,6 @@
-import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
 import { Star } from '@lucide/vue';
+import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 import { h } from 'vue';
 
 import NativeSelect from '../NativeSelect.vue';
@@ -72,16 +72,19 @@ describe('NativeSelect.vue', () => {
     expect(wrapper.find('select').classes()).toContain('pl-9');
   });
 
-  it.each(['', null, undefined])('styles an empty selection as a placeholder (%s)', async (modelValue) => {
-    const wrapper = mount(NativeSelect, {
-      props: { options, placeholder: 'Pasirinkti', modelValue },
-    });
+  it.each(['', null, undefined])(
+    'styles an empty selection as a placeholder (%s)',
+    async (modelValue) => {
+      const wrapper = mount(NativeSelect, {
+        props: { options, placeholder: 'Pasirinkti', modelValue },
+      });
 
-    expect(wrapper.get('select').classes()).toContain('text-muted-foreground');
-    await wrapper.setProps({ modelValue: 1 });
-    expect(wrapper.get('select').classes()).toContain('text-foreground');
-    expect(wrapper.get('select').classes()).not.toContain('text-muted-foreground');
-  });
+      expect(wrapper.get('select').classes()).toContain('text-muted-foreground');
+      await wrapper.setProps({ modelValue: 1 });
+      expect(wrapper.get('select').classes()).toContain('text-foreground');
+      expect(wrapper.get('select').classes()).not.toContain('text-muted-foreground');
+    },
+  );
 
   it('uses an empty native value for a nullable placeholder and preserves numeric zero', async () => {
     const wrapper = mount(NativeSelect, {
@@ -113,7 +116,9 @@ describe('NativeSelect.vue', () => {
       },
     });
 
-    expect(wrapper.find('select').classes()).toEqual(expect.arrayContaining(['h-9', 'text-base', 'sm:text-sm']));
+    expect(wrapper.find('select').classes()).toEqual(
+      expect.arrayContaining(['h-9', 'text-base', 'sm:text-sm']),
+    );
   });
 
   it('supports raw slots for options', () => {

@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { TimePicker } from '@/Components/ui/time-picker';
 
@@ -66,18 +66,23 @@ describe('TimePicker typing', () => {
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([time]);
   });
 
-  it.each(['25', '14:3', '1470'])('puts back the saved time when %s is not a time', async (typed) => {
-    const wrapper = mount(TimePicker, { props: { modelValue: { hour: 10, minute: 15 } } });
+  it.each(['25', '14:3', '1470'])(
+    'puts back the saved time when %s is not a time',
+    async (typed) => {
+      const wrapper = mount(TimePicker, { props: { modelValue: { hour: 10, minute: 15 } } });
 
-    const input = await type(wrapper, typed);
-    await wrapper.find('input').trigger('blur');
+      const input = await type(wrapper, typed);
+      await wrapper.find('input').trigger('blur');
 
-    expect(input.value).toBe('10:15');
-    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
-  });
+      expect(input.value).toBe('10:15');
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    },
+  );
 
   it('clears a clearable time when the field is emptied, and restores a required one', async () => {
-    const clearable = mount(TimePicker, { props: { modelValue: { hour: 10, minute: 15 }, clearable: true } });
+    const clearable = mount(TimePicker, {
+      props: { modelValue: { hour: 10, minute: 15 }, clearable: true },
+    });
     await type(clearable, '');
     await clearable.find('input').trigger('blur');
     expect(clearable.emitted('update:modelValue')?.at(-1)).toEqual([undefined]);
@@ -91,9 +96,12 @@ describe('TimePicker typing', () => {
 });
 
 it('labels the input itself, so a form label and screen readers reach the field', () => {
-  const wrapper = mount(TimePicker, { attrs: { 'id': 'start', 'aria-label': 'Pradžia' } });
+  const wrapper = mount(TimePicker, { attrs: { id: 'start', 'aria-label': 'Pradžia' } });
 
-  expect(wrapper.find('input').attributes()).toMatchObject({ 'id': 'start', 'aria-label': 'Pradžia' });
+  expect(wrapper.find('input').attributes()).toMatchObject({
+    id: 'start',
+    'aria-label': 'Pradžia',
+  });
 });
 
 describe('TimePicker list', () => {
@@ -103,7 +111,7 @@ describe('TimePicker list', () => {
     await flushPromises();
     const options = [...document.querySelectorAll<HTMLElement>('[role="option"]')];
 
-    return { wrapper, options, times: options.map(option => option.textContent?.trim()) };
+    return { wrapper, options, times: options.map((option) => option.textContent?.trim()) };
   };
 
   // jsdom has no layout to scroll.
@@ -124,7 +132,11 @@ describe('TimePicker list', () => {
   });
 
   it('starts at the anchor, rounded down to the step, and runs the given hours forward', async () => {
-    const { wrapper, times } = await openList({ minuteStep: 15, suggestFrom: { hour: 14, minute: 10 }, suggestionHours: 2 });
+    const { wrapper, times } = await openList({
+      minuteStep: 15,
+      suggestFrom: { hour: 14, minute: 10 },
+      suggestionHours: 2,
+    });
 
     expect(times[0]).toBe('14:00');
     expect(times.at(-1)).toBe('16:00');
@@ -132,7 +144,11 @@ describe('TimePicker list', () => {
   });
 
   it('stops at the last allowed hour', async () => {
-    const { wrapper, times } = await openList({ minuteStep: 30, hourRange: [7, 22], suggestFrom: { hour: 20, minute: 0 } });
+    const { wrapper, times } = await openList({
+      minuteStep: 30,
+      hourRange: [7, 22],
+      suggestFrom: { hour: 20, minute: 0 },
+    });
 
     expect(times.at(-1)).toBe('22:30');
     wrapper.unmount();

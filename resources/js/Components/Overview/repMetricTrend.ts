@@ -9,7 +9,10 @@ export interface RepMetricTrend {
 // Values carry one decimal, so a change under half a point is noise rather than movement.
 const FLAT_BELOW = 0.5;
 
-export function repMetricTrend(metric: { now: number | null; previous?: number | null }): RepMetricTrend | null {
+export function repMetricTrend(metric: {
+  now: number | null;
+  previous?: number | null;
+}): RepMetricTrend | null {
   if (metric.now === null || metric.previous === null || metric.previous === undefined) {
     return null;
   }

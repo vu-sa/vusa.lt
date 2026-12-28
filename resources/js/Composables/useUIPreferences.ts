@@ -2,6 +2,8 @@
  * Server-backed admin UI preferences (users.ui_preferences, shared as auth.user.ui_preferences).
  */
 
+import { router, usePage } from '@inertiajs/vue3';
+import { trans as $t } from 'laravel-vue-i18n';
 import {
   ref,
   shallowRef,
@@ -11,16 +13,13 @@ import {
   type ComputedRef,
   type InjectionKey,
 } from 'vue';
-import { router, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 
 import { apiRequest } from '@/Composables/apiRequest';
-import { safeHref } from '@/Utils/safeHref';
 import { resolveActive, type AdminWorkspace } from '@/Composables/useAdminNavigation';
 import type { RecentItem } from '@/Composables/useCommandPalette';
-import type { AppBackground, AppPrecipitation, HeroHeight } from '@/Types/enums';
-
 import type { PageProps, StoredPage, StoredRecentPage } from '@/Types';
+import type { AppBackground, AppPrecipitation, HeroHeight } from '@/Types/enums';
+import { safeHref } from '@/Utils/safeHref';
 
 interface UIPreferencesContext {
   seasonalDecorations: ComputedRef<boolean>;
@@ -39,7 +38,12 @@ interface UIPreferencesContext {
   heroPhoto: ComputedRef<string>;
   setHeroPhoto: (key: string) => void;
   recentPages: ComputedRef<RecentItem[]>;
-  trackVisit: (routeName: string, params?: Record<string, unknown>, title?: string, url?: string) => void;
+  trackVisit: (
+    routeName: string,
+    params?: Record<string, unknown>,
+    title?: string,
+    url?: string,
+  ) => void;
   clearRecent: () => void;
   /** Pinned (favorited) pages, in user order */
   pinnedPages: ComputedRef<RecentItem[]>;
@@ -80,7 +84,12 @@ function readServerPrefs(): ServerPrefs {
 
 /** Last-resort human label from a route name, e.g. "users.edit" → "Users edit". */
 function prettifyRoute(routeName: string): string {
-  const last = routeName.split('.').slice(-2).join(' ').replace(/[._-]+/g, ' ').trim();
+  const last = routeName
+    .split('.')
+    .slice(-2)
+    .join(' ')
+    .replace(/[._-]+/g, ' ')
+    .trim();
   return last.charAt(0).toUpperCase() + last.slice(1);
 }
 
@@ -89,7 +98,10 @@ function navigationWorkspaces(): AdminWorkspace[] {
 }
 
 /** Stored recent or pinned pages as navigable items, skipping those whose URL no longer resolves. */
-function mapStoredPages(stored: (StoredPage & { visited_at?: string })[], workspaces: AdminWorkspace[]): RecentItem[] {
+function mapStoredPages(
+  stored: (StoredPage & { visited_at?: string })[],
+  workspaces: AdminWorkspace[],
+): RecentItem[] {
   const items: RecentItem[] = [];
 
   for (const entry of stored) {
@@ -101,8 +113,7 @@ function mapStoredPages(stored: (StoredPage & { visited_at?: string })[], worksp
     if (!href) {
       try {
         href = route(entry.route, entry.params ?? {});
-      }
-      catch {
+      } catch {
         href = undefined;
       }
     }
@@ -119,7 +130,7 @@ function mapStoredPages(stored: (StoredPage & { visited_at?: string })[], worksp
       title,
       href,
       routeName: entry.route,
-      timestamp: entry.visited_at ? (Date.parse(entry.visited_at) || Date.now()) : Date.now(),
+      timestamp: entry.visited_at ? Date.parse(entry.visited_at) || Date.now() : Date.now(),
     });
   }
 
@@ -137,7 +148,11 @@ function persist(routeName: string, body: Record<string, unknown>): void {
  * One choice, applied at once and saved behind it. Changes made while a save runs go out after it,
  * and a refused save returns to the last saved value.
  */
-function savedPreference<T extends string | boolean>(key: string, initial: T, onSaved?: () => void) {
+function savedPreference<T extends string | boolean>(
+  key: string,
+  initial: T,
+  onSaved?: () => void,
+) {
   const current = shallowRef<T>(initial);
   const saving = ref(false);
   let saved = initial;
@@ -161,12 +176,10 @@ function savedPreference<T extends string | boolean>(key: string, initial: T, on
       if (result?.ok) {
         saved = requested;
         onSaved?.();
-      }
-      else if (current.value === requested) {
+      } else if (current.value === requested) {
         current.value = saved;
         break;
-      }
-      else {
+      } else {
         uncertain = true;
       }
     } while (uncertain || current.value !== saved);
@@ -202,12 +215,15 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
   // Pinned pages — local mirror, seeded from server, kept in sync optimistically.
   const pinnedRaw = ref<StoredPage[]>([...server.pinned]);
 
-  const recentPages = computed<RecentItem[]>(() => mapStoredPages(recentRaw.value, navigationWorkspaces()));
+  const recentPages = computed<RecentItem[]>(() =>
+    mapStoredPages(recentRaw.value, navigationWorkspaces()),
+  );
 
-  const pinnedPages = computed<RecentItem[]>(() => mapStoredPages(pinnedRaw.value, navigationWorkspaces()));
+  const pinnedPages = computed<RecentItem[]>(() =>
+    mapStoredPages(pinnedRaw.value, navigationWorkspaces()),
+  );
 
-  const pinnedIdentity = (e: StoredPage) =>
-    e.url ?? `${e.route}|${JSON.stringify(e.params ?? {})}`;
+  const pinnedIdentity = (e: StoredPage) => e.url ?? `${e.route}|${JSON.stringify(e.params ?? {})}`;
 
   const isPinned = (item: { routeName?: string; href?: string }): boolean => {
     if (!item.routeName && !item.href) {
@@ -239,8 +255,7 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
         }
         return pinnedIdentity(e) !== (item.href ?? `${item.routeName}|${JSON.stringify({})}`);
       });
-    }
-    else {
+    } else {
       pinnedRaw.value = [
         { route: item.routeName, params: {}, title: item.title ?? null, url: item.href ?? null },
         ...pinnedRaw.value,
@@ -261,7 +276,10 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
     }
 
     // Never record the public catch-all 'page' route for admin paths
-    if (routeName === 'page' && (url?.startsWith('/mano') || window.location.pathname.startsWith('/mano'))) {
+    if (
+      routeName === 'page' &&
+      (url?.startsWith('/mano') || window.location.pathname.startsWith('/mano'))
+    ) {
       return;
     }
 
@@ -274,12 +292,17 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
     // Optimistic local update (instant feedback in the palette).
     recentRaw.value = [
       { route: routeName, params, title, url, visited_at: new Date().toISOString() },
-      ...recentRaw.value.filter(e => identity(e) !== newIdentity),
+      ...recentRaw.value.filter((e) => identity(e) !== newIdentity),
     ].slice(0, MAX_RECENT);
 
     // One small request per real navigation — persisted immediately so it
     // survives a full page load.
-    persist('api.v1.admin.user-preferences.trackRecentPage', { route: routeName, params, title, url });
+    persist('api.v1.admin.user-preferences.trackRecentPage', {
+      route: routeName,
+      params,
+      title,
+      url,
+    });
   };
 
   const clearRecent = () => {
@@ -324,7 +347,9 @@ export function useUIPreferences(): UIPreferencesContext {
   if (!context) {
     // Guests (the login page) have no preferences to provide; everything falls back to on.
     if (import.meta.env.DEV && usePage().props.auth?.user) {
-      console.warn('useUIPreferences: No provider found. Make sure AdminLayout uses createUIPreferencesProvider.');
+      console.warn(
+        'useUIPreferences: No provider found. Make sure AdminLayout uses createUIPreferencesProvider.',
+      );
     }
 
     const noop = () => {};

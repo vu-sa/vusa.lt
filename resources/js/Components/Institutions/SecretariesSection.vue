@@ -19,7 +19,11 @@
         <div class="flex shrink-0 items-baseline gap-2 sm:w-36">
           <span class="font-semibold text-foreground">{{ roster.label }}</span>
           <span class="text-xs text-muted-foreground">
-            {{ roster.is_current ? $t('secretaries.institution.current_term') : $t('secretaries.institution.next_term') }}
+            {{
+              roster.is_current
+                ? $t('secretaries.institution.current_term')
+                : $t('secretaries.institution.next_term')
+            }}
           </span>
         </div>
 
@@ -27,9 +31,9 @@
           <span
             v-for="secretary in roster.secretaries"
             :key="secretary.id"
-            class="inline-flex items-center gap-1.5 border border-border bg-background py-0.5 pl-0.5 pr-1 text-xs"
+            class="inline-flex items-center gap-1.5 border border-border bg-background py-0.5 pr-1 pl-0.5 text-xs"
           >
-            <UserAvatar :user="(secretary as unknown as App.Entities.User)" size="xxs" />
+            <UserAvatar :user="secretary as unknown as App.Entities.User" size="xxs" />
             <span class="max-w-40 truncate">{{ secretary.name }}</span>
             <button
               type="button"
@@ -53,13 +57,19 @@
             :confirm-label="$t('common.save')"
             :search-placeholder="$t('secretaries.picker.search')"
             :initial-hits="hitsFor(roster)"
-            @update:open="open => { pickerCadenceId = open ? roster.cadence_id : null }"
-            @confirm="hits => onConfirm(roster, hits)"
+            @update:open="
+              (open) => {
+                pickerCadenceId = open ? roster.cadence_id : null;
+              }
+            "
+            @confirm="(hits) => onConfirm(roster, hits)"
           >
             <template #trigger>
               <SectionHeaderAction
                 :icon="UserPlus"
-                :label="roster.secretaries.length ? $t('common.change') : $t('secretaries.actions.add')"
+                :label="
+                  roster.secretaries.length ? $t('common.change') : $t('secretaries.actions.add')
+                "
                 :disabled="processingCadenceId !== null"
                 class="ml-1"
               />
@@ -80,7 +90,7 @@
             {{ roster.label }}
           </dt>
           <dd class="min-w-0">
-            {{ roster.secretaries.map(secretary => secretary.name).join(', ') }}
+            {{ roster.secretaries.map((secretary) => secretary.name).join(', ') }}
           </dd>
         </div>
       </dl>
@@ -89,13 +99,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { UserPlus, X } from '@lucide/vue';
+import { computed, ref } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
-import { ROW_ITEM_CLASS, ROW_LIST_BOX_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import {
+  ROW_ITEM_CLASS,
+  ROW_LIST_BOX_CLASS,
+  ROW_PADDING_CLASS,
+} from '@/Components/Collection/rowList';
 import { SectionHeaderAction } from '@/Components/Patterns';
-import { MultiCollectionSelectDialog, normalizeHit, type NormalizedSearchHit } from '@/Components/Pickers';
+import {
+  MultiCollectionSelectDialog,
+  normalizeHit,
+  type NormalizedSearchHit,
+} from '@/Components/Pickers';
 
 import type { SecretaryRoster, SecretaryUser } from './secretaryTypes';
 import { useSecretaryRoster } from './useSecretaryRoster';
@@ -111,28 +129,40 @@ const pickerCadenceId = ref<string | null>(null);
 
 /** The current term and the one after it — staffing further ahead is guesswork. */
 const editable = computed(() => {
-  const current = props.rosters.find(roster => roster.is_current);
-  const next = props.rosters.filter(roster => !roster.is_current && !roster.is_past).at(-1);
+  const current = props.rosters.find((roster) => roster.is_current);
+  const next = props.rosters.filter((roster) => !roster.is_current && !roster.is_past).at(-1);
 
   return [current, next].filter((roster): roster is SecretaryRoster => Boolean(roster));
 });
 
-const previous = computed(() => props.rosters.filter(roster => roster.is_past && roster.secretaries.length > 0));
+const previous = computed(() =>
+  props.rosters.filter((roster) => roster.is_past && roster.secretaries.length > 0),
+);
 
 function hitsFor(roster: SecretaryRoster): NormalizedSearchHit[] {
-  return roster.secretaries.map(secretary => normalizeHit('users', {
-    id: secretary.id,
-    name: secretary.name,
-    email: secretary.email,
-  }));
+  return roster.secretaries.map((secretary) =>
+    normalizeHit('users', {
+      id: secretary.id,
+      name: secretary.name,
+      email: secretary.email,
+    }),
+  );
 }
 
 function remove(roster: SecretaryRoster, user: SecretaryUser): void {
-  save(roster.cadence_id, roster.secretaries.filter(secretary => secretary.id !== user.id).map(secretary => secretary.id));
+  save(
+    roster.cadence_id,
+    roster.secretaries
+      .filter((secretary) => secretary.id !== user.id)
+      .map((secretary) => secretary.id),
+  );
 }
 
 function onConfirm(roster: SecretaryRoster, hits: NormalizedSearchHit[]): void {
   pickerCadenceId.value = null;
-  save(roster.cadence_id, hits.map(hit => hit.recordId));
+  save(
+    roster.cadence_id,
+    hits.map((hit) => hit.recordId),
+  );
 }
 </script>

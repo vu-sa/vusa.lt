@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vite-plus/test';
 
-import { escapeFilterValue, buildFilterString } from '../AdminSearchService';
 import type { CollectionFacetConfig } from '../../Types/AdminSearchTypes';
+import { escapeFilterValue, buildFilterString } from '../AdminSearchService';
 
 describe('escapeFilterValue', () => {
   describe('returns value unchanged when no special characters', () => {
@@ -125,26 +125,17 @@ describe('buildFilterString', () => {
   });
 
   it('escapes special characters in filter values', () => {
-    const result = buildFilterString(
-      { query: '', tenant: ['Value, with comma'] },
-      mockFacetConfig,
-    );
+    const result = buildFilterString({ query: '', tenant: ['Value, with comma'] }, mockFacetConfig);
     expect(result).toBe('tenant:=[`Value, with comma`]');
   });
 
   it('escapes backslashes in filter values', () => {
-    const result = buildFilterString(
-      { query: '', tenant: ['path\\to\\folder'] },
-      mockFacetConfig,
-    );
+    const result = buildFilterString({ query: '', tenant: ['path\\to\\folder'] }, mockFacetConfig);
     expect(result).toBe('tenant:=[`path\\\\to\\\\folder`]');
   });
 
   it('builds filter with single string value', () => {
-    const result = buildFilterString(
-      { query: '', status: 'active' },
-      mockFacetConfig,
-    );
+    const result = buildFilterString({ query: '', status: 'active' }, mockFacetConfig);
     expect(result).toBe('status:=active');
   });
 
@@ -157,10 +148,7 @@ describe('buildFilterString', () => {
   });
 
   it('ignores query field', () => {
-    const result = buildFilterString(
-      { query: 'search term', tenant: ['VU SA'] },
-      mockFacetConfig,
-    );
+    const result = buildFilterString({ query: 'search term', tenant: ['VU SA'] }, mockFacetConfig);
     expect(result).toBe('tenant:=[`VU SA`]');
   });
 });

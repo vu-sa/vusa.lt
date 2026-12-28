@@ -1,5 +1,5 @@
-import { describe, test, expect } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
+import { describe, test, expect } from 'vite-plus/test';
 
 import type { ActivityChange } from '@/Types/activityLog';
 
@@ -20,13 +20,17 @@ function makeChange(overrides: Partial<ActivityChange> = {}): ActivityChange {
 
 describe('ActivityChangeRow', () => {
   test('renders the field label', () => {
-    const wrapper = mount(ActivityChangeRow, { props: { change: makeChange({ label: 'būsena' }) } });
+    const wrapper = mount(ActivityChangeRow, {
+      props: { change: makeChange({ label: 'būsena' }) },
+    });
     expect(wrapper.text()).toContain('būsena');
   });
 
   test('enum type renders old and new as badges', () => {
     const wrapper = mount(ActivityChangeRow, {
-      props: { change: makeChange({ type: 'enum', old_display: 'Atvira', new_display: 'Išspręsta' }) },
+      props: {
+        change: makeChange({ type: 'enum', old_display: 'Atvira', new_display: 'Išspręsta' }),
+      },
     });
 
     const badges = wrapper.findAllComponents({ name: 'Badge' });

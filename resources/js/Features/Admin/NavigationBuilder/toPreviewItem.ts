@@ -23,11 +23,11 @@ export function toPreviewLink(link: AdminNavigationLink): NavLink {
 }
 
 export function toPreviewItem(root: AdminNavigationRoot): NavItem {
-  const links = root.links.map(column => column
-    .filter(link => link.is_active)
-    .map(toPreviewLink));
+  const links = root.links.map((column) =>
+    column.filter((link) => link.is_active).map(toPreviewLink),
+  );
 
-  const nonEmptyColumns = links.filter(column => column.length > 0);
+  const nonEmptyColumns = links.filter((column) => column.length > 0);
 
   return {
     id: String(root.id),

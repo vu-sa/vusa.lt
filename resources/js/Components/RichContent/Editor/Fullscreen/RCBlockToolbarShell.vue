@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="pointer-events-auto absolute top-6 right-3 z-30 opacity-100"
-  >
+  <div class="pointer-events-auto absolute top-6 right-3 z-30 opacity-100">
     <Popover :open="hotspots.isPopoverOpen(toolbarId)" @update:open="onOpenChange">
       <PopoverAnchor :reference="toolbarButtonRef ?? reference ?? undefined" />
       <button
@@ -23,22 +21,41 @@
         <div class="flex flex-col gap-3">
           <div class="flex items-center justify-between gap-1 border-b border-border pb-2">
             <div class="flex items-center gap-0.5">
-              <button type="button" class="flex size-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent disabled:opacity-30"
-                :disabled="!canMoveUp" :title="$t('common.move_up')" @click="$emit('move-up')">
+              <button
+                type="button"
+                class="flex size-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent disabled:opacity-30"
+                :disabled="!canMoveUp"
+                :title="$t('common.move_up')"
+                @click="$emit('move-up')"
+              >
                 <IFluentArrowUp24Regular class="size-3.5" />
               </button>
-              <button type="button" class="flex size-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent disabled:opacity-30"
-                :disabled="!canMoveDown" :title="$t('common.move_down')" @click="$emit('move-down')">
+              <button
+                type="button"
+                class="flex size-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent disabled:opacity-30"
+                :disabled="!canMoveDown"
+                :title="$t('common.move_down')"
+                @click="$emit('move-down')"
+              >
                 <IFluentArrowDown24Regular class="size-3.5" />
               </button>
             </div>
             <div class="flex items-center gap-0.5">
-              <button type="button" class="flex size-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent"
-                :title="$t('rich-content.side_by_side')" @click="$emit('open-form')">
+              <button
+                type="button"
+                class="flex size-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent"
+                :title="$t('rich-content.side_by_side')"
+                @click="$emit('open-form')"
+              >
                 <IFluentLayoutColumnTwoSplitLeft24Regular class="size-3.5" />
               </button>
-              <button type="button" class="flex size-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-status-danger-surface hover:text-status-danger disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
-                :disabled="!canDelete" :title="$t('rich-content.delete_block')" @click="$emit('delete')">
+              <button
+                type="button"
+                class="flex size-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-status-danger-surface hover:text-status-danger disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+                :disabled="!canDelete"
+                :title="$t('rich-content.delete_block')"
+                @click="$emit('delete')"
+              >
                 <IFluentDismiss24Regular class="size-3.5" />
               </button>
             </div>
@@ -63,6 +80,7 @@
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * Generic whole-block chrome for the full-screen editor: move/delete/"open full form",
  * plus a default slot for type-specific controls (width/presentation/variant — not
@@ -73,39 +91,39 @@
  * the button, so a popover never loses its anchor during the first render.
  */
 import { computed, ref, watch } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
+import IFluentArrowDown24Regular from '~icons/fluent/arrow-down24-regular';
+import IFluentArrowUp24Regular from '~icons/fluent/arrow-up24-regular';
+import IFluentDismiss24Regular from '~icons/fluent/dismiss24-regular';
+import IFluentLayoutColumnTwoSplitLeft24Regular from '~icons/fluent/layout-column-two-split-left24-regular';
+import IFluentMoreVertical24Regular from '~icons/fluent/more-vertical24-regular';
 
 import { Popover, PopoverAnchor, PopoverContent } from '@/Components/ui/popover';
 
-import type { ContentPart } from '../../Types';
-import type { VerticalSpacing } from '../../sectionClasses';
 import { resolveBandRole } from '../../bandLayout';
+import type { VerticalSpacing } from '../../sectionClasses';
+import type { ContentPart } from '../../Types';
 import RCPresentationPicker from '../RCPresentationPicker.vue';
-
 import { injectActiveHotspot } from './useActiveHotspot';
 
-import IFluentMoreVertical24Regular from '~icons/fluent/more-vertical24-regular';
-import IFluentArrowUp24Regular from '~icons/fluent/arrow-up24-regular';
-import IFluentArrowDown24Regular from '~icons/fluent/arrow-down24-regular';
-import IFluentLayoutColumnTwoSplitLeft24Regular from '~icons/fluent/layout-column-two-split-left24-regular';
-import IFluentDismiss24Regular from '~icons/fluent/dismiss24-regular';
-
-const props = withDefaults(defineProps<{
-  content: ContentPart;
-  blockKey: string;
-  /** The block's rendered root element — anchors the popover to the block's own
-   *  bounding box rather than to this (invisible-until-hover) trigger button. */
-  reference?: Element | null;
-  canMoveUp: boolean;
-  canMoveDown: boolean;
-  canDelete: boolean;
-  showVerticalSpacing?: boolean | null;
-  /** A dialog from the `dialogs` slot is open; the settings close under it. */
-  dialogOpen?: boolean;
-}>(), {
-  reference: null,
-  showVerticalSpacing: null,
-});
+const props = withDefaults(
+  defineProps<{
+    content: ContentPart;
+    blockKey: string;
+    /** The block's rendered root element — anchors the popover to the block's own
+     *  bounding box rather than to this (invisible-until-hover) trigger button. */
+    reference?: Element | null;
+    canMoveUp: boolean;
+    canMoveDown: boolean;
+    canDelete: boolean;
+    showVerticalSpacing?: boolean | null;
+    /** A dialog from the `dialogs` slot is open; the settings close under it. */
+    dialogOpen?: boolean;
+  }>(),
+  {
+    reference: null,
+    showVerticalSpacing: null,
+  },
+);
 
 const emit = defineEmits<{
   (e: 'update:content', value: ContentPart): void;
@@ -118,7 +136,9 @@ const emit = defineEmits<{
 const hotspots = injectActiveHotspot();
 const toolbarId = computed(() => `${props.blockKey}:toolbar`);
 const toolbarButtonRef = ref<HTMLElement | null>(null);
-const verticalSpacing = computed(() => props.content.options?.verticalSpacing as VerticalSpacing | undefined);
+const verticalSpacing = computed(
+  () => props.content.options?.verticalSpacing as VerticalSpacing | undefined,
+);
 
 const shouldShowVerticalSpacing = computed(() => {
   if (typeof props.showVerticalSpacing === 'boolean') {
@@ -127,12 +147,15 @@ const shouldShowVerticalSpacing = computed(() => {
   return resolveBandRole(props.content.type, props.content.options) !== 'band';
 });
 
-watch(() => props.dialogOpen, (open) => {
-  if (!open) return;
-  // The button that opened it goes away with the settings, so the dialog returns focus here.
-  toolbarButtonRef.value?.focus();
-  hotspots.close(toolbarId.value);
-});
+watch(
+  () => props.dialogOpen,
+  (open) => {
+    if (!open) return;
+    // The button that opened it goes away with the settings, so the dialog returns focus here.
+    toolbarButtonRef.value?.focus();
+    hotspots.close(toolbarId.value);
+  },
+);
 
 function onOpenChange(open: boolean): void {
   if (open) hotspots.openPopover(toolbarId.value);
@@ -140,6 +163,9 @@ function onOpenChange(open: boolean): void {
 }
 
 function setVerticalSpacing(value: VerticalSpacing): void {
-  emit('update:content', { ...props.content, options: { ...(props.content.options ?? {}), verticalSpacing: value } });
+  emit('update:content', {
+    ...props.content,
+    options: { ...(props.content.options ?? {}), verticalSpacing: value },
+  });
 }
 </script>

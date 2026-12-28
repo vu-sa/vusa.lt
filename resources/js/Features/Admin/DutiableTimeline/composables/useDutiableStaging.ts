@@ -17,9 +17,11 @@ export function useDutiableStaging(rows: Ref<ParsedRow[]>) {
   function matchesPersisted(rowId: string, dates: StagedDates): boolean {
     const row = byId.value.get(rowId);
 
-    return row !== undefined
-      && row.start_date === dates.start_date
-      && (row.end_date ?? null) === dates.end_date;
+    return (
+      row !== undefined &&
+      row.start_date === dates.start_date &&
+      (row.end_date ?? null) === dates.end_date
+    );
   }
 
   function commit(next: Map<string, StagedDates>): void {
@@ -31,8 +33,7 @@ export function useDutiableStaging(rows: Ref<ParsedRow[]>) {
 
     if (matchesPersisted(rowId, dates)) {
       next.delete(rowId);
-    }
-    else {
+    } else {
       next.set(rowId, { start_date: dates.start_date, end_date: dates.end_date });
     }
 
@@ -45,8 +46,7 @@ export function useDutiableStaging(rows: Ref<ParsedRow[]>) {
     for (const { rowId, dates } of entries) {
       if (matchesPersisted(rowId, dates)) {
         next.delete(rowId);
-      }
-      else {
+      } else {
         next.set(rowId, { start_date: dates.start_date, end_date: dates.end_date });
       }
     }
@@ -75,9 +75,9 @@ export function useDutiableStaging(rows: Ref<ParsedRow[]>) {
     return drawn.value.get(row.id) ?? { start_date: row.start_date, end_date: row.end_date };
   }
 
-  const editedIds = computed(() => [...staged.value]
-    .filter(([, dates]) => !dates.projected)
-    .map(([rowId]) => rowId));
+  const editedIds = computed(() =>
+    [...staged.value].filter(([, dates]) => !dates.projected).map(([rowId]) => rowId),
+  );
 
   const dirtyCount = computed(() => editedIds.value.length);
   const isDirty = computed(() => dirtyCount.value > 0);
@@ -86,16 +86,18 @@ export function useDutiableStaging(rows: Ref<ParsedRow[]>) {
    * One `set_dates` per row: the dates differ per row after a drag, and the server
    * re-plans from these rather than trusting any diff the client drew.
    */
-  const operations = computed<TimelineOperation[]>(() => editedIds.value.map((rowId) => {
-    const dates = staged.value.get(rowId)!;
+  const operations = computed<TimelineOperation[]>(() =>
+    editedIds.value.map((rowId) => {
+      const dates = staged.value.get(rowId)!;
 
-    return {
-      type: 'set_dates' as const,
-      row_ids: [rowId],
-      start_date: dates.start_date,
-      end_date: dates.end_date,
-    };
-  }));
+      return {
+        type: 'set_dates' as const,
+        row_ids: [rowId],
+        start_date: dates.start_date,
+        end_date: dates.end_date,
+      };
+    }),
+  );
 
   return {
     staged,

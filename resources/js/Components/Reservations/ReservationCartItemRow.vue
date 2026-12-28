@@ -1,9 +1,6 @@
 <template>
   <li
-    :class="[
-      'flex flex-col gap-2 py-3',
-      item.problem && 'border-l-2 border-status-danger pl-3',
-    ]"
+    :class="['flex flex-col gap-2 py-3', item.problem && 'border-l-2 border-status-danger pl-3']"
     data-slot="reservation-cart-item"
     :data-problem="item.problem ?? undefined"
   >
@@ -14,7 +11,9 @@
       >
         <ResourceThumb :url="item.image_url" />
         <span class="min-w-0">
-          <span class="block truncate text-sm font-medium">{{ item.name ?? $t('Be pavadinimo') }}</span>
+          <span class="block truncate text-sm font-medium">{{
+            item.name ?? $t('Be pavadinimo')
+          }}</span>
           <span class="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
             <span v-if="item.tenant_shortname">{{ item.tenant_shortname }}</span>
             <span class="tabular-nums">{{ availabilityLabel }}</span>
@@ -64,17 +63,17 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { AlertTriangle, Trash2 } from '@lucide/vue';
 import { useDebounceFn } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { AlertTriangle, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { NumberField } from '@/Components/ui/number-field';
 
 import ResourceThumb from './ResourceThumb.vue';
-import { useReservationCart } from './useReservationCart';
 import type { ReservationCartItem } from './types';
+import { useReservationCart } from './useReservationCart';
 
 const props = defineProps<{
   item: ReservationCartItem;
@@ -84,9 +83,12 @@ const { setQuantity, remove } = useReservationCart();
 
 const quantity = ref(props.item.quantity);
 
-watch(() => props.item.quantity, (value) => {
-  quantity.value = value;
-});
+watch(
+  () => props.item.quantity,
+  (value) => {
+    quantity.value = value;
+  },
+);
 
 const saveQuantity = useDebounceFn((value: number) => {
   if (value !== props.item.quantity) {
@@ -101,11 +103,18 @@ watch(quantity, (value) => {
 });
 
 // Never below the current quantity, or an over-limit line could not even be displayed.
-const maxQuantity = computed(() => Math.max(props.item.quantity, props.item.available ?? props.item.capacity));
+const maxQuantity = computed(() =>
+  Math.max(props.item.quantity, props.item.available ?? props.item.capacity),
+);
 
-const availabilityLabel = computed(() => (props.item.available === null
-  ? $t('reservations.cart.total', { capacity: String(props.item.capacity) })
-  : $t('reservations.cart.free_of', { available: String(props.item.available), capacity: String(props.item.capacity) })));
+const availabilityLabel = computed(() =>
+  props.item.available === null
+    ? $t('reservations.cart.total', { capacity: String(props.item.capacity) })
+    : $t('reservations.cart.free_of', {
+        available: String(props.item.available),
+        capacity: String(props.item.capacity),
+      }),
+);
 
 const problemLabel = computed(() => {
   switch (props.item.problem) {

@@ -14,18 +14,36 @@
       <p class="text-sm text-muted-foreground">
         {{ $t(loadFailed ? 'mailing_lists.sources.load_failed' : 'Įkeliama…') }}
       </p>
-      <Button v-if="loadFailed" type="button" variant="outline" voice="sentence" @click="emit('retry')">
+      <Button
+        v-if="loadFailed"
+        type="button"
+        variant="outline"
+        voice="sentence"
+        @click="emit('retry')"
+      >
         {{ $t('common.try_again') }}
       </Button>
     </div>
     <div v-else class="space-y-6">
-      <FormFieldWrapper id="source_type" :label="$t('mailing_lists.sheet.type')" :error="form.errors.type" required>
-        <NativeSelect id="source_type" v-model="form.type" :options="typeOptions" data-testid="source-type" />
+      <FormFieldWrapper
+        id="source_type"
+        :label="$t('mailing_lists.sheet.type')"
+        :error="form.errors.type"
+        required
+      >
+        <NativeSelect
+          id="source_type"
+          v-model="form.type"
+          :options="typeOptions"
+          data-testid="source-type"
+        />
       </FormFieldWrapper>
 
       <DutySearchField
-        v-if="form.type === 'duty'" v-model="selectedDuty" :error="form.errors.source_id"
-        :tenant-ids="options.globalScope ? undefined : options.tenants.map(tenant => tenant.id)"
+        v-if="form.type === 'duty'"
+        v-model="selectedDuty"
+        :error="form.errors.source_id"
+        :tenant-ids="options.globalScope ? undefined : options.tenants.map((tenant) => tenant.id)"
       />
 
       <FormFieldWrapper
@@ -63,8 +81,15 @@
           data-testid="source-responsibility"
         />
         <NativeSelect
-          v-else id="source_responsibility" v-model="form.source_id"
-          :options="options.responsibilities.map(responsibility => ({ value: responsibility.id, label: responsibility.title }))"
+          v-else
+          id="source_responsibility"
+          v-model="form.source_id"
+          :options="
+            options.responsibilities.map((responsibility) => ({
+              value: responsibility.id,
+              label: responsibility.title,
+            }))
+          "
           :placeholder="$t('mailing_lists.sheet.pick')"
         />
       </FormFieldWrapper>
@@ -85,8 +110,15 @@
           :placeholder="$t('mailing_lists.sheet.pick')"
         />
         <NativeSelect
-          v-else id="source_institution" v-model="form.source_id"
-          :options="options.institutions.map(institution => ({ value: institution.id, label: institution.name }))"
+          v-else
+          id="source_institution"
+          v-model="form.source_id"
+          :options="
+            options.institutions.map((institution) => ({
+              value: institution.id,
+              label: institution.name,
+            }))
+          "
           :placeholder="$t('mailing_lists.sheet.pick')"
         />
       </FormFieldWrapper>
@@ -107,21 +139,52 @@
           :placeholder="$t('mailing_lists.sheet.pick')"
         />
         <NativeSelect
-          v-else id="source_list" v-model="form.source_id"
-          :options="options.mailingLists.map(list => ({ value: list.id, label: list.address }))"
+          v-else
+          id="source_list"
+          v-model="form.source_id"
+          :options="options.mailingLists.map((list) => ({ value: list.id, label: list.address }))"
           :placeholder="$t('mailing_lists.sheet.pick')"
         />
       </FormFieldWrapper>
 
       <template v-else>
-        <FormFieldWrapper id="source_email" :label="$t('mailing_lists.sheet.email')" :error="form.errors.email" required>
-          <Input id="source_email" v-model="form.email" type="email" placeholder="vardas.pavarde@vusa.lt" autocomplete="off" data-testid="source-email" />
+        <FormFieldWrapper
+          id="source_email"
+          :label="$t('mailing_lists.sheet.email')"
+          :error="form.errors.email"
+          required
+        >
+          <Input
+            id="source_email"
+            v-model="form.email"
+            type="email"
+            placeholder="vardas.pavarde@vusa.lt"
+            autocomplete="off"
+            data-testid="source-email"
+          />
         </FormFieldWrapper>
-        <FormFieldWrapper id="source_display_name" :label="$t('mailing_lists.sheet.display_name')" :error="form.errors.display_name">
-          <Input id="source_display_name" v-model="form.display_name" :placeholder="$t('pvz. Vardenis Pavardenis')" />
+        <FormFieldWrapper
+          id="source_display_name"
+          :label="$t('mailing_lists.sheet.display_name')"
+          :error="form.errors.display_name"
+        >
+          <Input
+            id="source_display_name"
+            v-model="form.display_name"
+            :placeholder="$t('pvz. Vardenis Pavardenis')"
+          />
         </FormFieldWrapper>
-        <FormFieldWrapper id="source_expires_on" :label="$t('mailing_lists.sheet.expires_on')" :error="form.errors.expires_on">
-          <DatePicker id="source_expires_on" :model-value="form.expires_on" clearable @update:model-value="setExpiry" />
+        <FormFieldWrapper
+          id="source_expires_on"
+          :label="$t('mailing_lists.sheet.expires_on')"
+          :error="form.errors.expires_on"
+        >
+          <DatePicker
+            id="source_expires_on"
+            :model-value="form.expires_on"
+            clearable
+            @update:model-value="setExpiry"
+          />
         </FormFieldWrapper>
       </template>
 
@@ -141,7 +204,11 @@
       </FormFieldWrapper>
 
       <template v-if="usesTenantScope">
-        <FormFieldWrapper id="source_tenant_scope" :label="$t('mailing_lists.sheet.tenant_scope')" :error="form.errors['filters.tenant_scope']">
+        <FormFieldWrapper
+          id="source_tenant_scope"
+          :label="$t('mailing_lists.sheet.tenant_scope')"
+          :error="form.errors['filters.tenant_scope']"
+        >
           <FormSegmentedControl
             v-model="form.filters.tenant_scope"
             :options="tenantScopeOptions"
@@ -156,28 +223,58 @@
           :error="form.errors['filters.tenant_ids']"
           required
         >
-          <MultiSelect v-model="selectedTenants" :options="options.tenants" label-field="shortname" value-field="id" />
+          <MultiSelect
+            v-model="selectedTenants"
+            :options="options.tenants"
+            label-field="shortname"
+            value-field="id"
+          />
         </FormFieldWrapper>
       </template>
 
       <div v-if="usesTypeFilters" class="space-y-4 border-t border-border pt-4">
-        <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <p class="text-xs font-medium tracking-wide text-muted-foreground uppercase">
           {{ $t('mailing_lists.sheet.filters') }}
         </p>
         <label v-if="form.type !== 'institution'" class="flex min-h-11 items-center gap-3 text-sm">
           <Checkbox v-model="form.filters.include_subtypes" />
           {{ $t('mailing_lists.sources.include_subtypes') }}
         </label>
-        <FormFieldWrapper v-if="form.type === 'institution_type'" id="source_excluded_types" :label="$t('mailing_lists.sources.excluded_types')">
-          <TypeTreeMultiSelect id="source_excluded_types" v-model="form.filters.exclude_institution_type_ids" :types="options.institutionTypes" />
+        <FormFieldWrapper
+          v-if="form.type === 'institution_type'"
+          id="source_excluded_types"
+          :label="$t('mailing_lists.sources.excluded_types')"
+        >
+          <TypeTreeMultiSelect
+            id="source_excluded_types"
+            v-model="form.filters.exclude_institution_type_ids"
+            :types="options.institutionTypes"
+          />
         </FormFieldWrapper>
-        <FormFieldWrapper v-if="form.type !== 'duty_type'" id="source_duty_types" :label="$t('mailing_lists.sources.duty_types')">
-          <TypeTreeMultiSelect id="source_duty_types" v-model="form.filters.duty_type_ids" :types="options.dutyTypes" />
+        <FormFieldWrapper
+          v-if="form.type !== 'duty_type'"
+          id="source_duty_types"
+          :label="$t('mailing_lists.sources.duty_types')"
+        >
+          <TypeTreeMultiSelect
+            id="source_duty_types"
+            v-model="form.filters.duty_type_ids"
+            :types="options.dutyTypes"
+          />
         </FormFieldWrapper>
       </div>
 
-      <FormFieldWrapper id="source_note" :label="$t('mailing_lists.sheet.note')" :hint="$t('mailing_lists.sheet.note_hint')" :error="form.errors.note">
-        <Input id="source_note" v-model="form.note" :placeholder="$t('pvz. Padeda ruošti naujienlaiškį')" />
+      <FormFieldWrapper
+        id="source_note"
+        :label="$t('mailing_lists.sheet.note')"
+        :hint="$t('mailing_lists.sheet.note_hint')"
+        :error="form.errors.note"
+      >
+        <Input
+          id="source_note"
+          v-model="form.note"
+          :placeholder="$t('pvz. Padeda ruošti naujienlaiškį')"
+        />
       </FormFieldWrapper>
     </div>
   </SheetForm>
@@ -189,17 +286,22 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed, watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import { TypeTreeMultiSelect, TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 import { FormSegmentedControl, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';
 import { MultiSelect } from '@/Components/ui/multi-select';
-import { TypeTreeMultiSelect, TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { SingleSelect } from '@/Components/ui/single-select';
 import DutySearchField, { type DutyHit } from '@/Features/Admin/Occupancy/DutySearchField.vue';
-import { MailingListAddressMode, MailingListSourceType, MailingListTenantScope, TenantType } from '@/Types/enums';
+import {
+  MailingListAddressMode,
+  MailingListSourceType,
+  MailingListTenantScope,
+  TenantType,
+} from '@/Types/enums';
 
 import type { MailingListSourceOptions } from './types';
 
@@ -231,23 +333,57 @@ const form = useForm({
   },
 });
 
-const typeOptions = Object.values(MailingListSourceType).map(type => ({ value: type, label: $t(`mailing_lists.sources.types.${type}`) }));
+const typeOptions = Object.values(MailingListSourceType).map((type) => ({
+  value: type,
+  label: $t(`mailing_lists.sources.types.${type}`),
+}));
 
-const addressModeOptions: FormSegmentOption<MailingListAddressMode>[] = Object.values(MailingListAddressMode)
-  .map(mode => ({ value: mode, label: $t(`mailing_lists.sources.address_modes.${mode}`) }));
+const addressModeOptions: FormSegmentOption<MailingListAddressMode>[] = Object.values(
+  MailingListAddressMode,
+).map((mode) => ({ value: mode, label: $t(`mailing_lists.sources.address_modes.${mode}`) }));
 
-const tenantScopeOptions = computed<FormSegmentOption<MailingListTenantScope>[]>(() => Object.values(MailingListTenantScope)
-  .filter(scope => scope !== MailingListTenantScope.Main || props.options?.tenants.some(tenant => tenant.type === TenantType.Pagrindinis))
-  .filter(scope => scope !== MailingListTenantScope.Padaliniai || props.options?.tenants.some(tenant => tenant.type === TenantType.Padalinys))
-  .map(scope => ({ value: scope, label: scope === MailingListTenantScope.All && !props.options?.globalScope
-    ? $t('mailing_lists.sources.authorized_tenants')
-    : $t(`mailing_lists.sources.tenant_scopes.${scope}`) })));
+const tenantScopeOptions = computed<FormSegmentOption<MailingListTenantScope>[]>(() =>
+  Object.values(MailingListTenantScope)
+    .filter(
+      (scope) =>
+        scope !== MailingListTenantScope.Main ||
+        props.options?.tenants.some((tenant) => tenant.type === TenantType.Pagrindinis),
+    )
+    .filter(
+      (scope) =>
+        scope !== MailingListTenantScope.Padaliniai ||
+        props.options?.tenants.some((tenant) => tenant.type === TenantType.Padalinys),
+    )
+    .map((scope) => ({
+      value: scope,
+      label:
+        scope === MailingListTenantScope.All && !props.options?.globalScope
+          ? $t('mailing_lists.sources.authorized_tenants')
+          : $t(`mailing_lists.sources.tenant_scopes.${scope}`),
+    })),
+);
 
-const usesAddressMode = computed(() => ![MailingListSourceType.Email, MailingListSourceType.MailingList].includes(form.type));
-const usesTenantScope = computed(() => [MailingListSourceType.DutyType, MailingListSourceType.InstitutionType, MailingListSourceType.Responsibility].includes(form.type));
-const usesTypeFilters = computed(() => [MailingListSourceType.DutyType, MailingListSourceType.Institution, MailingListSourceType.InstitutionType].includes(form.type));
+const usesAddressMode = computed(
+  () => ![MailingListSourceType.Email, MailingListSourceType.MailingList].includes(form.type),
+);
+const usesTenantScope = computed(() =>
+  [
+    MailingListSourceType.DutyType,
+    MailingListSourceType.InstitutionType,
+    MailingListSourceType.Responsibility,
+  ].includes(form.type),
+);
+const usesTypeFilters = computed(() =>
+  [
+    MailingListSourceType.DutyType,
+    MailingListSourceType.Institution,
+    MailingListSourceType.InstitutionType,
+  ].includes(form.type),
+);
 
-const isComplete = computed(() => (form.type === MailingListSourceType.Email ? form.email.trim() !== '' : Boolean(form.source_id)));
+const isComplete = computed(() =>
+  form.type === MailingListSourceType.Email ? form.email.trim() !== '' : Boolean(form.source_id),
+);
 
 // SingleSelect / MultiSelect work on whole objects; the form stores ids.
 const selectedDuty = computed<DutyHit | null>({
@@ -259,32 +395,53 @@ const selectedDuty = computed<DutyHit | null>({
 });
 let dutyHit: DutyHit | null = null;
 
-const targetTypes = computed(() => (form.type === MailingListSourceType.DutyType ? props.options?.dutyTypes : props.options?.institutionTypes) ?? []);
+const targetTypes = computed(
+  () =>
+    (form.type === MailingListSourceType.DutyType
+      ? props.options?.dutyTypes
+      : props.options?.institutionTypes) ?? [],
+);
 
 const selectedInstitution = computed({
-  get: () => props.options?.institutions.find(institution => institution.id === form.source_id) ?? null,
-  set: (institution: { id: string } | null) => { form.source_id = institution?.id ?? ''; },
+  get: () =>
+    props.options?.institutions.find((institution) => institution.id === form.source_id) ?? null,
+  set: (institution: { id: string } | null) => {
+    form.source_id = institution?.id ?? '';
+  },
 });
 const selectedResponsibility = computed({
-  get: () => props.options?.responsibilities.find(responsibility => responsibility.id === form.source_id) ?? null,
-  set: (responsibility: { id: string } | null) => { form.source_id = responsibility?.id ?? ''; },
+  get: () =>
+    props.options?.responsibilities.find(
+      (responsibility) => responsibility.id === form.source_id,
+    ) ?? null,
+  set: (responsibility: { id: string } | null) => {
+    form.source_id = responsibility?.id ?? '';
+  },
 });
 const selectedList = computed({
-  get: () => props.options?.mailingLists.find(list => list.id === form.source_id) ?? null,
-  set: (list: { id: string } | null) => { form.source_id = list?.id ?? ''; },
+  get: () => props.options?.mailingLists.find((list) => list.id === form.source_id) ?? null,
+  set: (list: { id: string } | null) => {
+    form.source_id = list?.id ?? '';
+  },
 });
 const selectedTenants = computed({
-  get: () => props.options?.tenants.filter(tenant => form.filters.tenant_ids.includes(tenant.id)) ?? [],
-  set: (tenants: { id: number }[]) => { form.filters.tenant_ids = tenants.map(tenant => tenant.id); },
+  get: () =>
+    props.options?.tenants.filter((tenant) => form.filters.tenant_ids.includes(tenant.id)) ?? [],
+  set: (tenants: { id: number }[]) => {
+    form.filters.tenant_ids = tenants.map((tenant) => tenant.id);
+  },
 });
 
-watch(() => form.type, () => {
-  form.email = '';
-  form.display_name = '';
-  form.expires_on = null;
-  form.source_id = '';
-  dutyHit = null;
-});
+watch(
+  () => form.type,
+  () => {
+    form.email = '';
+    form.display_name = '';
+    form.expires_on = null;
+    form.source_id = '';
+    dutyHit = null;
+  },
+);
 
 watch(open, (isOpen) => {
   if (isOpen) {
@@ -301,7 +458,7 @@ function setExpiry(date: Date | undefined): void {
 
 function submit(): void {
   form
-    .transform(data => ({
+    .transform((data) => ({
       ...data,
       source_id: data.type === MailingListSourceType.Email ? null : data.source_id,
     }))

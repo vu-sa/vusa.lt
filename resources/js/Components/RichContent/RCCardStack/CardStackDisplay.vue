@@ -1,15 +1,27 @@
 <template>
   <RCSection
-    :id="anchorId ? `rc-${anchorId}` : undefined" :title="element.options?.title" :subtitle="element.options?.subtitle"
-    :eyebrow="element.options?.eyebrow" :band
-    :align="element.options?.align ?? 'center'" :heading-level="element.options?.headingLevel"
-    :show-separator="element.options?.showSeparator" inner="wide"
-    :editable v-on="autoplay.events" @update:header="updateOptions"
+    :id="anchorId ? `rc-${anchorId}` : undefined"
+    :title="element.options?.title"
+    :subtitle="element.options?.subtitle"
+    :eyebrow="element.options?.eyebrow"
+    :band
+    :align="element.options?.align ?? 'center'"
+    :heading-level="element.options?.headingLevel"
+    :show-separator="element.options?.showSeparator"
+    inner="wide"
+    :editable
+    v-on="autoplay.events"
+    @update:header="updateOptions"
   >
-    <div class="relative max-w-lg mx-auto">
+    <div class="relative mx-auto max-w-lg">
       <!-- Stack of Cards -->
-      <div ref="stackRef" class="relative h-80 perspective-1000">
-        <RCAddPlaceholder v-if="editable && element.json_content.length > 0" :label="$t('rich-content.add_card')" class="right-0 top-1/2 -translate-y-1/2 translate-x-full" @click="addCard" />
+      <div ref="stackRef" class="perspective-1000 relative h-80">
+        <RCAddPlaceholder
+          v-if="editable && element.json_content.length > 0"
+          :label="$t('rich-content.add_card')"
+          class="top-1/2 right-0 translate-x-full -translate-y-1/2"
+          @click="addCard"
+        />
         <div
           v-if="editable && element.json_content.length === 0"
           class="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-border p-8 text-center"
@@ -27,7 +39,7 @@
           :key="index"
           role="button"
           tabindex="0"
-          class="group/card absolute inset-0 cursor-pointer transition-all duration-700 ease-in-out transform-gpu"
+          class="group/card absolute inset-0 transform-gpu cursor-pointer transition-all duration-700 ease-in-out"
           :data-rc-interactive="editable ? '' : undefined"
           :style="getCardStyle(index)"
           @click="onCardClick(index)"
@@ -36,10 +48,14 @@
           <!-- Fully opaque (`bg-card`, not a tint) — a translucent fill lets the cards
                stacked underneath show through
                the front card wherever they peek out past its edges. -->
-          <div class="relative flex h-full flex-col p-6 @min-[44rem]/rc-block:p-8 bg-card border border-border hover:border-brand rounded-xl transition-colors duration-300">
-            <button v-if="editable && index === currentCardIndex && element.json_content.length > 1" type="button"
+          <div
+            class="relative flex h-full flex-col rounded-xl border border-border bg-card p-6 transition-colors duration-300 hover:border-brand @min-[44rem]/rc-block:p-8"
+          >
+            <button
+              v-if="editable && index === currentCardIndex && element.json_content.length > 1"
+              type="button"
               :class="[
-                'absolute right-3 top-3 z-10 flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground',
+                'absolute top-3 right-3 z-10 flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground',
                 'opacity-0 transition-opacity group-hover/card:opacity-100',
                 'hover:bg-status-danger-surface hover:text-status-danger',
               ]"
@@ -51,20 +67,41 @@
             >
               <IFluentDelete24Regular class="size-3.5" />
             </button>
-            <div v-if="card.icon" class="mb-4 flex size-12 shrink-0 items-center justify-center border border-border @min-[44rem]/rc-block:mb-6">
+            <div
+              v-if="card.icon"
+              class="mb-4 flex size-12 shrink-0 items-center justify-center border border-border @min-[44rem]/rc-block:mb-6"
+            >
               <RCIcon :name="card.icon" class="size-6 text-brand" />
             </div>
             <!-- No icon: the text group fills the remaining height and centers within
                  it instead of sitting bunched at the top of a tall, mostly-empty card. -->
             <div :class="['flex flex-col', !card.icon && 'flex-1 justify-center']">
-              <h3 class="text-xl @xl/rc-block:text-xl font-bold mb-3 @min-[44rem]/rc-block:mb-4 text-foreground">
-                <RCInlineText v-if="editable" as="span" :model-value="card.title" :editable :placeholder="$t('rich-content.title')" @click.stop @update:model-value="updateCard(index, { ...card, title: $event })" />
+              <h3
+                class="mb-3 text-xl font-bold text-foreground @xl/rc-block:text-xl @min-[44rem]/rc-block:mb-4"
+              >
+                <RCInlineText
+                  v-if="editable"
+                  as="span"
+                  :model-value="card.title"
+                  :editable
+                  :placeholder="$t('rich-content.title')"
+                  @click.stop
+                  @update:model-value="updateCard(index, { ...card, title: $event })"
+                />
                 <template v-else>
                   {{ card.title }}
                 </template>
               </h3>
-              <p class="text-[14.5px] @xl/rc-block:text-base text-muted-foreground leading-relaxed">
-                <RCInlineText v-if="editable" as="span" :model-value="card.description" :editable :placeholder="$t('rich-content.description')" @click.stop @update:model-value="updateCard(index, { ...card, description: $event })" />
+              <p class="text-[14.5px] leading-relaxed text-muted-foreground @xl/rc-block:text-base">
+                <RCInlineText
+                  v-if="editable"
+                  as="span"
+                  :model-value="card.description"
+                  :editable
+                  :placeholder="$t('rich-content.description')"
+                  @click.stop
+                  @update:model-value="updateCard(index, { ...card, description: $event })"
+                />
                 <template v-else>
                   {{ card.description }}
                 </template>
@@ -74,7 +111,11 @@
         </div>
       </div>
 
-      <Popover v-if="editable" :open="!!hotspots?.isPopoverOpen(cardHotspotId)" @update:open="onCardPopoverOpenChange">
+      <Popover
+        v-if="editable"
+        :open="!!hotspots?.isPopoverOpen(cardHotspotId)"
+        @update:open="onCardPopoverOpenChange"
+      >
         <PopoverAnchor :reference="stackRef ?? undefined" />
         <PopoverContent
           v-if="hotspots?.isPopoverOpen(cardHotspotId) && currentCard"
@@ -83,35 +124,57 @@
         >
           <div class="flex flex-col gap-4">
             <div class="flex items-center justify-between gap-2">
-              <Button type="button" variant="outline" size="icon-sm" :disabled="element.json_content.length <= 1" :aria-label="$t('rich-content.previous_card')" @click="switchCard(-1)">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                :disabled="element.json_content.length <= 1"
+                :aria-label="$t('rich-content.previous_card')"
+                @click="switchCard(-1)"
+              >
                 <IFluentChevronLeft24Regular class="size-4" />
               </Button>
-              <span class="text-sm text-muted-foreground">{{ currentCardIndex + 1 }} / {{ element.json_content.length }}</span>
-              <Button type="button" variant="outline" size="icon-sm" :disabled="element.json_content.length <= 1" :aria-label="$t('rich-content.next_card')" @click="switchCard(1)">
+              <span class="text-sm text-muted-foreground"
+                >{{ currentCardIndex + 1 }} / {{ element.json_content.length }}</span
+              >
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                :disabled="element.json_content.length <= 1"
+                :aria-label="$t('rich-content.next_card')"
+                @click="switchCard(1)"
+              >
                 <IFluentChevronRight24Regular class="size-4" />
               </Button>
             </div>
             <Field>
               <FieldLabel>{{ $t('rich-content.icon') }}</FieldLabel>
-              <RCIconSelect allow-none :model-value="currentCard.icon" @update:model-value="updateCard(currentCardIndex, { ...currentCard, icon: $event })" />
+              <RCIconSelect
+                allow-none
+                :model-value="currentCard.icon"
+                @update:model-value="updateCard(currentCardIndex, { ...currentCard, icon: $event })"
+              />
             </Field>
           </div>
         </PopoverContent>
       </Popover>
 
       <!-- Navigation Indicators -->
-      <div class="flex justify-center mt-8 space-x-2">
+      <div class="mt-8 flex justify-center space-x-2">
         <button
           v-for="(card, index) in element.json_content"
           :key="index"
           class="h-1 w-4 transition-all duration-300"
-          :class="index === currentCardIndex ? 'w-8 bg-brand-fill' : 'bg-border hover:bg-muted-foreground'"
+          :class="
+            index === currentCardIndex ? 'w-8 bg-brand-fill' : 'bg-border hover:bg-muted-foreground'
+          "
           @click="handleIndicatorClick(index)"
         />
       </div>
 
       <!-- Control Hint -->
-      <div v-if="element.options?.hintText" class="text-center mt-4">
+      <div v-if="element.options?.hintText" class="mt-4 text-center">
         <p class="text-sm text-muted-foreground">
           {{ element.options.hintText }}
         </p>
@@ -121,36 +184,45 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, inject, onScopeDispose, ref, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-
-import type { CardStack } from '@/Types/contentParts';
-import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
-import { useMotionAwareAutoplay } from '@/Composables/useMotionAwareAutoplay';
-import { Button } from '@/Components/ui/button';
-
-import RCSection from '../RCSection.vue';
-import RCIcon from '../RCIcon.vue';
-import { ACTIVE_HOTSPOT_KEY } from '../Editor/Fullscreen/useActiveHotspot';
-import { asBoolean } from '../booleanish';
-import type { BandResolution } from '../bandLayout';
-
+import { computed, defineAsyncComponent, inject, onScopeDispose, ref, watch } from 'vue';
 import IFluentAdd12Regular from '~icons/fluent/add12-regular';
-import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
 import IFluentChevronLeft24Regular from '~icons/fluent/chevron-left-24-regular';
 import IFluentChevronRight24Regular from '~icons/fluent/chevron-right-24-regular';
+import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
+
+import { Button } from '@/Components/ui/button';
+import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import { useMotionAwareAutoplay } from '@/Composables/useMotionAwareAutoplay';
+import type { CardStack } from '@/Types/contentParts';
+
+import type { BandResolution } from '../bandLayout';
+import { asBoolean } from '../booleanish';
+import { ACTIVE_HOTSPOT_KEY } from '../Editor/Fullscreen/useActiveHotspot';
+import RCIcon from '../RCIcon.vue';
+import RCSection from '../RCSection.vue';
 
 // Lazy-loaded: only ever mounted while `editable` — a static import would bundle the
 // full-screen editor's inline-text/add-placeholder/icon-popover controls into every
 // public page that renders a card stack, which never reaches these branches at all.
 const RCInlineText = defineAsyncComponent(() => import('../Editor/Fullscreen/RCInlineText.vue'));
-const RCAddPlaceholder = defineAsyncComponent(() => import('../Editor/Fullscreen/RCAddPlaceholder.vue'));
+const RCAddPlaceholder = defineAsyncComponent(
+  () => import('../Editor/Fullscreen/RCAddPlaceholder.vue'),
+);
 const RCIconSelect = defineAsyncComponent(() => import('../RCIconSelect.vue'));
-const Field = defineAsyncComponent(() => import('@/Components/ui/field').then(m => m.Field));
-const FieldLabel = defineAsyncComponent(() => import('@/Components/ui/field').then(m => m.FieldLabel));
-const Popover = defineAsyncComponent(() => import('@/Components/ui/popover').then(m => m.Popover));
-const PopoverAnchor = defineAsyncComponent(() => import('@/Components/ui/popover').then(m => m.PopoverAnchor));
-const PopoverContent = defineAsyncComponent(() => import('@/Components/ui/popover').then(m => m.PopoverContent));
+const Field = defineAsyncComponent(() => import('@/Components/ui/field').then((m) => m.Field));
+const FieldLabel = defineAsyncComponent(() =>
+  import('@/Components/ui/field').then((m) => m.FieldLabel),
+);
+const Popover = defineAsyncComponent(() =>
+  import('@/Components/ui/popover').then((m) => m.Popover),
+);
+const PopoverAnchor = defineAsyncComponent(() =>
+  import('@/Components/ui/popover').then((m) => m.PopoverAnchor),
+);
+const PopoverContent = defineAsyncComponent(() =>
+  import('@/Components/ui/popover').then((m) => m.PopoverContent),
+);
 
 const props = defineProps<{
   element: CardStack;
@@ -196,13 +268,19 @@ function updateCard(index: number, value: CardStackItem): void {
 }
 
 function removeCard(index: number): void {
-  emit('update:element', { ...props.element, json_content: props.element.json_content.filter((_, cardIndex) => cardIndex !== index) });
+  emit('update:element', {
+    ...props.element,
+    json_content: props.element.json_content.filter((_, cardIndex) => cardIndex !== index),
+  });
   if (currentCardIndex.value >= index && currentCardIndex.value > 0) currentCardIndex.value -= 1;
 }
 
 function addCard(): void {
   const newCard: CardStackItem = { icon: '', title: '', description: '' };
-  emit('update:element', { ...props.element, json_content: [...props.element.json_content, newCard] });
+  emit('update:element', {
+    ...props.element,
+    json_content: [...props.element.json_content, newCard],
+  });
   currentCardIndex.value = props.element.json_content.length;
 }
 
@@ -234,7 +312,8 @@ const currentCard = computed(() => props.element.json_content[currentCardIndex.v
 // Function to get card styles for stack effect
 const getCardStyle = (index: number) => {
   const totalCards = props.element.json_content.length;
-  if (totalCards === 0) return { zIndex: 0, transform: '', opacity: 0, transformOrigin: 'center center' };
+  if (totalCards === 0)
+    return { zIndex: 0, transform: '', opacity: 0, transformOrigin: 'center center' };
   const relativeIndex = (index - currentCardIndex.value + totalCards) % totalCards;
 
   // Stack configuration
@@ -247,8 +326,8 @@ const getCardStyle = (index: number) => {
   const zIndex = baseZIndex - relativeIndex;
   const rotate = relativeIndex * rotateStep;
   const translateY = relativeIndex * translateStep;
-  const scale = 1 - (relativeIndex * scaleStep);
-  const opacity = 1 - (relativeIndex * opacityStep);
+  const scale = 1 - relativeIndex * scaleStep;
+  const opacity = 1 - relativeIndex * opacityStep;
 
   return {
     zIndex,
@@ -280,7 +359,10 @@ const setCurrentCard = (index: number) => {
 
 const autoplay = useMotionAwareAutoplay(
   rotateCards,
-  () => !props.editable && asBoolean(props.element.options?.autoplay) && props.element.json_content.length > 1,
+  () =>
+    !props.editable &&
+    asBoolean(props.element.options?.autoplay) &&
+    props.element.json_content.length > 1,
   () => props.element.options?.autoplayDelay || 5000,
 );
 
@@ -321,7 +403,6 @@ function switchCard(direction: 1 | -1): void {
   if (total < 2) return;
   setCurrentCard((currentCardIndex.value + direction + total) % total);
 }
-
 </script>
 
 <style scoped>

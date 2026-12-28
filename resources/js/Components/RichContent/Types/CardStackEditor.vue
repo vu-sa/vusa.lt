@@ -8,7 +8,10 @@
              (EditHomePage) carry "1"/"0" strings, which reka-ui's strict boolean
              model renders as always-unchecked. -->
         <div class="flex items-center gap-3">
-          <Switch :model-value="asBoolean(options.autoplay)" @update:model-value="options.autoplay = $event" />
+          <Switch
+            :model-value="asBoolean(options.autoplay)"
+            @update:model-value="options.autoplay = $event"
+          />
           <span class="text-sm text-foreground">
             {{ $t('rich-content.enable_autoplay') }}
           </span>
@@ -49,12 +52,17 @@
         :empty-text="$t('rich-content.no_cards')"
         :add-first-text="$t('rich-content.add_first_card')"
         :add-text="$t('rich-content.add_card')"
-        compact>
+        compact
+      >
         <template #item="{ item, update }">
           <div class="flex flex-col gap-3">
             <Field>
               <FieldLabel>{{ $t('rich-content.icon') }}</FieldLabel>
-              <RCIconSelect allow-none :model-value="item.icon" @update:model-value="update({ ...item, icon: $event })" />
+              <RCIconSelect
+                allow-none
+                :model-value="item.icon"
+                @update:model-value="update({ ...item, icon: $event })"
+              />
             </Field>
             <Field>
               <FieldLabel>{{ $t('rich-content.title') }}</FieldLabel>
@@ -83,18 +91,19 @@
 </template>
 
 <script setup lang="ts">
-
-import type { CardStack } from '@/Types/contentParts';
-import { Switch } from '@/Components/ui/switch';
-import { Input } from '@/Components/ui/input';
-import { Field, FieldLabel } from '@/Components/ui/field';
 import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
+import { Field, FieldLabel } from '@/Components/ui/field';
+import { Input } from '@/Components/ui/input';
+import { Switch } from '@/Components/ui/switch';
+import type { CardStack } from '@/Types/contentParts';
 
 import { asBoolean } from '../booleanish';
-import RCIconSelect from '../RCIconSelect.vue';
 import RCSectionOptions from '../Editor/RCSectionOptions.vue';
+import RCIconSelect from '../RCIconSelect.vue';
 
-const options = defineModel<CardStack['options']>('options', { default: () => ({ autoplay: true, autoplayDelay: 5000, hintText: '' }) });
+const options = defineModel<CardStack['options']>('options', {
+  default: () => ({ autoplay: true, autoplayDelay: 5000, hintText: '' }),
+});
 const json_content = defineModel<CardStack['json_content']>({ default: () => [] });
 
 function createCard(): CardStack['json_content'][number] {

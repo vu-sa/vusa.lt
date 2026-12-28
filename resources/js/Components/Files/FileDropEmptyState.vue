@@ -8,7 +8,9 @@
     :class="[
       'border-dashed transition-colors',
       defaultAction && 'cursor-pointer',
-      isOverDropZone ? 'border-brand bg-brand/10 ring-2 ring-brand/30' : 'border-muted-foreground/50',
+      isOverDropZone
+        ? 'border-brand bg-brand/10 ring-2 ring-brand/30'
+        : 'border-muted-foreground/50',
     ]"
     data-slot="file-drop-empty-state"
     :data-drag-over="isOverDropZone || undefined"
@@ -63,7 +65,9 @@ const emit = defineEmits<{
 const quiet = inject(QUIET_EMPTY_STATE_KEY, ref(false));
 const dropTarget = useTemplateRef<InstanceType<typeof EmptyState>>('dropTarget');
 const dropElement = computed(() => dropTarget.value?.$el as HTMLElement | undefined);
-const defaultAction = computed(() => props.actions.find(action => action.primary) ?? props.actions[0]);
+const defaultAction = computed(
+  () => props.actions.find((action) => action.primary) ?? props.actions[0],
+);
 
 const { isOverDropZone } = useDropZone(dropElement, {
   onDrop: (files) => {

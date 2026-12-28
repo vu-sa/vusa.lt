@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { LinkList } from '@/Types/contentParts';
 
-import LinkListEditor from '../LinkListEditor.vue';
 import { createContentItem } from '../index';
+import LinkListEditor from '../LinkListEditor.vue';
 
 const stubs = {
   CollectionSelectDialog: { template: '<div />' },
@@ -24,7 +24,7 @@ describe('LinkListEditor', () => {
       global: { stubs },
     });
 
-    const addButton = wrapper.findAll('button').find(b => b.text().includes('add_first_link'));
+    const addButton = wrapper.findAll('button').find((b) => b.text().includes('add_first_link'));
     expect(addButton).toBeTruthy();
     await addButton!.trigger('click');
 
@@ -53,7 +53,9 @@ describe('LinkListEditor', () => {
       global: { stubs },
     });
 
-    const allButton = wrapper.findAll('button').find(b => b.text().includes('entity_actions.all:tenant'));
+    const allButton = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('entity_actions.all:tenant'));
     expect(allButton).toBeTruthy();
     await allButton!.trigger('click');
 

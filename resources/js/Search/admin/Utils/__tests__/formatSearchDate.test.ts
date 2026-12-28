@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
 import { getActiveLanguage } from 'laravel-vue-i18n';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { formatSearchDate, formatSearchDateTime } from '../searchHitMappers';
 

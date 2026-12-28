@@ -1,14 +1,36 @@
 <template>
   <Popover :open @update:open="setOpen">
     <PopoverTrigger as-child>
-      <TiptapToolButton toggle :active="editor.isActive('link')" :label="$t('rich-content.link')" data-testid="tiptap-link" @mousedown.prevent>
+      <TiptapToolButton
+        toggle
+        :active="editor.isActive('link')"
+        :label="$t('rich-content.link')"
+        data-testid="tiptap-link"
+        @mousedown.prevent
+      >
         <Link class="size-4" />
       </TiptapToolButton>
     </PopoverTrigger>
-    <PopoverContent :aria-label="$t('rich-content.link_dialog_title')" class="w-80 max-w-[calc(100vw-2rem)]" @close-auto-focus.prevent>
-      <TiptapLinkForm v-model:url="url" v-model:text="text" :has-selected-text @submit="apply" @cancel="close" />
+    <PopoverContent
+      :aria-label="$t('rich-content.link_dialog_title')"
+      class="w-80 max-w-[calc(100vw-2rem)]"
+      @close-auto-focus.prevent
+    >
+      <TiptapLinkForm
+        v-model:url="url"
+        v-model:text="text"
+        :has-selected-text
+        @submit="apply"
+        @cancel="close"
+      />
       <div class="mt-3 flex flex-wrap justify-end gap-2">
-        <Button v-if="editor.isActive('link')" type="button" size="sm" variant="ghost" @click="remove">
+        <Button
+          v-if="editor.isActive('link')"
+          type="button"
+          size="sm"
+          variant="ghost"
+          @click="remove"
+        >
           {{ $t('rich-content.remove_link') }}
         </Button>
         <Button type="button" size="sm" variant="outline" @click="close">
@@ -23,18 +45,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import type { Editor } from '@tiptap/core';
 import { Link } from '@lucide/vue';
+import type { Editor } from '@tiptap/core';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ref } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 
-import TiptapLinkForm from './TiptapLinkForm.vue';
-import TiptapToolButton from './TiptapToolButton.vue';
 import { useTiptapCommands } from './composables/useTiptapCommands';
 import { isValidTiptapLink } from './linkUrl';
+import TiptapLinkForm from './TiptapLinkForm.vue';
+import TiptapToolButton from './TiptapToolButton.vue';
 
 const props = defineProps<{ editor: Editor }>();
 const emit = defineEmits<{ engage: [] }>();
@@ -66,7 +88,9 @@ function close() {
 
 function apply() {
   if (!isValidTiptapLink(url.value)) return;
-  commands.insertLink(url.value.trim(), text.value, { replaceSelectionText: text.value !== originalText.value });
+  commands.insertLink(url.value.trim(), text.value, {
+    replaceSelectionText: text.value !== originalText.value,
+  });
   close();
 }
 

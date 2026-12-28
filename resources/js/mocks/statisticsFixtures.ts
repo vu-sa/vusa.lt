@@ -50,7 +50,12 @@ export interface FixtureInstitution {
 const TERM_START = '2026-07-01';
 export const TERM_WEEKS = 25;
 
-export const statisticsPeriod: StatisticsPeriod = { cadence_id: 'cadence-2026', label: '2026–2027', from: TERM_START, to: '2026-12-20' };
+export const statisticsPeriod: StatisticsPeriod = {
+  cadence_id: 'cadence-2026',
+  label: '2026–2027',
+  from: TERM_START,
+  to: '2026-12-20',
+};
 
 export const cadenceOptions = [
   { id: 'cadence-2026', label: '2026–2027', start_date: '2026-07-01', end_date: '2027-06-30' },
@@ -84,7 +89,7 @@ const unitSeeds = [
   { id: 16, shortname: 'VU SA VM', programmes: 5, quality: 0.27, previous: 0.33 },
 ];
 
-export const allUnitIds = unitSeeds.map(unit => unit.id);
+export const allUnitIds = unitSeeds.map((unit) => unit.id);
 /** The unit every single-unit story shows: a middling one, so it sits near the average rather than at an end. */
 export const oneUnitId = 12;
 
@@ -111,12 +116,34 @@ const programmeNames = [
   'Slaugos',
 ];
 
-const firstNames = ['Ona', 'Jonas', 'Austėja', 'Matas', 'Gabija', 'Lukas', 'Emilija', 'Domantas', 'Ugnė', 'Kajus', 'Liepa', 'Nojus'];
-const lastNames = ['Pavyzdė', 'Bandomas', 'Testaitė', 'Netikras', 'Pramanytė', 'Tariamas', 'Išgalvota', 'Spėjamas'];
+const firstNames = [
+  'Ona',
+  'Jonas',
+  'Austėja',
+  'Matas',
+  'Gabija',
+  'Lukas',
+  'Emilija',
+  'Domantas',
+  'Ugnė',
+  'Kajus',
+  'Liepa',
+  'Nojus',
+];
+const lastNames = [
+  'Pavyzdė',
+  'Bandomas',
+  'Testaitė',
+  'Netikras',
+  'Pramanytė',
+  'Tariamas',
+  'Išgalvota',
+  'Spėjamas',
+];
 
 /** A small seeded generator: stories must draw the same picture on every run. */
 function randomFrom(seed: number): () => number {
-  let state = seed * 2654435761 % 4294967296;
+  let state = (seed * 2654435761) % 4294967296;
 
   return () => {
     state = (state * 1664525 + 1013904223) % 4294967296;
@@ -125,7 +152,15 @@ function randomFrom(seed: number): () => number {
   };
 }
 
-const emptyOutcome = (): OutcomeCounts => ({ aligned: 0, misaligned: 0, mixed: 0, neutral: 0, unknown: 0, discussed: 0, deferred: 0 });
+const emptyOutcome = (): OutcomeCounts => ({
+  aligned: 0,
+  misaligned: 0,
+  mixed: 0,
+  neutral: 0,
+  unknown: 0,
+  discussed: 0,
+  deferred: 0,
+});
 
 function addOutcome(target: OutcomeCounts, source: OutcomeCounts): void {
   (Object.keys(target) as (keyof OutcomeCounts)[]).forEach((key) => {
@@ -146,7 +181,12 @@ function buildMeeting(random: () => number, week: number, quality: number): Fixt
   for (let vote = 0; vote < votes; vote++) {
     const roll = random();
     const aligned = 0.45 + quality * 0.45;
-    const key = roll < aligned ? 'aligned' : (['misaligned', 'unknown', 'mixed', 'neutral', 'unknown'] as const)[Math.floor(random() * 5)]!;
+    const key =
+      roll < aligned
+        ? 'aligned'
+        : (['misaligned', 'unknown', 'mixed', 'neutral', 'unknown'] as const)[
+            Math.floor(random() * 5)
+          ]!;
     outcome[key]++;
   }
   outcome.discussed = Math.floor(random() * 3);
@@ -159,17 +199,27 @@ function buildMeeting(random: () => number, week: number, quality: number): Fixt
     week,
     format: formatRoll < 0.52 ? 'in_person' : formatRoll < 0.84 ? 'remote' : 'email',
     timely: random() < 0.25 + quality * 0.7,
-    completion: completionRoll < 0.2 + quality * 0.7 ? 'complete' : completionRoll < 0.92 ? 'incomplete' : 'no_items',
+    completion:
+      completionRoll < 0.2 + quality * 0.7
+        ? 'complete'
+        : completionRoll < 0.92
+          ? 'incomplete'
+          : 'no_items',
     outcome,
   };
 }
 
-function buildInstitution(unit: typeof unitSeeds[number], typeId: number, index: number, quality: number): FixtureInstitution {
+function buildInstitution(
+  unit: (typeof unitSeeds)[number],
+  typeId: number,
+  index: number,
+  quality: number,
+): FixtureInstitution {
   const random = randomFrom(unit.id * 1000 + typeId * 100 + index + 7);
   // A few warm-up draws, since neighbouring seeds start out alike.
   random();
   random();
-  const type = statisticsTypes.find(entry => entry.id === typeId)!;
+  const type = statisticsTypes.find((entry) => entry.id === typeId)!;
   const meetsOftenBy = typeId === 1 ? 0.13 : typeId === 3 ? 0.4 : 0.2;
   const meets = random() < 0.25 + quality * 0.75;
   const meetings: FixtureMeeting[] = [];
@@ -181,7 +231,10 @@ function buildInstitution(unit: typeof unitSeeds[number], typeId: number, index:
   }
   const seats = typeId === 1 ? 1 + Math.floor(random() * 2) : 2 + Math.floor(random() * 4);
   const vacant = Array.from({ length: seats }).filter(() => random() > 0.45 + quality * 0.5).length;
-  const activities: InstitutionActivityBucket[] = meetings.length > 0 ? ['current', 'current', 'current', 'approaching', 'overdue'] : ['overdue', 'no_activity', 'recent_check_in'];
+  const activities: InstitutionActivityBucket[] =
+    meetings.length > 0
+      ? ['current', 'current', 'current', 'approaching', 'overdue']
+      : ['overdue', 'no_activity', 'recent_check_in'];
 
   return {
     id: `institution-${unit.id}-${typeId}-${index}`,
@@ -199,46 +252,87 @@ function buildInstitution(unit: typeof unitSeeds[number], typeId: number, index:
       return {
         id: `rep-${unit.id}-${typeId}-${index}-${seat}`,
         name: `${firstNames[Math.floor(random() * firstNames.length)]} ${lastNames[Math.floor(random() * lastNames.length)]}`,
-        lastSeenDays: roll < active * 0.6 ? Math.floor(random() * 7) : roll < active ? 8 + Math.floor(random() * 22) : roll < 0.9 ? 31 + Math.floor(random() * 120) : null,
+        lastSeenDays:
+          roll < active * 0.6
+            ? Math.floor(random() * 7)
+            : roll < active
+              ? 8 + Math.floor(random() * 22)
+              : roll < 0.9
+                ? 31 + Math.floor(random() * 120)
+                : null,
       };
     }),
     activity: activities[Math.floor(random() * activities.length)]!,
   };
 }
 
-function buildUnit(unit: typeof unitSeeds[number], quality: number): FixtureInstitution[] {
+function buildUnit(unit: (typeof unitSeeds)[number], quality: number): FixtureInstitution[] {
   return [
-    ...[2, 3, 4, 5].filter(typeId => !(unit.programmes < 6 && typeId === 5)).map(typeId => buildInstitution(unit, typeId, 0, quality)),
-    ...Array.from({ length: unit.programmes }, (_, index) => buildInstitution(unit, 1, index, quality)),
+    ...[2, 3, 4, 5]
+      .filter((typeId) => !(unit.programmes < 6 && typeId === 5))
+      .map((typeId) => buildInstitution(unit, typeId, 0, quality)),
+    ...Array.from({ length: unit.programmes }, (_, index) =>
+      buildInstitution(unit, 1, index, quality),
+    ),
   ];
 }
 
 /** The central unit: it sits on VU-wide bodies rather than on study programme committees. */
 export const centralUnitId = 1;
-const centralBodies = ['Senatas', 'VU taryba', 'Rektoratas', 'Studijų kolegija', 'Akademinės etikos komisija', 'Stipendijų taryba', 'Bendrabučių taryba'];
-const buildCentral = (seed: number, quality: number) => centralBodies.map((name, index) => ({
-  ...buildInstitution({ id: seed, shortname: 'VU SA', programmes: 0, quality, previous: quality }, index % 2 === 0 ? 2 : 3, index, quality),
-  id: `institution-${seed}-${index}`,
-  name,
-  tenantId: centralUnitId,
-}));
+const centralBodies = [
+  'Senatas',
+  'VU taryba',
+  'Rektoratas',
+  'Studijų kolegija',
+  'Akademinės etikos komisija',
+  'Stipendijų taryba',
+  'Bendrabučių taryba',
+];
+const buildCentral = (seed: number, quality: number) =>
+  centralBodies.map((name, index) => ({
+    ...buildInstitution(
+      { id: seed, shortname: 'VU SA', programmes: 0, quality, previous: quality },
+      index % 2 === 0 ? 2 : 3,
+      index,
+      quality,
+    ),
+    id: `institution-${seed}-${index}`,
+    name,
+    tenantId: centralUnitId,
+  }));
 
-const institutionsByUnit = new Map(unitSeeds.map(unit => [unit.id, buildUnit(unit, unit.quality)]));
+const institutionsByUnit = new Map(
+  unitSeeds.map((unit) => [unit.id, buildUnit(unit, unit.quality)]),
+);
 institutionsByUnit.set(centralUnitId, buildCentral(1, 0.82));
-const previousByUnit = new Map(unitSeeds.map(unit => [unit.id, buildUnit({ ...unit, id: unit.id + 100 }, unit.previous)]));
+const previousByUnit = new Map(
+  unitSeeds.map((unit) => [unit.id, buildUnit({ ...unit, id: unit.id + 100 }, unit.previous)]),
+);
 previousByUnit.set(centralUnitId, buildCentral(101, 0.7));
 
-export const unitInstitutions = (tenantId: number): FixtureInstitution[] => institutionsByUnit.get(tenantId) ?? [];
-export const unitShortname = (tenantId: number): string => (tenantId === centralUnitId ? 'VU SA' : unitSeeds.find(unit => unit.id === tenantId)?.shortname ?? '');
+export const unitInstitutions = (tenantId: number): FixtureInstitution[] =>
+  institutionsByUnit.get(tenantId) ?? [];
+export const unitShortname = (tenantId: number): string =>
+  tenantId === centralUnitId
+    ? 'VU SA'
+    : (unitSeeds.find((unit) => unit.id === tenantId)?.shortname ?? '');
 
-export const tenantOptions = unitSeeds.map(unit => ({ id: unit.id, shortname: unit.shortname, type: 'padalinys' }));
+export const tenantOptions = unitSeeds.map((unit) => ({
+  id: unit.id,
+  shortname: unit.shortname,
+  type: 'padalinys',
+}));
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 const count = <T>(items: T[], matches: (item: T) => boolean) => items.filter(matches).length;
 
 function representativesOf(institutions: FixtureInstitution[]): StatisticsRepresentatives {
-  const reps = institutions.flatMap(institution => institution.reps);
-  const within = (from: number, to: number) => count(reps, rep => rep.lastSeenDays !== null && rep.lastSeenDays >= from && rep.lastSeenDays <= to);
+  const reps = institutions.flatMap((institution) => institution.reps);
+  const within = (from: number, to: number) =>
+    count(
+      reps,
+      (rep) => rep.lastSeenDays !== null && rep.lastSeenDays >= from && rep.lastSeenDays <= to,
+    );
   const active7 = within(0, 7);
   const active30 = within(0, 30);
 
@@ -248,26 +342,36 @@ function representativesOf(institutions: FixtureInstitution[]): StatisticsRepres
     active_8_to_30_days: active30 - active7,
     active_last_30_days: active30,
     inactive_over_30_days: within(31, Infinity),
-    never_logged_in: count(reps, rep => rep.lastSeenDays === null),
+    never_logged_in: count(reps, (rep) => rep.lastSeenDays === null),
   };
 }
 
-const stateOf = (institution: FixtureInstitution): InstitutionPeriodState => (institution.meetings.length > 0 ? 'met' : institution.declaredNone ? 'declared_none' : 'no_info');
+const stateOf = (institution: FixtureInstitution): InstitutionPeriodState =>
+  institution.meetings.length > 0 ? 'met' : institution.declaredNone ? 'declared_none' : 'no_info';
 
 const countsOf = (institutions: FixtureInstitution[]) => ({
-  meetings_count: sum(institutions.map(institution => institution.meetings.length)),
+  meetings_count: sum(institutions.map((institution) => institution.meetings.length)),
   institutions_total: institutions.length,
-  met: count(institutions, institution => stateOf(institution) === 'met'),
-  declared_none: count(institutions, institution => stateOf(institution) === 'declared_none'),
-  no_info: count(institutions, institution => stateOf(institution) === 'no_info'),
-  duties_total: sum(institutions.map(institution => institution.seats)),
-  duties_vacant: sum(institutions.map(institution => institution.vacant)),
+  met: count(institutions, (institution) => stateOf(institution) === 'met'),
+  declared_none: count(institutions, (institution) => stateOf(institution) === 'declared_none'),
+  no_info: count(institutions, (institution) => stateOf(institution) === 'no_info'),
+  duties_total: sum(institutions.map((institution) => institution.seats)),
+  duties_vacant: sum(institutions.map((institution) => institution.vacant)),
 });
 
 function cellOf(typeId: number, institutions: FixtureInstitution[]): StatisticsCell {
   const counts = countsOf(institutions);
 
-  return { type_id: typeId, state: counts.met > 0 ? 'met' : counts.declared_none === counts.institutions_total ? 'declared_none' : 'no_info', ...counts };
+  return {
+    type_id: typeId,
+    state:
+      counts.met > 0
+        ? 'met'
+        : counts.declared_none === counts.institutions_total
+          ? 'declared_none'
+          : 'no_info',
+    ...counts,
+  };
 }
 
 const institutionRow = (institution: FixtureInstitution): StatisticsInstitution => ({
@@ -278,13 +382,21 @@ const institutionRow = (institution: FixtureInstitution): StatisticsInstitution 
   activity_status: institution.activity,
   meetings_count: institution.meetings.length,
   active_representatives: institution.reps.length,
-  representatives: institution.reps.map(rep => ({ id: rep.id, name: rep.name, profile_photo_path: null, can_view: true })),
+  representatives: institution.reps.map((rep) => ({
+    id: rep.id,
+    name: rep.name,
+    profile_photo_path: null,
+    can_view: true,
+  })),
   duties_total: institution.seats,
   duties_vacant: institution.vacant,
 });
 
 /** The page's type filter; no picked type means all of them. */
-const ofTypes = (institutions: FixtureInstitution[], typeIds: number[]) => (typeIds.length === 0 ? institutions : institutions.filter(({ typeId }) => typeIds.includes(typeId)));
+const ofTypes = (institutions: FixtureInstitution[], typeIds: number[]) =>
+  typeIds.length === 0
+    ? institutions
+    : institutions.filter(({ typeId }) => typeIds.includes(typeId));
 
 function tenantRow(tenantId: number, typeIds: number[]): StatisticsTenant {
   const institutions = ofTypes(unitInstitutions(tenantId), typeIds);
@@ -298,7 +410,7 @@ function tenantRow(tenantId: number, typeIds: number[]): StatisticsTenant {
     duties_vacant,
     representatives: representativesOf(institutions),
     cells: statisticsTypes.flatMap((type) => {
-      const ofType = institutions.filter(institution => institution.typeId === type.id);
+      const ofType = institutions.filter((institution) => institution.typeId === type.id);
 
       return ofType.length > 0 ? [cellOf(type.id, ofType)] : [];
     }),
@@ -306,34 +418,38 @@ function tenantRow(tenantId: number, typeIds: number[]): StatisticsTenant {
   };
 }
 
-const meetingsOf = (institutions: FixtureInstitution[]) => institutions.flatMap(institution => institution.meetings);
+const meetingsOf = (institutions: FixtureInstitution[]) =>
+  institutions.flatMap((institution) => institution.meetings);
 
 function outcomesOf(institutions: FixtureInstitution[]): OutcomeCounts {
   const total = emptyOutcome();
-  meetingsOf(institutions).forEach(meeting => addOutcome(total, meeting.outcome));
+  meetingsOf(institutions).forEach((meeting) => addOutcome(total, meeting.outcome));
 
   return total;
 }
 
 const formatsOf = (meetings: FixtureMeeting[]) => ({
-  in_person: count(meetings, meeting => meeting.format === 'in_person'),
-  remote: count(meetings, meeting => meeting.format === 'remote'),
-  email: count(meetings, meeting => meeting.format === 'email'),
+  in_person: count(meetings, (meeting) => meeting.format === 'in_person'),
+  remote: count(meetings, (meeting) => meeting.format === 'remote'),
+  email: count(meetings, (meeting) => meeting.format === 'email'),
   unset: 0,
 });
 
 function timelinessOf(institutions: FixtureInstitution[]) {
   const meetings = meetingsOf(institutions);
-  const withinWeek = count(meetings, meeting => meeting.timely);
+  const withinWeek = count(meetings, (meeting) => meeting.timely);
 
   return { within_week: withinWeek, late: meetings.length - withinWeek, total: meetings.length };
 }
 
 function requestsOf(institutions: FixtureInstitution[]) {
-  const answered = count(institutions, institution => institution.declaredNone);
-  const resolved = count(institutions, institution => institution.activity === 'current' && institution.meetings.length > 1);
-  const pending = count(institutions, institution => institution.activity === 'approaching');
-  const expired = count(institutions, institution => institution.activity === 'overdue');
+  const answered = count(institutions, (institution) => institution.declaredNone);
+  const resolved = count(
+    institutions,
+    (institution) => institution.activity === 'current' && institution.meetings.length > 1,
+  );
+  const pending = count(institutions, (institution) => institution.activity === 'approaching');
+  const expired = count(institutions, (institution) => institution.activity === 'overdue');
 
   return { answered, resolved, pending, expired, total: answered + resolved + pending + expired };
 }
@@ -344,18 +460,34 @@ export interface StatisticsDatasets {
 }
 
 /** What the statistics endpoints answer for the picked units. */
-export function statisticsFor(unitIds: number[] = allUnitIds, typeIds: number[] = []): StatisticsDatasets {
+export function statisticsFor(
+  unitIds: number[] = allUnitIds,
+  typeIds: number[] = [],
+): StatisticsDatasets {
   const institutionsIn = (id: number) => ofTypes(unitInstitutions(id), typeIds);
-  const types = typeIds.length === 0 ? statisticsTypes : statisticsTypes.filter(type => typeIds.includes(type.id));
+  const types =
+    typeIds.length === 0
+      ? statisticsTypes
+      : statisticsTypes.filter((type) => typeIds.includes(type.id));
   const institutions = unitIds.flatMap(institutionsIn);
-  const tenants = unitIds.map(id => tenantRow(id, typeIds));
-  const totals = { ...countsOf(institutions), joint_meetings_count: 0, representatives: representativesOf(institutions) };
-  const byTenant = <T>(value: (institutions: FixtureInstitution[]) => T) => unitIds.map(id => ({ tenant_id: id, shortname: unitShortname(id), ...value(institutionsIn(id)) }));
-  const byType = <T>(value: (institutions: FixtureInstitution[]) => T) => types.map(type => ({
-    type_id: type.id,
-    title: type.title,
-    ...value(institutions.filter(institution => institution.typeId === type.id)),
-  }));
+  const tenants = unitIds.map((id) => tenantRow(id, typeIds));
+  const totals = {
+    ...countsOf(institutions),
+    joint_meetings_count: 0,
+    representatives: representativesOf(institutions),
+  };
+  const byTenant = <T>(value: (institutions: FixtureInstitution[]) => T) =>
+    unitIds.map((id) => ({
+      tenant_id: id,
+      shortname: unitShortname(id),
+      ...value(institutionsIn(id)),
+    }));
+  const byType = <T>(value: (institutions: FixtureInstitution[]) => T) =>
+    types.map((type) => ({
+      type_id: type.id,
+      title: type.title,
+      ...value(institutions.filter((institution) => institution.typeId === type.id)),
+    }));
 
   return {
     coverage: { period: statisticsPeriod, types, tenants, totals },
@@ -367,15 +499,22 @@ export function statisticsFor(unitIds: number[] = allUnitIds, typeIds: number[] 
 
         return {
           total: meetings.length,
-          complete: count(meetings, meeting => meeting.completion === 'complete'),
-          incomplete: count(meetings, meeting => meeting.completion === 'incomplete'),
-          no_items: count(meetings, meeting => meeting.completion === 'no_items'),
+          complete: count(meetings, (meeting) => meeting.completion === 'complete'),
+          incomplete: count(meetings, (meeting) => meeting.completion === 'incomplete'),
+          no_items: count(meetings, (meeting) => meeting.completion === 'no_items'),
           unavailable: 0,
           ...formatsOf(meetings),
         };
       }).sort((a, b) => b.total - a.total),
-      formats_by_tenant: byTenant(ofUnit => ({ ...formatsOf(meetingsOf(ofUnit)), total: meetingsOf(ofUnit).length })),
-      outcomes: { totals: outcomesOf(institutions), by_tenant: byTenant(outcomesOf), by_type: byType(outcomesOf) },
+      formats_by_tenant: byTenant((ofUnit) => ({
+        ...formatsOf(meetingsOf(ofUnit)),
+        total: meetingsOf(ofUnit).length,
+      })),
+      outcomes: {
+        totals: outcomesOf(institutions),
+        by_tenant: byTenant(outcomesOf),
+        by_type: byType(outcomesOf),
+      },
       timeliness: { totals: timelinessOf(institutions), by_tenant: byTenant(timelinessOf) },
       activity_requests: { totals: requestsOf(institutions), by_tenant: byTenant(requestsOf) },
     },
@@ -402,7 +541,10 @@ function ratesOf(institutions: FixtureInstitution[], past = false): UnitRates {
 
   return {
     met: percent(counts.met, counts.institutions_total),
-    aligned: percent(outcomes.aligned, outcomes.aligned + outcomes.misaligned + outcomes.mixed + outcomes.neutral + outcomes.unknown),
+    aligned: percent(
+      outcomes.aligned,
+      outcomes.aligned + outcomes.misaligned + outcomes.mixed + outcomes.neutral + outcomes.unknown,
+    ),
     timely: percent(timeliness.within_week, timeliness.total),
     filled: percent(counts.duties_total - counts.duties_vacant, counts.duties_total),
     active: past ? null : percent(reps.active_last_30_days, reps.total),
@@ -412,8 +554,12 @@ function ratesOf(institutions: FixtureInstitution[], past = false): UnitRates {
 export const unitRates = (tenantId: number): UnitRates => ratesOf(unitInstitutions(tenantId));
 
 /** The period's daily tallies, drifting from many overdue institutions to fewer. */
-export function statusHistoryFor(unitIds: number[] = allUnitIds, typeIds: number[] = [], days = 173): InstitutionStatusHistory {
-  const all = sum(unitIds.map(id => ofTypes(unitInstitutions(id), typeIds).length));
+export function statusHistoryFor(
+  unitIds: number[] = allUnitIds,
+  typeIds: number[] = [],
+  days = 173,
+): InstitutionStatusHistory {
+  const all = sum(unitIds.map((id) => ofTypes(unitInstitutions(id), typeIds).length));
   const random = randomFrom(all + days);
   const end = new Date('2026-12-20T12:00:00Z');
 
@@ -451,30 +597,39 @@ export function statusHistoryFor(unitIds: number[] = allUnitIds, typeIds: number
 export function recordsFor(unitIds: number[], typeIds: number[] = []): StatisticsRecords {
   return {
     period: statisticsPeriod,
-    meetings: ofTypes(unitIds.flatMap(unitInstitutions), typeIds).flatMap(institution => institution.meetings.map((meeting, index) => {
-      const { aligned, mixed, neutral, misaligned, unknown, discussed } = meeting.outcome;
+    meetings: ofTypes(unitIds.flatMap(unitInstitutions), typeIds).flatMap((institution) =>
+      institution.meetings.map((meeting, index) => {
+        const { aligned, mixed, neutral, misaligned, unknown, discussed } = meeting.outcome;
 
-      return {
-        id: `${institution.id}-${index}`,
-        date: meeting.date,
-        format: meeting.format,
-        institution_ids: [institution.id],
-        filled: meeting.completion === 'complete' && unknown === 0,
-        votes: { aligned, mixed, neutral, misaligned, unknown },
-        discussed,
-      };
-    })),
+        return {
+          id: `${institution.id}-${index}`,
+          date: meeting.date,
+          format: meeting.format,
+          institution_ids: [institution.id],
+          filled: meeting.completion === 'complete' && unknown === 0,
+          votes: { aligned, mixed, neutral, misaligned, unknown },
+          discussed,
+        };
+      }),
+    ),
   };
 }
 
 export function comparisonFor(unitIds: number[], typeIds: number[] = []): StatisticsComparison {
-  const before = (ids: number[]) => ofTypes(ids.flatMap(id => previousByUnit.get(id) ?? []), typeIds);
+  const before = (ids: number[]) =>
+    ofTypes(
+      ids.flatMap((id) => previousByUnit.get(id) ?? []),
+      typeIds,
+    );
   const { met, aligned, timely, filled } = ratesOf(before(unitIds), true);
 
   return {
     period: statisticsPeriod,
     rates: ratesOf(ofTypes(unitIds.flatMap(unitInstitutions), typeIds)),
-    averages: { units: allUnitIds.length, rates: ratesOf(ofTypes(allUnitIds.flatMap(unitInstitutions), typeIds)) },
+    averages: {
+      units: allUnitIds.length,
+      rates: ratesOf(ofTypes(allUnitIds.flatMap(unitInstitutions), typeIds)),
+    },
     previous: {
       label: '2025–2026',
       rates: { met, aligned, timely, filled },
@@ -482,15 +637,34 @@ export function comparisonFor(unitIds: number[], typeIds: number[] = []): Statis
       units: unitIds.map((id) => {
         const outcome = outcomesOf(before([id]));
 
-        return { tenant_id: id, aligned: ratesOf(before([id]), true).aligned, votes: outcome.aligned + outcome.misaligned + outcome.mixed + outcome.neutral + outcome.unknown };
+        return {
+          tenant_id: id,
+          aligned: ratesOf(before([id]), true).aligned,
+          votes:
+            outcome.aligned +
+            outcome.misaligned +
+            outcome.mixed +
+            outcome.neutral +
+            outcome.unknown,
+        };
       }),
     },
   };
 }
 
 const agendaItems = [
-  { id: '1', title: 'Pavasario semestro tvarkaraščiai', type: 'voting', votes: [{ decision: 'positive', student_vote: 'positive', is_consensus: false }] },
-  { id: '2', title: 'Baigiamųjų darbų gynimo tvarka', type: 'voting', votes: [{ decision: 'positive', student_vote: 'negative', is_consensus: false }] },
+  {
+    id: '1',
+    title: 'Pavasario semestro tvarkaraščiai',
+    type: 'voting',
+    votes: [{ decision: 'positive', student_vote: 'positive', is_consensus: false }],
+  },
+  {
+    id: '2',
+    title: 'Baigiamųjų darbų gynimo tvarka',
+    type: 'voting',
+    votes: [{ decision: 'positive', student_vote: 'negative', is_consensus: false }],
+  },
   { id: '3', title: 'Studentų apklausos rezultatai', type: 'informational', votes: [] },
   { id: '4', title: 'Pasirenkamųjų dalykų sąrašas', type: 'voting', votes: [] },
 ];
@@ -498,54 +672,87 @@ const agendaItems = [
 /** The type whose bodies offer the staff evaluation template. */
 export const templatedTypeId = 4;
 
-const positionNames: Record<string, string> = { professor: 'Profesorius', associate_professor: 'Docentas', assistant: 'Asistentas', chief_researcher: 'Vyriausiasis mokslo darbuotojas' };
+const positionNames: Record<string, string> = {
+  professor: 'Profesorius',
+  associate_professor: 'Docentas',
+  assistant: 'Asistentas',
+  chief_researcher: 'Vyriausiasis mokslo darbuotojas',
+};
 
 export function templatesFor(unitIds: number[]): StatisticsTemplates {
-  const positions = ['professor', 'associate_professor', 'associate_professor', 'assistant', 'assistant', 'chief_researcher'];
-  const items = unitIds.flatMap(unitInstitutions).filter(({ typeId }) => typeId === templatedTypeId).flatMap((institution) => {
-    const random = randomFrom(institution.tenantId * 31 + 5);
-    random();
+  const positions = [
+    'professor',
+    'associate_professor',
+    'associate_professor',
+    'assistant',
+    'assistant',
+    'chief_researcher',
+  ];
+  const items = unitIds
+    .flatMap(unitInstitutions)
+    .filter(({ typeId }) => typeId === templatedTypeId)
+    .flatMap((institution) => {
+      const random = randomFrom(institution.tenantId * 31 + 5);
+      random();
 
-    return Array.from({ length: 2 + Math.floor(random() * 4) }, (_, index) => {
-      const position = positions[Math.floor(random() * positions.length)]!;
-      const roll = random();
-      const decision = roll < 0.78 ? 'positive' : roll < 0.9 ? 'negative' : roll < 0.95 ? 'neutral' : null;
-      const onward = decision === 'positive' && ['professor', 'chief_researcher'].includes(position);
+      return Array.from({ length: 2 + Math.floor(random() * 4) }, (_, index) => {
+        const position = positions[Math.floor(random() * positions.length)]!;
+        const roll = random();
+        const decision =
+          roll < 0.78 ? 'positive' : roll < 0.9 ? 'negative' : roll < 0.95 ? 'neutral' : null;
+        const onward =
+          decision === 'positive' && ['professor', 'chief_researcher'].includes(position);
 
-      const procedure = random() < 0.55 ? 'attestation' : 'competition';
-      const person = `${firstNames[(institution.tenantId + index * 5) % firstNames.length]} ${lastNames[(institution.tenantId * 3 + index) % lastNames.length]}`;
+        const procedure = random() < 0.55 ? 'attestation' : 'competition';
+        const person = `${firstNames[(institution.tenantId + index * 5) % firstNames.length]} ${lastNames[(institution.tenantId * 3 + index) % lastNames.length]}`;
 
-      return {
-        title: `${person} — ${positionNames[position]!.toLowerCase()} (${procedure === 'attestation' ? 'atestacija' : 'konkursas pareigoms eiti'})`,
-        url: `/mano/agendaItems/${institution.id}-${index}`,
-        date: dateOfWeek(9 + index * 3, 2),
-        institution: `${unitShortname(institution.tenantId).replace('VU SA', 'VU')} PAK`,
-        tenant_id: institution.tenantId,
-        values: { position, procedure },
-        decision,
-        student_vote: random() < 0.82 ? decision ?? 'positive' : 'negative',
-        passed: onward ? (random() < 0.5 ? 'waiting' as const : 'listed' as const) : null,
-      };
+        return {
+          title: `${person} — ${positionNames[position]!.toLowerCase()} (${procedure === 'attestation' ? 'atestacija' : 'konkursas pareigoms eiti'})`,
+          url: `/mano/agendaItems/${institution.id}-${index}`,
+          date: dateOfWeek(9 + index * 3, 2),
+          institution: `${unitShortname(institution.tenantId).replace('VU SA', 'VU')} PAK`,
+          tenant_id: institution.tenantId,
+          values: { position, procedure },
+          decision,
+          student_vote: random() < 0.82 ? (decision ?? 'positive') : 'negative',
+          passed: onward ? (random() < 0.5 ? ('waiting' as const) : ('listed' as const)) : null,
+        };
+      });
     });
-  });
 
   return {
     period: statisticsPeriod,
-    templates: [{
-      key: 'staff_evaluation',
-      label: 'Darbuotojo atestacija ar konkursas',
-      dimensions: [
-        { key: 'position', label: 'Pareigos', options: Object.entries(positionNames).map(([value, label]) => ({ value, label })) },
-        { key: 'procedure', label: 'Procedūra', options: [{ value: 'attestation', label: 'Atestacija' }, { value: 'competition', label: 'Konkursas pareigoms eiti' }] },
-      ],
-      items,
-      plain: 6,
-    }],
+    templates: [
+      {
+        key: 'staff_evaluation',
+        label: 'Darbuotojo atestacija ar konkursas',
+        dimensions: [
+          {
+            key: 'position',
+            label: 'Pareigos',
+            options: Object.entries(positionNames).map(([value, label]) => ({ value, label })),
+          },
+          {
+            key: 'procedure',
+            label: 'Procedūra',
+            options: [
+              { value: 'attestation', label: 'Atestacija' },
+              { value: 'competition', label: 'Konkursas pareigoms eiti' },
+            ],
+          },
+        ],
+        items,
+        plain: 6,
+      },
+    ],
   };
 }
 
 /** The ViSAK statistics page's requests, answered for the picked units. */
-export function statisticsRoutes(unitIds: number[] = allUnitIds, typeIds: number[] = []): ApiRoutes {
+export function statisticsRoutes(
+  unitIds: number[] = allUnitIds,
+  typeIds: number[] = [],
+): ApiRoutes {
   const datasets = statisticsFor(unitIds, typeIds);
 
   return {
@@ -555,13 +762,18 @@ export function statisticsRoutes(unitIds: number[] = allUnitIds, typeIds: number
     'visak.statistics?group=comparison': { data: comparisonFor(unitIds, typeIds) },
     'visak.statistics?group=templates': { data: templatesFor(unitIds) },
     'visak.timeline.history': { data: statusHistoryFor(unitIds, typeIds) },
-    'atstovavimas.meetings.agenda': { data: { agenda_items: agendaItems, agenda_items_count: agendaItems.length } },
+    'atstovavimas.meetings.agenda': {
+      data: { agenda_items: agendaItems, agenda_items_count: agendaItems.length },
+    },
   };
 }
 
 /** The page props that go with `statisticsRoutes`. */
-export const statisticsPageProps = (selectedTenantIds: number[] = allUnitIds, visibleTenantIds: number[] = allUnitIds) => ({
-  tenantOptions: tenantOptions.filter(tenant => visibleTenantIds.includes(tenant.id)),
+export const statisticsPageProps = (
+  selectedTenantIds: number[] = allUnitIds,
+  visibleTenantIds: number[] = allUnitIds,
+) => ({
+  tenantOptions: tenantOptions.filter((tenant) => visibleTenantIds.includes(tenant.id)),
   selectedTenantIds,
   cadenceOptions,
   period: statisticsPeriod,
@@ -578,22 +790,61 @@ const siteViews = Array.from({ length: 30 }, (_, day) => {
   const weekend = [0, 6].includes(date.getUTCDay());
   const peak = Math.max(0, 420 - Math.abs(day - 9) * 130);
 
-  return { date: `${date.toISOString().slice(0, 10)} 00:00:00`, pageviews: Math.round((weekend ? 95 : 210) + 28 * Math.sin(day * 1.7) + peak) };
+  return {
+    date: `${date.toISOString().slice(0, 10)} 00:00:00`,
+    pageviews: Math.round((weekend ? 95 : 210) + 28 * Math.sin(day * 1.7) + peak),
+  };
 });
 
 export const siteAnalytics: AnalyticsOverviewData = {
   available: true,
   period: '30d',
   hostname: 'mif.vusa.lt',
-  totals: { pageviews: sum(siteViews.map(point => point.pageviews)), visitors: 3126, visits: 4210, bounces: 1642, totaltime: 398400 },
-  series: siteViews.map(point => ({ ...point, visitors: Math.round(point.pageviews * 0.58) })),
+  totals: {
+    pageviews: sum(siteViews.map((point) => point.pageviews)),
+    visitors: 3126,
+    visits: 4210,
+    bounces: 1642,
+    totaltime: 398400,
+  },
+  series: siteViews.map((point) => ({ ...point, visitors: Math.round(point.pageviews * 0.58) })),
   topPages: [
     { path: '/lt', kind: 'home', views: 1842, title: null, editUrl: null },
-    { path: '/lt/naujiena/stipendiju-konkurso-rezultatai', kind: 'news', views: 1204, title: 'Stipendijų konkurso rezultatai', editUrl: '/mano/news/1/edit' },
-    { path: '/lt/kontaktai', kind: 'page', views: 731, title: 'Kontaktai', editUrl: '/mano/pages/2/edit' },
-    { path: '/lt/kalendorius/2026/mifo-dienos', kind: 'event', views: 512, title: 'MIF’o dienos', editUrl: '/mano/calendar/3/edit' },
-    { path: '/lt/bendrabuciai', kind: 'page', views: 388, title: 'Bendrabučiai', editUrl: '/mano/pages/4/edit' },
-    { path: '/lt/naujiena/kaip-pasiruosti-sesijai', kind: 'news', views: 274, title: 'Kaip pasiruošti sesijai', editUrl: '/mano/news/5/edit' },
+    {
+      path: '/lt/naujiena/stipendiju-konkurso-rezultatai',
+      kind: 'news',
+      views: 1204,
+      title: 'Stipendijų konkurso rezultatai',
+      editUrl: '/mano/news/1/edit',
+    },
+    {
+      path: '/lt/kontaktai',
+      kind: 'page',
+      views: 731,
+      title: 'Kontaktai',
+      editUrl: '/mano/pages/2/edit',
+    },
+    {
+      path: '/lt/kalendorius/2026/mifo-dienos',
+      kind: 'event',
+      views: 512,
+      title: 'MIF’o dienos',
+      editUrl: '/mano/calendar/3/edit',
+    },
+    {
+      path: '/lt/bendrabuciai',
+      kind: 'page',
+      views: 388,
+      title: 'Bendrabučiai',
+      editUrl: '/mano/pages/4/edit',
+    },
+    {
+      path: '/lt/naujiena/kaip-pasiruosti-sesijai',
+      kind: 'news',
+      views: 274,
+      title: 'Kaip pasiruošti sesijai',
+      editUrl: '/mano/news/5/edit',
+    },
   ],
   sources: {
     channels: [
@@ -603,18 +854,68 @@ export const siteAnalytics: AnalyticsOverviewData = {
       { channel: 'referral', visitors: 241 },
       { channel: 'email', visitors: 107 },
     ],
-    referrers: [{ domain: 'facebook.com', visitors: 812 }, { domain: 'instagram.com', visitors: 474 }, { domain: 'mif.vu.lt', visitors: 169 }],
+    referrers: [
+      { domain: 'facebook.com', visitors: 812 },
+      { domain: 'instagram.com', visitors: 474 },
+      { domain: 'mif.vu.lt', visitors: 169 },
+    ],
   },
 };
 
 export const repMetrics: TenantRepMetrics = {
-  currentPeriod: { cadenceId: 'cadence-2026', label: '2026–2027', from: '2026-07-01', until: '2026-12-20' },
-  baselinePeriod: { cadenceId: 'cadence-2025', label: '2025–2026', from: '2025-07-01', until: '2025-12-20' },
+  currentPeriod: {
+    cadenceId: 'cadence-2026',
+    label: '2026–2027',
+    from: '2026-07-01',
+    until: '2026-12-20',
+  },
+  baselinePeriod: {
+    cadenceId: 'cadence-2025',
+    label: '2025–2026',
+    from: '2025-07-01',
+    until: '2025-12-20',
+  },
   trendSince: '2026-12-06',
   metrics: [
-    { key: 'recorded_within_week', now: 71.4, part: 45, whole: 63, baseline: 58.1, baselinePart: 25, baselineWhole: 43, previous: 66.7 },
-    { key: 'agenda_completion', now: 64.2, part: 122, whole: 190, baseline: 69.8, baselinePart: 90, baselineWhole: 129, previous: 65.9 },
-    { key: 'active_reps', now: 55.6, part: 15, whole: 27, baseline: null, baselinePart: 0, baselineWhole: 0, previous: 55.3 },
-    { key: 'task_completion', now: null, part: 0, whole: 0, baseline: 40, baselinePart: 8, baselineWhole: 20, previous: null },
+    {
+      key: 'recorded_within_week',
+      now: 71.4,
+      part: 45,
+      whole: 63,
+      baseline: 58.1,
+      baselinePart: 25,
+      baselineWhole: 43,
+      previous: 66.7,
+    },
+    {
+      key: 'agenda_completion',
+      now: 64.2,
+      part: 122,
+      whole: 190,
+      baseline: 69.8,
+      baselinePart: 90,
+      baselineWhole: 129,
+      previous: 65.9,
+    },
+    {
+      key: 'active_reps',
+      now: 55.6,
+      part: 15,
+      whole: 27,
+      baseline: null,
+      baselinePart: 0,
+      baselineWhole: 0,
+      previous: 55.3,
+    },
+    {
+      key: 'task_completion',
+      now: null,
+      part: 0,
+      whole: 0,
+      baseline: 40,
+      baselinePart: 8,
+      baselineWhole: 20,
+      previous: null,
+    },
   ],
 };

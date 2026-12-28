@@ -79,11 +79,11 @@ tikslų peržiūra pažymėta **Piloto dalyviai**.
 
 Apimtis **Savo** siūloma tik ten, kur ji turi prasmę:
 
-| Sritis | Ką apima „Savo“ |
-|---|---|
-| Posėdžiai | **Savo institucijų, visų kadencijų** – leidžia redaguoti ir kitų laikotarpių savo institucijų posėdžius (be šios teisės redaguojami tik savo pareigų laikotarpio posėdžiai) |
-| Dokumentai | **Savo institucijų** – tų pačių institucijų dokumentai |
-| Pareigybės | **Savo pareigybių** – pačios atsakomybę suteikiančios pareigybės |
+| Sritis     | Ką apima „Savo“                                                                                                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Posėdžiai  | **Savo institucijų, visų kadencijų** – leidžia redaguoti ir kitų laikotarpių savo institucijų posėdžius (be šios teisės redaguojami tik savo pareigų laikotarpio posėdžiai) |
+| Dokumentai | **Savo institucijų** – tų pačių institucijų dokumentai                                                                                                                      |
+| Pareigybės | **Savo pareigybių** – pačios atsakomybę suteikiančios pareigybės                                                                                                            |
 
 **Pareigybių laikotarpių** kvotos padalinį galima pasirinkti turint laikotarpių redagavimo teisę
 **Padalinyje** arba **Visur**.
@@ -133,15 +133,15 @@ Informacinė skiltis: leidimai apibrėžti sistemoje ir rankiniu būdu nekuriami
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Pareigybę redaguojantis narys | Revizoriai ir vusa.lt administratoriai | Superadministratorius |
-|---|---|---|---|
-| Matyti atsakomybių sąrašą | – | ✓ | ✓ |
-| Matyti leidimų sąrašą | – | **Pilnai administruoti ir matyti vusa.lt** | ✓ |
-| Kurti, redaguoti ir trinti atsakomybes | – | – | ✓ |
-| Suteikti atsakomybę pareigybei | Tik turimas pats, savo padalinio pareigybei | **Pilnai administruoti ir matyti vusa.lt** – tik turimas pats | ✓ |
-| Suteikti atsakomybę tipui ar institucijai | – | – | ✓ |
-| Nustatyti sistemos paskirtis | – | – | ✓ |
-| Atimti tiesiogiai naudotojui suteiktą atsakomybę | – | – | ✓ |
+| Veiksmas                                         | Pareigybę redaguojantis narys               | Revizoriai ir vusa.lt administratoriai                        | Superadministratorius |
+| ------------------------------------------------ | ------------------------------------------- | ------------------------------------------------------------- | --------------------- |
+| Matyti atsakomybių sąrašą                        | –                                           | ✓                                                             | ✓                     |
+| Matyti leidimų sąrašą                            | –                                           | **Pilnai administruoti ir matyti vusa.lt**                    | ✓                     |
+| Kurti, redaguoti ir trinti atsakomybes           | –                                           | –                                                             | ✓                     |
+| Suteikti atsakomybę pareigybei                   | Tik turimas pats, savo padalinio pareigybei | **Pilnai administruoti ir matyti vusa.lt** – tik turimas pats | ✓                     |
+| Suteikti atsakomybę tipui ar institucijai        | –                                           | –                                                             | ✓                     |
+| Nustatyti sistemos paskirtis                     | –                                           | –                                                             | ✓                     |
+| Atimti tiesiogiai naudotojui suteiktą atsakomybę | –                                           | –                                                             | ✓                     |
 
 Šias atsakomybes turi:
 

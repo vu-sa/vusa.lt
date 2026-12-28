@@ -10,7 +10,7 @@
           :task
           :loading="loadingTaskId === task.id"
           @open="emit('openTaskDetail', task)"
-          @action="key => runAction(task, key)"
+          @action="(key) => runAction(task, key)"
         />
       </li>
     </ul>
@@ -56,13 +56,11 @@
 </template>
 
 <script setup lang="ts">
+import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, defineAsyncComponent, ref } from 'vue';
-import { router } from '@inertiajs/vue3';
 import { toast } from 'vue-sonner';
 
-import { useTaskActionDialogs } from '@/Composables/useTaskActionDialogs';
-import type { TaskDisplayData } from '@/Composables/useTaskPresentation';
 import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import { ROW_ITEM_CLASS, ROW_LIST_BOX_CLASS } from '@/Components/Collection/rowList';
@@ -78,10 +76,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/Components/ui/alert-dialog';
+import { useTaskActionDialogs } from '@/Composables/useTaskActionDialogs';
+import type { TaskDisplayData } from '@/Composables/useTaskPresentation';
 import { entityText } from '@/Utils/entityText';
 
-import TaskRow from './TaskRow.vue';
 import type { TaskActionKey } from './taskActions';
+import TaskRow from './TaskRow.vue';
 
 // Use async component for the dialog to improve initial load performance
 const CreateTaskDialog = defineAsyncComponent(() => import('./CreateTaskDialog.vue'));
@@ -116,15 +116,36 @@ type TaskQuickFilter = 'overdue' | 'auto' | 'completed';
 const activeFilters = ref(new Set<TaskQuickFilter>());
 
 const isAutomatic = (task: TaskDisplayData) => Boolean(task.action_type);
-const openTasks = computed(() => (props.tasks ?? []).filter(task => !task.completed_at));
+const openTasks = computed(() => (props.tasks ?? []).filter((task) => !task.completed_at));
 
 const quickFilters = computed<CollectionQuickFilter[]>(() => {
   const tasks = props.tasks ?? [];
 
   return [
-    { id: 'overdue', label: quickFilterLabel($t('tasks.collection.overdue'), openTasks.value.filter(task => task.is_overdue).length), active: activeFilters.value.has('overdue') },
-    { id: 'auto', label: quickFilterLabel($t('tasks.collection.automatic'), openTasks.value.filter(isAutomatic).length), active: activeFilters.value.has('auto') },
-    { id: 'completed', label: quickFilterLabel($t('tasks.collection.completed'), tasks.filter(task => task.completed_at).length), active: activeFilters.value.has('completed') },
+    {
+      id: 'overdue',
+      label: quickFilterLabel(
+        $t('tasks.collection.overdue'),
+        openTasks.value.filter((task) => task.is_overdue).length,
+      ),
+      active: activeFilters.value.has('overdue'),
+    },
+    {
+      id: 'auto',
+      label: quickFilterLabel(
+        $t('tasks.collection.automatic'),
+        openTasks.value.filter(isAutomatic).length,
+      ),
+      active: activeFilters.value.has('auto'),
+    },
+    {
+      id: 'completed',
+      label: quickFilterLabel(
+        $t('tasks.collection.completed'),
+        tasks.filter((task) => task.completed_at).length,
+      ),
+      active: activeFilters.value.has('completed'),
+    },
   ];
 });
 
@@ -134,18 +155,21 @@ function toggleQuickFilter(id: string): void {
 
   if (next.has(filter)) {
     next.delete(filter);
-  }
-  else {
+  } else {
     next.add(filter);
   }
   activeFilters.value = next;
 }
 
 // Open tasks by default; "Atliktos" swaps in the finished ones, the others narrow either.
-const filteredTasks = computed(() => (props.tasks ?? [])
-  .filter(task => activeFilters.value.has('completed') ? Boolean(task.completed_at) : !task.completed_at)
-  .filter(task => !activeFilters.value.has('overdue') || task.is_overdue)
-  .filter(task => !activeFilters.value.has('auto') || isAutomatic(task)));
+const filteredTasks = computed(() =>
+  (props.tasks ?? [])
+    .filter((task) =>
+      activeFilters.value.has('completed') ? Boolean(task.completed_at) : !task.completed_at,
+    )
+    .filter((task) => !activeFilters.value.has('overdue') || task.is_overdue)
+    .filter((task) => !activeFilters.value.has('auto') || isAutomatic(task)),
+);
 
 const handleTaskCompletion = (task: TaskDisplayData) => {
   if (task.can_be_manually_completed === false) {

@@ -1,18 +1,19 @@
 /**
  * PWA Asset Generator
- * 
+ *
  * Generates PWA splash screens and favicons with zinc-800 background
  * and the VU SA vertical white logo centered.
- * 
- * Run: npm run generate:pwa
+ *
+ * Run: node dev/generate-pwa-assets.mjs
  * Or: node dev/generate-pwa-assets.mjs
  */
 
-import sharp from 'sharp';
-import { mkdir, readFile } from 'fs/promises';
 import { existsSync } from 'fs';
+import { mkdir, readFile } from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
+
+import sharp from 'sharp';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -54,9 +55,9 @@ const FAVICON_SIZES = [
 
 // iOS splash screen sizes (portrait orientation)
 const SPLASH_SIZES = [
-  { name: 'splash-640x1136.png', width: 640, height: 1136 },   // iPhone 5
-  { name: 'splash-750x1334.png', width: 750, height: 1334 },   // iPhone 6/7/8
-  { name: 'splash-828x1792.png', width: 828, height: 1792 },   // iPhone XR
+  { name: 'splash-640x1136.png', width: 640, height: 1136 }, // iPhone 5
+  { name: 'splash-750x1334.png', width: 750, height: 1334 }, // iPhone 6/7/8
+  { name: 'splash-828x1792.png', width: 828, height: 1792 }, // iPhone XR
   { name: 'splash-1125x2436.png', width: 1125, height: 2436 }, // iPhone X/XS
   { name: 'splash-1170x2532.png', width: 1170, height: 2532 }, // iPhone 12/13
   { name: 'splash-1179x2556.png', width: 1179, height: 2556 }, // iPhone 14
@@ -74,21 +75,21 @@ async function generateIcon(svgBuffer, { name, size, width, height, maskable = f
   const w = width || size;
   const h = height || size;
   const shortestDim = Math.min(w, h);
-  
+
   // For maskable icons, the safe zone is 80% of the icon, so we make the logo smaller
   const logoRatio = maskable ? LOGO_SIZE_RATIO * 0.8 : LOGO_SIZE_RATIO;
   const logoHeight = Math.round(shortestDim * logoRatio);
-  
+
   // The SVG has viewBox "0 0 2990 3852", so aspect ratio is 2990/3852 ≈ 0.776
   const svgAspectRatio = 2990 / 3852;
   const logoWidth = Math.round(logoHeight * svgAspectRatio);
-  
+
   // Resize the SVG to fit
   const resizedLogo = await sharp(svgBuffer)
     .resize(logoWidth, logoHeight, { fit: 'inside' })
     .png()
     .toBuffer();
-  
+
   // Create background and composite
   const outputPath = path.join(outputDir, name);
   await sharp({
@@ -107,7 +108,7 @@ async function generateIcon(svgBuffer, { name, size, width, height, maskable = f
     ])
     .png()
     .toFile(outputPath);
-  
+
   console.log(`✓ Generated ${name} (${w}x${h})`);
 }
 
@@ -117,17 +118,17 @@ async function generateIcon(svgBuffer, { name, size, width, height, maskable = f
 async function generateSplash(svgBuffer, { name, width, height }, outputDir) {
   const shortestDim = Math.min(width, height);
   const logoHeight = Math.round(shortestDim * LOGO_SIZE_RATIO);
-  
+
   // The SVG has viewBox "0 0 2990 3852", so aspect ratio is 2990/3852 ≈ 0.776
   const svgAspectRatio = 2990 / 3852;
   const logoWidth = Math.round(logoHeight * svgAspectRatio);
-  
+
   // Resize the SVG to fit
   const resizedLogo = await sharp(svgBuffer)
     .resize(logoWidth, logoHeight, { fit: 'inside' })
     .png()
     .toBuffer();
-  
+
   // Create background and composite
   const outputPath = path.join(outputDir, name);
   await sharp({
@@ -146,7 +147,7 @@ async function generateSplash(svgBuffer, { name, width, height }, outputDir) {
     ])
     .png()
     .toFile(outputPath);
-  
+
   console.log(`✓ Generated ${name} (${width}x${height})`);
 }
 
@@ -158,12 +159,12 @@ async function generateIco(svgBuffer, outputDir) {
   const svgAspectRatio = 2990 / 3852;
   const logoHeight = Math.round(size * LOGO_SIZE_RATIO);
   const logoWidth = Math.round(logoHeight * svgAspectRatio);
-  
+
   const resizedLogo = await sharp(svgBuffer)
     .resize(logoWidth, logoHeight, { fit: 'inside' })
     .png()
     .toBuffer();
-  
+
   const outputPath = path.join(outputDir, 'favicon.ico');
   await sharp({
     create: {
@@ -181,7 +182,7 @@ async function generateIco(svgBuffer, outputDir) {
     ])
     .png()
     .toFile(outputPath);
-  
+
   console.log(`✓ Generated favicon.ico (32x32)`);
 }
 
@@ -189,7 +190,7 @@ async function main() {
   console.log('🎨 PWA Asset Generator');
   console.log(`   Background: ${BACKGROUND_COLOR} (zinc-800)`);
   console.log(`   Logo ratio: ${LOGO_SIZE_RATIO * 100}%\n`);
-  
+
   // Ensure output directories exist
   if (!existsSync(FAVICONS_DIR)) {
     await mkdir(FAVICONS_DIR, { recursive: true });
@@ -197,29 +198,29 @@ async function main() {
   if (!existsSync(PWA_DIR)) {
     await mkdir(PWA_DIR, { recursive: true });
   }
-  
+
   // Read SVG logo
   console.log('📖 Reading logo from:', LOGO_PATH);
   const svgBuffer = await readFile(LOGO_PATH);
-  
+
   // Generate favicons
   console.log('\n📱 Generating favicons...');
   for (const config of FAVICON_SIZES) {
     await generateIcon(svgBuffer, config, FAVICONS_DIR);
   }
-  
+
   // Generate ICO
   await generateIco(svgBuffer, FAVICONS_DIR);
-  
+
   // Generate splash screens
   console.log('\n📱 Generating splash screens...');
   for (const config of SPLASH_SIZES) {
     await generateSplash(svgBuffer, config, PWA_DIR);
   }
-  
+
   console.log('\n✅ All assets generated successfully!');
   console.log('\n📝 Next steps:');
-  console.log('   1. Run `npm run build` to rebuild with new manifest settings');
+  console.log('   1. Run `npx vp run build` to rebuild with new manifest settings');
   console.log('   2. Test PWA install on mobile device');
 }
 

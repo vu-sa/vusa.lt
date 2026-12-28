@@ -1,7 +1,11 @@
 <template>
   <RCBlockToolbarShell
-    :content :block-key :reference
-    :can-move-up :can-move-down :can-delete
+    :content
+    :block-key
+    :reference
+    :can-move-up
+    :can-move-down
+    :can-delete
     @update:content="$emit('update:content', $event)"
     @move-up="$emit('move-up')"
     @move-down="$emit('move-down')"
@@ -11,25 +15,32 @@
     <div class="flex flex-col gap-3">
       <div class="flex items-center justify-between gap-2">
         <FieldLabel>{{ $t('rich-content.width') }}</FieldLabel>
-        <RCWidthPicker :model-value="currentWidth" :allowed-widths @update:model-value="$emit('update:content', withWidth(content, $event))" />
+        <RCWidthPicker
+          :model-value="currentWidth"
+          :allowed-widths
+          @update:model-value="$emit('update:content', withWidth(content, $event))"
+        />
       </div>
-      <FormBlockFields :form-id="content.options?.formId" :show-title="content.options?.showTitle === true"
-        @update:form-id="setOption('formId', $event ?? null)" @update:show-title="setOption('showTitle', $event)" />
+      <FormBlockFields
+        :form-id="content.options?.formId"
+        :show-title="content.options?.showTitle === true"
+        @update:form-id="setOption('formId', $event ?? null)"
+        @update:show-title="setOption('showTitle', $event)"
+      />
     </div>
   </RCBlockToolbarShell>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import { FieldLabel } from '@/Components/ui/field';
 
+import { withWidth } from '../Editor/blockWidth';
 import RCBlockToolbarShell from '../Editor/Fullscreen/RCBlockToolbarShell.vue';
 import RCWidthPicker from '../Editor/RCWidthPicker.vue';
-import { withWidth } from '../Editor/blockWidth';
 import { getContentType, type BlockWidth, type ContentPart } from '../Types';
-
 import FormBlockFields from './FormBlockFields.vue';
 
 const props = defineProps<{
@@ -51,9 +62,14 @@ const emit = defineEmits<{
 
 const contentType = getContentType('form');
 const allowedWidths = contentType.allowedWidths ?? [contentType.defaultWidth];
-const currentWidth = computed(() => (props.content.options?.width as BlockWidth | undefined) ?? contentType.defaultWidth);
+const currentWidth = computed(
+  () => (props.content.options?.width as BlockWidth | undefined) ?? contentType.defaultWidth,
+);
 
 function setOption(key: 'formId' | 'showTitle', value: string | boolean | null) {
-  emit('update:content', { ...props.content, options: { ...(props.content.options ?? {}), [key]: value } });
+  emit('update:content', {
+    ...props.content,
+    options: { ...(props.content.options ?? {}), [key]: value },
+  });
 }
 </script>

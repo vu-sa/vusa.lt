@@ -1,7 +1,15 @@
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
-import { cartFixture, collectionStates, collectionStory, resourceAvailability, resourceRows, searchCollection, tenant } from '@/mocks/adminCollectionFixtures';
+import {
+  cartFixture,
+  collectionStates,
+  collectionStory,
+  resourceAvailability,
+  resourceRows,
+  searchCollection,
+  tenant,
+} from '@/mocks/adminCollectionFixtures';
 import { phoneStory } from '@/mocks/phoneStory';
 
 import IndexResource from './IndexResource.vue';
@@ -27,13 +35,13 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     entity: 'resource',
     states,
     initial: 'results',
-    props: state => ({
+    props: (state) => ({
       reservationCart: state === 'reader' ? null : cartFixture,
       mainTenantId: tenant.id,
       managedTenantIds: state === 'reader' ? [] : [tenant.id],
     }),
-    sharedProps: state => ({ reservationCart: state === 'reader' ? null : cartFixture }),
-    routes: state => ({
+    sharedProps: (state) => ({ reservationCart: state === 'reader' ? null : cartFixture }),
+    routes: (state) => ({
       ...searchCollection('resources', resourceRows, state),
       ...resourceAvailability,
       '/mock/api.v1.admin.resources.preview': {

@@ -28,8 +28,8 @@ export const Video = Node.create({
     return {
       src: {
         default: null,
-        parseHTML: el => (el as HTMLSpanElement).getAttribute('src'),
-        renderHTML: attrs => ({ src: attrs.src }),
+        parseHTML: (el) => (el as HTMLSpanElement).getAttribute('src'),
+        renderHTML: (attrs) => ({ src: attrs.src }),
       },
     };
   },
@@ -38,7 +38,7 @@ export const Video = Node.create({
     return [
       {
         tag: 'video',
-        getAttrs: el => ({ src: (el as HTMLVideoElement).getAttribute('src') }),
+        getAttrs: (el) => ({ src: (el as HTMLVideoElement).getAttribute('src') }),
       },
     ];
   },
@@ -53,9 +53,15 @@ export const Video = Node.create({
 
   addCommands() {
     return {
-      setVideo: (src: string) => ({ commands }) => commands.insertContent({ type: this.name, attrs: { src } }),
+      setVideo:
+        (src: string) =>
+        ({ commands }) =>
+          commands.insertContent({ type: this.name, attrs: { src } }),
 
-      toggleVideo: () => ({ commands }) => commands.toggleNode(this.name, 'paragraph'),
+      toggleVideo:
+        () =>
+        ({ commands }) =>
+          commands.toggleNode(this.name, 'paragraph'),
     };
   },
 
@@ -65,12 +71,11 @@ export const Video = Node.create({
         find: VIDEO_INPUT_REGEX,
         type: this.type,
         getAttributes: (match) => {
-          const [,, src] = match;
+          const [, , src] = match;
 
           return { src };
         },
       }),
     ];
   },
-
 });

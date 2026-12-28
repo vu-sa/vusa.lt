@@ -51,5 +51,5 @@ story: resources/js/Pages/Admin/Representation/AgendaItemHandoff.stories.ts  # o
 
 ## Links and the PDF edition
 - App addresses are code (`` `/mano/notifications` ``), which the PDF turns into links. A clickable one is `[Pranešimai](app:/mano/notifications)`; a plain `[…](/mano/…)` link goes to the guide's own Mano section.
-- `npm run docs:pdf` runs on the host (it needs `typst` and Node ≥ 22.18), **before** `docs:build`. Write plain VitePress markdown; never add Typst to pages. A link to a missing page or anchor fails the compile.
+- `npx vp run docs:pdf` runs on the host (it needs `typst` and Node ≥ 22.18), **before** `docs:build`. Write plain VitePress markdown; never add Typst to pages. A link to a missing page or anchor fails the compile.
 - After structural changes build both editions and check links. Wide tables scroll locally with keyboard access; check phone and desktop in both themes.

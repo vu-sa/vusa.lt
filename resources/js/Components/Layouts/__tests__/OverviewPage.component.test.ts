@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import OverviewPage from '../OverviewPage.vue';
 
@@ -7,13 +7,18 @@ describe('OverviewPage', () => {
   it('draws eyebrow, title and lead, then the attention slot before the sections', () => {
     const wrapper = mount(OverviewPage, {
       props: { eyebrow: 'ViSAK', title: 'Apžvalga', lead: 'Kas laukia.' },
-      slots: { attention: '<div data-testid="attention" />', default: '<div data-testid="section" />' },
+      slots: {
+        attention: '<div data-testid="attention" />',
+        default: '<div data-testid="section" />',
+      },
     });
 
     expect(wrapper.find('h1').text()).toBe('Apžvalga');
     expect(wrapper.text()).toContain('ViSAK');
     expect(wrapper.text()).toContain('Kas laukia.');
-    const order = wrapper.findAll('[data-testid]:not([data-testid="inertia-head"])').map(node => node.attributes('data-testid'));
+    const order = wrapper
+      .findAll('[data-testid]:not([data-testid="inertia-head"])')
+      .map((node) => node.attributes('data-testid'));
     expect(order).toEqual(['attention', 'section']);
   });
 

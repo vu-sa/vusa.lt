@@ -4,7 +4,9 @@
     :assignable-tenants
     :resource
     :categories
-    @submit:form="(form) => (form as InertiaForm<Record<string, unknown>>).post(route('resources.store'))"
+    @submit:form="
+      (form) => (form as InertiaForm<Record<string, unknown>>).post(route('resources.store'))
+    "
   />
 </template>
 
@@ -12,8 +14,8 @@
 import type { InertiaForm } from '@inertiajs/vue3';
 
 import ResourceForm from '@/Components/AdminForms/ResourceForm.vue';
-import { pickDefaultTenantId } from '@/Components/AdminForms/TenantSelectField.vue';
 import type { ResourceCreationTemplate } from '@/Components/AdminForms/resourceFormTypes';
+import { pickDefaultTenantId } from '@/Components/AdminForms/TenantSelectField.vue';
 
 const props = defineProps<{
   assignableTenants: Array<App.Entities.Tenant>;

@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { defineComponent } from 'vue';
 
 import type { ReservationStateCount } from '@/Utils/ReservationStatus';
@@ -63,7 +63,7 @@ describe('ReservationStateSummary', () => {
 
     expect(breakdown.text()).toContain('Pateikta');
     expect(breakdown.text()).toContain('Paskolinta');
-    expect(breakdown.findAll('li').map(item => item.text())).toEqual([
+    expect(breakdown.findAll('li').map((item) => item.text())).toEqual([
       'Pateikta2',
       'Paskolinta1',
     ]);

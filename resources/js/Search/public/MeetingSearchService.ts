@@ -1,6 +1,14 @@
 import type { RawFacet } from '@/Search/core/facets';
-import type { TypesenseClient, TypesenseSearchResponse } from '@/Search/core/services/SearchClientFactory';
-import type { MeetingSearchFilters, MeetingFacet, ProcessedMeetingSearchResult } from '@/Types/MeetingSearchTypes';
+import type {
+  TypesenseClient,
+  TypesenseSearchResponse,
+} from '@/Search/core/services/SearchClientFactory';
+import type {
+  MeetingSearchFilters,
+  MeetingFacet,
+  MeetingSearchDocument,
+  ProcessedMeetingSearchResult,
+} from '@/Types/MeetingSearchTypes';
 
 import {
   MEETING_BROWSE_SORT,
@@ -19,7 +27,11 @@ export class MeetingSearchService {
   private abortController: AbortController | null = null;
   private collection: string;
 
-  constructor(private searchClient: Pick<TypesenseClient, 'search'>, collectionName?: string, private getLocale = () => 'lt') {
+  constructor(
+    private searchClient: Pick<TypesenseClient<MeetingSearchDocument>, 'search'>,
+    collectionName?: string,
+    private getLocale = () => 'lt',
+  ) {
     this.collection = collectionName || MEETING_COLLECTION;
   }
 
@@ -54,7 +66,10 @@ export class MeetingSearchService {
     // Build filter conditions
     searchParams.facetFilters = Object.fromEntries([
       ['tenant_shortname', this.buildFilterConditions({ ...filters, tenants: [] }).join(' && ')],
-      ['institution_type_title', this.buildFilterConditions({ ...filters, institutionTypes: [] }).join(' && ')],
+      [
+        'institution_type_title',
+        this.buildFilterConditions({ ...filters, institutionTypes: [] }).join(' && '),
+      ],
       ['year', this.buildFilterConditions({ ...filters, years: [] }).join(' && ')],
     ]);
     const filterConditions = this.buildFilterConditions(filters);
@@ -98,8 +113,7 @@ export class MeetingSearchService {
       );
 
       return this.processFacets(response.facet_counts || []);
-    }
-    catch (error) {
+    } catch (error) {
       console.error('Failed to load initial facets:', error);
       return [];
     }
@@ -130,19 +144,19 @@ export class MeetingSearchService {
 
     // Tenant filter
     if (filters.tenants.length > 0) {
-      const tenantConditions = filters.tenants.map(t => `tenant_shortname:="${t}"`);
+      const tenantConditions = filters.tenants.map((t) => `tenant_shortname:="${t}"`);
       conditions.push(`(${tenantConditions.join(' || ')})`);
     }
 
     // Institution type filter
     if (filters.institutionTypes.length > 0) {
-      const typeConditions = filters.institutionTypes.map(t => `institution_type_title:="${t}"`);
+      const typeConditions = filters.institutionTypes.map((t) => `institution_type_title:="${t}"`);
       conditions.push(`(${typeConditions.join(' || ')})`);
     }
 
     // Year filter
     if (filters.years.length > 0) {
-      const yearConditions = filters.years.map(y => `year:=${y}`);
+      const yearConditions = filters.years.map((y) => `year:=${y}`);
       conditions.push(`(${yearConditions.join(' || ')})`);
     }
 
@@ -178,8 +192,10 @@ export class MeetingSearchService {
   /**
    * Process search response from Typesense
    */
-  private processSearchResponse(response: TypesenseSearchResponse): ProcessedMeetingSearchResult {
-    const hits = response.hits?.map(hit => hit.document) || [];
+  private processSearchResponse(
+    response: TypesenseSearchResponse<MeetingSearchDocument>,
+  ): ProcessedMeetingSearchResult {
+    const hits = response.hits?.map((hit) => hit.document) || [];
     const totalHits = response.found || 0;
     const facets = this.processFacets(response.facet_counts || []);
 
@@ -208,16 +224,14 @@ export class MeetingSearchService {
       let label = field;
       if (field === 'tenant_shortname') {
         label = 'Dariniai'; // Organizations
-      }
-      else if (field === 'year') {
+      } else if (field === 'year') {
         label = 'Metai'; // Year
-      }
-      else if (field === 'month') {
+      } else if (field === 'month') {
         label = 'Mėnuo'; // Month
       }
 
       // Process values
-      const values = (facetCount.counts || []).map(count => ({
+      const values = (facetCount.counts || []).map((count) => ({
         value: String(count.value),
         label: this.formatFacetLabel(field, count.value, locale),
         count: count.count,

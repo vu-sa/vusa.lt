@@ -10,10 +10,10 @@
 </template>
 
 <script setup lang="ts">
-import type { PaginationListProps } from 'reka-ui';
-import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
+import type { PaginationListProps } from 'reka-ui';
 import { PaginationList } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 

@@ -53,13 +53,19 @@ export function useSheetCrudForm<
   });
 
   // Widened on purpose: useForm's generic over a caller's form type exceeds tsc's instantiation depth.
-  const createForm = useForm as unknown as (data: Record<string, FormDataConvertible>) => InertiaForm<TForm>;
+  const createForm = useForm as unknown as (
+    data: Record<string, FormDataConvertible>,
+  ) => InertiaForm<TForm>;
   const form = createForm(options.blank() as unknown as Record<string, FormDataConvertible>);
 
   const locale = ref<FormLocale>('lt');
-  const missingLocaleCounts = computed(() => missingTranslationCounts(
-    (options.translatableFields ?? []).map(field => form[field] as unknown as Partial<Record<FormLocale, string | null>> | null),
-  ));
+  const missingLocaleCounts = computed(() =>
+    missingTranslationCounts(
+      (options.translatableFields ?? []).map(
+        (field) => form[field] as unknown as Partial<Record<FormLocale, string | null>> | null,
+      ),
+    ),
+  );
 
   watch(options.open, (isOpen) => {
     if (isOpen) {
@@ -67,18 +73,21 @@ export function useSheetCrudForm<
     }
   });
 
-  watch(options.record, (record) => {
-    if (record) {
-      const raw = structuredClone(toRaw(record));
-      const values = options.fromRecord ? options.fromRecord(raw) : (raw as unknown as TForm);
-      form.defaults(values as Partial<TForm>);
-    }
-    else {
-      form.defaults(options.blank() as Partial<TForm>);
-    }
-    form.reset();
-    form.clearErrors();
-  }, { immediate: true });
+  watch(
+    options.record,
+    (record) => {
+      if (record) {
+        const raw = structuredClone(toRaw(record));
+        const values = options.fromRecord ? options.fromRecord(raw) : (raw as unknown as TForm);
+        form.defaults(values as Partial<TForm>);
+      } else {
+        form.defaults(options.blank() as Partial<TForm>);
+      }
+      form.reset();
+      form.clearErrors();
+    },
+    { immediate: true },
+  );
 
   function reset(): void {
     form.reset();
@@ -108,8 +117,7 @@ export function useSheetCrudForm<
     const id = options.record()?.id;
     if (id) {
       form.patch(options.updateUrl(id), submitOptions);
-    }
-    else {
+    } else {
       form.post(options.storeUrl(), submitOptions);
     }
   }

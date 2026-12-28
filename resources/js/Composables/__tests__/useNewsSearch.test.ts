@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { usePage } from '@inertiajs/vue3';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 
 import { SearchClientFactory } from '@/Search/core/services/SearchClientFactory';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -95,7 +95,11 @@ describe('useNewsSearch', () => {
   });
 
   it('initializes from URL query parameters if present', async () => {
-    window.history.replaceState({}, '', '/lt/naujienos?q=konferencija&tenant=VU%20SA&year=2026&tag=Studijos&sort=date_asc');
+    window.history.replaceState(
+      {},
+      '',
+      '/lt/naujienos?q=konferencija&tenant=VU%20SA&year=2026&tag=Studijos&sort=date_asc',
+    );
 
     const { useNewsSearch } = await import('../useNewsSearch');
     const search = useNewsSearch();
@@ -146,7 +150,18 @@ describe('useNewsSearch', () => {
   it('retries the first page from "show more" after a failed refresh of server-seeded news', async () => {
     const { useNewsSearch } = await import('../useNewsSearch');
     const search = useNewsSearch({
-      initialNews: [{ id: 1, title: 'Seeded', short: '', permalink: 'seeded', image: '', publish_time: '2026-01-01', tenant: null, tags: [] } as never],
+      initialNews: [
+        {
+          id: 1,
+          title: 'Seeded',
+          short: '',
+          permalink: 'seeded',
+          image: '',
+          publish_time: '2026-01-01',
+          tenant: null,
+          tags: [],
+        } as never,
+      ],
       initialTotal: 30,
     });
 

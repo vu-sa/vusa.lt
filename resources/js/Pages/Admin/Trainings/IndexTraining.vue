@@ -7,30 +7,68 @@
     </template>
 
     <div class="max-w-3xl space-y-8">
-      <SearchField v-if="trainings.length > SEARCH_FROM" v-model="query" :placeholder="$t('trainings.search')" />
+      <SearchField
+        v-if="trainings.length > SEARCH_FROM"
+        v-model="query"
+        :placeholder="$t('trainings.search')"
+      />
 
-      <section v-for="group in years" :key="group.year" :aria-labelledby="`trainings-${group.year}`" :data-year="group.year">
-        <h2 :id="`trainings-${group.year}`" class="text-xl font-semibold tabular-nums text-foreground">
+      <section
+        v-for="group in years"
+        :key="group.year"
+        :aria-labelledby="`trainings-${group.year}`"
+        :data-year="group.year"
+      >
+        <h2
+          :id="`trainings-${group.year}`"
+          class="text-xl font-semibold text-foreground tabular-nums"
+        >
           {{ group.year }}
         </h2>
-        <CollectionRowList class="mt-3" :items="group.trainings" frame="panel" :item-key="(training: TrainingRow) => training.id">
+        <CollectionRowList
+          class="mt-3"
+          :items="group.trainings"
+          frame="panel"
+          :item-key="(training: TrainingRow) => training.id"
+        >
           <template #default="{ item: training }">
-            <Link :href="route('trainings.show', training.id)" :class="[ROW_LINK_CLASS, 'items-center!']" data-slot="training-row">
+            <Link
+              :href="route('trainings.show', training.id)"
+              :class="[ROW_LINK_CLASS, 'items-center!']"
+              data-slot="training-row"
+            >
               <DateBadge :date="training.date" />
               <span class="min-w-0 flex-1">
                 <span class="block font-semibold text-foreground">{{ training.title }}</span>
-                <span v-if="training.tenant" class="block text-sm text-muted-foreground">{{ training.tenant }}</span>
+                <span v-if="training.tenant" class="block text-sm text-muted-foreground">{{
+                  training.tenant
+                }}</span>
               </span>
-              <span class="flex shrink-0 items-center gap-3 text-sm tabular-nums text-muted-foreground">
-                <span v-if="training.filesCount" class="inline-flex items-center gap-1"><FileText class="size-4" role="img" :aria-label="$t('Failai')" />{{ training.filesCount }}</span>
-                <span v-if="training.linksCount" class="inline-flex items-center gap-1"><LinkIcon class="size-4" role="img" :aria-label="$t('trainings.links')" />{{ training.linksCount }}</span>
+              <span
+                class="flex shrink-0 items-center gap-3 text-sm text-muted-foreground tabular-nums"
+              >
+                <span v-if="training.filesCount" class="inline-flex items-center gap-1"
+                  ><FileText class="size-4" role="img" :aria-label="$t('Failai')" />{{
+                    training.filesCount
+                  }}</span
+                >
+                <span v-if="training.linksCount" class="inline-flex items-center gap-1"
+                  ><LinkIcon class="size-4" role="img" :aria-label="$t('trainings.links')" />{{
+                    training.linksCount
+                  }}</span
+                >
               </span>
             </Link>
           </template>
         </CollectionRowList>
       </section>
 
-      <EmptyState v-if="!years.length" heading-tag="h2" :icon="GraduationCap" :title="entityText(query ? 'not_found' : 'empty', 'training')" />
+      <EmptyState
+        v-if="!years.length"
+        heading-tag="h2"
+        :icon="GraduationCap"
+        :title="entityText(query ? 'not_found' : 'empty', 'training')"
+      />
     </div>
 
     <TrainingSheet v-if="creating" v-model:open="sheetOpen" :scope="creating" />
@@ -38,10 +76,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { FileText, GraduationCap, Link as LinkIcon, Plus } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';

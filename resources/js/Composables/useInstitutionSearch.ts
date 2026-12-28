@@ -1,20 +1,33 @@
-import { computed } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
+import { computed } from 'vue';
 
 import { useBaseSearch } from '@/Search/core/composables/useBaseSearch';
 import { FilterUtils } from '@/Search/core/services/FilterUtils';
 import type { TypesenseClient } from '@/Search/core/services/SearchClientFactory';
-import { InstitutionSearchService, type RawInstitutionDocument } from '@/Search/public/InstitutionSearchService';
 import { usePublicSearchService } from '@/Search/public/composables/usePublicSearchService';
-import type { InstitutionSearchFilters, InstitutionFacet, InstitutionSearchPreferences, InstitutionSearchController } from '@/Types/InstitutionSearchTypes';
+import {
+  InstitutionSearchService,
+  type RawInstitutionDocument,
+} from '@/Search/public/InstitutionSearchService';
+import type {
+  InstitutionSearchFilters,
+  InstitutionFacet,
+  InstitutionSearchHit,
+  InstitutionSearchPreferences,
+} from '@/Types/InstitutionSearchTypes';
 
 export type { InstitutionSearchPreferences };
 
-export const useInstitutionSearch = (options: { typeDescendants?: Record<string, string[]> } = {}): InstitutionSearchController => {
-  const institutionPreferences = useLocalStorage<InstitutionSearchPreferences>('institution-search-preferences', {
-    viewMode: 'grid', // Default to grid view for institutions
-    recentSearches: [],
-  });
+export const useInstitutionSearch = (
+  options: { typeDescendants?: Record<string, string[]> } = {},
+) => {
+  const institutionPreferences = useLocalStorage<InstitutionSearchPreferences>(
+    'institution-search-preferences',
+    {
+      viewMode: 'grid', // Default to grid view for institutions
+      recentSearches: [],
+    },
+  );
 
   // Default filters for institution search
   const defaultFilters: InstitutionSearchFilters = {
@@ -36,7 +49,11 @@ export const useInstitutionSearch = (options: { typeDescendants?: Record<string,
     }
   };
 
-  const baseSearch = useBaseSearch<InstitutionSearchFilters, InstitutionFacet, Record<string, unknown>>({
+  const baseSearch = useBaseSearch<
+    InstitutionSearchFilters,
+    InstitutionFacet,
+    InstitutionSearchHit
+  >({
     defaultFilters,
     searchService: null,
     filterKeyMapper,
@@ -57,7 +74,7 @@ export const useInstitutionSearch = (options: { typeDescendants?: Record<string,
       ...baseSearch.filters.value,
       tenants: FilterUtils.toggleArrayValue(current, tenantShortname),
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const toggleType = (typeSlug: string) => {
@@ -66,7 +83,7 @@ export const useInstitutionSearch = (options: { typeDescendants?: Record<string,
       ...baseSearch.filters.value,
       types: FilterUtils.toggleArrayValue(current, typeSlug),
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const setHasContacts = (value: boolean | null) => {
@@ -74,7 +91,7 @@ export const useInstitutionSearch = (options: { typeDescendants?: Record<string,
       ...baseSearch.filters.value,
       hasContacts: value,
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const setViewMode = (mode: 'grid' | 'list') => {
@@ -88,7 +105,7 @@ export const useInstitutionSearch = (options: { typeDescendants?: Record<string,
       types: [],
       hasContacts: null,
     };
-    baseSearch.debouncedSearch();
+    void baseSearch.debouncedSearch();
   };
 
   const clearRecentSearches = () => {
@@ -96,9 +113,8 @@ export const useInstitutionSearch = (options: { typeDescendants?: Record<string,
   };
 
   const removeRecentSearch = (searchToRemove: string) => {
-    institutionPreferences.value.recentSearches = institutionPreferences.value.recentSearches.filter(
-      s => s !== searchToRemove,
-    );
+    institutionPreferences.value.recentSearches =
+      institutionPreferences.value.recentSearches.filter((s) => s !== searchToRemove);
   };
 
   const searchState = computed(() => ({

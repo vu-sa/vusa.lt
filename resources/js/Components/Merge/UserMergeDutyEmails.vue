@@ -27,12 +27,13 @@
         :id="`merge-email-${option.id}`"
         :model-value="selected.includes(option.id)"
         class="mt-0.5 shrink-0"
-        @update:model-value="checked => select(option, checked === true)"
+        @update:model-value="(checked) => select(option, checked === true)"
       />
       <span class="min-w-0 space-y-1">
         <span class="block font-medium">{{ option.duty }} · {{ option.institution }}</span>
         <span class="block text-xs text-muted-foreground">
-          {{ formatDate(option.start_date) }} – {{ option.end_date ? formatDate(option.end_date) : $t('users.merge.open_ended') }}
+          {{ formatDate(option.start_date) }} –
+          {{ option.end_date ? formatDate(option.end_date) : $t('users.merge.open_ended') }}
         </span>
         <span class="block break-all">{{ option.email }}</span>
       </span>
@@ -41,8 +42,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
@@ -72,13 +73,20 @@ const loading = ref(false);
 const failed = ref(false);
 const body = computed(() => ({
   kept_user_id: props.targetId,
-  source_user_ids: props.records.filter(record => String(record.id) !== String(props.targetId)).map(record => record.id),
+  source_user_ids: props.records
+    .filter((record) => String(record.id) !== String(props.targetId))
+    .map((record) => record.id),
   login_email: props.loginEmail,
 }));
-const preview = useApiMutation<DutyEmailOption[]>(route('api.v1.admin.users.mergePreview'), 'POST', body, {
-  showErrorToast: false,
-  showSuccessToast: false,
-});
+const preview = useApiMutation<DutyEmailOption[]>(
+  route('api.v1.admin.users.mergePreview'),
+  'POST',
+  body,
+  {
+    showErrorToast: false,
+    showSuccessToast: false,
+  },
+);
 let revision = 0;
 
 async function loadOptions(): Promise<void> {
@@ -99,14 +107,16 @@ async function loadOptions(): Promise<void> {
   if (current !== revision) return;
 
   failed.value = !preview.isSuccess.value;
-  options.value = failed.value ? [] : preview.data.value ?? [];
+  options.value = failed.value ? [] : (preview.data.value ?? []);
   loading.value = false;
   emit('loading', false);
 }
 
 function select(option: DutyEmailOption, checked: boolean): void {
-  const alternatives = options.value.filter(item => item.overlap_group === option.overlap_group).map(item => item.id);
-  const remaining = selected.value.filter(id => !alternatives.includes(id));
+  const alternatives = options.value
+    .filter((item) => item.overlap_group === option.overlap_group)
+    .map((item) => item.id);
+  const remaining = selected.value.filter((id) => !alternatives.includes(id));
   selected.value = checked ? [...remaining, option.id] : remaining;
 }
 

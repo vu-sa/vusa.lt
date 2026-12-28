@@ -1,4 +1,13 @@
-import { computed, defineComponent, h, inject, onBeforeUnmount, type Component, type InjectionKey, type PropType } from 'vue';
+import {
+  computed,
+  defineComponent,
+  h,
+  inject,
+  onBeforeUnmount,
+  type Component,
+  type InjectionKey,
+  type PropType,
+} from 'vue';
 
 import { createActionWindowProvider } from '@/Composables/useActionWindow';
 import { globalProgress } from '@/Composables/useTutorialProgress';
@@ -19,13 +28,16 @@ export interface RecordStoryArgs {
   spotlights: boolean;
 }
 
-const LONG_TITLE = 'Vilniaus universiteto Matematikos ir informatikos fakulteto bei Filosofijos fakulteto tarpkryptinių studijų programų komiteto posėdžio klausimas dėl studijų tvarkos aprašo pakeitimų ir naujų pasirenkamųjų dalykų tvirtinimo kitiems mokslo metams';
+const LONG_TITLE =
+  'Vilniaus universiteto Matematikos ir informatikos fakulteto bei Filosofijos fakulteto tarpkryptinių studijų programų komiteto posėdžio klausimas dėl studijų tvarkos aprašo pakeitimų ir naujų pasirenkamųjų dalykų tvirtinimo kitiems mokslo metams';
 
 /** The id every meeting story uses. */
 export const STORY_MEETING_ID = 'meeting-1';
 
 /** Lets a story change the props of a page that is already open, as a partial reload does. */
-export const RECORD_PROPS_PATCH: InjectionKey<(props: Record<string, unknown>) => Record<string, unknown>> = Symbol('record props patch');
+export const RECORD_PROPS_PATCH: InjectionKey<
+  (props: Record<string, unknown>) => Record<string, unknown>
+> = Symbol('record props patch');
 
 const defaults = usePage();
 
@@ -63,7 +75,12 @@ const Stage = defineComponent({
     });
 
     // The shell's page measure. The ground stays see-through for the toolbar's winter background.
-    return () => h('main', { class: 'mx-auto w-full max-w-7xl px-5 pt-4 pb-24 sm:px-8 md:pt-6 lg:px-12' }, slots.default?.());
+    return () =>
+      h(
+        'main',
+        { class: 'mx-auto w-full max-w-7xl px-5 pt-4 pb-24 sm:px-8 md:pt-6 lg:px-12' },
+        slots.default?.(),
+      );
   },
 });
 
@@ -83,13 +100,26 @@ interface RecordStoryOptions {
  * Shared CSF 4 meta config for a record page. Each story file declares `title` and `tags`
  * literally in `preview.meta({ ... })` so Storybook's static indexer picks them up directly.
  */
-export function recordPageMeta(page: Component, { states, viewers = { editor: 'Editor', reader: 'Reader' }, tabs, apiRoutes, props }: RecordStoryOptions) {
+export function recordPageMeta(
+  page: Component,
+  {
+    states,
+    viewers = { editor: 'Editor', reader: 'Reader' },
+    tabs,
+    apiRoutes,
+    props,
+  }: RecordStoryOptions,
+) {
   const stateKeys = Object.keys(states ?? {});
   const argTypes = {
     state: {
       name: 'Record state',
       ...(stateKeys.length > 1
-        ? { control: { type: 'select' as const, labels: states }, options: stateKeys, table: { category: 'Record' } }
+        ? {
+            control: { type: 'select' as const, labels: states },
+            options: stateKeys,
+            table: { category: 'Record' },
+          }
         : { table: { disable: true } }),
     },
     tab: {
@@ -98,10 +128,23 @@ export function recordPageMeta(page: Component, { states, viewers = { editor: 'E
         ? { control: 'select' as const, options: ['', ...tabs], table: { category: 'Record' } }
         : { table: { disable: true } }),
     },
-    access: { control: { type: 'inline-radio' as const, labels: viewers }, options: Object.keys(viewers), name: 'Viewer', table: { category: 'Record' } },
+    access: {
+      control: { type: 'inline-radio' as const, labels: viewers },
+      options: Object.keys(viewers),
+      name: 'Viewer',
+      table: { category: 'Record' },
+    },
     longTitle: { control: 'boolean' as const, name: 'Long title', table: { category: 'Record' } },
-    spotlights: { control: 'boolean' as const, name: 'New-feature frames', table: { category: 'Appearance' } },
-    highContrast: { control: 'boolean' as const, name: 'High contrast', table: { category: 'Appearance' } },
+    spotlights: {
+      control: 'boolean' as const,
+      name: 'New-feature frames',
+      table: { category: 'Appearance' },
+    },
+    highContrast: {
+      control: 'boolean' as const,
+      name: 'High contrast',
+      table: { category: 'Appearance' },
+    },
   };
 
   return {
@@ -124,14 +167,25 @@ export function recordPageMeta(page: Component, { states, viewers = { editor: 'E
       setup() {
         // Remounted per change: pages read several props once, at setup.
         const key = computed(() => JSON.stringify(args));
-        const patch = inject(RECORD_PROPS_PATCH, pageProps => pageProps, false);
+        const patch = inject(RECORD_PROPS_PATCH, (pageProps) => pageProps, false);
         const title = (short: string) => (args.longTitle ? LONG_TITLE : short);
 
         const routes = typeof apiRoutes === 'function' ? apiRoutes(args) : apiRoutes;
 
-        return () => h(Stage, { key: key.value, highContrast: args.highContrast, tab: args.tab, spotlights: args.spotlights, routes }, {
-          default: () => h(page, patch(props(args, title))),
-        });
+        return () =>
+          h(
+            Stage,
+            {
+              key: key.value,
+              highContrast: args.highContrast,
+              tab: args.tab,
+              spotlights: args.spotlights,
+              routes,
+            },
+            {
+              default: () => h(page, patch(props(args, title))),
+            },
+          );
       },
     }),
   };

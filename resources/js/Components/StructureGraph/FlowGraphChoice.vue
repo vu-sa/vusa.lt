@@ -10,15 +10,17 @@
       <RadioGroupItem :value="graph.key" class="mt-0.5" />
       <span class="flex-1">
         <span class="block text-sm font-medium text-foreground">{{ graph.title[locale] }}</span>
-        <span class="mt-0.5 block text-xs text-muted-foreground">{{ graph.description[locale] }}</span>
+        <span class="mt-0.5 block text-xs text-muted-foreground">{{
+          graph.description[locale]
+        }}</span>
       </span>
     </label>
   </RadioGroup>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { getActiveLanguage } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import { RadioGroup, RadioGroupItem } from '@/Components/ui/radio-group';
 

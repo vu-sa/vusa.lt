@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import AgendaItemSheetForm from '@/Components/AgendaItems/AgendaItemSheetForm.vue';
 import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
@@ -22,7 +22,9 @@ function factory(props: Record<string, unknown> = {}) {
   const saveThen = vi.fn((callback: () => void) => callback());
   const wrapper = mount(AgendaItemSheetForm, {
     props: { open: true, form, saveThen, ...props },
-    global: { stubs: { ...commonStubs, SheetForm: stubSheetForm, LocaleFlag: { template: '<span />' } } },
+    global: {
+      stubs: { ...commonStubs, SheetForm: stubSheetForm, LocaleFlag: { template: '<span />' } },
+    },
   });
 
   return { wrapper, form, saveThen };
@@ -147,12 +149,18 @@ describe('AgendaItemSheetForm', () => {
     expect(end!.props('suggestFrom')).toEqual({ hour: 15, minute: 10 });
   });
 
-  it('prefers the previous item\'s end over the meeting start, and falls back to the morning', () => {
+  it("prefers the previous item's end over the meeting start, and falls back to the morning", () => {
     const following = factory({ meetingStartTime: '14:00', defaultStartTime: '15:30' }).wrapper;
-    expect(following.findComponent({ name: 'TimePicker' }).props('suggestFrom')).toEqual({ hour: 15, minute: 30 });
+    expect(following.findComponent({ name: 'TimePicker' }).props('suggestFrom')).toEqual({
+      hour: 15,
+      minute: 30,
+    });
 
     const unknown = factory().wrapper;
-    expect(unknown.findComponent({ name: 'TimePicker' }).props('suggestFrom')).toEqual({ hour: 8, minute: 0 });
+    expect(unknown.findComponent({ name: 'TimePicker' }).props('suggestFrom')).toEqual({
+      hour: 8,
+      minute: 0,
+    });
   });
 
   it('never saves the suggested start time on its own', async () => {
@@ -167,6 +175,8 @@ describe('AgendaItemSheetForm', () => {
   it('forwards the privacy checkbox id as initialFocus when opened for visibility editing', () => {
     const { wrapper } = factory({ focusField: 'privacy' });
 
-    expect(wrapper.findComponent({ name: 'SheetForm' }).props('initialFocus')).toBe('agenda-item-private');
+    expect(wrapper.findComponent({ name: 'SheetForm' }).props('initialFocus')).toBe(
+      'agenda-item-private',
+    );
   });
 });

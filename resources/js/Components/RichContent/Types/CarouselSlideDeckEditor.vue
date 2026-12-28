@@ -8,7 +8,10 @@
              (EditHomePage) carry "1"/"0" strings, which reka-ui's strict boolean
              model renders as always-unchecked. -->
         <div class="flex items-center gap-3">
-          <Switch :model-value="asBoolean(options.autoplay)" @update:model-value="options.autoplay = $event" />
+          <Switch
+            :model-value="asBoolean(options.autoplay)"
+            @update:model-value="options.autoplay = $event"
+          />
           <span class="text-sm text-foreground">
             {{ $t('rich-content.enable_autoplay') }}
           </span>
@@ -28,13 +31,19 @@
           <span class="text-sm text-foreground">{{ $t('rich-content.milliseconds') }}</span>
         </div>
         <div class="flex items-center gap-3">
-          <Switch :model-value="asBoolean(options.showNavigation)" @update:model-value="options.showNavigation = $event" />
+          <Switch
+            :model-value="asBoolean(options.showNavigation)"
+            @update:model-value="options.showNavigation = $event"
+          />
           <span class="text-sm text-foreground">
             {{ $t('rich-content.show_navigation') }}
           </span>
         </div>
         <div class="flex items-center gap-3">
-          <Switch :model-value="asBoolean(options.showThumbnails)" @update:model-value="options.showThumbnails = $event" />
+          <Switch
+            :model-value="asBoolean(options.showThumbnails)"
+            @update:model-value="options.showThumbnails = $event"
+          />
           <span class="text-sm text-foreground">
             {{ $t('rich-content.show_thumbnails') }}
           </span>
@@ -53,12 +62,16 @@
         :empty-text="$t('rich-content.no_slides')"
         :add-first-text="$t('rich-content.add_first_slide')"
         :add-text="$t('rich-content.add_slide')"
-        compact>
+        compact
+      >
         <template #item="{ item, update }">
           <div class="flex flex-col gap-3">
             <Field>
               <FieldLabel>{{ $t('rich-content.icon') }}</FieldLabel>
-              <RCIconSelect :model-value="item.icon" @update:model-value="update({ ...item, icon: $event })" />
+              <RCIconSelect
+                :model-value="item.icon"
+                @update:model-value="update({ ...item, icon: $event })"
+              />
             </Field>
 
             <Field>
@@ -94,11 +107,16 @@
               <FieldLabel>{{ $t('rich-content.slide_image') }}</FieldLabel>
               <TiptapImageButton
                 v-if="!item.imageSrc"
-                @submit:object="(img) => update({ ...item, imageSrc: img.src, imageAlt: img.alt })">
+                @submit:object="(img) => update({ ...item, imageSrc: img.src, imageAlt: img.alt })"
+              >
                 {{ $t('rich-content.select_image') }}
               </TiptapImageButton>
               <div v-else class="flex items-center gap-3">
-                <img :src="item.imageSrc" :alt="item.imageAlt" class="aspect-video h-20 rounded-lg object-cover">
+                <img
+                  :src="item.imageSrc"
+                  :alt="item.imageAlt"
+                  class="aspect-video h-20 rounded-lg object-cover"
+                />
                 <Button variant="destructive" size="sm" @click="update({ ...item, imageSrc: '' })">
                   {{ $t('rich-content.delete_image') }}
                 </Button>
@@ -134,13 +152,19 @@
                 :empty-text="$t('rich-content.no_decorations')"
                 :add-first-text="$t('rich-content.add_first_decoration')"
                 :add-text="$t('rich-content.add_decoration')"
-                @update:model-value="update({ ...item, decorations: $event })">
+                @update:model-value="update({ ...item, decorations: $event })"
+              >
                 <template #item="{ item: decorationItem, update: updateDecoration }">
                   <div class="flex flex-col gap-3">
                     <div class="grid grid-cols-2 gap-4">
                       <Field>
                         <FieldLabel>{{ $t('rich-content.decoration_type') }}</FieldLabel>
-                        <Select :model-value="decorationItem.type" @update:model-value="updateDecoration({ ...decorationItem, type: $event })">
+                        <Select
+                          :model-value="decorationItem.type"
+                          @update:model-value="
+                            updateDecoration({ ...decorationItem, type: $event })
+                          "
+                        >
                           <SelectTrigger>
                             <SelectValue />
                           </SelectTrigger>
@@ -159,7 +183,12 @@
                       </Field>
                       <Field>
                         <FieldLabel>{{ $t('rich-content.decoration_position') }}</FieldLabel>
-                        <Select :model-value="decorationItem.position" @update:model-value="updateDecoration({ ...decorationItem, position: $event })">
+                        <Select
+                          :model-value="decorationItem.position"
+                          @update:model-value="
+                            updateDecoration({ ...decorationItem, position: $event })
+                          "
+                        >
                           <SelectTrigger>
                             <SelectValue />
                           </SelectTrigger>
@@ -182,7 +211,10 @@
                     </div>
                     <Field>
                       <FieldLabel>{{ $t('rich-content.decoration_size') }}</FieldLabel>
-                      <Select :model-value="decorationItem.size" @update:model-value="updateDecoration({ ...decorationItem, size: $event })">
+                      <Select
+                        :model-value="decorationItem.size"
+                        @update:model-value="updateDecoration({ ...decorationItem, size: $event })"
+                      >
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
@@ -211,23 +243,33 @@
 </template>
 
 <script setup lang="ts">
-
-import type { CarouselSlideDeck } from '@/Types/contentParts';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import TiptapImageButton from '@/Components/TipTap/TiptapImageButton.vue';
 import { Button } from '@/Components/ui/button';
-import { Switch } from '@/Components/ui/switch';
-import { Input } from '@/Components/ui/input';
-import { Field, FieldLabel } from '@/Components/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
+import { Field, FieldLabel } from '@/Components/ui/field';
+import { Input } from '@/Components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
+import { Switch } from '@/Components/ui/switch';
+import type { CarouselSlideDeck } from '@/Types/contentParts';
 
 import { asBoolean } from '../booleanish';
 import RCSectionOptions from '../Editor/RCSectionOptions.vue';
 import RCIconSelect from '../RCIconSelect.vue';
 
 const options = defineModel<CarouselSlideDeck['options']>('options', {
-  default: () => ({ autoplay: true, autoplayDelay: 8000, showNavigation: true, showThumbnails: true }),
+  default: () => ({
+    autoplay: true,
+    autoplayDelay: 8000,
+    showNavigation: true,
+    showThumbnails: true,
+  }),
 });
 const json_content = defineModel<CarouselSlideDeck['json_content']>({ default: () => [] });
 

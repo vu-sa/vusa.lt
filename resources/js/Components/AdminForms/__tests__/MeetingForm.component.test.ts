@@ -1,11 +1,11 @@
 import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { createMockForm, type MockForm } from '@/tests/helpers/createMockForm';
-import { MeetingKind, MeetingType } from '@/Types/enums';
 import { useMeetingForm } from '@/Composables/useMeetingForm';
+import { createMockForm, type MockForm } from '@/tests/helpers/createMockForm';
 import { commonStubs, stubSheetForm } from '@/tests/stubs';
+import { MeetingKind, MeetingType } from '@/Types/enums';
 
 import MeetingForm from '../MeetingForm.vue';
 
@@ -53,10 +53,14 @@ describe('MeetingForm', () => {
   it('keeps both description locales when switching beside the field and saving', async () => {
     const wrapper = factory();
     expect(wrapper.findAll('[data-testid="form-locale-en"]')).toHaveLength(1);
-    expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('Lietuviškas aprašymas');
+    expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe(
+      'Lietuviškas aprašymas',
+    );
 
     await wrapper.get('[data-testid="form-locale-en"]').trigger('click');
-    expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('English description');
+    expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe(
+      'English description',
+    );
     expect(form.patch).not.toHaveBeenCalled();
 
     await wrapper.find('textarea').setValue('Updated English');
@@ -66,12 +70,17 @@ describe('MeetingForm', () => {
       description: { lt: 'Lietuviškas aprašymas', en: 'Updated English' },
       type: 'in-person',
     });
-    expect(form.patch).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ preserveScroll: true }));
+    expect(form.patch).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ preserveScroll: true }),
+    );
   });
 
   it('offers every type as a segment, and sends none for "other"', async () => {
     const wrapper = factory();
-    expect(wrapper.get('[data-testid="meeting-type-in-person"]').attributes('aria-pressed')).toBe('true');
+    expect(wrapper.get('[data-testid="meeting-type-in-person"]').attributes('aria-pressed')).toBe(
+      'true',
+    );
 
     await wrapper.get('[data-testid="meeting-type-__null__"]').trigger('click');
     await wrapper.find('form').trigger('submit');
@@ -89,15 +98,19 @@ describe('MeetingForm', () => {
     expect(wrapper.findComponent({ name: 'DatePicker' }).exists()).toBe(true);
   });
 
-  it('shows the description\'s language that the server refused', async () => {
+  it("shows the description's language that the server refused", async () => {
     const wrapper = factory();
     await wrapper.find('form').trigger('submit');
     form.errors = { 'description.en': 'Per ilgas' };
-    const options = form.patch.mock.calls[0]![1] as { onError: (errors: Record<string, string>) => void };
+    const options = form.patch.mock.calls[0]![1] as {
+      onError: (errors: Record<string, string>) => void;
+    };
     options.onError({ 'description.en': 'Per ilgas' });
     await wrapper.vm.$nextTick();
 
-    expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('English description');
+    expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe(
+      'English description',
+    );
     expect(wrapper.text()).toContain('Per ilgas');
   });
 
@@ -127,9 +140,14 @@ describe('MeetingForm', () => {
   it('refreshes the kind defaults when the sheet opens', async () => {
     const wrapper = factory();
     await wrapper.setProps({ open: false });
-    await wrapper.setProps({ meeting: { ...meeting, meeting_kind: MeetingKind.Conference }, open: true });
+    await wrapper.setProps({
+      meeting: { ...meeting, meeting_kind: MeetingKind.Conference },
+      open: true,
+    });
 
-    expect(form.defaults).toHaveBeenCalledWith(expect.objectContaining({ meeting_kind: MeetingKind.Conference }));
+    expect(form.defaults).toHaveBeenCalledWith(
+      expect.objectContaining({ meeting_kind: MeetingKind.Conference }),
+    );
   });
 
   it('requires a date before submitting', async () => {
@@ -154,8 +172,10 @@ describe('MeetingForm', () => {
 
   it('accepts a localized string as the Lithuanian description', () => {
     const { getInitialValues } = useMeetingForm();
-    expect(getInitialValues({ ...meeting, description: 'Senas formatas' }).description)
-      .toEqual({ lt: 'Senas formatas', en: '' });
+    expect(getInitialValues({ ...meeting, description: 'Senas formatas' }).description).toEqual({
+      lt: 'Senas formatas',
+      en: '',
+    });
   });
 
   // Run with TZ=Europe/London and TZ=Asia/Tokyo too; the result must not follow the browser.

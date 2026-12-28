@@ -35,12 +35,12 @@ const meta = preview.type<{ args: ActiveFilterChipsArgs }>().meta({
     voice: 'brand',
   },
   parameters: { controls: { include: ['label', 'voice'] } },
-  render: args => ({
+  render: (args) => ({
     components: { ActiveFilterChips, X },
     setup() {
       const chips = ref([...args.chips]);
       const remove = (id: string) => {
-        chips.value = chips.value.filter(chip => chip.id !== id);
+        chips.value = chips.value.filter((chip) => chip.id !== id);
       };
       const clear = () => {
         chips.value = [];

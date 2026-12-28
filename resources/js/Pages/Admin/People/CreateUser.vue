@@ -4,7 +4,9 @@
     :user
     :tenants-with-duties
     :permissable-tenants
-    @submit:form="(form) => (form as InertiaForm<Record<string, unknown>>).post(route('users.store'))"
+    @submit:form="
+      (form) => (form as InertiaForm<Record<string, unknown>>).post(route('users.store'))
+    "
   />
 </template>
 

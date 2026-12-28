@@ -1,9 +1,13 @@
-import { describe, it, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect, vi } from 'vite-plus/test';
 import { defineComponent, h } from 'vue';
 
 import MeetingTypeScreen from '@/Components/ActionWindow/screens/MeetingTypeScreen.vue';
-import { createActionWindowProvider, type ActionWindowContext, type OpenOptions } from '@/Composables/useActionWindow';
+import {
+  createActionWindowProvider,
+  type ActionWindowContext,
+  type OpenOptions,
+} from '@/Composables/useActionWindow';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -18,14 +22,17 @@ const mountScreen = (
 ) => {
   let window!: ActionWindowContext;
 
-  const wrapper = mount(defineComponent({
-    setup() {
-      window = createActionWindowProvider();
-      window.open(open);
-      seed?.(window);
-      return () => h(MeetingTypeScreen);
-    },
-  }), { global: { stubs: { ...commonStubs } } });
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        window = createActionWindowProvider();
+        window.open(open);
+        seed?.(window);
+        return () => h(MeetingTypeScreen);
+      },
+    }),
+    { global: { stubs: { ...commonStubs } } },
+  );
 
   return { wrapper, window };
 };

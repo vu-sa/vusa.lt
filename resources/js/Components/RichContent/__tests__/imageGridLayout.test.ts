@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { phoneSpans } from '../imageGridLayout';
 
@@ -12,7 +12,11 @@ describe('phoneSpans', () => {
     ['a row of thirds', [third, third, third], ['full', 'full', 'full']],
     ['a wide and a narrow photo', [twoThirds, third], ['full', 'full']],
     ['a long run of thirds', [third, third, third, third], ['half', 'half', 'half', 'half']],
-    ['an odd long run of thirds', [third, third, third, third, third], ['half', 'half', 'half', 'half', 'full']],
+    [
+      'an odd long run of thirds',
+      [third, third, third, third, third],
+      ['half', 'half', 'half', 'half', 'full'],
+    ],
     ['halves', [half, half], ['half', 'half']],
     ['a lone half between others', [full, half, twoThirds], ['full', 'full', 'full']],
     ['no photos', [], []],

@@ -17,12 +17,27 @@
  * open({ flow: 'meeting.create', institution })
  */
 
-import { computed, inject, provide, reactive, readonly, ref, shallowRef, watch, type InjectionKey, type Ref } from 'vue';
+import {
+  computed,
+  inject,
+  provide,
+  reactive,
+  readonly,
+  ref,
+  shallowRef,
+  watch,
+  type InjectionKey,
+  type Ref,
+} from 'vue';
 
 import { invalidateActionWindowData } from '@/Composables/useActionWindowData';
-import { toLocalDateTime, type AgendaItemFormData, type MeetingFormData } from '@/Composables/useMeetingCreation';
-import { isDateOnlyMeetingType } from '@/Types/MeetingType';
+import {
+  toLocalDateTime,
+  type AgendaItemFormData,
+  type MeetingFormData,
+} from '@/Composables/useMeetingCreation';
 import type { InstitutionScope } from '@/Types/enums';
+import { isDateOnlyMeetingType } from '@/Types/MeetingType';
 import { fromNaiveDateTimeString, toPickerDate } from '@/Utils/dateTime';
 
 export type ScreenId =
@@ -112,7 +127,12 @@ export interface ActionWindowDraft {
 export interface OpenOptions {
   activityRequestFilters?: ActivityRequestFilters;
   /** Jump straight into a flow instead of the persona screen. */
-  flow?: 'meeting.create' | 'check-in' | 'meeting.complete' | 'institution.report' | 'activity.request';
+  flow?:
+    | 'meeting.create'
+    | 'check-in'
+    | 'meeting.complete'
+    | 'institution.report'
+    | 'activity.request';
   institution?: ActionWindowInstitutionRef | null;
   /** Preselected institutions for `activity.request`; the user may widen the selection. */
   institutions?: ActionWindowInstitutionRef[];
@@ -172,7 +192,18 @@ const emptyDraft = (): ActionWindowDraft => ({
   agendaItems: [],
   pendingItemId: undefined,
   checkIn: { startDate: undefined, endDate: undefined, note: '' },
-  activityRequest: { filters: { tenantIds: [], governanceScope: null }, selectionLimited: false, institutionsLocked: false, mode: 'institutions', institutions: [], pinned: [], people: [], unchecked: [], campaignType: null, note: '' },
+  activityRequest: {
+    filters: { tenantIds: [], governanceScope: null },
+    selectionLimited: false,
+    institutionsLocked: false,
+    mode: 'institutions',
+    institutions: [],
+    pinned: [],
+    people: [],
+    unchecked: [],
+    campaignType: null,
+    note: '',
+  },
 });
 
 function initialScreenState<T>(initial: () => T): Ref<T> {
@@ -226,19 +257,27 @@ export function createActionWindowProvider(): ActionWindowContext {
     return state;
   };
 
-  watch(current, () => {
-    // Drop the cache while leaving the outgoing screen's refs intact through its transition.
-    screenState.clear();
-    screenKey.value = Symbol();
-  }, { flush: 'sync' });
+  watch(
+    current,
+    () => {
+      // Drop the cache while leaving the outgoing screen's refs intact through its transition.
+      screenState.clear();
+      screenKey.value = Symbol();
+    },
+    { flush: 'sync' },
+  );
 
   const canGoBack = computed(() => stack.length > 1);
   const isDateLocked = computed(() => draft.calendarEvent !== undefined);
   const skippedScreens = computed<ScreenId[]>(() => [
-    ...(isDateLocked.value ? ['meeting.when', 'meeting.date', 'meeting.time'] as ScreenId[] : []),
+    ...(isDateLocked.value ? (['meeting.when', 'meeting.date', 'meeting.time'] as ScreenId[]) : []),
     // An email decision has a deadline day and no hour.
-    ...(!isDateLocked.value && isDateOnlyMeetingType(draft.meeting.type ?? null) ? ['meeting.time'] as ScreenId[] : []),
-    ...(draft.activityRequest.institutionsLocked ? ['activity.mode', 'activity.institutions', 'activity.people'] as ScreenId[] : []),
+    ...(!isDateLocked.value && isDateOnlyMeetingType(draft.meeting.type ?? null)
+      ? (['meeting.time'] as ScreenId[])
+      : []),
+    ...(draft.activityRequest.institutionsLocked
+      ? (['activity.mode', 'activity.institutions', 'activity.people'] as ScreenId[])
+      : []),
   ]);
 
   const reset = () => {
@@ -275,7 +314,10 @@ export function createActionWindowProvider(): ActionWindowContext {
     }
 
     if (options?.suggestedAt) {
-      const date = typeof options.suggestedAt === 'string' ? new Date(options.suggestedAt) : options.suggestedAt;
+      const date =
+        typeof options.suggestedAt === 'string'
+          ? new Date(options.suggestedAt)
+          : options.suggestedAt;
       if (!Number.isNaN(date.getTime())) {
         draft.meeting.start_time = toLocalDateTime(date);
       }
@@ -284,12 +326,17 @@ export function createActionWindowProvider(): ActionWindowContext {
     if (options?.institutions) {
       draft.activityRequest.institutions = [...options.institutions];
       draft.activityRequest.pinned = [...options.institutions];
-      draft.activityRequest.institutionsLocked = options.flow === 'activity.request'
-        && options.lockActivityRequestInstitutions === true && options.institutions.length > 0;
+      draft.activityRequest.institutionsLocked =
+        options.flow === 'activity.request' &&
+        options.lockActivityRequestInstitutions === true &&
+        options.institutions.length > 0;
     }
 
     if (options?.activityRequestFilters) {
-      draft.activityRequest.filters = { ...options.activityRequestFilters, tenantIds: [...options.activityRequestFilters.tenantIds] };
+      draft.activityRequest.filters = {
+        ...options.activityRequestFilters,
+        tenantIds: [...options.activityRequestFilters.tenantIds],
+      };
     }
 
     stack.splice(0, stack.length, ...initialStack(options, !!options?.institution));
@@ -316,7 +363,7 @@ export function createActionWindowProvider(): ActionWindowContext {
   };
 
   const backTo = (id: ScreenId) => {
-    const index = stack.findIndex(frame => frame.id === id);
+    const index = stack.findIndex((frame) => frame.id === id);
     if (index >= 0) {
       stack.splice(index + 1, stack.length - index - 1);
     }
@@ -341,7 +388,7 @@ export function createActionWindowProvider(): ActionWindowContext {
     if (draft.institution && draft.institution.id !== institution.id) {
       // Templates belong to the body, and the server refuses another body's.
       draft.agendaItems = draft.agendaItems
-        .filter(item => !item.template)
+        .filter((item) => !item.template)
         .map((item, index) => ({ ...item, order: index + 1 }));
       draft.pendingItemId = undefined;
     }
@@ -432,7 +479,9 @@ export function useActionWindow(): ActionWindowContext {
   }
 
   if (import.meta.env.DEV) {
-    console.warn('useActionWindow: No provider found. Make sure AdminLayout uses createActionWindowProvider.');
+    console.warn(
+      'useActionWindow: No provider found. Make sure AdminLayout uses createActionWindowProvider.',
+    );
   }
 
   const noop = () => {};

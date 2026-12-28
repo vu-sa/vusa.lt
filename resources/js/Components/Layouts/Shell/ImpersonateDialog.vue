@@ -1,6 +1,10 @@
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="gap-0 p-0 sm:max-w-md" data-slot="impersonate-dialog" :aria-describedby="undefined">
+    <DialogContent
+      class="gap-0 p-0 sm:max-w-md"
+      data-slot="impersonate-dialog"
+      :aria-describedby="undefined"
+    >
       <DialogHeader class="gap-3 border-b border-border px-6 pt-6 pb-4">
         <DialogTitle>{{ $t('Apsimesti nariu') }}</DialogTitle>
         <SearchField
@@ -11,7 +15,11 @@
           @clear="searchResults = []"
         />
       </DialogHeader>
-      <p v-if="requestError" role="alert" class="border-b border-status-danger-border bg-status-danger-surface px-6 py-2 text-sm text-status-danger">
+      <p
+        v-if="requestError"
+        role="alert"
+        class="border-b border-status-danger-border bg-status-danger-surface px-6 py-2 text-sm text-status-danger"
+      >
         {{ requestError }}
       </p>
       <!-- A fixed height, so the dialog doesn't jump while results arrive. -->
@@ -40,7 +48,11 @@
               data-slot="impersonation-duty"
               class="text-xs text-foreground/80"
             >
-              <InflectedDutyName :name="duty.name" :holder="user" :use-original-duty-name="duty.use_original_duty_name" />
+              <InflectedDutyName
+                :name="duty.name"
+                :holder="user"
+                :use-original-duty-name="duty.use_original_duty_name"
+              />
               <template v-if="duty.institution"> · {{ duty.institution }}</template>
             </span>
           </span>
@@ -51,16 +63,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { useDebounceFn } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
 
-import { apiRequest } from '@/Composables/apiRequest';
-import { useImpersonation } from '@/Composables/useImpersonation';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import { apiRequest } from '@/Composables/apiRequest';
+import { useImpersonation } from '@/Composables/useImpersonation';
 import { entityText } from '@/Utils/entityText';
 
 interface SearchUser {
@@ -70,7 +82,12 @@ interface SearchUser {
   profile_photo_path?: string | null;
   profile_photo_focal_point?: string | null;
   pronouns?: string | { lt?: string; en?: string } | null;
-  current_duties: Array<{ id: string; name: string; institution: string | null; use_original_duty_name?: boolean }>;
+  current_duties: Array<{
+    id: string;
+    name: string;
+    institution: string | null;
+    use_original_duty_name?: boolean;
+  }>;
 }
 
 const open = defineModel<boolean>('open', { default: false });
@@ -105,9 +122,8 @@ const debouncedSearch = useDebounceFn(async () => {
   try {
     const url = `${route('api.v1.admin.impersonate.search')}?search=${encodeURIComponent(searchQuery.value)}`;
     const result = await apiRequest<SearchUser[]>(url);
-    searchResults.value = result.ok ? result.data ?? [] : [];
-  }
-  finally {
+    searchResults.value = result.ok ? (result.data ?? []) : [];
+  } finally {
     searching.value = false;
   }
 }, 300);
@@ -117,9 +133,8 @@ async function choose(userId: string): Promise<void> {
   requestError.value = '';
 
   try {
-    requestError.value = await start(userId) ?? '';
-  }
-  finally {
+    requestError.value = (await start(userId)) ?? '';
+  } finally {
     starting.value = false;
   }
 }

@@ -14,8 +14,8 @@
 import { router, usePage, type InertiaForm } from '@inertiajs/vue3';
 
 import ResourceForm from '@/Components/AdminForms/ResourceForm.vue';
-import type { ResourceBooking } from '@/Components/Reservations/ResourceBookingRow.vue';
 import type { ResourceEditType } from '@/Components/AdminForms/resourceFormTypes';
+import type { ResourceBooking } from '@/Components/Reservations/ResourceBookingRow.vue';
 
 const { resource } = defineProps<{
   resource: ResourceEditType;
@@ -25,12 +25,14 @@ const { resource } = defineProps<{
 }>();
 
 function handleResourceUpdate(form: unknown) {
-  (form as InertiaForm<Record<string, unknown>>).transform(data => ({
-    ...data,
-    _method: 'patch',
-  })).post(route('resources.update', resource.id), {
-    preserveScroll: true,
-    forceFormData: true,
-  });
+  (form as InertiaForm<Record<string, unknown>>)
+    .transform((data) => ({
+      ...data,
+      _method: 'patch',
+    }))
+    .post(route('resources.update', resource.id), {
+      preserveScroll: true,
+      forceFormData: true,
+    });
 }
 </script>

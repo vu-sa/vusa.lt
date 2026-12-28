@@ -29,6 +29,6 @@ export function createOverviewStatusRegistry(): OverviewStatusRegistry {
     entries,
     placed: ref(0),
     set: (id, entry) => entries.set(id, entry),
-    remove: id => entries.delete(id),
+    remove: (id) => entries.delete(id),
   };
 }

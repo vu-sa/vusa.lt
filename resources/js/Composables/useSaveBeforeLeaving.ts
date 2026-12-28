@@ -17,7 +17,7 @@ export function useSaveBeforeLeaving(editors: () => PendingEditor[]) {
   let leaving = false;
   let saving = false;
 
-  const pending = () => editors().filter(editor => editor.hasPending());
+  const pending = () => editors().filter((editor) => editor.hasPending());
   const leave = () => {
     blocked.value = false;
     saving = false;
@@ -28,10 +28,11 @@ export function useSaveBeforeLeaving(editors: () => PendingEditor[]) {
   };
   const saveAll = () => {
     const [next] = pending();
-    if (next) next.saveThen(saveAll, () => {
-      saving = false;
-      blocked.value = true;
-    });
+    if (next)
+      next.saveThen(saveAll, () => {
+        saving = false;
+        blocked.value = true;
+      });
     else leave();
   };
 
@@ -39,7 +40,8 @@ export function useSaveBeforeLeaving(editors: () => PendingEditor[]) {
     const { visit } = event.detail;
     // A partial reload stays on the page, and a colleague's change is merged into what is open.
     const staysHere = visit.async || visit.only?.length || visit.except?.length;
-    if (leaving || visit.method !== 'get' || visit.prefetch || staysHere || !pending().length) return;
+    if (leaving || visit.method !== 'get' || visit.prefetch || staysHere || !pending().length)
+      return;
 
     event.preventDefault();
     destination = visit.url.href;
@@ -53,7 +55,7 @@ export function useSaveBeforeLeaving(editors: () => PendingEditor[]) {
   };
   window.addEventListener('beforeunload', warn);
   onScopeDispose(() => {
-    if (!leaving) pending().forEach(editor => editor.sendNow());
+    if (!leaving) pending().forEach((editor) => editor.sendNow());
     stopGuard();
     window.removeEventListener('beforeunload', warn);
   });

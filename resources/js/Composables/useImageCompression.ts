@@ -102,8 +102,7 @@ export function useImageCompression(globalOptions: CompressionOptions = {}) {
         compressionRatio: Math.max(0, compressionRatio),
         wasCompressed: true,
       };
-    }
-    catch (error) {
+    } catch (error) {
       console.error('Image compression failed:', error);
       // Return original file if compression fails
       return {
@@ -123,16 +122,13 @@ export function useImageCompression(globalOptions: CompressionOptions = {}) {
     files: File[],
     options: CompressionOptions = {},
   ): Promise<CompressionResult[]> {
-    return Promise.all(files.map(file => compressImage(file, options)));
+    return Promise.all(files.map((file) => compressImage(file, options)));
   }
 
   /**
    * Compress a File and return just the compressed File (convenience method)
    */
-  async function compress(
-    file: File,
-    options: CompressionOptions = {},
-  ): Promise<File> {
+  async function compress(file: File, options: CompressionOptions = {}): Promise<File> {
     const result = await compressImage(file, options);
     return result.file;
   }

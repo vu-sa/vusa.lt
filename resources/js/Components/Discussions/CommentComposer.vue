@@ -1,11 +1,23 @@
 <template>
-  <div ref="root" class="comment-composer" data-slot="comment-composer" :data-expanded="expanded || undefined">
-    <div
-      :class="textareaVariants()"
-    >
+  <div
+    ref="root"
+    class="comment-composer"
+    data-slot="comment-composer"
+    :data-expanded="expanded || undefined"
+  >
+    <div :class="textareaVariants()">
       <!-- What is being written, and as whom -->
-      <div v-if="expanded && (modes.length > 1 || duties.length)" class="flex flex-wrap items-stretch border-b border-border/70 px-1.5" data-slot="composer-header">
-        <div v-if="modes.length > 1" class="flex shrink-0 items-stretch gap-0.5" role="tablist" :aria-label="$t('discussions.composer.modes')">
+      <div
+        v-if="expanded && (modes.length > 1 || duties.length)"
+        class="flex flex-wrap items-stretch border-b border-border/70 px-1.5"
+        data-slot="composer-header"
+      >
+        <div
+          v-if="modes.length > 1"
+          class="flex shrink-0 items-stretch gap-0.5"
+          role="tablist"
+          :aria-label="$t('discussions.composer.modes')"
+        >
           <button
             v-for="option in modeOptions"
             :key="option.mode"
@@ -15,7 +27,9 @@
             :data-testid="`composer-mode-${option.mode}`"
             :class="[
               '-mb-px inline-flex h-9 items-center gap-1.5 border-b-2 px-2 text-xs font-semibold transition-colors pointer-coarse:min-h-11',
-              mode === option.mode ? 'border-brand text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
+              mode === option.mode
+                ? 'border-brand text-foreground'
+                : 'border-transparent text-muted-foreground hover:text-foreground',
             ]"
             @mousedown.prevent
             @click="setMode(option.mode)"
@@ -29,7 +43,9 @@
           v-if="duties.length"
           :class="[
             'order-first flex w-full min-w-0 items-center py-1 sm:order-none sm:w-auto sm:flex-1 sm:basis-0 sm:justify-end',
-            modes.length > 1 ? 'max-sm:-mx-1.5 max-sm:border-b max-sm:border-border/70 max-sm:px-1.5 sm:ml-3 sm:my-1.5 sm:border-l sm:border-border/70 sm:py-0 sm:pl-2' : '',
+            modes.length > 1
+              ? 'max-sm:-mx-1.5 max-sm:border-b max-sm:border-border/70 max-sm:px-1.5 sm:my-1.5 sm:ml-3 sm:border-l sm:border-border/70 sm:py-0 sm:pl-2'
+              : '',
           ]"
         >
           <AuthorDutyPicker v-model="dutiableId" :duties />
@@ -46,7 +62,17 @@
         @mention="insertMention"
         @image="fileInput?.click()"
       />
-      <input v-if="images" ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple class="sr-only" tabindex="-1" :aria-label="$t('discussions.images.add')" @change="onFilesPicked">
+      <input
+        v-if="images"
+        ref="fileInput"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        class="sr-only"
+        tabindex="-1"
+        :aria-label="$t('discussions.images.add')"
+        @change="onFilesPicked"
+      />
 
       <input
         v-if="mode === 'topic' && expanded"
@@ -59,18 +85,40 @@
         :placeholder="$t('discussions.topic.title_placeholder')"
         class="block w-full bg-transparent px-3.5 pt-3 text-base font-semibold text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground"
         @keydown.enter.prevent="editor?.commands.focus()"
-      >
+      />
 
       <EditorContent :editor />
 
       <!-- Kept mounted so options survive a switch to another tab and back. -->
-      <PollOptionsEditor v-show="mode === 'poll'" ref="pollEditor" :error="pollError" @dirty="value => pollDirty = value" />
+      <PollOptionsEditor
+        v-show="mode === 'poll'"
+        ref="pollEditor"
+        :error="pollError"
+        @dirty="(value) => (pollDirty = value)"
+      />
 
       <!-- Attached images -->
-      <ul v-if="images && attachments.images.value.length" class="flex flex-wrap gap-2 px-3.5 pb-3" :aria-label="$t('discussions.images.attached')">
-        <li v-for="image in attachments.images.value" :key="image.key" class="relative size-16 overflow-hidden rounded-md border border-border bg-muted">
-          <img :src="image.preview" alt="" class="size-full object-cover" :class="image.uploaded ? undefined : 'opacity-50'">
-          <Loader2 v-if="!image.uploaded" class="absolute inset-0 m-auto size-4 animate-spin text-foreground" aria-hidden="true" />
+      <ul
+        v-if="images && attachments.images.value.length"
+        class="flex flex-wrap gap-2 px-3.5 pb-3"
+        :aria-label="$t('discussions.images.attached')"
+      >
+        <li
+          v-for="image in attachments.images.value"
+          :key="image.key"
+          class="relative size-16 overflow-hidden rounded-md border border-border bg-muted"
+        >
+          <img
+            :src="image.preview"
+            alt=""
+            class="size-full object-cover"
+            :class="image.uploaded ? undefined : 'opacity-50'"
+          />
+          <Loader2
+            v-if="!image.uploaded"
+            class="absolute inset-0 m-auto size-4 animate-spin text-foreground"
+            aria-hidden="true"
+          />
           <button
             type="button"
             class="absolute top-0 right-0 flex size-6 items-center justify-center bg-background/90 text-foreground hover:bg-background pointer-coarse:size-8"
@@ -83,7 +131,11 @@
       </ul>
 
       <!-- Footer -->
-      <div v-if="expanded" class="flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-border px-1.5 py-1.5" data-slot="composer-footer">
+      <div
+        v-if="expanded"
+        class="flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-border px-1.5 py-1.5"
+        data-slot="composer-footer"
+      >
         <p
           v-if="notifiedNames.length"
           class="flex min-w-0 items-center gap-1 px-1 text-xs text-muted-foreground"
@@ -108,7 +160,14 @@
             <X />
             <span class="max-sm:sr-only">{{ $t('common.cancel') }}</span>
           </Button>
-          <Button type="button" variant="brand" size="sm" :disabled="!canSubmit" data-testid="comment-submit" @click="submit">
+          <Button
+            type="button"
+            variant="brand"
+            size="sm"
+            :disabled="!canSubmit"
+            data-testid="comment-submit"
+            @click="submit"
+          >
             <Loader2 v-if="submitting || attachments.uploading.value" class="animate-spin" />
             <component :is="submitIcon" v-else />
             {{ resolvedSubmitLabel }}
@@ -120,16 +179,25 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import { EditorContent, useEditor } from '@tiptap/vue-3';
+import {
+  BarChart3,
+  Bell,
+  Loader2,
+  MessageSquare,
+  MessageSquarePlus,
+  MessagesSquare,
+  Send,
+  X,
+} from '@lucide/vue';
+import type { Editor } from '@tiptap/core';
 import Mention from '@tiptap/extension-mention';
 import { Placeholder } from '@tiptap/extensions';
-import type { Editor } from '@tiptap/core';
 import { PluginKey } from '@tiptap/pm/state';
+import { EditorContent, useEditor } from '@tiptap/vue-3';
 import { onClickOutside } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { BarChart3, Bell, Loader2, MessageSquare, MessageSquarePlus, MessagesSquare, Send, X } from '@lucide/vue';
+import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 
 import AuthorDutyPicker from '@/Components/Discussions/AuthorDutyPicker.vue';
 import CommentMentionList from '@/Components/Discussions/CommentMentionList.vue';
@@ -140,38 +208,47 @@ import { createSuggestionRenderer } from '@/Components/TipTap/composables/create
 import { createCommentExtensions } from '@/Components/TipTap/extensions/presets';
 import { Button } from '@/Components/ui/button';
 import { textareaVariants } from '@/Components/ui/textarea';
-import type { CommentAuthorDuty, CommentDraft, ComposerMode, MentionableUser } from '@/Types/discussions';
+import type {
+  CommentAuthorDuty,
+  CommentDraft,
+  ComposerMode,
+  MentionableUser,
+} from '@/Types/discussions';
+
 import './comment-content.css';
 import '@/Components/TipTap/mention.css';
 
-const props = withDefaults(defineProps<{
-  mentionables?: MentionableUser[];
-  placeholder?: string;
-  submitLabel?: string;
-  submitting?: boolean;
-  showCancel?: boolean;
-  focusOnMount?: boolean;
-  content?: string;
-  /** Edits never re-send mention notifications, so don't promise one. */
-  quietMentions?: boolean;
-  /** Rests as a single line and opens on focus; the panel's root composer. */
-  collapsible?: boolean;
-  modes?: ComposerMode[];
-  images?: boolean;
-  duties?: CommentAuthorDuty[];
-  defaultDutiableId?: string | null;
-}>(), {
-  mentionables: () => [],
-  submitting: false,
-  showCancel: false,
-  focusOnMount: false,
-  content: '',
-  collapsible: false,
-  modes: () => ['comment'],
-  images: false,
-  duties: () => [],
-  defaultDutiableId: null,
-});
+const props = withDefaults(
+  defineProps<{
+    mentionables?: MentionableUser[];
+    placeholder?: string;
+    submitLabel?: string;
+    submitting?: boolean;
+    showCancel?: boolean;
+    focusOnMount?: boolean;
+    content?: string;
+    /** Edits never re-send mention notifications, so don't promise one. */
+    quietMentions?: boolean;
+    /** Rests as a single line and opens on focus; the panel's root composer. */
+    collapsible?: boolean;
+    modes?: ComposerMode[];
+    images?: boolean;
+    duties?: CommentAuthorDuty[];
+    defaultDutiableId?: string | null;
+  }>(),
+  {
+    mentionables: () => [],
+    submitting: false,
+    showCancel: false,
+    focusOnMount: false,
+    content: '',
+    collapsible: false,
+    modes: () => ['comment'],
+    images: false,
+    duties: () => [],
+    defaultDutiableId: null,
+  },
+);
 
 const emit = defineEmits<{ submit: [draft: CommentDraft]; cancel: [] }>();
 
@@ -191,31 +268,49 @@ const mentions = ref<{ id: string; label: string }[]>([]);
 const dutiableId = ref<string | null>(props.defaultDutiableId);
 const attachments = useComposerImages();
 
-watch(() => props.defaultDutiableId, (value) => {
-  dutiableId.value = value;
-});
+watch(
+  () => props.defaultDutiableId,
+  (value) => {
+    dutiableId.value = value;
+  },
+);
 // The record's capabilities arrive after mount; an untouched composer follows them.
-watch(() => props.modes.join(), () => {
-  if (!isDirty.value || !props.modes.includes(mode.value)) mode.value = props.modes[0] ?? 'comment';
-});
+watch(
+  () => props.modes.join(),
+  () => {
+    if (!isDirty.value || !props.modes.includes(mode.value))
+      mode.value = props.modes[0] ?? 'comment';
+  },
+);
 
-const isDirty = computed(() => !isEmpty.value || title.value.trim() !== '' || attachments.images.value.length > 0 || pollDirty.value);
+const isDirty = computed(
+  () =>
+    !isEmpty.value ||
+    title.value.trim() !== '' ||
+    attachments.images.value.length > 0 ||
+    pollDirty.value,
+);
 const expanded = computed(() => !props.collapsible || focused.value || isDirty.value);
 
-const modeOptions = computed(() => props.modes.map(option => ({
-  mode: option,
-  icon: { comment: MessageSquare, topic: MessagesSquare, poll: BarChart3 }[option],
-  label: $t(`discussions.composer.mode_${option}`),
-})));
+const modeOptions = computed(() =>
+  props.modes.map((option) => ({
+    mode: option,
+    icon: { comment: MessageSquare, topic: MessagesSquare, poll: BarChart3 }[option],
+    label: $t(`discussions.composer.mode_${option}`),
+  })),
+);
 
 const placeholderText = computed(() => {
-  if (props.placeholder && (!expanded.value || (mode.value === 'comment' && !props.collapsible))) return props.placeholder;
+  if (props.placeholder && (!expanded.value || (mode.value === 'comment' && !props.collapsible)))
+    return props.placeholder;
   if (mode.value === 'topic') return $t('discussions.topic.body_placeholder');
   if (mode.value === 'poll') return $t('discussions.poll.question_placeholder');
   return $t('Parašyk komentarą…');
 });
 
-const submitIcon = computed(() => ({ comment: Send, topic: MessageSquarePlus, poll: BarChart3 }[mode.value]));
+const submitIcon = computed(
+  () => ({ comment: Send, topic: MessageSquarePlus, poll: BarChart3 })[mode.value],
+);
 
 const resolvedSubmitLabel = computed(() => {
   if (mode.value === 'topic') return $t('discussions.topic.submit');
@@ -223,17 +318,30 @@ const resolvedSubmitLabel = computed(() => {
   return props.submitLabel || $t('Komentuoti');
 });
 
-const canSubmit = computed(() => !props.submitting
-  && !attachments.uploading.value
-  && !isEmpty.value
-  && (mode.value !== 'topic' || title.value.trim() !== ''));
+const canSubmit = computed(
+  () =>
+    !props.submitting &&
+    !attachments.uploading.value &&
+    !isEmpty.value &&
+    (mode.value !== 'topic' || title.value.trim() !== ''),
+);
 
-const currentUserId = computed(() => (usePage().props.auth as { user?: { id: string } } | undefined)?.user?.id);
+const currentUserId = computed(
+  () => (usePage().props.auth as { user?: { id: string } } | undefined)?.user?.id,
+);
 
 // The author is never notified of their own mention.
-const notifiedNames = computed(() => (props.quietMentions
-  ? []
-  : [...new Map(mentions.value.filter(mention => mention.id !== currentUserId.value).map(mention => [mention.id, mention.label])).values()]));
+const notifiedNames = computed(() =>
+  props.quietMentions
+    ? []
+    : [
+        ...new Map(
+          mentions.value
+            .filter((mention) => mention.id !== currentUserId.value)
+            .map((mention) => [mention.id, mention.label]),
+        ).values(),
+      ],
+);
 
 const mentionPluginKey = new PluginKey('commentMention');
 
@@ -251,10 +359,13 @@ const editor = useEditor({
         items: ({ query }: { query: string }) => {
           const q = query.toLowerCase();
           return props.mentionables
-            .filter(user => user.name.toLowerCase().includes(q))
+            .filter((user) => user.name.toLowerCase().includes(q))
             .slice(0, 8);
         },
-        render: createSuggestionRenderer<MentionableUser, { id: string; label: string }>(CommentMentionList, mentionPluginKey),
+        render: createSuggestionRenderer<MentionableUser, { id: string; label: string }>(
+          CommentMentionList,
+          mentionPluginKey,
+        ),
       },
     }),
   ],
@@ -279,19 +390,23 @@ const editor = useEditor({
       return false;
     },
     handlePaste: (_view, event) => {
-      const files = [...(event.clipboardData?.files ?? [])].filter(file => file.type.startsWith('image/'));
+      const files = [...(event.clipboardData?.files ?? [])].filter((file) =>
+        file.type.startsWith('image/'),
+      );
       if (!props.images || !files.length) return false;
       attachments.add(files);
       return true;
     },
     attributes: {
       'aria-label': $t('Komentaras'),
-      'class': 'comment-content focus:outline-none px-3.5 py-2.5 min-h-10 text-foreground',
+      class: 'comment-content focus:outline-none px-3.5 py-2.5 min-h-10 text-foreground',
     },
   },
   onCreate: ({ editor: instance }) => updateState(instance),
   onUpdate: ({ editor: instance }) => updateState(instance),
-  onFocus: () => { focused.value = true; },
+  onFocus: () => {
+    focused.value = true;
+  },
 });
 
 // Placeholder decorations only redraw on a transaction.
@@ -301,11 +416,15 @@ watch(placeholderText, () => {
 });
 
 // Popovers and menus render in a portal, so a click inside one is not "outside" the composer.
-onClickOutside(root, () => {
-  if (!isDirty.value) {
-    focused.value = false;
-  }
-}, { ignore: ['[data-reka-popper-content-wrapper]', '[role=dialog]', '[role=menu]'] });
+onClickOutside(
+  root,
+  () => {
+    if (!isDirty.value) {
+      focused.value = false;
+    }
+  },
+  { ignore: ['[data-reka-popper-content-wrapper]', '[role=dialog]', '[role=menu]'] },
+);
 
 function updateState(instance: Editor) {
   isEmpty.value = instance.isEmpty;
@@ -321,7 +440,9 @@ function updateState(instance: Editor) {
 function setMode(next: ComposerMode) {
   mode.value = next;
   pollError.value = '';
-  void nextTick(() => (next === 'topic' ? titleInput.value?.focus() : editor.value?.commands.focus()));
+  void nextTick(() =>
+    next === 'topic' ? titleInput.value?.focus() : editor.value?.commands.focus(),
+  );
 }
 
 function onFilesPicked(event: Event) {

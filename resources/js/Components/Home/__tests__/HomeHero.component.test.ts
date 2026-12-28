@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { communityPhotos } from '@/Constants/communityPhotos';
 
@@ -21,7 +21,9 @@ describe('HomeHero', () => {
   });
 
   it('uses a centered focal point when the institution has not set one', () => {
-    const wrapper = mount(HomeHero, { props: { greeting: 'Labas', image: { ...image, focalPoint: null } } });
+    const wrapper = mount(HomeHero, {
+      props: { greeting: 'Labas', image: { ...image, focalPoint: null } },
+    });
 
     expect(wrapper.find('img').attributes('style')).toContain('object-position: 50% 30%');
   });
@@ -29,7 +31,9 @@ describe('HomeHero', () => {
   it('falls back to a community photo when there is no institution image', () => {
     const wrapper = mount(HomeHero, { props: { greeting: 'Labas', image: null } });
 
-    expect(communityPhotos.map(photo => photo.src)).toContain(wrapper.find('img').attributes('src'));
+    expect(communityPhotos.map((photo) => photo.src)).toContain(
+      wrapper.find('img').attributes('src'),
+    );
     expect(wrapper.find('[data-testid="hero-date"]').text()).not.toBe('');
   });
 
@@ -37,7 +41,9 @@ describe('HomeHero', () => {
     const wrapper = mount(HomeHero, { props: { greeting: 'Labas', image } });
 
     expect(wrapper.get('[data-slot="home-hero"]').classes()).not.toContain('bg-background');
-    expect(wrapper.get('[data-slot="home-hero-backdrop"]').classes()).toContain('home-hero-backdrop');
+    expect(wrapper.get('[data-slot="home-hero-backdrop"]').classes()).toContain(
+      'home-hero-backdrop',
+    );
     expect(wrapper.get('img').classes()).toContain('opacity-70');
     expect(wrapper.find('[class*="from-background"]').exists()).toBe(false);
   });

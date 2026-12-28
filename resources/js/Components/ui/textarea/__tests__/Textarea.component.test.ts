@@ -1,12 +1,15 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
 import { Textarea } from '..';
 
 describe('Textarea', () => {
   it('passes its attributes and class to the text area, not to the frame', () => {
-    const wrapper = mount(Textarea, { attrs: { id: 'note', maxlength: 10 }, props: { modelValue: 'Tekstas', class: 'min-h-48' } });
+    const wrapper = mount(Textarea, {
+      attrs: { id: 'note', maxlength: 10 },
+      props: { modelValue: 'Tekstas', class: 'min-h-48' },
+    });
     const field = wrapper.get('textarea');
 
     expect(field.attributes()).toMatchObject({ id: 'note', maxlength: '10' });
@@ -25,7 +28,10 @@ describe('Textarea', () => {
     expect(wrapper.get('textarea').attributes('style')).toContain('height: 300px');
   });
 
-  it.each([{ props: { resizable: false } }, { attrs: { disabled: true } }])('has no strip when it cannot be resized', (options) => {
-    expect(mount(Textarea, options).find('[data-slot="field-resize"]').exists()).toBe(false);
-  });
+  it.each([{ props: { resizable: false } }, { attrs: { disabled: true } }])(
+    'has no strip when it cannot be resized',
+    (options) => {
+      expect(mount(Textarea, options).find('[data-slot="field-resize"]').exists()).toBe(false);
+    },
+  );
 });

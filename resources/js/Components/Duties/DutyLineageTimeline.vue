@@ -1,5 +1,5 @@
 <template>
-  <DatedTimeline v-slot="{ event }" :events :until="event => event.kind === 'rename'">
+  <DatedTimeline v-slot="{ event }" :events :until="(event) => event.kind === 'rename'">
     <p v-if="event.kind === 'rename'" class="mt-0.5 text-sm">
       {{ $t('Vadinosi') }} „{{ event.name }}“
     </p>
@@ -9,10 +9,19 @@
         {{ headline(event) }}
       </p>
       <ul class="mt-1">
-        <li v-for="linked in event.duties" :key="linked.link_id" class="flex min-h-11 flex-wrap items-center justify-between gap-x-2">
-          <Link :href="route('duties.show', linked.id)" class="min-w-0 font-medium break-words hover:underline">
+        <li
+          v-for="linked in event.duties"
+          :key="linked.link_id"
+          class="flex min-h-11 flex-wrap items-center justify-between gap-x-2"
+        >
+          <Link
+            :href="route('duties.show', linked.id)"
+            class="min-w-0 font-medium break-words hover:underline"
+          >
             <InflectedDutyName :name="linked.name ?? ''" />
-            <span v-if="linked.institution_name" class="font-normal text-muted-foreground"> · {{ linked.institution_name }}</span>
+            <span v-if="linked.institution_name" class="font-normal text-muted-foreground">
+              · {{ linked.institution_name }}</span
+            >
           </Link>
           <span class="flex flex-wrap items-center gap-1">
             <StatusBadge v-if="!linked.is_active" :status="archivedStatus" />
@@ -23,7 +32,9 @@
               voice="sentence"
               class="u-touch"
               :disabled="Boolean(linked.fold_blocked_reason)"
-              :aria-describedby="linked.fold_blocked_reason ? `fold-blocked-${linked.link_id}` : undefined"
+              :aria-describedby="
+                linked.fold_blocked_reason ? `fold-blocked-${linked.link_id}` : undefined
+              "
               data-testid="lineage-fold"
               @click="emit('fold', linked)"
             >
@@ -69,10 +80,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Merge, X } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { ref } from 'vue';
 
 import { ConfirmDialog, DatedTimeline, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
@@ -113,7 +124,11 @@ const headline = (event: Extract<DutyLineageEvent, { duties: LineageLinkedDuty[]
   const several = event.duties.length > 1;
 
   return event.kind === 'took_over'
-    ? (several ? $t('Sujungta iš šių pareigybių:') : $t('Perėmė darbą iš'))
-    : (several ? $t('Padalinta į šias pareigybes:') : $t('Darbą perėmė'));
+    ? several
+      ? $t('Sujungta iš šių pareigybių:')
+      : $t('Perėmė darbą iš')
+    : several
+      ? $t('Padalinta į šias pareigybes:')
+      : $t('Darbą perėmė');
 };
 </script>

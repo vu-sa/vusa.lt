@@ -30,9 +30,7 @@ import {
   UsersRound,
   Workflow,
 } from '@lucide/vue';
-
 import DocumentSettings20Regular from '~icons/fluent/document-settings20-regular';
-import DocumentSettings20Filled from '~icons/fluent/document-settings20-filled';
 
 export const AgendaItemIcon = FileText;
 export const BannerIcon = Image;

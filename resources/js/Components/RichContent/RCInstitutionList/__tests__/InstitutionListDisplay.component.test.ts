@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -73,6 +73,8 @@ describe('InstitutionListDisplay', () => {
     const title = wrapper.get('h2 [contenteditable]');
     title.element.textContent = 'Atnaujintas';
     await title.trigger('blur');
-    expect(wrapper.emitted('update:element')).toEqual([[{ ...element, json_content: { title: 'Atnaujintas', eyebrow: 'Eyebrow' } }]]);
+    expect(wrapper.emitted('update:element')).toEqual([
+      [{ ...element, json_content: { title: 'Atnaujintas', eyebrow: 'Eyebrow' } }],
+    ]);
   });
 });

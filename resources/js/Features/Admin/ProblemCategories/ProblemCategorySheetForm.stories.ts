@@ -23,5 +23,12 @@ export default meta;
 export const Create = meta.story();
 
 export const Edit = meta.story({
-  args: { category: { id: 1, name: text('Infrastruktūra', 'Infrastructure'), description: text('Patalpos, įranga, bendrabučiai.'), ...timestamps } as never },
+  args: {
+    category: {
+      id: 1,
+      name: text('Infrastruktūra', 'Infrastructure'),
+      description: text('Patalpos, įranga, bendrabučiai.'),
+      ...timestamps,
+    } as never,
+  },
 });

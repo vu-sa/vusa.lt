@@ -14,7 +14,11 @@ import AgendaItemNotesSidebar from './AgendaItemNotesSidebar.vue';
 
 const base64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
 const state = () => base64(Y.encodeStateAsUpdate(notesDoc(true)));
-const answered = (data: Record<string, unknown> = {}): ApiRoutes => ({ 'agendaItems.note': { data: { yjs_state: null, notes_html: null, version: 1, representatives: people, ...data } } });
+const answered = (data: Record<string, unknown> = {}): ApiRoutes => ({
+  'agendaItems.note': {
+    data: { yjs_state: null, notes_html: null, version: 1, representatives: people, ...data },
+  },
+});
 
 /** Notes an item's representatives write together beside it; nobody else sees them. The editor alone is under "Meeting notes". */
 const meta = preview.meta({
@@ -26,7 +30,9 @@ const meta = preview.meta({
   args: { agendaItemId: 'item-2' },
   // A draft kept by one story would open the next one on the recovery screen.
   beforeEach: () => {
-    Object.keys(localStorage).filter(key => key.startsWith('agenda-note:')).forEach(key => localStorage.removeItem(key));
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith('agenda-note:'))
+      .forEach((key) => localStorage.removeItem(key));
   },
 });
 
@@ -34,7 +40,11 @@ export default meta;
 
 export const Empty = meta.story({ parameters: { apiRoutes: answered() } });
 
-export const Written = meta.story({ parameters: { apiRoutes: answered({ yjs_state: state(), notes_html: '<p>Paklausti dėl tvarkos.</p>' }) } });
+export const Written = meta.story({
+  parameters: {
+    apiRoutes: answered({ yjs_state: state(), notes_html: '<p>Paklausti dėl tvarkos.</p>' }),
+  },
+});
 
 export const Loading = meta.story({ parameters: { apiRoutes: { 'agendaItems.note': 'pending' } } });
 
@@ -52,7 +62,9 @@ export const UnsavedDraft = meta.story({
   beforeEach: () => {
     const before = Storage.prototype.getItem;
     Storage.prototype.getItem = function getItem(key: string) {
-      return /^agenda-note:.*:item-draft$/.test(key) ? JSON.stringify({ time: Date.UTC(2026, 10, 27, 12), state: state() }) : before.call(this, key);
+      return /^agenda-note:.*:item-draft$/.test(key)
+        ? JSON.stringify({ time: Date.UTC(2026, 10, 27, 12), state: state() })
+        : before.call(this, key);
     };
 
     return () => {
@@ -60,16 +72,22 @@ export const UnsavedDraft = meta.story({
     };
   },
   play: async ({ canvasElement }) => {
-    await expect(await within(canvasElement).findByRole('button', { name: 'Sujungti su pastabomis' })).toBeVisible();
+    await expect(
+      await within(canvasElement).findByRole('button', { name: 'Sujungti su pastabomis' }),
+    ).toBeVisible();
   },
 });
 
 export const LargerWindow = meta.story({
-  parameters: { apiRoutes: answered({ yjs_state: state(), notes_html: '<p>Paklausti dėl tvarkos.</p>' }) },
+  parameters: {
+    apiRoutes: answered({ yjs_state: state(), notes_html: '<p>Paklausti dėl tvarkos.</p>' }),
+  },
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
     await userEvent.click(await within(canvasElement).findByTestId('notes-expand'));
-    await waitFor(async () => expect(await screen.findByRole('dialog', { name: /Atstovų pastabos/ })).toBeVisible());
+    await waitFor(async () =>
+      expect(await screen.findByRole('dialog', { name: /Atstovų pastabos/ })).toBeVisible(),
+    );
   },
 });
 
@@ -104,9 +122,16 @@ const sharedRoom = () => {
       listeners.get('yjs-update')?.({ u: base64(Y.encodeStateAsUpdate(doc)) });
 
       const awareness = new Awareness(doc);
-      const cursor = Y.relativePositionToJSON(Y.createRelativePositionFromTypeIndex(text, added.length)) as unknown;
-      awareness.setLocalState({ user: { name: people[1]!.name, color: '#1d4ed8' }, cursor: { anchor: cursor, head: cursor } });
-      listeners.get('yjs-awareness')?.({ a: base64(encodeAwarenessUpdate(awareness, [doc.clientID])) });
+      const cursor = Y.relativePositionToJSON(
+        Y.createRelativePositionFromTypeIndex(text, added.length),
+      ) as unknown;
+      awareness.setLocalState({
+        user: { name: people[1]!.name, color: '#1d4ed8' },
+        cursor: { anchor: cursor, head: cursor },
+      });
+      listeners.get('yjs-awareness')?.({
+        a: base64(encodeAwarenessUpdate(awareness, [doc.clientID])),
+      });
       awareness.destroy();
     },
   };
@@ -115,7 +140,9 @@ const room = sharedRoom();
 
 /** Everyone in the item is shown above the notes, and what a colleague writes appears with their cursor. */
 export const ColleagueWriting = meta.story({
-  parameters: { apiRoutes: answered({ yjs_state: room.state, notes_html: '<p>Paklausti dėl tvarkos.</p>' }) },
+  parameters: {
+    apiRoutes: answered({ yjs_state: room.state, notes_html: '<p>Paklausti dėl tvarkos.</p>' }),
+  },
   beforeEach: room.enter,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -123,6 +150,10 @@ export const ColleagueWriting = meta.story({
     await canvas.findByText('Stipendijų tvarka');
     room.write('Pakviesti dekaną');
     await expect(await canvas.findByText(/Pakviesti dekaną/)).toBeVisible();
-    await waitFor(() => expect(canvasElement.querySelector('.collaboration-carets__label')).toHaveTextContent(people[1]!.name));
+    await waitFor(() =>
+      expect(canvasElement.querySelector('.collaboration-carets__label')).toHaveTextContent(
+        people[1]!.name,
+      ),
+    );
   },
 });

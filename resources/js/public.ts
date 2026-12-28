@@ -1,19 +1,18 @@
 import '../css/app.css';
-
+import { createInertiaApp } from '@inertiajs/vue3';
+import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import { i18nVue } from 'laravel-vue-i18n';
 import { type DefineComponent, createApp, createSSRApp, h } from 'vue';
 import { ZiggyVue } from 'ziggy-js';
-import { createInertiaApp } from '@inertiajs/vue3';
-import { i18nVue } from 'laravel-vue-i18n';
-import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 
 // Static, as in ssr.ts: an async wrapper adds a boundary that shifts every `useId()` (reka ids,
 // aria-controls) away from the server-rendered values.
 import PublicLayout from './Components/Public/Layouts/PublicLayout.vue';
+import { isReducedMotionActive } from './Composables/useAccessibilityPreferences';
 import { mountTranslatedApp } from './Utils/mountTranslatedApp';
 import { createTranslationResolver, type TranslationModule } from './Utils/resolveTranslations';
-import { isReducedMotionActive } from './Composables/useAccessibilityPreferences';
 
-createInertiaApp({
+void createInertiaApp({
   // Title is owned server-side by Laravel Head (see PublicController::applyPageHead()
   // and app.blade.php's @head directive) — no client-side title callback needed.
   serverHead: true,
@@ -23,7 +22,7 @@ createInertiaApp({
       import.meta.glob('./Pages/Public/**/*.vue'),
     ) as Promise<DefineComponent>;
 
-    page.then((module) => {
+    void page.then((module) => {
       if (name.startsWith('Public/')) {
         module.default.layout = PublicLayout;
       }

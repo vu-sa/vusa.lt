@@ -7,6 +7,10 @@ export const ADVENT_ANCHORS: Record<SeasonalAnchorName, Component> = {
   'section-tabs': defineAsyncComponent(() => import('./TabsGarland.vue')),
   'context-bar': defineAsyncComponent(() => import('./ContextBarOrnament.vue')),
   'home-hero': defineAsyncComponent(() => import('./HeroWinter.vue')),
-  'login-photo': defineAsyncComponent(() => import('./LoginWinter.vue').then(m => ({ render: () => h(m.default, { place: 'photo' }) }))),
-  'login-corner': defineAsyncComponent(() => import('./LoginWinter.vue').then(m => ({ render: () => h(m.default, { place: 'corner' }) }))),
+  'login-photo': defineAsyncComponent(() =>
+    import('./LoginWinter.vue').then((m) => ({ render: () => h(m.default, { place: 'photo' }) })),
+  ),
+  'login-corner': defineAsyncComponent(() =>
+    import('./LoginWinter.vue').then((m) => ({ render: () => h(m.default, { place: 'corner' }) })),
+  ),
 };

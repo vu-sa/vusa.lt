@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
 import ShowMyRoles from '@/Pages/Admin/ShowMyRoles.vue';
@@ -23,10 +23,19 @@ const term = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-const emptyAccess = { isSuperAdmin: false, directRoles: [], current: [], upcoming: [], ended: [], history: [] };
+const emptyAccess = {
+  isSuperAdmin: false,
+  directRoles: [],
+  current: [],
+  upcoming: [],
+  ended: [],
+  history: [],
+};
 
 function mountPage(access: Record<string, unknown>, workspaces: unknown[] = []) {
-  vi.mocked(usePage).mockReturnValue(createMockPage({ adminNavigation: { workspaces } }) as ReturnType<typeof usePage>);
+  vi.mocked(usePage).mockReturnValue(
+    createMockPage({ adminNavigation: { workspaces } }) as ReturnType<typeof usePage>,
+  );
 
   return mount(ShowMyRoles, { props: { access: { ...emptyAccess, ...access } as never } });
 }
@@ -43,16 +52,36 @@ describe('ShowMyRoles', () => {
         upcoming: [term({ id: 'upc', startDate: '2026-09-01' })],
         directRoles: ['Koordinatorius'],
         ended: [term({ id: 'end', endDate: '2025-06-01' })],
-        history: [{ kind: 'started', dutyName: 'Studentų atstovas', institutionName: 'VU MIF', date: '2026-02-01', effectiveOn: '2026-02-01', isExOfficio: false }],
+        history: [
+          {
+            kind: 'started',
+            dutyName: 'Studentų atstovas',
+            institutionName: 'VU MIF',
+            date: '2026-02-01',
+            effectiveOn: '2026-02-01',
+            isExOfficio: false,
+          },
+        ],
       },
-      [{
-        key: 'atstovavimas',
-        label: 'shell.workspaces.atstovavimas.title',
-        sections: [{ key: 'posedziai', label: 'shell.sections.posedziai', routeName: 'meetings.index', routeParams: {} }],
-      }],
+      [
+        {
+          key: 'atstovavimas',
+          label: 'shell.workspaces.atstovavimas.title',
+          sections: [
+            {
+              key: 'posedziai',
+              label: 'shell.sections.posedziai',
+              routeName: 'meetings.index',
+              routeParams: {},
+            },
+          ],
+        },
+      ],
     );
 
-    const order = wrapper.findAll('[data-section]').map(section => section.attributes('data-section'));
+    const order = wrapper
+      .findAll('[data-section]')
+      .map((section) => section.attributes('data-section'));
     expect(order).toEqual(['current', 'upcoming', 'capabilities', 'direct', 'ended', 'history']);
     wrapper.unmount();
   });
@@ -64,9 +93,21 @@ describe('ShowMyRoles', () => {
       ended: [term({ id: 'end', endDate: '2025-06-01' })],
     });
 
-    expect(wrapper.get('[data-testid="current-duties"] [data-testid="term-toggle"]').attributes('aria-expanded')).toBe('true');
-    expect(wrapper.get('[data-testid="upcoming-duties"] [data-testid="term-toggle"]').attributes('aria-expanded')).toBe('false');
-    expect(wrapper.get('[data-testid="ended-duties"] [data-testid="term-toggle"]').attributes('aria-expanded')).toBe('false');
+    expect(
+      wrapper
+        .get('[data-testid="current-duties"] [data-testid="term-toggle"]')
+        .attributes('aria-expanded'),
+    ).toBe('true');
+    expect(
+      wrapper
+        .get('[data-testid="upcoming-duties"] [data-testid="term-toggle"]')
+        .attributes('aria-expanded'),
+    ).toBe('false');
+    expect(
+      wrapper
+        .get('[data-testid="ended-duties"] [data-testid="term-toggle"]')
+        .attributes('aria-expanded'),
+    ).toBe('false');
     wrapper.unmount();
   });
 
@@ -94,12 +135,14 @@ describe('ShowMyRoles', () => {
 
   it('shows a holders responsibility description only when present', () => {
     const wrapper = mountPage({
-      current: [term({
-        roles: [
-          { title: 'Koordinavimas', description: 'Padėk atstovams.' },
-          { title: 'Komunikacija', description: null },
-        ],
-      })],
+      current: [
+        term({
+          roles: [
+            { title: 'Koordinavimas', description: 'Padėk atstovams.' },
+            { title: 'Komunikacija', description: null },
+          ],
+        }),
+      ],
     });
 
     const roles = wrapper.findAll('[data-testid="term-responsibility"]');
@@ -113,7 +156,9 @@ describe('ShowMyRoles', () => {
   });
 
   it('marks ex-officio seats and cross-tenant representation', () => {
-    const wrapper = mountPage({ current: [term({ isExOfficio: true, representsTenant: 'VU SA ChGF' })] });
+    const wrapper = mountPage({
+      current: [term({ isExOfficio: true, representsTenant: 'VU SA ChGF' })],
+    });
 
     expect(wrapper.text()).toContain('access.term.ex_officio');
     expect(wrapper.text()).toContain('access.term.represents');
@@ -146,11 +191,20 @@ describe('ShowMyRoles', () => {
   });
 
   it('shows what the user can open, straight from the navigation catalog', () => {
-    const wrapper = mountPage({}, [{
-      key: 'atstovavimas',
-      label: 'shell.workspaces.atstovavimas.title',
-      sections: [{ key: 'posedziai', label: 'shell.sections.posedziai', routeName: 'meetings.index', routeParams: {} }],
-    }]);
+    const wrapper = mountPage({}, [
+      {
+        key: 'atstovavimas',
+        label: 'shell.workspaces.atstovavimas.title',
+        sections: [
+          {
+            key: 'posedziai',
+            label: 'shell.sections.posedziai',
+            routeName: 'meetings.index',
+            routeParams: {},
+          },
+        ],
+      },
+    ]);
 
     const links = wrapper.findAll('[data-testid="capabilities"] a');
     expect(links).toHaveLength(1);
@@ -168,8 +222,22 @@ describe('ShowMyRoles', () => {
 
   it('lists the dated changes, each in its own words, and collapses when there are none', () => {
     const history = [
-      { kind: 'started', dutyName: 'Studentų atstovas', institutionName: 'VU MIF', date: '2026-09-01', effectiveOn: '2026-09-01', isExOfficio: false },
-      { kind: 'ended', dutyName: 'Kita pareigybė', institutionName: null, date: '2026-03-31', effectiveOn: '2026-04-01', isExOfficio: false },
+      {
+        kind: 'started',
+        dutyName: 'Studentų atstovas',
+        institutionName: 'VU MIF',
+        date: '2026-09-01',
+        effectiveOn: '2026-09-01',
+        isExOfficio: false,
+      },
+      {
+        kind: 'ended',
+        dutyName: 'Kita pareigybė',
+        institutionName: null,
+        date: '2026-03-31',
+        effectiveOn: '2026-04-01',
+        isExOfficio: false,
+      },
     ];
 
     const wrapper = mountPage({ history });

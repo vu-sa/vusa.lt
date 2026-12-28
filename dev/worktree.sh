@@ -84,7 +84,7 @@ if [ "$action" = add ]; then
     printf '%s\n' 'In a worktree, pass explicit file paths to Pint and run Pest one file at a time. Pint --dirty and parallel/TIA Pest are unavailable there.'
     vendor/bin/sail exec -T -u sail -w "$container_path" laravel.test composer install --no-interaction
     if [ "$build" = true ]; then
-        vendor/bin/sail exec -T -u sail -w "$container_path" laravel.test npm run build
+        vendor/bin/sail exec -T -u sail -w "$container_path" laravel.test npx vp run build
     fi
     exit 0
 fi

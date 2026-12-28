@@ -8,7 +8,7 @@
     :ref="setElRef"
     contenteditable="plaintext-only"
     data-rc-interactive
-    class="rc-inline-editable outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 rounded-sm"
+    class="rc-inline-editable rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2"
     :data-placeholder="placeholder"
     @input="onInput"
     @focus="onFocus"
@@ -17,6 +17,7 @@
 </template>
 
 <script setup lang="ts">
+import { useDebounceFn } from '@vueuse/core';
 /**
  * The one inline-editable text primitive for the full-screen editor. Two mechanisms
  * cover every field shape in the registry: this one for a plain string (title, eyebrow,
@@ -42,17 +43,19 @@
  * element's only child, when blank, to be nothing at all, not an empty element).
  */
 import { onBeforeUnmount, ref, watch } from 'vue';
-import { useDebounceFn } from '@vueuse/core';
 
-const props = withDefaults(defineProps<{
-  modelValue: string;
-  /** Rendered tag — must match the semantic element the public display uses (h1/h2/span/…). */
-  as?: string;
-  editable?: boolean;
-  placeholder?: string;
-}>(), {
-  as: 'span',
-});
+const props = withDefaults(
+  defineProps<{
+    modelValue: string;
+    /** Rendered tag — must match the semantic element the public display uses (h1/h2/span/…). */
+    as?: string;
+    editable?: boolean;
+    placeholder?: string;
+  }>(),
+  {
+    as: 'span',
+  },
+);
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
@@ -112,10 +115,13 @@ onBeforeUnmount(() => {
 // is the source of truth while the user types, and resetting `textContent` mid-focus
 // (e.g. from a debounced round-trip through the parent) would reset the caret to
 // position 0 on every keystroke.
-watch(() => props.modelValue, (value) => {
-  if (!elRef.value || isFocused.value) return;
-  if (elRef.value.textContent !== value) elRef.value.textContent = value;
-});
+watch(
+  () => props.modelValue,
+  (value) => {
+    if (!elRef.value || isFocused.value) return;
+    if (elRef.value.textContent !== value) elRef.value.textContent = value;
+  },
+);
 </script>
 
 <style scoped>

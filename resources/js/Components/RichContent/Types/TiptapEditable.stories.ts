@@ -12,7 +12,13 @@ const meta = preview.meta({
   title: 'Admin UI/Text editors/Full-screen text block',
   component: TiptapEditable,
   globals: { surface: 'admin' },
-  decorators: [formStage(), () => ({ template: '<div data-surface="public" class="max-w-2xl bg-background p-6 pt-20 text-foreground"><story /></div>' })],
+  decorators: [
+    formStage(),
+    () => ({
+      template:
+        '<div data-surface="public" class="max-w-2xl bg-background p-6 pt-20 text-foreground"><story /></div>',
+    }),
+  ],
   args: { element: { id: 1, type: 'tiptap', json_content: pageDoc }, blockKey: 'story' },
 });
 
@@ -27,10 +33,13 @@ export const ToolbarOnScroll = meta.story({
     element: {
       id: 1,
       type: 'tiptap',
-      json_content: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Studijų kokybė' }] }] },
+      json_content: {
+        type: 'doc',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Studijų kokybė' }] }],
+      },
     },
   },
-  render: args => ({
+  render: (args) => ({
     components: { TiptapEditable },
     setup: () => ({ args }),
     template: `

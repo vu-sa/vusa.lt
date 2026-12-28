@@ -1,5 +1,9 @@
 <template>
-  <div ref="browser" class="flex min-w-0 flex-col gap-3 lg:gap-4" data-slot="document-folder-browser">
+  <div
+    ref="browser"
+    class="flex min-w-0 flex-col gap-3 lg:gap-4"
+    data-slot="document-folder-browser"
+  >
     <Head :title />
 
     <CollectionTitleBand :eyebrow :title :lead>
@@ -8,18 +12,30 @@
       </template>
     </CollectionTitleBand>
 
-    <section class="flex flex-col gap-2 border-y border-border py-3 lg:gap-3 lg:py-4" :aria-label="$t('Paieška ir filtrai')">
+    <section
+      class="flex flex-col gap-2 border-y border-border py-3 lg:gap-3 lg:py-4"
+      :aria-label="$t('Paieška ir filtrai')"
+    >
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <SpotlightPopover
           :title="$t('Visi SharePoint failai vienoje vietoje')"
-          :description="$t('Žiūrėk failus sąrašu arba SharePoint aplankais. Būseną keisk paspaudęs ją eilutėje.')"
+          :description="
+            $t(
+              'Žiūrėk failus sąrašu arba SharePoint aplankais. Būseną keisk paspaudęs ją eilutėje.',
+            )
+          "
           :is-dismissed="layoutSpotlight.isDismissed.value"
           @dismiss="layoutSpotlight.dismiss()"
         >
           <SegmentedToggle
             voice="sentence"
             :model-value="effectiveLayout"
-            :options="layoutOptions.map(option => ({ ...option, disabled: option.value === 'folders' && status === 'removed' }))"
+            :options="
+              layoutOptions.map((option) => ({
+                ...option,
+                disabled: option.value === 'folders' && status === 'removed',
+              }))
+            "
             :label="$t('Rodinys')"
             data-slot="document-layout-switch"
             @update:model-value="setLayout"
@@ -27,7 +43,11 @@
         </SpotlightPopover>
 
         <!-- Files gone from SharePoint are listed from the whole archive, so no folder applies. -->
-        <nav v-if="status !== 'removed'" :aria-label="$t('Aplanko kelias')" class="flex min-w-0 basis-full flex-wrap items-center gap-1 text-sm sm:basis-auto sm:flex-1">
+        <nav
+          v-if="status !== 'removed'"
+          :aria-label="$t('Aplanko kelias')"
+          class="flex min-w-0 basis-full flex-wrap items-center gap-1 text-sm sm:flex-1 sm:basis-auto"
+        >
           <PathBreadcrumb
             :crumbs="listing?.breadcrumbs ?? []"
             :root-label="$t('SharePoint')"
@@ -43,7 +63,11 @@
           :placeholder="$t('Ieškoti šiame aplanke...')"
           class="flex-1 basis-64"
         />
-        <Select v-if="contentTypes.length > 0" :model-value="contentType ?? ALL_TYPES" @update:model-value="setContentType">
+        <Select
+          v-if="contentTypes.length > 0"
+          :model-value="contentType ?? ALL_TYPES"
+          @update:model-value="setContentType"
+        >
           <SelectTrigger class="w-full sm:w-56" :aria-label="$t('Rūšis')">
             <SelectValue />
           </SelectTrigger>
@@ -62,13 +86,21 @@
         <CollectionQuickFilters :filters="statusFilters" @toggle="toggleStatus" />
       </div>
 
-      <p v-if="titlesReadOnly" class="flex items-start gap-2 text-xs text-muted-foreground" data-slot="document-titles-read-only">
+      <p
+        v-if="titlesReadOnly"
+        class="flex items-start gap-2 text-xs text-muted-foreground"
+        data-slot="document-titles-read-only"
+      >
         <Info class="mt-px size-3.5 shrink-0" aria-hidden="true" />
         {{ $t('files.ui.titles_read_only') }}
       </p>
     </section>
 
-    <p v-if="error" class="border-l-2 border-status-danger bg-status-danger-surface px-4 py-3 text-sm text-status-danger" role="alert">
+    <p
+      v-if="error"
+      class="border-l-2 border-status-danger bg-status-danger-surface px-4 py-3 text-sm text-status-danger"
+      role="alert"
+    >
       {{ error }}
     </p>
 
@@ -81,11 +113,18 @@
       <template v-if="listing.folders.length > 0 || listing.files.length > 0">
         <!-- Fixed layout: a long title or path wraps or truncates instead of widening the table. -->
         <TableFrame v-if="showTable" ref="tableFrame" data-slot="document-folder-table">
-          <Table class="table-fixed" :style="{ minWidth: `calc(${TABLE_COLUMNS_REM}rem + ${actionsWidth})` }">
+          <Table
+            class="table-fixed"
+            :style="{ minWidth: `calc(${TABLE_COLUMNS_REM}rem + ${actionsWidth})` }"
+          >
             <TableHeader>
               <TableRow>
                 <TableHead v-if="selectableFiles.length > 0" class="w-10">
-                  <Checkbox :model-value="allSelected" :aria-label="$t('Pažymėti visus')" @update:model-value="toggleAll" />
+                  <Checkbox
+                    :model-value="allSelected"
+                    :aria-label="$t('Pažymėti visus')"
+                    @update:model-value="toggleAll"
+                  />
                 </TableHead>
                 <TableHead>{{ $t('Pavadinimas') }}</TableHead>
                 <TableHead class="w-28">
@@ -106,11 +145,21 @@
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableRow v-for="folder in listing.folders" :key="folder.path" class="cursor-pointer" data-slot="document-folder" @click="openFolder(folder.path)">
+              <TableRow
+                v-for="folder in listing.folders"
+                :key="folder.path"
+                class="cursor-pointer"
+                data-slot="document-folder"
+                @click="openFolder(folder.path)"
+              >
                 <TableCell v-if="selectableFiles.length > 0" />
                 <TableCell colspan="4">
                   <!-- The row is clickable for pointers; the button makes it reachable by keyboard. -->
-                  <button type="button" class="inline-flex min-h-11 max-w-full items-center gap-2 font-medium hover:text-brand" @click.stop="openFolder(folder.path)">
+                  <button
+                    type="button"
+                    class="inline-flex min-h-11 max-w-full items-center gap-2 font-medium hover:text-brand"
+                    @click.stop="openFolder(folder.path)"
+                  >
                     <Folder class="size-4 shrink-0 text-brand" aria-hidden="true" />
                     <span class="truncate">{{ folder.name }}</span>
                   </button>
@@ -119,7 +168,16 @@
                   {{ folderSummary(folder.counts) }}
                 </TableCell>
               </TableRow>
-              <TableRow v-for="file in listing.files" :key="file.id" data-slot="document-file" class="group" :class="file.removed_from_sharepoint_at && 'text-muted-foreground [&_a]:text-muted-foreground'">
+              <TableRow
+                v-for="file in listing.files"
+                :key="file.id"
+                data-slot="document-file"
+                class="group"
+                :class="
+                  file.removed_from_sharepoint_at &&
+                  'text-muted-foreground [&_a]:text-muted-foreground'
+                "
+              >
                 <TableCell v-if="selectableFiles.length > 0">
                   <Checkbox
                     v-if="isSelectable(file)"
@@ -131,12 +189,26 @@
                 <TableCell>
                   <!-- Icons sit in the left gutter, so title, file name and folder start on one line. -->
                   <div class="relative pl-6">
-                    <component :is="fileHref(file) ? 'a' : 'span'" :href="safeHref(fileHref(file))" class="line-clamp-2 font-medium break-words hover:text-brand" data-collection-open>
-                      <component :is="file.removed_from_sharepoint_at ? CircleX : getFileIcon(file.name)" class="absolute top-0.5 left-0 size-4 text-muted-foreground" aria-hidden="true" />
-                      <span v-if="file.removed_from_sharepoint_at" class="sr-only">{{ $t('Pašalintas iš SharePoint') }}:</span>
+                    <component
+                      :is="fileHref(file) ? 'a' : 'span'"
+                      :href="safeHref(fileHref(file))"
+                      class="line-clamp-2 font-medium break-words hover:text-brand"
+                      data-collection-open
+                    >
+                      <component
+                        :is="file.removed_from_sharepoint_at ? CircleX : getFileIcon(file.name)"
+                        class="absolute top-0.5 left-0 size-4 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      <span v-if="file.removed_from_sharepoint_at" class="sr-only"
+                        >{{ $t('Pašalintas iš SharePoint') }}:</span
+                      >
                       {{ file.title || file.name }}
                     </component>
-                    <p v-if="file.title && file.title !== file.name" class="mt-0.5 truncate text-xs text-muted-foreground">
+                    <p
+                      v-if="file.title && file.title !== file.name"
+                      class="mt-0.5 truncate text-xs text-muted-foreground"
+                    >
                       {{ file.name }}
                     </p>
                     <p
@@ -148,12 +220,16 @@
                       <Folder class="absolute top-0 -left-6 size-4" aria-hidden="true" />
                       <span class="block truncate">{{ folderOf(file) }}</span>
                     </p>
-                    <p v-if="linkState(file) === 'failed'" class="flex flex-wrap items-center gap-x-2 text-xs text-status-danger" data-slot="document-link-failed">
+                    <p
+                      v-if="linkState(file) === 'failed'"
+                      class="flex flex-wrap items-center gap-x-2 text-xs text-status-danger"
+                      data-slot="document-link-failed"
+                    >
                       {{ $t('Nepavyko sukurti viešos nuorodos') }}
                       <button
                         v-if="file.can.update"
                         type="button"
-                        class="font-semibold underline underline-offset-2 pointer-coarse:min-h-11 disabled:opacity-50"
+                        class="font-semibold underline underline-offset-2 disabled:opacity-50 pointer-coarse:min-h-11"
                         :disabled="busyIds.has(file.id)"
                         :title="file.sync_error_message ?? undefined"
                         @click="retryLink(file)"
@@ -161,10 +237,18 @@
                         {{ $t('common.try_again') }}
                       </button>
                     </p>
-                    <p v-else-if="linkState(file) === 'pending'" class="text-xs text-muted-foreground" data-slot="document-link-pending">
+                    <p
+                      v-else-if="linkState(file) === 'pending'"
+                      class="text-xs text-muted-foreground"
+                      data-slot="document-link-pending"
+                    >
                       {{ $t('Vieša nuoroda dar nesukurta') }}
                     </p>
-                    <p v-if="file.problems.length > 0" class="text-xs text-status-attention" data-slot="document-problems">
+                    <p
+                      v-if="file.problems.length > 0"
+                      class="text-xs text-status-attention"
+                      data-slot="document-problems"
+                    >
                       {{ problemSummary(file) }}
                     </p>
                   </div>
@@ -183,7 +267,11 @@
                 </TableCell>
                 <TableCell :class="cellClass()">
                   <div ref="actionGroups" class="ml-auto w-max">
-                    <DocumentFileActions :file @delete="requestDelete([$event])" @title="editTitle" />
+                    <DocumentFileActions
+                      :file
+                      @delete="requestDelete([$event])"
+                      @title="editTitle"
+                    />
                   </div>
                 </TableCell>
               </TableRow>
@@ -191,7 +279,13 @@
           </Table>
         </TableFrame>
 
-        <CollectionRowList v-else :items="folderRows" :item-key="row => row.key" frame="panel" data-slot="document-folder-list">
+        <CollectionRowList
+          v-else
+          :items="folderRows"
+          :item-key="(row) => row.key"
+          frame="panel"
+          data-slot="document-folder-list"
+        >
           <template #default="{ item: row }">
             <button
               v-if="row.kind === 'folder'"
@@ -207,9 +301,13 @@
             <template v-else>
               <CollectionRow
                 :actions="documentFileActions(row.file)"
-                :class="[ROW_PADDING_CLASS, row.file.removed_from_sharepoint_at && 'text-muted-foreground [&_a]:text-muted-foreground']"
+                :class="[
+                  ROW_PADDING_CLASS,
+                  row.file.removed_from_sharepoint_at &&
+                    'text-muted-foreground [&_a]:text-muted-foreground',
+                ]"
                 data-slot="document-file"
-                @select="key => selectFileAction(row.file, key)"
+                @select="(key) => selectFileAction(row.file, key)"
               >
                 <template v-if="isSelectable(row.file)" #lead>
                   <Checkbox
@@ -220,48 +318,100 @@
                   />
                 </template>
                 <div class="relative min-w-0 flex-1 pl-6">
-                  <component :is="fileHref(row.file) ? 'a' : 'span'" :href="safeHref(fileHref(row.file))" class="block truncate font-medium hover:text-brand" data-collection-open>
-                    <component :is="row.file.removed_from_sharepoint_at ? CircleX : getFileIcon(row.file.name)" class="absolute top-0.5 left-0 size-4 text-muted-foreground" aria-hidden="true" />
-                    <span v-if="row.file.removed_from_sharepoint_at" class="sr-only">{{ $t('Pašalintas iš SharePoint') }}:</span>
+                  <component
+                    :is="fileHref(row.file) ? 'a' : 'span'"
+                    :href="safeHref(fileHref(row.file))"
+                    class="block truncate font-medium hover:text-brand"
+                    data-collection-open
+                  >
+                    <component
+                      :is="
+                        row.file.removed_from_sharepoint_at ? CircleX : getFileIcon(row.file.name)
+                      "
+                      class="absolute top-0.5 left-0 size-4 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <span v-if="row.file.removed_from_sharepoint_at" class="sr-only"
+                      >{{ $t('Pašalintas iš SharePoint') }}:</span
+                    >
                     {{ row.file.title || row.file.name }}
                   </component>
-                  <p v-if="row.file.title && row.file.title !== row.file.name" class="mt-0.5 truncate text-xs text-muted-foreground">
+                  <p
+                    v-if="row.file.title && row.file.title !== row.file.name"
+                    class="mt-0.5 truncate text-xs text-muted-foreground"
+                  >
                     {{ row.file.name }}
                   </p>
-                  <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                    <span v-if="folderOf(row.file)" class="inline-flex min-w-0 items-center gap-1.5" :title="row.file.sharepoint_path ?? undefined">
+                  <div
+                    class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
+                  >
+                    <span
+                      v-if="folderOf(row.file)"
+                      class="inline-flex min-w-0 items-center gap-1.5"
+                      :title="row.file.sharepoint_path ?? undefined"
+                    >
                       <Folder class="size-4 shrink-0" aria-hidden="true" />
                       <span class="truncate">{{ folderOf(row.file) }}</span>
                     </span>
-                    <span v-if="folderOf(row.file) && row.file.document_date" aria-hidden="true">·</span>
-                    <span v-if="row.file.document_date" class="tabular-nums">{{ formatDate(row.file.document_date) }}</span>
-                    <span v-if="row.file.content_type && (folderOf(row.file) || row.file.document_date)" aria-hidden="true">·</span>
+                    <span v-if="folderOf(row.file) && row.file.document_date" aria-hidden="true"
+                      >·</span
+                    >
+                    <span v-if="row.file.document_date" class="tabular-nums">{{
+                      formatDate(row.file.document_date)
+                    }}</span>
+                    <span
+                      v-if="row.file.content_type && (folderOf(row.file) || row.file.document_date)"
+                      aria-hidden="true"
+                      >·</span
+                    >
                     <span v-if="row.file.content_type">{{ row.file.content_type }}</span>
-                    <span v-if="row.file.institution && (folderOf(row.file) || row.file.document_date || row.file.content_type)" aria-hidden="true">·</span>
+                    <span
+                      v-if="
+                        row.file.institution &&
+                        (folderOf(row.file) || row.file.document_date || row.file.content_type)
+                      "
+                      aria-hidden="true"
+                      >·</span
+                    >
                     <span v-if="row.file.institution">{{ row.file.institution.name }}</span>
-                    <span v-if="linkState(row.file) === 'failed'" class="inline-flex flex-wrap items-center gap-x-2 text-status-danger" data-slot="document-link-failed">
+                    <span
+                      v-if="linkState(row.file) === 'failed'"
+                      class="inline-flex flex-wrap items-center gap-x-2 text-status-danger"
+                      data-slot="document-link-failed"
+                    >
                       {{ $t('Nepavyko sukurti viešos nuorodos') }}
                       <button
                         v-if="row.file.can.update"
                         type="button"
-                        class="font-semibold underline underline-offset-2 pointer-coarse:min-h-11 disabled:opacity-50"
+                        class="font-semibold underline underline-offset-2 disabled:opacity-50 pointer-coarse:min-h-11"
                         :disabled="busyIds.has(row.file.id)"
                         @click="retryLink(row.file)"
                       >
                         {{ $t('common.try_again') }}
                       </button>
                     </span>
-                    <span v-else-if="linkState(row.file) === 'pending'" data-slot="document-link-pending">
+                    <span
+                      v-else-if="linkState(row.file) === 'pending'"
+                      data-slot="document-link-pending"
+                    >
                       {{ $t('Vieša nuoroda dar nesukurta') }}
                     </span>
-                    <span v-if="row.file.problems.length > 0" class="inline-flex items-center gap-1 text-status-attention" data-slot="document-problems">
+                    <span
+                      v-if="row.file.problems.length > 0"
+                      class="inline-flex items-center gap-1 text-status-attention"
+                      data-slot="document-problems"
+                    >
                       <TriangleAlert class="size-3 shrink-0" aria-hidden="true" />
                       {{ problemSummary(row.file) }}
                     </span>
                   </div>
                 </div>
                 <div class="mt-1.5">
-                  <DocumentFileStatus :file="row.file" :busy="busyIds.has(row.file.id)" @status="requestStatus" />
+                  <DocumentFileStatus
+                    :file="row.file"
+                    :busy="busyIds.has(row.file.id)"
+                    @status="requestStatus"
+                  />
                 </div>
               </CollectionRow>
             </template>
@@ -278,7 +428,13 @@
       />
 
       <div v-if="listing.next_offset !== null" class="mt-3 flex justify-center">
-        <Button variant="outline" voice="sentence" :disabled="loading" data-slot="document-folder-more" @click="loadMore">
+        <Button
+          variant="outline"
+          voice="sentence"
+          :disabled="loading"
+          data-slot="document-folder-more"
+          @click="loadMore"
+        >
           {{ $t('common.show_more') }}
         </Button>
       </div>
@@ -290,7 +446,14 @@
       :count-label="$t('Pažymėta')"
       @clear="selectedIds = new Set()"
     >
-      <Button v-if="status === 'removed'" variant="destructive" size="sm" voice="sentence" data-slot="document-bulk-delete" @click="requestDelete(selectedFiles)">
+      <Button
+        v-if="status === 'removed'"
+        variant="destructive"
+        size="sm"
+        voice="sentence"
+        data-slot="document-bulk-delete"
+        @click="requestDelete(selectedFiles)"
+      >
         <Trash2 aria-hidden="true" />
         {{ $t('common.delete') }}
       </Button>
@@ -332,8 +495,19 @@
     @submit="saveTitle"
   >
     <Skeleton v-if="loadingTitle" class="h-11" />
-    <FormFieldWrapper v-else id="document-title" :label="$t('forms.fields.title')" :error="titleError" required>
-      <Input id="document-title" v-model="documentTitle" maxlength="255" :readonly="!titleVersion" />
+    <FormFieldWrapper
+      v-else
+      id="document-title"
+      :label="$t('forms.fields.title')"
+      :error="titleError"
+      required
+    >
+      <Input
+        id="document-title"
+        v-model="documentTitle"
+        maxlength="255"
+        :readonly="!titleVersion"
+      />
     </FormFieldWrapper>
   </SheetForm>
 
@@ -349,7 +523,11 @@
   <ConfirmDialog
     :open="deleteCandidates.length > 0"
     :title="$t('Ištrinti dokumentus (:count)?', { count: String(deleteCandidates.length) })"
-    :description="$t('Jų failų SharePoint nebėra. Įrašai ir jų sąsajos su posėdžiais bus ištrinti visam laikui.')"
+    :description="
+      $t(
+        'Jų failų SharePoint nebėra. Įrašai ir jų sąsajos su posėdžiais bus ištrinti visam laikui.',
+      )
+    "
     :confirm-label="$t('common.delete')"
     destructive
     @update:open="!$event && (deleteCandidates = [])"
@@ -358,53 +536,89 @@
 </template>
 
 <script setup lang="ts">
-import { toast } from 'vue-sonner';
 import { Head, router } from '@inertiajs/vue3';
+import {
+  CircleX,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Folder,
+  FolderTree,
+  Info,
+  List,
+  Trash2,
+  TriangleAlert,
+} from '@lucide/vue';
 import { refDebounced, useElementSize, useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { CircleX, ChevronRight, Eye, EyeOff, Folder, FolderTree, Info, List, Trash2, TriangleAlert } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
+import { toast } from 'vue-sonner';
 
-import { Skeleton } from '@/Components/ui/skeleton';
-import { Input } from '@/Components/ui/input';
-import { SheetForm, CollectionSkeleton, ConfirmDialog, EmptyState, TopProgressBar } from '@/Components/Patterns';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import { apiRequest } from '@/Composables/apiRequest';
-import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import { ROW_LINK_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
-import CollectionRow from '@/Components/Collection/CollectionRow.vue';
-import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import CollectionSelectionBar from '@/Components/Collection/CollectionSelectionBar.vue';
-import TableFrame from '@/Components/Collection/TableFrame.vue';
-import { useActionsColumn } from '@/Components/Collection/useActionsColumn';
 import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';
+import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
+import { ROW_LINK_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import TableFrame from '@/Components/Collection/TableFrame.vue';
 import type { CollectionQuickFilter } from '@/Components/Collection/types';
+import { useActionsColumn } from '@/Components/Collection/useActionsColumn';
+import PathBreadcrumb from '@/Components/FileManager/Components/PathBreadcrumb.vue';
 import { DocumentIcon } from '@/Components/icons';
+import {
+  SheetForm,
+  CollectionSkeleton,
+  ConfirmDialog,
+  EmptyState,
+  TopProgressBar,
+} from '@/Components/Patterns';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
+import { Input } from '@/Components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
+import { Skeleton } from '@/Components/ui/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/Components/ui/table';
+import { apiRequest } from '@/Composables/apiRequest';
 import { useApiMutation } from '@/Composables/useApi';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
-import PathBreadcrumb from '@/Components/FileManager/Components/PathBreadcrumb.vue';
 import { DocumentStatus } from '@/Types/enums';
 import { formatDate } from '@/Utils/dateTime';
 import { getFileIcon } from '@/Utils/fileIcons';
 import { safeHref } from '@/Utils/safeHref';
 
-import type { DocumentFolderListing, DocumentFolderRow, DocumentProblem, DocumentStatusFilter } from './types';
-import { linkState } from './linkState';
-import DocumentFileStatus from './DocumentFileStatus.vue';
 import { documentFileActions } from './documentFileActions';
 import DocumentFileActions from './DocumentFileActions.vue';
+import DocumentFileStatus from './DocumentFileStatus.vue';
+import { linkState } from './linkState';
+import type {
+  DocumentFolderListing,
+  DocumentFolderRow,
+  DocumentProblem,
+  DocumentStatusFilter,
+} from './types';
 
-const fileHref = (file: DocumentFolderRow) => file.can.update && !file.removed_from_sharepoint_at
-  ? route('documents.edit', file.id)
-  : file.public_url ?? undefined;
+const fileHref = (file: DocumentFolderRow) =>
+  file.can.update && !file.removed_from_sharepoint_at
+    ? route('documents.edit', file.id)
+    : (file.public_url ?? undefined);
 
 const props = defineProps<{
   eyebrow: string;
@@ -437,7 +651,9 @@ const REFRESH_LIMIT = 500;
 const initialParams = new URLSearchParams(window.location.search);
 // Absent until the first answer: the server opens the folder holding the user's files.
 const path = ref<string | null>(initialParams.get('path'));
-const status = ref<DocumentStatusFilter>(STATUSES.find(value => value === initialParams.get('status')) ?? 'all');
+const status = ref<DocumentStatusFilter>(
+  STATUSES.find((value) => value === initialParams.get('status')) ?? 'all',
+);
 const contentType = ref<string | null>(initialParams.get('type'));
 const contentTypes = ref<string[]>([]);
 
@@ -445,7 +661,9 @@ const storedLayout = useStorage<Layout>('documents-layout', 'list');
 const urlLayout = initialParams.get('layout');
 if (urlLayout === 'list' || urlLayout === 'folders') storedLayout.value = urlLayout;
 // Files gone from SharePoint have no folder worth browsing.
-const effectiveLayout = computed<Layout>(() => (status.value === 'removed' ? 'list' : storedLayout.value));
+const effectiveLayout = computed<Layout>(() =>
+  status.value === 'removed' ? 'list' : storedLayout.value,
+);
 
 const layoutSpotlight = useFeatureSpotlight('documents-layout-v1');
 const layoutOptions = computed(() => [
@@ -454,13 +672,17 @@ const layoutOptions = computed(() => [
 ]);
 
 const MIN_TABLE_WIDTH = 992;
-const { width } = useElementSize(useTemplateRef<HTMLElement>('browser'), undefined, { box: 'border-box' });
+const { width } = useElementSize(useTemplateRef<HTMLElement>('browser'), undefined, {
+  box: 'border-box',
+});
 const showTable = computed(() => width.value >= MIN_TABLE_WIDTH);
 /** The other columns at their narrowest, with 16rem for the title. */
 const TABLE_COLUMNS_REM = 53.5;
 const tableFrame = useTemplateRef<InstanceType<typeof TableFrame>>('tableFrame');
 const tableShown = computed(() => tableFrame.value !== null);
-const { actionGroups, actionsWidth, headClass, cellClass } = useActionsColumn(computed(() => tableFrame.value?.scroller ?? null));
+const { actionGroups, actionsWidth, headClass, cellClass } = useActionsColumn(
+  computed(() => tableFrame.value?.scroller ?? null),
+);
 const search = ref('');
 const debouncedSearch = refDebounced(search, 300);
 /**
@@ -470,7 +692,14 @@ const debouncedSearch = refDebounced(search, 300);
 function folderOf(file: DocumentFolderRow): string | null {
   const base = listing.value?.path ?? '';
   const full = file.sharepoint_path ?? '';
-  const relative = base === '' ? full : full.startsWith(`${base}/`) ? full.slice(base.length + 1) : full === base ? '' : full;
+  const relative =
+    base === ''
+      ? full
+      : full.startsWith(`${base}/`)
+        ? full.slice(base.length + 1)
+        : full === base
+          ? ''
+          : full;
   const segments = relative.split('/').filter(Boolean);
 
   if (segments.length === 0) return null;
@@ -480,8 +709,16 @@ function folderOf(file: DocumentFolderRow): string | null {
 
 const listing = ref<DocumentFolderListing | null>(null);
 const folderRows = computed(() => [
-  ...(listing.value?.folders ?? []).map(folder => ({ kind: 'folder' as const, key: `folder-${folder.path}`, folder })),
-  ...(listing.value?.files ?? []).map(file => ({ kind: 'file' as const, key: `file-${file.id}`, file })),
+  ...(listing.value?.folders ?? []).map((folder) => ({
+    kind: 'folder' as const,
+    key: `folder-${folder.path}`,
+    folder,
+  })),
+  ...(listing.value?.files ?? []).map((file) => ({
+    kind: 'file' as const,
+    key: `file-${file.id}`,
+    file,
+  })),
 ]);
 const loading = ref(false);
 const error = ref<string | null>(null);
@@ -504,7 +741,10 @@ async function load(options: { offset?: number; refresh?: boolean } = {}): Promi
   if (debouncedSearch.value.trim()) url.searchParams.set('search', debouncedSearch.value.trim());
   if (options.offset) url.searchParams.set('offset', String(options.offset));
   if (options.refresh && listing.value) {
-    url.searchParams.set('limit', String(Math.min(REFRESH_LIMIT, Math.max(PAGE_SIZE, listing.value.files.length))));
+    url.searchParams.set(
+      'limit',
+      String(Math.min(REFRESH_LIMIT, Math.max(PAGE_SIZE, listing.value.files.length))),
+    );
   }
 
   if (!options.refresh) {
@@ -513,7 +753,9 @@ async function load(options: { offset?: number; refresh?: boolean } = {}): Promi
   }
 
   try {
-    const { ok, data, message, body, status } = await apiRequest<DocumentFolderListing>(url.toString());
+    const { ok, data, message, body, status } = await apiRequest<DocumentFolderListing>(
+      url.toString(),
+    );
     if (status === 0) throw new TypeError(message ?? 'Network error');
     if (body === null) throw new SyntaxError('Unexpected end of JSON input');
     if (!ok || !data) {
@@ -523,7 +765,11 @@ async function load(options: { offset?: number; refresh?: boolean } = {}): Promi
     if (current !== latestRequest) return;
 
     if (options.offset && listing.value) {
-      listing.value = { ...listing.value, files: [...listing.value.files, ...data.files], next_offset: data.next_offset };
+      listing.value = {
+        ...listing.value,
+        files: [...listing.value.files, ...data.files],
+        next_offset: data.next_offset,
+      };
       return;
     }
 
@@ -532,15 +778,14 @@ async function load(options: { offset?: number; refresh?: boolean } = {}): Promi
     // Search answers carry no type list; keep the folder's.
     if (!debouncedSearch.value.trim()) contentTypes.value = data.content_types;
     // Files no longer listed cannot stay selected.
-    const listed = new Set(data.files.map(file => file.id));
-    selectedIds.value = new Set([...selectedIds.value].filter(id => listed.has(id)));
+    const listed = new Set(data.files.map((file) => file.id));
+    selectedIds.value = new Set([...selectedIds.value].filter((id) => listed.has(id)));
     if (!options.refresh) syncUrl();
-  }
-  catch (cause) {
+  } catch (cause) {
     // A failed background refresh keeps what is shown; the next one may succeed.
-    if (current === latestRequest && !options.refresh) error.value = cause instanceof Error ? cause.message : $t('Nepavyko įkelti aplanko.');
-  }
-  finally {
+    if (current === latestRequest && !options.refresh)
+      error.value = cause instanceof Error ? cause.message : $t('Nepavyko įkelti aplanko.');
+  } finally {
     if (current === latestRequest && !options.refresh) loading.value = false;
   }
 }
@@ -576,7 +821,7 @@ function setLayout(next: Layout): void {
 
 /** Choosing the active status again goes back to every file. */
 function toggleStatus(id: string): void {
-  status.value = status.value === id ? 'all' : STATUSES.find(value => value === id) ?? 'all';
+  status.value = status.value === id ? 'all' : (STATUSES.find((value) => value === id) ?? 'all');
   reset();
 }
 
@@ -586,12 +831,24 @@ function setContentType(next: unknown): void {
 }
 
 const statusFilters = computed<CollectionQuickFilter[]>(() => [
-  { id: 'pending', label: quickFilterLabel($t('Laukia'), props.pendingCount), active: status.value === 'pending', changed: props.changedCounts?.has('pending') },
+  {
+    id: 'pending',
+    label: quickFilterLabel($t('Laukia'), props.pendingCount),
+    active: status.value === 'pending',
+    changed: props.changedCounts?.has('pending'),
+  },
   { id: 'published', label: $t('Paskelbti'), active: status.value === 'published' },
   { id: 'hidden', label: $t('Paslėpti'), active: status.value === 'hidden' },
   // Offered only while there is something to clear up.
   ...(props.removedCount > 0 || status.value === 'removed'
-    ? [{ id: 'removed', label: quickFilterLabel($t('Pašalinti iš SharePoint'), props.removedCount), active: status.value === 'removed', changed: props.changedCounts?.has('removed') }]
+    ? [
+        {
+          id: 'removed',
+          label: quickFilterLabel($t('Pašalinti iš SharePoint'), props.removedCount),
+          active: status.value === 'removed',
+          changed: props.changedCounts?.has('removed'),
+        },
+      ]
     : []),
 ]);
 
@@ -612,7 +869,10 @@ function loadMore(): void {
 }
 
 watch(debouncedSearch, () => reset());
-watch(() => props.refreshKey, () => void load({ refresh: true }));
+watch(
+  () => props.refreshKey,
+  () => void load({ refresh: true }),
+);
 onMounted(() => void load());
 
 function folderSummary(counts: Record<'published' | 'pending' | 'hidden', number>): string {
@@ -620,7 +880,9 @@ function folderSummary(counts: Record<'published' | 'pending' | 'hidden', number
     counts.pending > 0 ? $t(':count laukia', { count: counts.pending }) : null,
     counts.published > 0 ? $t(':count paskelbta', { count: counts.published }) : null,
     counts.hidden > 0 ? $t(':count paslėpta', { count: counts.hidden }) : null,
-  ].filter(Boolean).join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 const problemLabels: Record<DocumentProblem, string> = {
@@ -632,19 +894,25 @@ const problemLabels: Record<DocumentProblem, string> = {
 };
 
 function problemSummary(file: DocumentFolderRow): string {
-  return `${$t('Trūksta')}: ${[...new Set(file.problems.map(problem => $t(problemLabels[problem])))].join(', ')}`;
+  return `${$t('Trūksta')}: ${[...new Set(file.problems.map((problem) => $t(problemLabels[problem])))].join(', ')}`;
 }
 
 // Selection
 const selectedIds = ref(new Set<number>());
-const isSelectable = (file: DocumentFolderRow): boolean => file.can.update && (status.value === 'removed') === Boolean(file.removed_from_sharepoint_at);
+const isSelectable = (file: DocumentFolderRow): boolean =>
+  file.can.update && (status.value === 'removed') === Boolean(file.removed_from_sharepoint_at);
 const selectableFiles = computed(() => listing.value?.files.filter(isSelectable) ?? []);
-const selectedFiles = computed(() => selectableFiles.value.filter(file => selectedIds.value.has(file.id)));
-const allSelected = computed(() => selectableFiles.value.length > 0 && selectedFiles.value.length === selectableFiles.value.length);
+const selectedFiles = computed(() =>
+  selectableFiles.value.filter((file) => selectedIds.value.has(file.id)),
+);
+const allSelected = computed(
+  () =>
+    selectableFiles.value.length > 0 && selectedFiles.value.length === selectableFiles.value.length,
+);
 /** Offer only a change that does something: a waiting file can go either way. */
 const bulkChoices = computed(() => ({
-  publish: selectedFiles.value.some(file => file.status !== DocumentStatus.Published),
-  hide: selectedFiles.value.some(file => file.status !== DocumentStatus.Hidden),
+  publish: selectedFiles.value.some((file) => file.status !== DocumentStatus.Published),
+  hide: selectedFiles.value.some((file) => file.status !== DocumentStatus.Hidden),
 }));
 
 function toggleSelected(id: number): void {
@@ -654,7 +922,9 @@ function toggleSelected(id: number): void {
 }
 
 function toggleAll(): void {
-  selectedIds.value = allSelected.value ? new Set() : new Set(selectableFiles.value.map(file => file.id));
+  selectedIds.value = allSelected.value
+    ? new Set()
+    : new Set(selectableFiles.value.map((file) => file.id));
 }
 
 // Mutations
@@ -666,8 +936,13 @@ let mutations: Promise<unknown> = Promise.resolve();
  * One request at a time, each read before the next starts: concurrent requests on a shared
  * fetch would abort one another.
  */
-function mutate<T>(ids: number[], url: string, method: 'POST' | 'DELETE', body?: unknown): Promise<T | null> {
-  if (ids.some(id => busyIds.value.has(id))) return Promise.resolve(null);
+function mutate<T>(
+  ids: number[],
+  url: string,
+  method: 'POST' | 'DELETE',
+  body?: unknown,
+): Promise<T | null> {
+  if (ids.some((id) => busyIds.value.has(id))) return Promise.resolve(null);
   busyIds.value = new Set([...busyIds.value, ...ids]);
 
   const run = async (): Promise<T | null> => {
@@ -676,9 +951,8 @@ function mutate<T>(ids: number[], url: string, method: 'POST' | 'DELETE', body?:
       await request.execute();
 
       return request.data.value ?? null;
-    }
-    finally {
-      busyIds.value = new Set([...busyIds.value].filter(id => !ids.includes(id)));
+    } finally {
+      busyIds.value = new Set([...busyIds.value].filter((id) => !ids.includes(id)));
     }
   };
   const result = mutations.then(run, run);
@@ -690,8 +964,11 @@ function mutate<T>(ids: number[], url: string, method: 'POST' | 'DELETE', body?:
 function replaceRows(rows: DocumentFolderRow[]): void {
   if (!listing.value) return;
 
-  const byId = new Map(rows.map(row => [row.id, row]));
-  listing.value = { ...listing.value, files: listing.value.files.map(file => byId.get(file.id) ?? file) };
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  listing.value = {
+    ...listing.value,
+    files: listing.value.files.map((file) => byId.get(file.id) ?? file),
+  };
 }
 
 /** Folder counts, filters and the waiting count follow; the changed rows are already shown. */
@@ -725,7 +1002,9 @@ async function editTitle(file: DocumentFolderRow): Promise<void> {
   loadingTitle.value = true;
 
   try {
-    const result = await apiRequest<{ title: string; version: string }>(route('api.v1.admin.documents.editTitle', file.id));
+    const result = await apiRequest<{ title: string; version: string }>(
+      route('api.v1.admin.documents.editTitle', file.id),
+    );
     if (titleFile.value?.id !== file.id) return;
     if (!result.ok || !result.data) {
       titleError.value = (result.status > 0 ? result.message : null) ?? $t('common.request_failed');
@@ -735,8 +1014,7 @@ async function editTitle(file: DocumentFolderRow): Promise<void> {
     initialTitle.value = result.data.title;
     documentTitle.value = result.data.title;
     titleVersion.value = result.data.version;
-  }
-  finally {
+  } finally {
     loadingTitle.value = false;
     await nextTick();
     if (titleFile.value?.id === file.id) document.getElementById('document-title')?.focus();
@@ -746,17 +1024,24 @@ async function editTitle(file: DocumentFolderRow): Promise<void> {
 async function saveTitle(): Promise<void> {
   const file = titleFile.value;
   const title = documentTitle.value.trim();
-  if (!file || !titleVersion.value || !title || title === initialTitle.value || savingTitle.value) return;
+  if (!file || !titleVersion.value || !title || title === initialTitle.value || savingTitle.value)
+    return;
 
   savingTitle.value = true;
   titleError.value = undefined;
   try {
-    const result = await apiRequest<DocumentFolderRow>(route('api.v1.admin.documents.title', file.id), {
-      method: 'PATCH',
-      body: { title, version: titleVersion.value },
-    });
+    const result = await apiRequest<DocumentFolderRow>(
+      route('api.v1.admin.documents.title', file.id),
+      {
+        method: 'PATCH',
+        body: { title, version: titleVersion.value },
+      },
+    );
     if (!result.ok || !result.data) {
-      titleError.value = result.errors?.title?.[0] ?? (result.status > 0 ? result.message : null) ?? $t('common.request_failed');
+      titleError.value =
+        result.errors?.title?.[0] ??
+        (result.status > 0 ? result.message : null) ??
+        $t('common.request_failed');
       return;
     }
 
@@ -764,8 +1049,7 @@ async function saveTitle(): Promise<void> {
     if (result.message) toast.success(result.message);
     titleFile.value = null;
     await load({ refresh: true });
-  }
-  finally {
+  } finally {
     savingTitle.value = false;
   }
 }
@@ -773,18 +1057,25 @@ async function saveTitle(): Promise<void> {
 const publishCandidates = ref<DocumentFolderRow[]>([]);
 
 const publishWarning = computed(() => {
-  const incomplete = publishCandidates.value.filter(file => file.problems.length > 0);
+  const incomplete = publishCandidates.value.filter((file) => file.problems.length > 0);
 
-  return $t('Trūksta SharePoint duomenų: :titles. Be jų dokumentą sunkiau rasti, o be padalinio jį tvarkyti galės tik visų padalinių dokumentų valdytojai.', {
-    titles: incomplete.slice(0, 3).map(file => `„${file.title || file.name}“ (${problemSummary(file).toLowerCase()})`).join(', ') + (incomplete.length > 3 ? '…' : ''),
-  });
+  return $t(
+    'Trūksta SharePoint duomenų: :titles. Be jų dokumentą sunkiau rasti, o be padalinio jį tvarkyti galės tik visų padalinių dokumentų valdytojai.',
+    {
+      titles:
+        incomplete
+          .slice(0, 3)
+          .map((file) => `„${file.title || file.name}“ (${problemSummary(file).toLowerCase()})`)
+          .join(', ') + (incomplete.length > 3 ? '…' : ''),
+    },
+  );
 });
 
 /** Missing metadata never blocks publishing, but it is said out loud first. */
 function requestStatus(files: DocumentFolderRow | DocumentFolderRow[], next: DocumentStatus): void {
   const list = Array.isArray(files) ? files : [files];
 
-  if (next === DocumentStatus.Published && list.some(file => file.problems.length > 0)) {
+  if (next === DocumentStatus.Published && list.some((file) => file.problems.length > 0)) {
     publishCandidates.value = list;
     return;
   }
@@ -795,8 +1086,13 @@ function requestStatus(files: DocumentFolderRow | DocumentFolderRow[], next: Doc
 /** A plain request, not a page visit, so the folder and scroll position stay put. */
 async function updateStatus(files: DocumentFolderRow[], next: DocumentStatus): Promise<void> {
   publishCandidates.value = [];
-  const ids = files.map(file => file.id);
-  const rows = await mutate<DocumentFolderRow[]>(ids, route('api.v1.admin.documents.status'), 'POST', { document_ids: ids, status: next });
+  const ids = files.map((file) => file.id);
+  const rows = await mutate<DocumentFolderRow[]>(
+    ids,
+    route('api.v1.admin.documents.status'),
+    'POST',
+    { document_ids: ids, status: next },
+  );
 
   if (!rows) return;
   replaceRows(rows);
@@ -812,8 +1108,13 @@ function requestDelete(files: DocumentFolderRow[]): void {
 
 async function deleteFiles(files: DocumentFolderRow[]): Promise<void> {
   deleteCandidates.value = [];
-  const ids = files.map(file => file.id);
-  const result = await mutate<{ ids: number[] }>(ids, route('api.v1.admin.documents.destroyRemoved'), 'DELETE', { document_ids: ids });
+  const ids = files.map((file) => file.id);
+  const result = await mutate<{ ids: number[] }>(
+    ids,
+    route('api.v1.admin.documents.destroyRemoved'),
+    'DELETE',
+    { document_ids: ids },
+  );
 
   if (!result) return;
   selectedIds.value = new Set();
@@ -832,7 +1133,11 @@ function stopLinkPolling(): void {
 
 function pollLinks(attempt = 1): void {
   stopLinkPolling();
-  if (attempt > LINK_POLL_LIMIT || !listing.value?.files.some(file => linkState(file) === 'pending')) return;
+  if (
+    attempt > LINK_POLL_LIMIT ||
+    !listing.value?.files.some((file) => linkState(file) === 'pending')
+  )
+    return;
 
   linkPoll = setTimeout(async () => {
     await load({ refresh: true });
@@ -843,7 +1148,11 @@ function pollLinks(attempt = 1): void {
 onBeforeUnmount(stopLinkPolling);
 
 async function retryLink(file: DocumentFolderRow): Promise<void> {
-  const row = await mutate<DocumentFolderRow>([file.id], route('api.v1.admin.documents.refresh', file.id), 'POST');
+  const row = await mutate<DocumentFolderRow>(
+    [file.id],
+    route('api.v1.admin.documents.refresh', file.id),
+    'POST',
+  );
 
   if (row) replaceRows([row]);
   pollLinks();

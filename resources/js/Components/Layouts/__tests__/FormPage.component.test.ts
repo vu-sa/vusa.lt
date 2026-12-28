@@ -1,10 +1,15 @@
-import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
-import { describe, it, expect, vi } from 'vitest';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, vi } from 'vite-plus/test';
 import { defineComponent, h, nextTick, ref } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { SHELL_FORM_BAR_ID, SHELL_MOBILE_ACTIONS_ID, createShellFocusProvider, type ShellFocusContext } from '@/Composables/useShellFocus';
+import {
+  SHELL_FORM_BAR_ID,
+  SHELL_MOBILE_ACTIONS_ID,
+  createShellFocusProvider,
+  type ShellFocusContext,
+} from '@/Composables/useShellFocus';
 import { ModelEnum } from '@/Types/enums';
 
 describe('FormPage.vue', () => {
@@ -16,7 +21,10 @@ describe('FormPage.vue', () => {
   it('renders rich title and bar slots while keeping the plain browser title', () => {
     const wrapper = mount(FormPage, {
       props: { title: 'Koordinatorius' },
-      slots: { 'title': '<span data-testid="rich-title">Koordinatorė</span>', 'bar-title': '<span>Koordinatorė</span>' },
+      slots: {
+        title: '<span data-testid="rich-title">Koordinatorė</span>',
+        'bar-title': '<span>Koordinatorė</span>',
+      },
       global: { stubs },
     });
 
@@ -161,7 +169,7 @@ describe('FormPage.vue', () => {
       global: { stubs },
     });
 
-    const enButton = wrapper.findAll('button').find(b => b.text().includes('EN'));
+    const enButton = wrapper.findAll('button').find((b) => b.text().includes('EN'));
     await enButton?.trigger('click');
 
     expect(wrapper.emitted('update:locale')).toEqual([['en']]);
@@ -178,7 +186,12 @@ describe('FormPage.vue', () => {
 
   it('keeps the missing-translation notice in place across languages, so the form never shifts', async () => {
     const wrapper = mount(FormPage, {
-      props: { title: 'Išteklius', locale: 'lt', availableLocales: ['lt', 'en'], missingLocaleCounts: { lt: 0, en: 2 } },
+      props: {
+        title: 'Išteklius',
+        locale: 'lt',
+        availableLocales: ['lt', 'en'],
+        missingLocaleCounts: { lt: 0, en: 2 },
+      },
       global: { stubs },
     });
     const notice = () => wrapper.get('[data-testid="form-locale-missing"]');
@@ -198,7 +211,10 @@ describe('FormPage.vue', () => {
   describe('editing state', () => {
     it('says it is editing, and offers a saved state only for an existing record', () => {
       const edit = mount(FormPage, { props: { title: 'Pareigybė' }, global: { stubs } });
-      const create = mount(FormPage, { props: { title: 'Nauja pareigybė', mode: 'create' }, global: { stubs } });
+      const create = mount(FormPage, {
+        props: { title: 'Nauja pareigybė', mode: 'create' },
+        global: { stubs },
+      });
 
       expect(edit.find('[data-testid="form-page-eyebrow"]').text()).toBe('Redaguoji');
       expect(edit.text()).toContain('Visi pakeitimai išsaugoti');
@@ -208,13 +224,19 @@ describe('FormPage.vue', () => {
     });
 
     it('still shows unsaved changes on a create form', () => {
-      const wrapper = mount(FormPage, { props: { title: 'Nauja', mode: 'create', dirty: true }, global: { stubs } });
+      const wrapper = mount(FormPage, {
+        props: { title: 'Nauja', mode: 'create', dirty: true },
+        global: { stubs },
+      });
 
       expect(wrapper.text()).toContain('Neišsaugota');
     });
 
     it('renders view mode without save actions', () => {
-      const wrapper = mount(FormPage, { props: { title: 'Renginys', mode: 'view' }, global: { stubs } });
+      const wrapper = mount(FormPage, {
+        props: { title: 'Renginys', mode: 'view' },
+        global: { stubs },
+      });
 
       expect(wrapper.find('[data-testid="form-page-eyebrow"]').text()).toBe('Peržiūri');
       expect(wrapper.text()).not.toContain('common.save');
@@ -225,7 +247,7 @@ describe('FormPage.vue', () => {
       const wrapper = mount(FormPage, { props: { title: 'Forma' }, global: { stubs } });
 
       const formId = wrapper.find('form').attributes('id');
-      const save = wrapper.findAll('button').find(b => b.text().includes('common.save'));
+      const save = wrapper.findAll('button').find((b) => b.text().includes('common.save'));
 
       expect(formId).toBeTruthy();
       expect(save?.attributes('form')).toBe(formId);
@@ -235,21 +257,40 @@ describe('FormPage.vue', () => {
 
   describe('keyboard', () => {
     it('submits with Ctrl+Enter and with Cmd+Enter', async () => {
-      const wrapper = mount(FormPage, { props: { title: 'Forma' }, global: { stubs }, attachTo: document.body });
+      const wrapper = mount(FormPage, {
+        props: { title: 'Forma' },
+        global: { stubs },
+        attachTo: document.body,
+      });
       await nextTick(); // the shortcut listener attaches once the form ref is set
       const form = wrapper.find('form');
 
       await form.trigger('keydown', { key: 'Enter', ctrlKey: true });
       expect(wrapper.emitted('submit')).toHaveLength(1);
 
-      form.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', metaKey: true, bubbles: true, cancelable: true }));
+      form.element.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Enter',
+          metaKey: true,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
       expect(wrapper.emitted('submit')).toHaveLength(2);
       wrapper.unmount();
     });
 
     it('does not submit by keyboard while saving or disabled', async () => {
-      const saving = mount(FormPage, { props: { title: 'Forma', processing: true }, global: { stubs }, attachTo: document.body });
-      const disabled = mount(FormPage, { props: { title: 'Forma', disabled: true }, global: { stubs }, attachTo: document.body });
+      const saving = mount(FormPage, {
+        props: { title: 'Forma', processing: true },
+        global: { stubs },
+        attachTo: document.body,
+      });
+      const disabled = mount(FormPage, {
+        props: { title: 'Forma', disabled: true },
+        global: { stubs },
+        attachTo: document.body,
+      });
       await nextTick();
 
       await saving.find('form').trigger('keydown', { key: 'Enter', ctrlKey: true });
@@ -262,7 +303,11 @@ describe('FormPage.vue', () => {
     });
 
     it('does not submit by keyboard in view mode', async () => {
-      const wrapper = mount(FormPage, { props: { title: 'Renginys', mode: 'view' }, global: { stubs }, attachTo: document.body });
+      const wrapper = mount(FormPage, {
+        props: { title: 'Renginys', mode: 'view' },
+        global: { stubs },
+        attachTo: document.body,
+      });
       await nextTick();
 
       await wrapper.find('form').trigger('keydown', { key: 'Enter', ctrlKey: true });
@@ -294,7 +339,12 @@ describe('FormPage.vue', () => {
   describe('error summary', () => {
     it('switches to the language of the field a message is about', async () => {
       const wrapper = mount(FormPage, {
-        props: { title: 'Forma', locale: 'lt', availableLocales: ['lt', 'en'], errors: { 'title.en': 'Įrašyk pavadinimą anglų kalba' } },
+        props: {
+          title: 'Forma',
+          locale: 'lt',
+          availableLocales: ['lt', 'en'],
+          errors: { 'title.en': 'Įrašyk pavadinimą anglų kalba' },
+        },
         global: { stubs },
       });
 
@@ -308,7 +358,10 @@ describe('FormPage.vue', () => {
     it('puts the aside next to the fields in a two-column form', () => {
       const wrapper = mount(FormPage, {
         props: { title: 'Puslapis' },
-        slots: { default: '<div data-testid="main">Laukai</div>', aside: '<div data-testid="side">Paskelbimas</div>' },
+        slots: {
+          default: '<div data-testid="main">Laukai</div>',
+          aside: '<div data-testid="side">Paskelbimas</div>',
+        },
         global: { stubs },
       });
 
@@ -329,11 +382,15 @@ describe('FormPage.vue', () => {
       expect(main.classes()).not.toContain('contents');
     });
 
-    it('closes a two-column form\'s aside with the record facts and the danger zone', () => {
+    it("closes a two-column form's aside with the record facts and the danger zone", () => {
       const wrapper = mount(FormPage, {
-        props: { title: 'Puslapis', createdAt: '2026-01-02T10:00:00Z', updatedAt: '2026-02-03T10:00:00Z' },
+        props: {
+          title: 'Puslapis',
+          createdAt: '2026-01-02T10:00:00Z',
+          updatedAt: '2026-02-03T10:00:00Z',
+        },
         slots: {
-          'aside': '<div data-testid="side">Paskelbimas</div>',
+          aside: '<div data-testid="side">Paskelbimas</div>',
           'danger-zone': '<button data-testid="delete">Ištrinti</button>',
         },
         global: { stubs },
@@ -342,7 +399,9 @@ describe('FormPage.vue', () => {
       const aside = wrapper.find('[data-testid="form-page-aside"]');
       expect(aside.find('[data-testid="form-page-meta"]').text()).toContain('Sukurta');
       expect(aside.find('[data-testid="form-page-meta"]').text()).toContain('Atnaujinta');
-      expect(aside.find('[data-testid="form-page-danger-zone"] [data-testid="delete"]').exists()).toBe(true);
+      expect(
+        aside.find('[data-testid="form-page-danger-zone"] [data-testid="delete"]').exists(),
+      ).toBe(true);
       expect(wrapper.findAll('[data-testid="delete"]')).toHaveLength(1);
     });
 
@@ -363,18 +422,35 @@ describe('FormPage.vue', () => {
         global: { stubs },
       });
 
-      expect(wrapper.find('[data-testid="form-page-bar-title"]').text()).toBe('Išsaugotas pavadinimas');
+      expect(wrapper.find('[data-testid="form-page-bar-title"]').text()).toBe(
+        'Išsaugotas pavadinimas',
+      );
       expect(wrapper.find('h1').text()).toBe('Naujas pavadinimas');
     });
 
     it('offers the public view and change history from props', () => {
       const wrapper = mount(FormPage, {
-        props: { title: 'Puslapis', publicUrl: 'https://www.vusa.test/lt/puslapis', activitySubject: { type: 'page', id: 7 } },
-        global: { stubs: { ...stubs, ActivityLogSheet: { props: ['subjectType', 'subjectId'], template: '<div data-testid="activity" :data-subject="`${subjectType}:${subjectId}`" />' } } },
+        props: {
+          title: 'Puslapis',
+          publicUrl: 'https://www.vusa.test/lt/puslapis',
+          activitySubject: { type: 'page', id: 7 },
+        },
+        global: {
+          stubs: {
+            ...stubs,
+            ActivityLogSheet: {
+              props: ['subjectType', 'subjectId'],
+              template:
+                '<div data-testid="activity" :data-subject="`${subjectType}:${subjectId}`" />',
+            },
+          },
+        },
       });
 
       const bar = wrapper.find('[data-testid="form-page-bar"]');
-      expect(bar.find('a[href="https://www.vusa.test/lt/puslapis"]').text()).toContain('Peržiūrėti viešai');
+      expect(bar.find('a[href="https://www.vusa.test/lt/puslapis"]').text()).toContain(
+        'Peržiūrėti viešai',
+      );
       expect(bar.find('[data-testid="activity"]').attributes('data-subject')).toBe('page:7');
     });
 
@@ -397,11 +473,12 @@ describe('FormPage.vue', () => {
       const Shell = defineComponent({
         setup() {
           focus = createShellFocusProvider();
-          return () => h('div', [
-            h('div', { id: SHELL_FORM_BAR_ID }),
-            h('div', { id: SHELL_MOBILE_ACTIONS_ID }),
-            showForm.value ? h(FormPage, { title: 'Puslapis', backHref: '/mano/pages' }) : null,
-          ]);
+          return () =>
+            h('div', [
+              h('div', { id: SHELL_FORM_BAR_ID }),
+              h('div', { id: SHELL_MOBILE_ACTIONS_ID }),
+              showForm.value ? h(FormPage, { title: 'Puslapis', backHref: '/mano/pages' }) : null,
+            ]);
         },
       });
 
@@ -415,8 +492,12 @@ describe('FormPage.vue', () => {
       await nextTick();
 
       expect(focus().isFocused.value).toBe(true);
-      expect(document.querySelector(`#${SHELL_FORM_BAR_ID} [data-testid="form-page-bar"]`)).not.toBeNull();
-      const saveBar = document.querySelector(`#${SHELL_MOBILE_ACTIONS_ID} [data-testid="form-page-mobile-save"]`);
+      expect(
+        document.querySelector(`#${SHELL_FORM_BAR_ID} [data-testid="form-page-bar"]`),
+      ).not.toBeNull();
+      const saveBar = document.querySelector(
+        `#${SHELL_MOBILE_ACTIONS_ID} [data-testid="form-page-mobile-save"]`,
+      );
       expect(saveBar).not.toBeNull();
       expect(saveBar?.classList.contains('fixed')).toBe(false);
 

@@ -7,7 +7,9 @@ export function useFileChecks(files: Ref<FileEntry[]>) {
   const checked = ref<Set<string>>(new Set());
   const anchor = ref<string | null>(null);
 
-  const allChecked = computed(() => files.value.length > 0 && files.value.every(file => checked.value.has(file.path)));
+  const allChecked = computed(
+    () => files.value.length > 0 && files.value.every((file) => checked.value.has(file.path)),
+  );
 
   function toggle(file: FileEntry) {
     const next = new Set(checked.value);
@@ -19,7 +21,7 @@ export function useFileChecks(files: Ref<FileEntry[]>) {
   }
 
   function range(file: FileEntry) {
-    const paths = files.value.map(entry => entry.path);
+    const paths = files.value.map((entry) => entry.path);
     const from = anchor.value ? paths.indexOf(anchor.value) : -1;
     const to = paths.indexOf(file.path);
 
@@ -28,15 +30,18 @@ export function useFileChecks(files: Ref<FileEntry[]>) {
       return;
     }
 
-    checked.value = new Set([...checked.value, ...paths.slice(Math.min(from, to), Math.max(from, to) + 1)]);
+    checked.value = new Set([
+      ...checked.value,
+      ...paths.slice(Math.min(from, to), Math.max(from, to) + 1),
+    ]);
   }
 
   function toggleAll() {
-    checked.value = allChecked.value ? new Set() : new Set(files.value.map(file => file.path));
+    checked.value = allChecked.value ? new Set() : new Set(files.value.map((file) => file.path));
   }
 
   function keepOnly(present: Set<string>) {
-    const kept = [...checked.value].filter(path => present.has(path));
+    const kept = [...checked.value].filter((path) => present.has(path));
     if (kept.length !== checked.value.size) {
       checked.value = new Set(kept);
     }

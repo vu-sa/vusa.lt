@@ -17,19 +17,27 @@ async function database(): Promise<IDBDatabase> {
   });
 }
 
-export async function recoveryStorage(key: string, operation: 'get' | 'put' | 'delete', value?: RecoveryCopy): Promise<RecoveryCopy | undefined> {
+export async function recoveryStorage(
+  key: string,
+  operation: 'get' | 'put' | 'delete',
+  value?: RecoveryCopy,
+): Promise<RecoveryCopy | undefined> {
   const db = await database();
   try {
     return await new Promise((resolve, reject) => {
       const transaction = db.transaction('drafts', operation === 'get' ? 'readonly' : 'readwrite');
       const store = transaction.objectStore('drafts');
-      const request = operation === 'get' ? store.get(key) : operation === 'put' ? store.put(value, key) : store.delete(key);
+      const request =
+        operation === 'get'
+          ? store.get(key)
+          : operation === 'put'
+            ? store.put(value, key)
+            : store.delete(key);
       transaction.oncomplete = () => resolve(operation === 'get' ? request.result : undefined);
       transaction.onerror = () => reject(transaction.error);
       transaction.onabort = () => reject(transaction.error);
     });
-  }
-  finally {
+  } finally {
     db.close();
   }
 }

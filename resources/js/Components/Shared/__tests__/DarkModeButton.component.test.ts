@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
 import DarkModeButton from '@/Components/Shared/DarkModeButton.vue';
@@ -24,7 +24,8 @@ describe('DarkModeButton.vue', () => {
     wrapper.get('button').element.click();
 
     expect(document.documentElement.classList.contains('dark')).toBe(true);
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content'))
-      .toBe('#090807');
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe(
+      '#090807',
+    );
   });
 });

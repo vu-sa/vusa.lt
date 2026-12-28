@@ -31,7 +31,7 @@ const meta = preview.type<{ args: LoadMoreArgs }>().meta({
     voice: 'brand',
   },
   parameters: { controls: { include: ['hasMore', 'loading', 'label', 'voice'] } },
-  render: args => ({
+  render: (args) => ({
     components: { Loader2, LoadMoreButton },
     setup: () => ({ args }),
     template: `

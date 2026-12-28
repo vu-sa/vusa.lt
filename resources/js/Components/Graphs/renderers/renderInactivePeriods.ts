@@ -49,7 +49,18 @@ export interface InactivePeriodsRenderContext {
  * Render inactive period overlays with diagonal stripes
  */
 export function renderInactivePeriods(ctx: InactivePeriodsRenderContext): void {
-  const { g, x, innerWidth, inactivePeriods, dutyMembers, minTime, maxTime, rowTop, rowHeightFor, rows } = ctx;
+  const {
+    g,
+    x,
+    innerWidth,
+    inactivePeriods,
+    dutyMembers,
+    minTime,
+    maxTime,
+    rowTop,
+    rowHeightFor,
+    rows,
+  } = ctx;
 
   // Group duty members by institution
   const membersByInstitution = new Map<string, DutyMember[]>();
@@ -62,7 +73,7 @@ export function renderInactivePeriods(ctx: InactivePeriodsRenderContext): void {
 
   const computedInactivePeriods: InactivePeriod[] = [];
 
-  for (const instIdStr of new Set(rows.map(row => String(row.institutionId)))) {
+  for (const instIdStr of new Set(rows.map((row) => String(row.institutionId)))) {
     if (!membersByInstitution.has(instIdStr)) {
       computedInactivePeriods.push({
         institution_id: instIdStr,
@@ -93,7 +104,7 @@ export function renderInactivePeriods(ctx: InactivePeriodsRenderContext): void {
     const now = new Date();
     // End dates are inclusive: a member whose term ends today is still active until midnight.
     const coveredUntil = (end: Date) => d3.timeDay.offset(d3.timeDay.floor(end), 1);
-    const hasActiveMembers = members.some(m => !m.endDate || coveredUntil(m.endDate) > now);
+    const hasActiveMembers = members.some((m) => !m.endDate || coveredUntil(m.endDate) > now);
 
     if (!hasActiveMembers && members.length > 0) {
       // Find the latest end date among all members
@@ -128,8 +139,12 @@ export function renderInactivePeriods(ctx: InactivePeriodsRenderContext): void {
     rowKeysByInstitution.set(String(row.institutionId), keys);
   }
 
-  const allInactivePeriods = [...inactivePeriods, ...computedInactivePeriods].flatMap(period =>
-    (rowKeysByInstitution.get(String(period.institution_id)) ?? []).map(rowKey => ({ ...period, rowKey })));
+  const allInactivePeriods = [...inactivePeriods, ...computedInactivePeriods].flatMap((period) =>
+    (rowKeysByInstitution.get(String(period.institution_id)) ?? []).map((rowKey) => ({
+      ...period,
+      rowKey,
+    })),
+  );
 
   if (allInactivePeriods.length === 0) return;
 
@@ -140,16 +155,21 @@ export function renderInactivePeriods(ctx: InactivePeriodsRenderContext): void {
     .enter()
     .append('rect')
     .attr('class', 'inactive-period')
-    .attr('x', d => Math.max(0, x(d.fromDate)))
-    .attr('y', d => rowTop(d.rowKey) + 2)
+    .attr('x', (d) => Math.max(0, x(d.fromDate)))
+    .attr('y', (d) => rowTop(d.rowKey) + 2)
     .attr('width', (d) => {
       const startX = Math.max(0, x(d.fromDate));
       const endX = Math.min(innerWidth, x(d.untilDate));
       return Math.max(0, endX - startX);
     })
-    .attr('height', d => rowHeightFor(d.rowKey) - 4)
+    .attr('height', (d) => rowHeightFor(d.rowKey) - 4)
     .attr('fill', 'url(#inactiveStripes)')
     .attr('pointer-events', 'none')
     .append('title')
-    .text(d => $t('visak.gantt.no_active_members', { from: d.fromDate.toLocaleDateString(), until: d.untilDate.toLocaleDateString() }));
+    .text((d) =>
+      $t('visak.gantt.no_active_members', {
+        from: d.fromDate.toLocaleDateString(),
+        until: d.untilDate.toLocaleDateString(),
+      }),
+    );
 }

@@ -5,14 +5,16 @@
     :options="statusOptions"
     :editable="file.can.update && !removed"
     :pending="busy"
-    @update:model-value="value => emit('status', file, value as DocumentStatus)"
+    @update:model-value="(value) => emit('status', file, value as DocumentStatus)"
   />
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import CollectionStatusMenu, { type CollectionStatusOption } from '@/Components/Collection/CollectionStatusMenu.vue';
+import CollectionStatusMenu, {
+  type CollectionStatusOption,
+} from '@/Components/Collection/CollectionStatusMenu.vue';
 import { documentStatuses } from '@/Constants/statusIcons';
 import { DocumentStatus } from '@/Types/enums';
 

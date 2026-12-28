@@ -1,3 +1,5 @@
+import { router } from '@inertiajs/vue3';
+import { useStorage } from '@vueuse/core';
 /**
  * useTimelineFilters - Shared timeline filter state with Provide/Inject
  *
@@ -11,8 +13,6 @@
  * - In children: call useTimelineFilters() to access shared state
  */
 import { computed, inject, provide, ref, watch, type InjectionKey, type Ref } from 'vue';
-import { router } from '@inertiajs/vue3';
-import { useStorage } from '@vueuse/core';
 
 import { TenantType } from '@/Types/enums';
 
@@ -88,8 +88,8 @@ export function normalizeTenantSelection(
   fallback: 'first' | 'all' | string[] = 'first',
 ): string[] {
   const selectedIds = new Set(tenantIds.map(String));
-  const availableIds = availableTenants.map(tenant => String(tenant.id));
-  const validSelection = availableIds.filter(id => selectedIds.has(id));
+  const availableIds = availableTenants.map((tenant) => String(tenant.id));
+  const validSelection = availableIds.filter((id) => selectedIds.has(id));
 
   if (validSelection.length > 0) {
     return validSelection;
@@ -126,7 +126,8 @@ export function getInstitutionTenants(
   });
 
   return Array.from(tenants.values()).sort((left, right) =>
-    left.shortname.localeCompare(right.shortname));
+    left.shortname.localeCompare(right.shortname),
+  );
 }
 
 /**
@@ -146,12 +147,10 @@ export function provideTimelineFilters(
   const statsTenants = options.statsTenants ?? availableTenants;
   const ganttFollowsStats = options.ganttFollowsStats ?? false;
   const defaultGanttTenantIds = options.defaultGanttTenantIds ?? [];
-  const stored = useStorage<StoredFilters>(
-    STORAGE_KEY,
-    () => ({}),
-    undefined,
-    { flush: 'sync', onError: () => {} },
-  );
+  const stored = useStorage<StoredFilters>(STORAGE_KEY, () => ({}), undefined, {
+    flush: 'sync',
+    onError: () => {},
+  });
 
   // User section filters
   const availableTenantsUser = computed(() => getInstitutionTenants(institutions));
@@ -173,14 +172,25 @@ export function provideTimelineFilters(
 
   // Tenant section filters
   const selectedStatsTenants = ref<string[]>(
-    normalizeTenantSelection(stored.value.selectedStatsTenants ?? stored.value.selectedTenantForGantt ?? [], statsTenants),
+    normalizeTenantSelection(
+      stored.value.selectedStatsTenants ?? stored.value.selectedTenantForGantt ?? [],
+      statsTenants,
+    ),
   );
-  const ganttFallback = normalizeTenantSelection(stored.value.selectedTenantForGantt ?? [], availableTenants, defaultGanttTenantIds);
+  const ganttFallback = normalizeTenantSelection(
+    stored.value.selectedTenantForGantt ?? [],
+    availableTenants,
+    defaultGanttTenantIds,
+  );
   const selectedTenantForGantt = ref<string[]>(
-    ganttFollowsStats ? normalizeTenantSelection(selectedStatsTenants.value, availableTenants, ganttFallback) : ganttFallback,
+    ganttFollowsStats
+      ? normalizeTenantSelection(selectedStatsTenants.value, availableTenants, ganttFallback)
+      : ganttFallback,
   );
   const showOnlyWithActivityTenant = ref(stored.value.showOnlyWithActivityTenant ?? false);
-  const showOnlyWithPublicMeetingsTenant = ref(stored.value.showOnlyWithPublicMeetingsTenant ?? false);
+  const showOnlyWithPublicMeetingsTenant = ref(
+    stored.value.showOnlyWithPublicMeetingsTenant ?? false,
+  );
   const hideInternalInstitutionsTenant = ref(stored.value.hideInternalInstitutionsTenant ?? false);
   const showDutyMembersTenant = ref(stored.value.showDutyMembersTenant ?? true);
   // Default to false - activity status rings are off by default to keep Gantt clean
@@ -197,8 +207,9 @@ export function provideTimelineFilters(
   // Computed: current selected tenant for display
   const currentTenant = computed(() =>
     selectedTenantForGantt.value.length > 0
-      ? availableTenants.find(t => String(t.id) === selectedTenantForGantt.value[0])
-      : undefined);
+      ? availableTenants.find((t) => String(t.id) === selectedTenantForGantt.value[0])
+      : undefined,
+  );
 
   // Persist filters on change
   function persistFilters() {
@@ -222,29 +233,37 @@ export function provideTimelineFilters(
     };
   }
 
-  watch([
-    selectedTenantForGantt,
-    selectedStatsTenants,
-    userTenantFilter,
-    showOnlyWithActivityTenant,
-    showOnlyWithPublicMeetingsTenant,
-    hideInternalInstitutionsTenant,
-    showDutyMembersTenant,
-    showActivityStatusTenant,
-    showActivityRequestsTenant,
-    showActivityRequestsUser,
-    showOnlyWithActivityUser,
-    showOnlyWithPublicMeetingsUser,
-    hideInternalInstitutionsUser,
-    showDutyMembersUser,
-    showRelatedInstitutionsUser,
-    scrollPosition,
-  ], () => {
-    persistFilters();
-  }, { deep: true });
+  watch(
+    [
+      selectedTenantForGantt,
+      selectedStatsTenants,
+      userTenantFilter,
+      showOnlyWithActivityTenant,
+      showOnlyWithPublicMeetingsTenant,
+      hideInternalInstitutionsTenant,
+      showDutyMembersTenant,
+      showActivityStatusTenant,
+      showActivityRequestsTenant,
+      showActivityRequestsUser,
+      showOnlyWithActivityUser,
+      showOnlyWithPublicMeetingsUser,
+      hideInternalInstitutionsUser,
+      showDutyMembersUser,
+      showRelatedInstitutionsUser,
+      scrollPosition,
+    ],
+    () => {
+      persistFilters();
+    },
+    { deep: true },
+  );
 
   function setSelectedTenants(tenantIds: string[]) {
-    selectedTenantForGantt.value = normalizeTenantSelection(tenantIds, availableTenants, defaultGanttTenantIds);
+    selectedTenantForGantt.value = normalizeTenantSelection(
+      tenantIds,
+      availableTenants,
+      defaultGanttTenantIds,
+    );
   }
 
   function setSelectedStatsTenants(tenantIds: string[]) {
@@ -255,11 +274,7 @@ export function provideTimelineFilters(
   }
 
   function setUserTenantFilter(tenantIds: string[]) {
-    userTenantFilter.value = normalizeTenantSelection(
-      tenantIds,
-      availableTenantsUser.value,
-      'all',
-    );
+    userTenantFilter.value = normalizeTenantSelection(tenantIds, availableTenantsUser.value, 'all');
   }
 
   function resetTenantFilters() {
@@ -282,11 +297,7 @@ export function provideTimelineFilters(
   }
 
   watch(availableTenantsUser, (tenants) => {
-    userTenantFilter.value = normalizeTenantSelection(
-      userTenantFilter.value,
-      tenants,
-      'all',
-    );
+    userTenantFilter.value = normalizeTenantSelection(userTenantFilter.value, tenants, 'all');
   });
 
   // Load related institutions via Inertia lazy reload
@@ -350,7 +361,9 @@ export function useTimelineFilters(): TimelineFilters {
 
   if (!filters) {
     // This should not happen in production if properly set up
-    throw new Error('useTimelineFilters: No provider found. Ensure provideTimelineFilters() is called in a parent component.');
+    throw new Error(
+      'useTimelineFilters: No provider found. Ensure provideTimelineFilters() is called in a parent component.',
+    );
   }
 
   return filters;

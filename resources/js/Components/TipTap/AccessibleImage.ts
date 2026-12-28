@@ -1,5 +1,5 @@
-import { Image } from '@tiptap/extension-image';
 import type { CommandProps } from '@tiptap/core';
+import { Image } from '@tiptap/extension-image';
 
 import { createImageResizeNodeView } from './imageResizeNodeView';
 
@@ -43,7 +43,9 @@ export const AccessibleImage = Image.extend({
       align: {
         default: 'center',
         parseHTML: (element: HTMLElement) => element.getAttribute('data-align') || 'center',
-        renderHTML: (attributes: { align?: string }) => ({ 'data-align': attributes.align || 'center' }),
+        renderHTML: (attributes: { align?: string }) => ({
+          'data-align': attributes.align || 'center',
+        }),
       },
     };
   },
@@ -53,26 +55,39 @@ export const AccessibleImage = Image.extend({
       // `extend()` replaces addCommands wholesale, so without the parent spread the
       // base extension's `setImage` disappears and the toolbar insert throws.
       ...this.parent?.(),
-      setImageWithAlt: (options: SetImageWithAltOptions) => ({ commands }: CommandProps) =>
-        commands.insertContent({
-          type: this.name,
-          attrs: {
-            src: options.src,
-            alt: options.alt || '',
-            title: options.title || '',
+      setImageWithAlt:
+        (options: SetImageWithAltOptions) =>
+        ({ commands }: CommandProps) =>
+          commands.insertContent({
+            type: this.name,
+            attrs: {
+              src: options.src,
+              alt: options.alt || '',
+              title: options.title || '',
+              width: options.width || null,
+              height: options.height || null,
+              align: options.align || 'center',
+            },
+          }),
+      updateImageAlt:
+        (alt: string) =>
+        ({ commands }: CommandProps) =>
+          commands.updateAttributes(this.name, { alt }),
+      updateImageTitle:
+        (title: string) =>
+        ({ commands }: CommandProps) =>
+          commands.updateAttributes(this.name, { title }),
+      updateImageSize:
+        (options: UpdateSizeOptions) =>
+        ({ commands }: CommandProps) =>
+          commands.updateAttributes(this.name, {
             width: options.width || null,
             height: options.height || null,
-            align: options.align || 'center',
-          },
-        }),
-      updateImageAlt: (alt: string) => ({ commands }: CommandProps) =>
-        commands.updateAttributes(this.name, { alt }),
-      updateImageTitle: (title: string) => ({ commands }: CommandProps) =>
-        commands.updateAttributes(this.name, { title }),
-      updateImageSize: (options: UpdateSizeOptions) => ({ commands }: CommandProps) =>
-        commands.updateAttributes(this.name, { width: options.width || null, height: options.height || null }),
-      updateImageAlignment: (align: string) => ({ commands }: CommandProps) =>
-        commands.updateAttributes(this.name, { align }),
+          }),
+      updateImageAlignment:
+        (align: string) =>
+        ({ commands }: CommandProps) =>
+          commands.updateAttributes(this.name, { align }),
     };
   },
 
@@ -88,9 +103,12 @@ export const AccessibleImage = Image.extend({
       center: 'mx-auto block',
     };
 
-    return ['img', {
-      ...HTMLAttributes,
-      class: `tiptap-image max-w-full h-auto ${alignmentClasses[align] || alignmentClasses.center}`,
-    }];
+    return [
+      'img',
+      {
+        ...HTMLAttributes,
+        class: `tiptap-image max-w-full h-auto ${alignmentClasses[align] || alignmentClasses.center}`,
+      },
+    ];
   },
 });

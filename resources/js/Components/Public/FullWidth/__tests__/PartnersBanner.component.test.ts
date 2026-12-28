@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import PartnersBanner from '@/Components/Public/FullWidth/PartnersBanner.vue';
 
@@ -60,7 +60,9 @@ describe('PartnersBanner.vue', () => {
   });
 
   it('renders every banner without capping or slicing the list, wrapping the grid instead', () => {
-    const banners = Array.from({ length: 8 }, (_, i) => makeBanner({ id: i + 1, title: `Partneris ${i + 1}` }));
+    const banners = Array.from({ length: 8 }, (_, i) =>
+      makeBanner({ id: i + 1, title: `Partneris ${i + 1}` }),
+    );
 
     const wrapper = mount(PartnersBanner, { props: { banners } });
 
@@ -74,15 +76,17 @@ describe('PartnersBanner.vue', () => {
     const wrapper = mount(PartnersBanner, { props: { banners: [makeBanner()] } });
 
     const grid = wrapper.find('[data-slot="ruled-grid"]');
-    expect(grid.classes()).toEqual(expect.arrayContaining([
-      'flex',
-      'flex-wrap',
-      'justify-center',
-      'border-t',
-      '[&>*]:basis-1/2',
-      'sm:[&>*]:basis-1/3',
-      'lg:[&>*]:basis-1/5',
-    ]));
+    expect(grid.classes()).toEqual(
+      expect.arrayContaining([
+        'flex',
+        'flex-wrap',
+        'justify-center',
+        'border-t',
+        '[&>*]:basis-1/2',
+        'sm:[&>*]:basis-1/3',
+        'lg:[&>*]:basis-1/5',
+      ]),
+    );
   });
 
   it('wires dark:invert on the logo image so a dark logo stays legible on the dark canvas', () => {
@@ -91,7 +95,9 @@ describe('PartnersBanner.vue', () => {
     });
 
     const img = wrapper.find('img');
-    expect(img.classes()).toEqual(expect.arrayContaining(['grayscale', 'group-hover:grayscale-0', 'dark:invert']));
+    expect(img.classes()).toEqual(
+      expect.arrayContaining(['grayscale', 'group-hover:grayscale-0', 'dark:invert']),
+    );
   });
 
   it('wires dark:group-hover:grayscale so the colour reveal on hover stays light-mode only', () => {

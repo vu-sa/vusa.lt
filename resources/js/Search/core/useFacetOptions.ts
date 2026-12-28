@@ -1,5 +1,5 @@
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useDebounceFn } from '@vueuse/core';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 import { useFacetSearch, type FacetOption } from './facets';
 
@@ -9,7 +9,11 @@ interface Option {
   count?: number | null;
 }
 
-export function useFacetOptions<T extends Option>(field: () => string | undefined, options: () => T[], selected: () => Array<string | number>) {
+export function useFacetOptions<T extends Option>(
+  field: () => string | undefined,
+  options: () => T[],
+  selected: () => Array<string | number>,
+) {
   const search = useFacetSearch();
   const term = ref('');
   const remote = ref<FacetOption[] | null>(null);
@@ -25,11 +29,10 @@ export function useFacetOptions<T extends Option>(field: () => string | undefine
     try {
       const values = await search(name, query, controller.signal);
       if (request === generation) remote.value = values;
-    }
-    catch (error) {
-      if (request === generation && !(error instanceof Error && error.name === 'AbortError')) failed.value = true;
-    }
-    finally {
+    } catch (error) {
+      if (request === generation && !(error instanceof Error && error.name === 'AbortError'))
+        failed.value = true;
+    } finally {
       if (request === generation) loading.value = false;
     }
   }, 300);
@@ -43,9 +46,13 @@ export function useFacetOptions<T extends Option>(field: () => string | undefine
     if (value.trim()) void run(value.trim(), generation);
   };
   watch(term, update);
-  watch([field, options, selected], () => {
-    if (term.value.trim()) update(term.value);
-  }, { deep: true });
+  watch(
+    [field, options, selected],
+    () => {
+      if (term.value.trim()) update(term.value);
+    },
+    { deep: true },
+  );
   onBeforeUnmount(() => {
     generation++;
     controller?.abort();
@@ -53,15 +60,24 @@ export function useFacetOptions<T extends Option>(field: () => string | undefine
 
   const values = computed(() => {
     const original = options();
-    const sticky = original.filter(option => selected().map(String).includes(String(option.value)));
+    const sticky = original.filter((option) =>
+      selected().map(String).includes(String(option.value)),
+    );
     if (!term.value.trim()) return original;
     const matches: T[] = remote.value
       ? remote.value.map((option) => {
-          const existing = original.find(value => String(value.value) === option.value);
+          const existing = original.find((value) => String(value.value) === option.value);
           return { ...existing, ...option, label: existing?.label ?? option.value } as T;
         })
-      : original.filter(option => option.label.toLocaleLowerCase().includes(term.value.trim().toLocaleLowerCase()));
-    return [...sticky, ...matches.filter(option => !sticky.some(value => String(value.value) === String(option.value)))];
+      : original.filter((option) =>
+          option.label.toLocaleLowerCase().includes(term.value.trim().toLocaleLowerCase()),
+        );
+    return [
+      ...sticky,
+      ...matches.filter(
+        (option) => !sticky.some((value) => String(value.value) === String(option.value)),
+      ),
+    ];
   });
 
   return { term, values, loading, failed };

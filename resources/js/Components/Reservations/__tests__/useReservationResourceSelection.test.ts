@@ -1,17 +1,30 @@
+import { describe, expect, it } from 'vite-plus/test';
 import { nextTick, ref } from 'vue';
-import { describe, expect, it } from 'vitest';
 
 import { reservationRecord } from '../reservationStoryFixtures';
-import { decisionPivotIds, useReservationResourceSelection } from '../useReservationResourceSelection';
+import {
+  decisionPivotIds,
+  useReservationResourceSelection,
+} from '../useReservationResourceSelection';
 
 function setupSelection() {
-  const record = reservationRecord({
-    name: 'Conference',
-    items: [{ name: 'Projector' }, { name: 'Screen' }, { name: 'Speaker', state: 'reserved', unit: 'vusa' }],
-  }, 'managerOfTwo');
+  const record = reservationRecord(
+    {
+      name: 'Conference',
+      items: [
+        { name: 'Projector' },
+        { name: 'Screen' },
+        { name: 'Speaker', state: 'reserved', unit: 'vusa' },
+      ],
+    },
+    'managerOfTwo',
+  );
   const target = ref(record.decisionTarget);
   const filter = ref('all');
-  const selection = useReservationResourceSelection(() => target.value, () => filter.value);
+  const selection = useReservationResourceSelection(
+    () => target.value,
+    () => filter.value,
+  );
   const ids = target.value.resources.map(({ pivot }) => String(pivot.id));
 
   return { target, filter, selection, ids };
@@ -21,11 +34,11 @@ describe('reservation resource selection', () => {
   it('only offers decisions that cover every selected pivot', () => {
     const { selection, ids } = setupSelection();
     selection.toggle(ids.slice(0, 2));
-    expect(selection.choices.value.map(choice => choice.decision)).toContain('approved');
+    expect(selection.choices.value.map((choice) => choice.decision)).toContain('approved');
     expect(decisionPivotIds(selection.target.value, 'approved')).toEqual(ids.slice(0, 2));
 
     selection.toggle(ids.slice(2));
-    expect(selection.choices.value.map(choice => choice.decision)).toEqual(['resolved']);
+    expect(selection.choices.value.map((choice) => choice.decision)).toEqual(['resolved']);
     expect(selection.target.value.resources.map(({ pivot }) => String(pivot.id))).toEqual(ids);
   });
 

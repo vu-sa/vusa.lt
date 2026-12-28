@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -13,7 +13,10 @@ import EventCalendarElement from '../EventCalendarElement.vue';
  * entirely — this covers the fix (the field now actually renders) alongside the new full-screen
  * editable title. How it *looks* is Storybook's job; jsdom cannot resolve Tailwind's `dark:` variant.
  */
-function makeElement(title = ''): { json_content: Calendar['json_content']; options: Calendar['options'] } {
+function makeElement(title = ''): {
+  json_content: Calendar['json_content'];
+  options: Calendar['options'];
+} {
   return { json_content: { title }, options: null };
 }
 
@@ -50,7 +53,10 @@ describe('EventCalendarElement', () => {
 
   it('renders the authored title, falling back to the default heading when blank', () => {
     const withTitle = mount(EventCalendarElement, {
-      props: { element: makeElement('Šio mėnesio renginiai'), resolved: { type: 'calendar', items: [] } },
+      props: {
+        element: makeElement('Šio mėnesio renginiai'),
+        resolved: { type: 'calendar', items: [] },
+      },
       global: { stubs },
     });
     expect(withTitle.find('h2').text()).toBe('Šio mėnesio renginiai');
@@ -89,7 +95,9 @@ describe('EventCalendarElement', () => {
 
     const emitted = wrapper.emitted('update:element');
     expect(emitted).toBeTruthy();
-    expect((emitted!.at(-1)![0] as { json_content: Calendar['json_content'] }).json_content.title).toBe('Artimiausi mūsų renginiai');
+    expect(
+      (emitted!.at(-1)![0] as { json_content: Calendar['json_content'] }).json_content.title,
+    ).toBe('Artimiausi mūsų renginiai');
   });
 
   it('in full-screen editor mode, editing the eyebrow bubbles update:element', async () => {
@@ -111,7 +119,9 @@ describe('EventCalendarElement', () => {
 
     const emitted = wrapper.emitted('update:element');
     expect(emitted).toBeTruthy();
-    expect((emitted!.at(-1)![0] as { json_content: Calendar['json_content'] }).json_content.eyebrow).toBe('Šio mėnesio įvykiai');
+    expect(
+      (emitted!.at(-1)![0] as { json_content: Calendar['json_content'] }).json_content.eyebrow,
+    ).toBe('Šio mėnesio įvykiai');
   });
 
   it('renders every server-resolved event, not capped at a hardcoded 5', () => {
@@ -195,7 +205,9 @@ describe('EventCalendarElement', () => {
 
     // Simulates the editor re-fetching this block's preview after an options change
     // (e.g. the limit field) and the parent re-rendering with the new payload.
-    await wrapper.setProps({ resolved: { type: 'calendar', items: [makeEvent(2, 1), makeEvent(3, 2)] } });
+    await wrapper.setProps({
+      resolved: { type: 'calendar', items: [makeEvent(2, 1), makeEvent(3, 2)] },
+    });
 
     expect(wrapper.findAll('li')).toHaveLength(2);
   });

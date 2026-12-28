@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { isAtRest, restingWeight, stepWeight, type Weight } from '../ornament/stringPhysics';
 
@@ -37,6 +37,8 @@ describe('ornament string', () => {
   it('never stretches past a third of its length', () => {
     const flung = { x: anchor.x + 400, y: anchor.y };
     const weight = stepWeight(restingWeight(anchor, 50), flung, 50, 1 / 60);
-    expect(Math.hypot(weight.x - flung.x, weight.y - flung.y)).toBeLessThanOrEqual(50 * 1.33 + 0.01);
+    expect(Math.hypot(weight.x - flung.x, weight.y - flung.y)).toBeLessThanOrEqual(
+      50 * 1.33 + 0.01,
+    );
   });
 });

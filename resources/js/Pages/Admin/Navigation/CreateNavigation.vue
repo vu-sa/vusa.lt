@@ -17,7 +17,6 @@ import NavigationForm from '@/Features/Admin/NavigationBuilder/NavigationForm.vu
 import type { AdminNavigationLink } from '@/Features/Admin/NavigationBuilder/types';
 
 const props = defineProps<{
-  // eslint-disable-next-line vue/prop-name-casing
   parent_id: number | string;
   lang?: 'lt' | 'en';
   location?: 'header' | 'footer';

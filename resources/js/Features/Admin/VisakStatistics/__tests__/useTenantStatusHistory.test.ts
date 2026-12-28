@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { ref, type Ref } from 'vue';
 
-import { useTenantStatusHistory } from '../useTenantStatusHistory';
 import type { InstitutionStatusHistory } from '../types';
+import { useTenantStatusHistory } from '../useTenantStatusHistory';
 
 const data = ref<InstitutionStatusHistory | null>(null);
 const isFetching = ref(false);
@@ -113,8 +113,13 @@ describe('useTenantStatusHistory', () => {
     expect(execute).toHaveBeenCalledTimes(2);
   });
 
-  it('does not show the previous tenant\'s pending state or gaps while the next one loads', async () => {
-    data.value = { points: [], missingDates: ['2026-10-19'], pending: true, baselineDate: '2026-06-30' };
+  it("does not show the previous tenant's pending state or gaps while the next one loads", async () => {
+    data.value = {
+      points: [],
+      missingDates: ['2026-10-19'],
+      pending: true,
+      baselineDate: '2026-06-30',
+    };
     const history = useTenantStatusHistory();
     await history.load(['3'], '2026-11-21', '2026-12-20');
     expect(history.missingDates.value).toEqual(['2026-10-19']);

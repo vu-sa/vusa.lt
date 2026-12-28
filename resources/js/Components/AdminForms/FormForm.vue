@@ -1,13 +1,17 @@
 <template>
   <FormPage
     :title="formTitle || (isEditing ? $t('Forma') : $t('Nauja registracijos forma'))"
-    :bar-title="isEditing ? getTranslatedValue(props.form.name, undefined, $t('Forma')) : $t('Nauja registracijos forma')"
+    :bar-title="
+      isEditing
+        ? getTranslatedValue(props.form.name, undefined, $t('Forma'))
+        : $t('Nauja registracijos forma')
+    "
     :entity-type="ModelEnum.FORM"
     required-note
     :activity-subject="isEditing && form.id ? { type: 'form', id: String(form.id) } : undefined"
     :public-url="publicUrl('lt')"
-    :created-at="(form.created_at as string | undefined)"
-    :updated-at="(form.updated_at as string | undefined)"
+    :created-at="form.created_at as string | undefined"
+    :updated-at="form.updated_at as string | undefined"
     :back-href="isEditing && form.id ? route('forms.show', form.id) : route('forms.index')"
     :back-label="isEditing ? $t('Į formą') : $t('Formos')"
     :processing="form.processing"
@@ -39,7 +43,13 @@
       :label="$t('forms.fields.description')"
       :error="form.errors[`description.${activeLocale}`]"
     >
-      <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html />
+      <TiptapEditor
+        :key="activeLocale"
+        v-model="form.description[activeLocale]"
+        :lang="activeLocale"
+        tools="description"
+        html
+      />
     </FormFieldWrapper>
 
     <FormSection
@@ -47,17 +57,22 @@
       :description="$t('forms.helpers.registrations_count', { count: String(registrationsCount) })"
     >
       <div v-if="hasRegistrations" class="mb-2">
-        <Link :href="route('forms.show', form.id)" class="text-xs font-medium text-primary underline underline-offset-2">
+        <Link
+          :href="route('forms.show', form.id)"
+          class="text-xs font-medium text-primary underline underline-offset-2"
+        >
           {{ $t('forms.helpers.view_registrations') }}
         </Link>
       </div>
 
       <div
         v-if="hasRegistrations"
-        class="flex items-center gap-2 border border-border u-inset p-2.5 text-xs text-muted-foreground"
+        class="flex items-center gap-2 u-inset border border-border p-2.5 text-xs text-muted-foreground"
       >
         <Info class="size-4 shrink-0" />
-        <span>{{ $t('Formos laukelių pridėti ar ištrinti nebegalima, nes forma jau turi registracijų.') }}</span>
+        <span>{{
+          $t('Formos laukelių pridėti ar ištrinti nebegalima, nes forma jau turi registracijų.')
+        }}</span>
       </div>
 
       <template v-if="form.form_fields.length">
@@ -95,7 +110,12 @@
                   <Type v-else class="size-4" />
                 </span>
 
-                <span v-if="model.is_required" class="text-destructive font-semibold" :title="$t('Privalomas laukas')">*</span>
+                <span
+                  v-if="model.is_required"
+                  class="font-semibold text-destructive"
+                  :title="$t('Privalomas laukas')"
+                  >*</span
+                >
 
                 <span class="truncate font-medium">
                   {{ getTranslatedValue(model.label) || '—' }}
@@ -104,7 +124,13 @@
 
               <template v-if="!isReordering" #trailing>
                 <div class="flex shrink-0 items-center gap-1">
-                  <Button type="button" variant="ghost" size="icon-sm" :aria-label="$t('common.edit')" @click="handleEditFormField(model)">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    :aria-label="$t('common.edit')"
+                    @click="handleEditFormField(model)"
+                  >
                     <Pencil class="size-4" aria-hidden="true" />
                   </Button>
                   <Button
@@ -124,7 +150,12 @@
           </template>
         </component>
 
-        <FillActionButton v-if="!hasRegistrations" :label="$t('common.add')" data-testid="add-form-field" @click="handleNewFormFieldCreate" />
+        <FillActionButton
+          v-if="!hasRegistrations"
+          :label="$t('common.add')"
+          data-testid="add-form-field"
+          @click="handleNewFormFieldCreate"
+        />
       </template>
       <EmptyState
         v-else
@@ -173,10 +204,7 @@
           :error="form.errors.tenant_id"
         />
 
-        <FormFieldWrapper
-          id="form-publish-time"
-          :label="$t('forms.fields.form_publish_time')"
-        >
+        <FormFieldWrapper id="form-publish-time" :label="$t('forms.fields.form_publish_time')">
           <DateTimePicker
             id="form-publish-time"
             v-model="publishTimeDate"
@@ -188,8 +216,18 @@
       </FormPanel>
 
       <FormPanel :title="$t('forms.sections.answers')" :icon="Inbox">
-        <FormFieldWrapper id="form-close-time" :label="$t('forms.fields.close_time')" :error="form.errors.close_time">
-          <DateTimePicker id="form-close-time" v-model="closeTimeDate" :time-zone="VILNIUS_TIMEZONE" clearable @change="onCloseTimeChange" />
+        <FormFieldWrapper
+          id="form-close-time"
+          :label="$t('forms.fields.close_time')"
+          :error="form.errors.close_time"
+        >
+          <DateTimePicker
+            id="form-close-time"
+            v-model="closeTimeDate"
+            :time-zone="VILNIUS_TIMEZONE"
+            clearable
+            @change="onCloseTimeChange"
+          />
         </FormFieldWrapper>
 
         <FormFieldWrapper
@@ -198,14 +236,23 @@
           :label="$t('forms.fields.closed_message')"
           :error="form.errors[`closed_message.${activeLocale}`]"
         >
-          <Textarea id="form-closed-message" v-model="form.closed_message[activeLocale]" rows="2" :placeholder="FIELD_EXAMPLES.formClosed[activeLocale]" />
+          <Textarea
+            id="form-closed-message"
+            v-model="form.closed_message[activeLocale]"
+            rows="2"
+            :placeholder="FIELD_EXAMPLES.formClosed[activeLocale]"
+          />
         </FormFieldWrapper>
 
         <FormCheckboxRow
           v-model="form.is_anonymous"
           class="-mx-4 -mb-4 border-t"
           :label="$t('forms.fields.is_anonymous')"
-          :hint="hasRegistrations ? $t('forms.validation.answered_anonymity') : $t('forms.helpers.is_anonymous')"
+          :hint="
+            hasRegistrations
+              ? $t('forms.validation.answered_anonymity')
+              : $t('forms.helpers.is_anonymous')
+          "
           :disabled="hasRegistrations"
         />
       </FormPanel>
@@ -232,9 +279,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, toRaw, watch } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import {
   AlertTriangle,
   ArrowUpDown,
@@ -249,31 +294,39 @@ import {
   Trash2,
   Type,
 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, toRaw, watch } from 'vue';
 
-import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormCheckboxRow, FormDangerZone, FormPanel, EmptyState, FillActionButton } from '@/Components/Patterns';
-import FormSection from '@/Components/Patterns/FormSection.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import SortableRowList from '@/Components/Collection/SortableRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import SortableRowList from '@/Components/Collection/SortableRowList.vue';
+import FormPage from '@/Components/Layouts/FormPage.vue';
+import {
+  FormCheckboxRow,
+  FormDangerZone,
+  FormPanel,
+  EmptyState,
+  FillActionButton,
+} from '@/Components/Patterns';
+import FormSection from '@/Components/Patterns/FormSection.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
 import { DateTimePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
-import { formFieldTemplate } from '@/Types/formTemplates';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 import { ModelEnum } from '@/Types/enums';
+import { formFieldTemplate } from '@/Types/formTemplates';
 import { parseDate, VILNIUS_TIMEZONE } from '@/Utils/dateTime';
 import { localizedSlug } from '@/Utils/LocalizedRoutes';
 import { generateSlug } from '@/Utils/String';
-import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
-import TenantSelectField from './TenantSelectField.vue';
-import PermalinkField from './PermalinkField.vue';
-import FormFieldWrapper from './FormFieldWrapper.vue';
 import FormFieldForm from './FormFieldForm.vue';
+import FormFieldWrapper from './FormFieldWrapper.vue';
+import PermalinkField from './PermalinkField.vue';
+import TenantSelectField from './TenantSelectField.vue';
 
 type Locale = 'lt' | 'en';
 
@@ -318,7 +371,9 @@ const activeLocale = ref<Locale>('lt');
 const isReordering = ref(false);
 
 const showFormFieldModal = ref(false);
-const selectedFormField = ref<typeof formFieldTemplate & { id?: string | number; order?: number }>(formFieldTemplate);
+const selectedFormField = ref<typeof formFieldTemplate & { id?: string | number; order?: number }>(
+  formFieldTemplate,
+);
 
 // Translatable columns normalisation
 const form = useForm<FormValues>({
@@ -327,13 +382,20 @@ const form = useForm<FormValues>({
   description: (props.form.description ?? { lt: '', en: '' }) as Record<Locale, string>,
   path: (props.form.path ?? { lt: '', en: '' }) as Record<Locale, string>,
   close_time: (props.form.close_time ?? null) as string | null,
-  closed_message: { lt: '', en: '', ...(props.form.closed_message as Record<Locale, string> | null) } as Record<Locale, string>,
+  closed_message: {
+    lt: '',
+    en: '',
+    ...(props.form.closed_message as Record<Locale, string> | null),
+  } as Record<Locale, string>,
   is_anonymous: Boolean(props.form.is_anonymous),
   form_fields: (props.form.form_fields ?? []) as FormFieldItem[],
 });
 
-const savedFormField = computed(() => (props.form.form_fields as FormFieldItem[] | undefined)
-  ?.find(field => field.id === selectedFormField.value.id));
+const savedFormField = computed(() =>
+  (props.form.form_fields as FormFieldItem[] | undefined)?.find(
+    (field) => field.id === selectedFormField.value.id,
+  ),
+);
 
 const isEditing = computed(() => Boolean(form.id));
 const formTitle = computed(() => form.name?.lt || form.name?.en || '');
@@ -344,7 +406,7 @@ const hasRegistrations = computed(() => registrationsCount.value > 0);
 const fieldIds = {
   'name.lt': 'form-name',
   'name.en': 'form-name',
-  'tenant_id': 'form-tenant',
+  tenant_id: 'form-tenant',
 };
 
 const missingLocaleCounts = computed(() => ({
@@ -360,7 +422,8 @@ const originalPath: Record<Locale, string> = {
 // A saved form without an address is reached only through the pages that embed it, so renaming it adds none.
 const pathTouched = ref<Record<Locale, boolean>>({ lt: isEditing.value, en: isEditing.value });
 
-const pathChanged = (locale: Locale) => originalPath[locale] !== '' && form.path[locale] !== originalPath[locale];
+const pathChanged = (locale: Locale) =>
+  originalPath[locale] !== '' && form.path[locale] !== originalPath[locale];
 
 const pathChangedOnExistingForm = computed(() => pathChanged('lt') || pathChanged('en'));
 
@@ -377,13 +440,16 @@ const onPathInput = (locale: Locale, value: string) => {
 
 // Keep URL in sync with name until manually edited
 (['lt', 'en'] as Locale[]).forEach((locale) => {
-  watch(() => form.name?.[locale], (name) => {
-    if (pathTouched.value[locale]) {
-      return;
-    }
+  watch(
+    () => form.name?.[locale],
+    (name) => {
+      if (pathTouched.value[locale]) {
+        return;
+      }
 
-    form.path[locale] = generateSlug(String(name || ''));
-  });
+      form.path[locale] = generateSlug(String(name || ''));
+    },
+  );
 });
 
 const publishTimeDate = ref<Date | null>(parseDate(form.publish_time as string | null));
@@ -402,10 +468,17 @@ const fieldKey = (field: FormFieldItem) => field.id;
 
 // A dynamic component drops the lists' generics, so the slot would type its item as unknown.
 type FieldList = new () => {
-  $props: { 'items': FormFieldItem[]; 'itemKey': typeof fieldKey; 'frame': 'panel'; 'onUpdate:items'?: (fields: FormFieldItem[]) => void };
+  $props: {
+    items: FormFieldItem[];
+    itemKey: typeof fieldKey;
+    frame: 'panel';
+    'onUpdate:items'?: (fields: FormFieldItem[]) => void;
+  };
   $slots: { default: (props: { item: FormFieldItem; index: number }) => unknown };
 };
-const fieldList = computed(() => (isReordering.value ? SortableRowList : CollectionRowList) as unknown as FieldList);
+const fieldList = computed(
+  () => (isReordering.value ? SortableRowList : CollectionRowList) as unknown as FieldList,
+);
 
 function reorderFields(fields: FormFieldItem[]): void {
   form.form_fields = fields;
@@ -431,7 +504,9 @@ function handleEditFormField(model: unknown) {
 }
 
 function handleDeleteFormField(model: FormFieldItem) {
-  const formFieldIndex = form.form_fields.findIndex((field: FormFieldItem) => field.id === model.id);
+  const formFieldIndex = form.form_fields.findIndex(
+    (field: FormFieldItem) => field.id === model.id,
+  );
   if (formFieldIndex !== -1) {
     form.form_fields.splice(formFieldIndex, 1);
     updateFieldOrders();
@@ -440,12 +515,13 @@ function handleDeleteFormField(model: FormFieldItem) {
 
 function handleFormFieldSubmitted(formField: unknown) {
   const fieldItem = formField as FormFieldItem;
-  const formFieldIndex = form.form_fields.findIndex((field: FormFieldItem) => field.id === fieldItem.id);
+  const formFieldIndex = form.form_fields.findIndex(
+    (field: FormFieldItem) => field.id === fieldItem.id,
+  );
 
   if (formFieldIndex !== -1) {
     form.form_fields[formFieldIndex] = fieldItem;
-  }
-  else {
+  } else {
     form.form_fields.push(fieldItem);
   }
 

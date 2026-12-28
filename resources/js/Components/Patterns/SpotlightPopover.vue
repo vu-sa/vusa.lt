@@ -27,7 +27,7 @@
           >
             <span
               :class="[
-                'size-2.5 origin-top-right rounded-tr-md bg-brand-fill [clip-path:polygon(0_0,100%_0,100%_100%)] transition-transform duration-200 ease-out',
+                'size-2.5 origin-top-right rounded-tr-md bg-brand-fill transition-transform duration-200 ease-out [clip-path:polygon(0_0,100%_0,100%_100%)]',
                 isOpen ? 'scale-150' : 'animate-spotlight-breathe motion-reduce:animate-none',
               ]"
             />
@@ -51,7 +51,7 @@
     >
       <div class="space-y-1.5 p-4">
         <EyebrowLabel :text="$t('tutorials.spotlight_eyebrow')" />
-        <p class="text-base font-semibold leading-tight">
+        <p class="text-base leading-tight font-semibold">
           {{ title }}
         </p>
         <p class="text-sm leading-relaxed text-muted-foreground">
@@ -59,7 +59,13 @@
         </p>
       </div>
       <div class="flex justify-end border-t border-border px-4 py-2.5">
-        <Button size="sm" variant="outline" voice="sentence" type="button" @click.stop="handleDismiss">
+        <Button
+          size="sm"
+          variant="outline"
+          voice="sentence"
+          type="button"
+          @click.stop="handleDismiss"
+        >
           {{ computedDismissText }}
         </Button>
       </div>
@@ -73,9 +79,9 @@ let autoOpenOwner: symbol | null = null;
 </script>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref, type HTMLAttributes } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { useIntersectionObserver, useMediaQuery } from '@vueuse/core';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, onUnmounted, ref, type HTMLAttributes } from 'vue';
 
 import { EyebrowLabel } from '@/Components/Brand';
 import { Button } from '@/Components/ui/button';

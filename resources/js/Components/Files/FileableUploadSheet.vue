@@ -16,8 +16,10 @@
       tabindex="0"
       :class="[
         'flex flex-col items-center gap-1.5 border border-dashed px-4 py-6 text-center transition-colors',
-        'cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-        isOverDropZone ? 'border-brand bg-brand/5' : 'border-border bg-(--inset) hover:bg-secondary/60',
+        'cursor-pointer focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none',
+        isOverDropZone
+          ? 'border-brand bg-brand/5'
+          : 'border-border bg-(--inset) hover:bg-secondary/60',
       ]"
       @click="fileInputRef?.click()"
       @keydown.enter.prevent="fileInputRef?.click()"
@@ -27,9 +29,7 @@
       <p class="text-sm font-medium text-foreground">
         {{ $t('Nutempk failus čia arba pasirink') }}
       </p>
-      <p class="text-xs text-muted-foreground">
-        PDF, DOCX, PPTX, XLSX
-      </p>
+      <p class="text-xs text-muted-foreground">PDF, DOCX, PPTX, XLSX</p>
     </div>
     <input
       ref="fileInputRef"
@@ -40,12 +40,20 @@
       :accept="FILEABLE_FILE_ACCEPT"
       data-testid="fileable-file-input"
       @change="onInputChange"
-    >
+    />
 
-    <ul v-if="rows.length" class="divide-y divide-border border-y border-border" data-slot="fileable-upload-rows">
+    <ul
+      v-if="rows.length"
+      class="divide-y divide-border border-y border-border"
+      data-slot="fileable-upload-rows"
+    >
       <li v-for="(row, index) in rows" :key="row.key" class="space-y-2 py-3">
         <div class="flex items-center gap-2">
-          <component :is="getFileIcon(row.file.name)" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <component
+            :is="getFileIcon(row.file.name)"
+            class="size-4 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input
             v-model="row.name"
             size="sm"
@@ -70,7 +78,9 @@
             :model-value="row.type"
             size="sm"
             :aria-label="$t('Tipas')"
-            :options="typeOptions.map(option => ({ value: option.value, label: $t(option.label) }))"
+            :options="
+              typeOptions.map((option) => ({ value: option.value, label: $t(option.label) }))
+            "
             @update:model-value="setType(row, String($event))"
           />
           <DatePicker v-model="row.date" size="sm" class="w-44" :placeholder="$t('Data')" />
@@ -84,11 +94,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
+import { Upload, X } from '@lucide/vue';
 import { useDropZone } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Upload, X } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
 
 import { SheetForm } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
@@ -117,26 +127,29 @@ interface UploadRow {
   date: Date | undefined;
 }
 
-const props = withDefaults(defineProps<{
-  open: boolean;
-  fileable: { id: string | number; type: string };
-  /** Offered first, and filled in order for files whose name gives no hint (meeting: protocol, report). */
-  primaryTypes?: FileableFileType[];
-  /** Types the record already has, so a guessed primary type skips them. */
-  existingTypes?: string[];
-  /** A day or a moment, read in Vilnius time; a meeting's files are dated by the meeting. */
-  defaultDate?: string;
-  /** Opened from a "Protokolas neįkeltas" slot. */
-  presetType?: FileableFileType | null;
-  /** Queued on open through the same submission path as files picked in the sheet. */
-  initialFiles?: readonly File[];
-}>(), {
-  primaryTypes: () => [],
-  existingTypes: () => [],
-  defaultDate: undefined,
-  presetType: null,
-  initialFiles: () => [],
-});
+const props = withDefaults(
+  defineProps<{
+    open: boolean;
+    fileable: { id: string | number; type: string };
+    /** Offered first, and filled in order for files whose name gives no hint (meeting: protocol, report). */
+    primaryTypes?: FileableFileType[];
+    /** Types the record already has, so a guessed primary type skips them. */
+    existingTypes?: string[];
+    /** A day or a moment, read in Vilnius time; a meeting's files are dated by the meeting. */
+    defaultDate?: string;
+    /** Opened from a "Protokolas neįkeltas" slot. */
+    presetType?: FileableFileType | null;
+    /** Queued on open through the same submission path as files picked in the sheet. */
+    initialFiles?: readonly File[];
+  }>(),
+  {
+    primaryTypes: () => [],
+    existingTypes: () => [],
+    defaultDate: undefined,
+    presetType: null,
+    initialFiles: () => [],
+  },
+);
 
 const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
@@ -151,8 +164,8 @@ const fileInputRef = ref<HTMLInputElement | null>(null);
 const dropZoneRef = ref<HTMLElement | null>(null);
 
 const typeOptions = computed(() => [
-  ...FILEABLE_FILE_TYPES.filter(type => props.primaryTypes.includes(type.value)),
-  ...FILEABLE_FILE_TYPES.filter(type => !props.primaryTypes.includes(type.value)),
+  ...FILEABLE_FILE_TYPES.filter((type) => props.primaryTypes.includes(type.value)),
+  ...FILEABLE_FILE_TYPES.filter((type) => !props.primaryTypes.includes(type.value)),
 ]);
 
 const saveLabel = computed(() => {
@@ -160,10 +173,14 @@ const saveLabel = computed(() => {
     return `${$t('Įkeliama')} ${progress.value}%`;
   }
 
-  return rows.value.length > 1 ? `${$t('common.upload')} (${rows.value.length})` : $t('common.upload');
+  return rows.value.length > 1
+    ? `${$t('common.upload')} (${rows.value.length})`
+    : $t('common.upload');
 });
 
-const defaultDay = computed(() => (props.defaultDate ? formatDate(props.defaultDate, { format: 'iso' }) : todayIso()));
+const defaultDay = computed(() =>
+  props.defaultDate ? formatDate(props.defaultDate, { format: 'iso' }) : todayIso(),
+);
 
 /** A meeting's own paperwork gets "2026-09-12 protokolas"; its folder already names the meeting. */
 const suggestedName = (row: UploadRow): string => {
@@ -175,7 +192,7 @@ const suggestedName = (row: UploadRow): string => {
 };
 
 const nextType = (fileName: string): FileableFileType => {
-  if (props.presetType && !rows.value.some(row => row.type === props.presetType)) {
+  if (props.presetType && !rows.value.some((row) => row.type === props.presetType)) {
     return props.presetType;
   }
 
@@ -184,8 +201,8 @@ const nextType = (fileName: string): FileableFileType => {
     return guessed;
   }
 
-  const taken = new Set([...props.existingTypes, ...rows.value.map(row => row.type)]);
-  return props.primaryTypes.find(type => !taken.has(type)) ?? 'Kita';
+  const taken = new Set([...props.existingTypes, ...rows.value.map((row) => row.type)]);
+  return props.primaryTypes.find((type) => !taken.has(type)) ?? 'Kita';
 };
 
 const addFiles = (files: readonly File[] | FileList | null | undefined) => {
@@ -220,24 +237,28 @@ const onInputChange = (event: Event) => {
 };
 
 const { isOverDropZone } = useDropZone(dropZoneRef, {
-  onDrop: files => addFiles(files),
+  onDrop: (files) => addFiles(files),
   multiple: true,
 });
 
-watch(() => props.open, (isOpen) => {
-  if (!isOpen) {
-    return;
-  }
-  rows.value = [];
-  errors.value = {};
-  addFiles(props.initialFiles);
-}, { immediate: true });
+watch(
+  () => props.open,
+  (isOpen) => {
+    if (!isOpen) {
+      return;
+    }
+    rows.value = [];
+    errors.value = {};
+    addFiles(props.initialFiles);
+  },
+  { immediate: true },
+);
 
 const rowError = (index: number): string | undefined =>
-  errors.value[`files.${index}.file`]
-  ?? errors.value[`files.${index}.name`]
-  ?? errors.value[`files.${index}.type`]
-  ?? errors.value[`files.${index}.date`];
+  errors.value[`files.${index}.file`] ??
+  errors.value[`files.${index}.name`] ??
+  errors.value[`files.${index}.type`] ??
+  errors.value[`files.${index}.date`];
 
 const submit = () => {
   if (rows.value.length === 0 || processing.value) {
@@ -247,7 +268,7 @@ const submit = () => {
   router.post(
     route('fileableFiles.store', { type: props.fileable.type, id: props.fileable.id }),
     {
-      files: rows.value.map(row => ({
+      files: rows.value.map((row) => ({
         file: row.file,
         type: row.type,
         date: toIsoDay(row.date) ?? defaultDay.value,
@@ -265,8 +286,9 @@ const submit = () => {
         progress.value = event?.percentage ?? null;
       },
       onSuccess: (page) => {
-        const failed = (page.props.flash as { data?: { failed_file_indexes?: number[] } } | undefined)
-          ?.data?.failed_file_indexes;
+        const failed = (
+          page.props.flash as { data?: { failed_file_indexes?: number[] } } | undefined
+        )?.data?.failed_file_indexes;
 
         if (failed?.length) {
           rows.value = rows.value.filter((_, index) => failed.includes(index));

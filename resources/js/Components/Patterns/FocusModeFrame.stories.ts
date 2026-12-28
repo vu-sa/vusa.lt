@@ -2,7 +2,13 @@ import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { Button } from '@/Components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/Components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@/Components/ui/dialog';
 import { inDocsFrame } from '@/mocks/overlayStory';
 
 import FocusModeFrame from './FocusModeFrame.vue';
@@ -23,8 +29,16 @@ const meta = preview.meta({
   globals: { surface: 'admin' },
   parameters: { docs: { story: { inline: false, height: '420px' } } },
   args: { label: 'Posėdžių grafikas' },
-  render: args => ({
-    components: { Button, Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger, FocusModeFrame },
+  render: (args) => ({
+    components: {
+      Button,
+      Dialog,
+      DialogContent,
+      DialogDescription,
+      DialogTitle,
+      DialogTrigger,
+      FocusModeFrame,
+    },
     setup: () => ({ args, meetings }),
     template: `
       <div class="h-72 overflow-auto p-6" data-slot="admin-scroll-area">

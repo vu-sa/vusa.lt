@@ -13,11 +13,11 @@
 
       <DialogClose
         :class="[
-          'absolute z-20 right-2.5 flex size-8 items-center justify-center rounded-md opacity-70 pointer-coarse:right-1 pointer-coarse:size-11 transition-opacity hover:opacity-100',
+          'absolute right-2.5 z-20 flex size-8 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 pointer-coarse:right-1 pointer-coarse:size-11',
           // On the title's line, which the handle pushes down in a bottom sheet.
           side === 'bottom' ? 'top-10.5 pointer-coarse:top-9' : 'top-2.5 pointer-coarse:top-1',
           'focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden',
-          'data-[state=open]:bg-accent ring-offset-background disabled:pointer-events-none',
+          'ring-offset-background disabled:pointer-events-none data-[state=open]:bg-accent',
         ]"
       >
         <X class="size-4" />
@@ -28,24 +28,18 @@
 </template>
 
 <script setup lang="ts">
-import type { DialogContentEmits, DialogContentProps } from 'reka-ui';
-import { computed, type HTMLAttributes } from 'vue';
-import { reactiveOmit } from '@vueuse/core';
 import { X } from '@lucide/vue';
+import { reactiveOmit } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import {
-  DialogClose,
-  DialogContent,
-  DialogPortal,
-  useForwardPropsEmits,
-} from 'reka-ui';
+import type { DialogContentEmits, DialogContentProps } from 'reka-ui';
+import { DialogClose, DialogContent, DialogPortal, useForwardPropsEmits } from 'reka-ui';
+import { computed, type HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 
+import { sheetVariants, type SheetVariants } from './index';
 import SheetHandle from './SheetHandle.vue';
 import SheetOverlay from './SheetOverlay.vue';
-
-import { sheetVariants, type SheetVariants } from './index';
 
 interface SheetContentProps extends DialogContentProps {
   class?: HTMLAttributes['class'];

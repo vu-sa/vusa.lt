@@ -10,7 +10,9 @@
             :aria-label="$t('navigation.form.image_overlay')"
             data-testid="image-overlay"
           />
-          <output class="w-28 shrink-0 text-right text-sm text-muted-foreground">{{ $t(`navigation.form.image_overlay_${overlay}`) }}</output>
+          <output class="w-28 shrink-0 text-right text-sm text-muted-foreground">{{
+            $t(`navigation.form.image_overlay_${overlay}`)
+          }}</output>
         </div>
       </FormFieldWrapper>
 
@@ -23,12 +25,20 @@
             :aria-label="$t('navigation.form.image_blur')"
             data-testid="image-blur"
           />
-          <output class="w-12 shrink-0 text-right text-sm text-muted-foreground tabular-nums">{{ blur }} px</output>
+          <output class="w-12 shrink-0 text-right text-sm text-muted-foreground tabular-nums"
+            >{{ blur }} px</output
+          >
         </div>
       </FormFieldWrapper>
     </div>
 
-    <FormFieldWrapper v-for="field in fields" :id="field.id" :key="field.id" :label="field.label" :hint="field.hint">
+    <FormFieldWrapper
+      v-for="field in fields"
+      :id="field.id"
+      :key="field.id"
+      :label="field.label"
+      :hint="field.hint"
+    >
       <div role="group" :aria-label="field.label" class="grid grid-cols-3 gap-3">
         <button
           v-for="option in field.options"
@@ -47,14 +57,27 @@
             :class="[
               'relative block w-full overflow-hidden rounded-md bg-ink',
               option.frame,
-              option.selected ? 'ring-2 ring-brand ring-offset-2 ring-offset-background' : 'ring-1 ring-border group-hover:ring-foreground/30',
+              option.selected
+                ? 'ring-2 ring-brand ring-offset-2 ring-offset-background'
+                : 'ring-1 ring-border group-hover:ring-foreground/30',
             ]"
             data-surface="public"
             aria-hidden="true"
           >
-            <img :class="['absolute inset-0 size-full object-cover', overlayClass[overlay], blurClass[blur]]" :style="{ objectPosition: focal ?? '50% 50%' }" :src="image" alt="">
+            <img
+              :class="[
+                'absolute inset-0 size-full object-cover',
+                overlayClass[overlay],
+                blurClass[blur],
+              ]"
+              :style="{ objectPosition: focal ?? '50% 50%' }"
+              :src="image"
+              alt=""
+            />
             <span :class="['absolute inset-0', gradientClass[option.gradient]]" />
-            <span class="absolute bottom-2 left-2 h-1.5 w-1/2 rounded-xs bg-background dark:bg-foreground" />
+            <span
+              class="absolute bottom-2 left-2 h-1.5 w-1/2 rounded-xs bg-background dark:bg-foreground"
+            />
           </span>
           {{ option.label }}
         </button>
@@ -109,7 +132,7 @@ const fields = computed(() => [
     id: 'image_gradient',
     label: $t('navigation.form.image_gradient'),
     hint: undefined,
-    options: GRADIENTS.map(value => ({
+    options: GRADIENTS.map((value) => ({
       value,
       label: $t(`navigation.form.image_gradient_${value}`),
       frame: 'h-20',
@@ -124,7 +147,7 @@ const fields = computed(() => [
     id: 'image_height',
     label: $t('navigation.form.image_height'),
     hint: $t('navigation.form.image_height_hint'),
-    options: HEIGHTS.map(value => ({
+    options: HEIGHTS.map((value) => ({
       value,
       label: $t(`navigation.form.image_height_${value}`),
       frame: value === 'tall' ? 'h-32' : 'h-16',

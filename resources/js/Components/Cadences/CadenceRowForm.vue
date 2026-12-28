@@ -14,13 +14,16 @@
           :id="`${uid}-${side}`"
           :model-value="draft[`${side}_date`]"
           :disabled="Boolean(anchorFor(side))"
-          @update:model-value="date => draft[`${side}_date`] = toIsoDay(date) ?? ''"
+          @update:model-value="(date) => (draft[`${side}_date`] = toIsoDay(date) ?? '')"
         />
 
         <div v-if="anchorable" class="flex items-center gap-1">
           <template v-if="anchorFor(side)">
             <CalendarClock class="size-3 shrink-0 text-muted-foreground" />
-            <span class="min-w-0 truncate text-xs text-muted-foreground" :title="anchorTitle(anchorFor(side)!)">
+            <span
+              class="min-w-0 truncate text-xs text-muted-foreground"
+              :title="anchorTitle(anchorFor(side)!)"
+            >
               {{ anchorFor(side)!.title ?? $t('cadences.fields.anchor_untitled') }}
             </span>
             <!-- Only when the sitting belongs to another body: for its own, the name is noise. -->
@@ -57,7 +60,12 @@
       <Button type="button" variant="ghost" :disabled="processing" @click="emit('cancel')">
         {{ $t('common.cancel') }}
       </Button>
-      <Button type="button" variant="brand" :disabled="!isComplete || processing" @click="emit('save', { ...draft })">
+      <Button
+        type="button"
+        variant="brand"
+        :disabled="!isComplete || processing"
+        @click="emit('save', { ...draft })"
+      >
         {{ $t('common.save') }}
       </Button>
     </div>
@@ -68,16 +76,20 @@
       collection="meetings"
       :title="$t('cadences.actions.link_meeting')"
       :description="$t('cadences.fields.anchor_hint')"
-      @update:open="open => { if (!open) picking = null; }"
+      @update:open="
+        (open) => {
+          if (!open) picking = null;
+        }
+      "
       @confirm="onPicked"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch, useId } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { CalendarClock, X } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, reactive, ref, watch, useId } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { CollectionSelectDialog } from '@/Components/Pickers';
@@ -116,21 +128,24 @@ export interface CadenceDraft {
   end_meeting_id?: string | null;
 }
 
-const props = withDefaults(defineProps<{
-  modelValue?: CadenceDraft | null;
-  /** The institution whose sittings may be anchored to. Null is the global ladder, which has none. */
-  institutionId?: string | null;
-  anchors?: { start: CadenceAnchor | null; end: CadenceAnchor | null };
-  processing?: boolean;
-  /** The server's refusal, by field. */
-  errors?: Record<string, string>;
-}>(), {
-  modelValue: null,
-  institutionId: null,
-  anchors: () => ({ start: null, end: null }),
-  processing: false,
-  errors: () => ({}),
-});
+const props = withDefaults(
+  defineProps<{
+    modelValue?: CadenceDraft | null;
+    /** The institution whose sittings may be anchored to. Null is the global ladder, which has none. */
+    institutionId?: string | null;
+    anchors?: { start: CadenceAnchor | null; end: CadenceAnchor | null };
+    processing?: boolean;
+    /** The server's refusal, by field. */
+    errors?: Record<string, string>;
+  }>(),
+  {
+    modelValue: null,
+    institutionId: null,
+    anchors: () => ({ start: null, end: null }),
+    processing: false,
+    errors: () => ({}),
+  },
+);
 
 const emit = defineEmits<{
   save: [value: CadenceDraft];
@@ -148,7 +163,10 @@ const draft = reactive<CadenceDraft>({
 });
 
 /** Anchors picked in this session, so a fresh choice names itself before the page reloads. */
-const picked = reactive<{ start: CadenceAnchor | null; end: CadenceAnchor | null }>({ start: null, end: null });
+const picked = reactive<{ start: CadenceAnchor | null; end: CadenceAnchor | null }>({
+  start: null,
+  end: null,
+});
 
 const anchorable = computed(() => Boolean(props.institutionId));
 
@@ -166,19 +184,24 @@ function foreignInstitution(anchor: CadenceAnchor): string | null {
 function anchorTitle(anchor: CadenceAnchor): string {
   const institution = foreignInstitution(anchor);
 
-  return [anchor.title ?? $t('cadences.fields.anchor_untitled'), institution].filter(Boolean).join(' — ');
+  return [anchor.title ?? $t('cadences.fields.anchor_untitled'), institution]
+    .filter(Boolean)
+    .join(' — ');
 }
 
 // The list reuses one form instance per section, so switching which row is being edited
 // changes `modelValue` without remounting — without this the previous row's dates stay.
-watch(() => props.modelValue, (next) => {
-  draft.start_date = next?.start_date ?? '';
-  draft.end_date = next?.end_date ?? '';
-  draft.start_meeting_id = next?.start_meeting_id ?? null;
-  draft.end_meeting_id = next?.end_meeting_id ?? null;
-  picked.start = null;
-  picked.end = null;
-});
+watch(
+  () => props.modelValue,
+  (next) => {
+    draft.start_date = next?.start_date ?? '';
+    draft.end_date = next?.end_date ?? '';
+    draft.start_meeting_id = next?.start_meeting_id ?? null;
+    draft.end_meeting_id = next?.end_meeting_id ?? null;
+    picked.start = null;
+    picked.end = null;
+  },
+);
 
 function clearAnchor(side: Side): void {
   draft[`${side}_meeting_id`] = null;
@@ -220,6 +243,7 @@ function toDateString(value: number | string | undefined): string | null {
 
 // The server also enforces `end_date` after `start_date`; this only keeps the button
 // from submitting an obviously empty or inverted row.
-const isComplete = computed(() => Boolean(draft.start_date && draft.end_date)
-  && draft.end_date > draft.start_date);
+const isComplete = computed(
+  () => Boolean(draft.start_date && draft.end_date) && draft.end_date > draft.start_date,
+);
 </script>

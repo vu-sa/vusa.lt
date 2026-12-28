@@ -7,10 +7,15 @@
   <div
     class="-mb-24 flex min-h-[32rem] flex-col md:-mb-32"
     data-slot="workbench"
-    :style="{ height: 'calc(var(--shell-scroll-height, 100svh) - var(--shell-chrome-height, 0px) - var(--shell-bottom-bar, 0px) - 2.5rem)' }"
+    :style="{
+      height:
+        'calc(var(--shell-scroll-height, 100svh) - var(--shell-chrome-height, 0px) - var(--shell-bottom-bar, 0px) - 2.5rem)',
+    }"
   >
     <Head :title="$t('dutiables.timeline.page.title')" />
-    <header class="flex shrink-0 flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
+    <header
+      class="flex shrink-0 flex-wrap items-end justify-between gap-3 border-b border-border pb-4"
+    >
       <div class="min-w-0">
         <p class="u-eyebrow">
           {{ $t('dutiables.timeline.page.eyebrow') }}
@@ -28,7 +33,7 @@
                 class="-ml-1 flex min-w-0 items-center gap-2 px-1 py-0.5 text-left hover:bg-accent pointer-coarse:min-h-11"
                 data-tour="timeline-institution"
               >
-                <h1 class="u-display min-w-0 break-words text-xl sm:text-2xl lg:text-3xl">
+                <h1 class="u-display min-w-0 text-xl break-words sm:text-2xl lg:text-3xl">
                   {{ institution?.name ?? $t('dutiables.timeline.page.pick_institution') }}
                 </h1>
                 <ChevronsUpDown class="size-5 shrink-0 text-muted-foreground" />
@@ -45,7 +50,9 @@
                   :key="own.id"
                   @select="selectInstitution(own)"
                 >
-                  <Check :class="['size-3.5', own.id === institution?.id ? 'opacity-100' : 'opacity-0']" />
+                  <Check
+                    :class="['size-3.5', own.id === institution?.id ? 'opacity-100' : 'opacity-0']"
+                  />
                   <span class="truncate">{{ own.name }}</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -115,8 +122,16 @@
             variant="outline"
             data-tour="timeline-fullscreen"
             :aria-pressed="active"
-            :aria-label="active ? $t('dutiables.timeline.fullscreen.exit') : $t('dutiables.timeline.fullscreen.enter')"
-            :title="active ? $t('dutiables.timeline.fullscreen.exit') : $t('dutiables.timeline.fullscreen.enter')"
+            :aria-label="
+              active
+                ? $t('dutiables.timeline.fullscreen.exit')
+                : $t('dutiables.timeline.fullscreen.enter')
+            "
+            :title="
+              active
+                ? $t('dutiables.timeline.fullscreen.exit')
+                : $t('dutiables.timeline.fullscreen.enter')
+            "
             @click="toggle"
           >
             <Minimize2 v-if="active" class="size-4" />
@@ -129,13 +144,15 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
+import { ArrowUpRight, Check, ChevronsUpDown, Maximize2, Minimize2, Search } from '@lucide/vue';
 import { useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowUpRight, Check, ChevronsUpDown, Maximize2, Minimize2, Search } from '@lucide/vue';
+import { onMounted, ref } from 'vue';
 
 import { EmptyState, FocusModeFrame } from '@/Components/Patterns';
+import { CollectionSelectDialog } from '@/Components/Pickers';
+import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Button } from '@/Components/ui/button';
 import {
   DropdownMenu,
@@ -145,11 +162,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
-import { CollectionSelectDialog } from '@/Components/Pickers';
-import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
-import { DutiableTimelineEditor } from '@/Features/Admin/DutiableTimeline';
 import { useProductTour } from '@/Composables/useProductTour';
 import { provideTour } from '@/Composables/useTourProvider';
+import { DutiableTimelineEditor } from '@/Features/Admin/DutiableTimeline';
 import { entityText } from '@/Utils/entityText';
 
 interface ScopeInstitution {
@@ -158,13 +173,16 @@ interface ScopeInstitution {
   alias?: string | null;
 }
 
-const props = withDefaults(defineProps<{
-  initialInstitution: ScopeInstitution | null;
-  /** The actor's own institutions, busiest first — the switcher's shortcuts. */
-  userInstitutions?: ScopeInstitution[];
-}>(), {
-  userInstitutions: () => [],
-});
+const props = withDefaults(
+  defineProps<{
+    initialInstitution: ScopeInstitution | null;
+    /** The actor's own institutions, busiest first — the switcher's shortcuts. */
+    userInstitutions?: ScopeInstitution[];
+  }>(),
+  {
+    userInstitutions: () => [],
+  },
+);
 
 const institution = ref<ScopeInstitution | null>(props.initialInstitution);
 const pickerOpen = ref(false);
@@ -175,12 +193,17 @@ const fullscreen = ref(false);
  * afterwards for anyone who works on a body they hold no seat in. So the last scope wins —
  * but only over the guess, never over an institution named in the URL.
  */
-const remembered = useStorage<ScopeInstitution | null>('dutiable-timeline-institution', null, undefined, {
-  serializer: {
-    read: value => (value ? JSON.parse(value) : null),
-    write: value => JSON.stringify(value),
+const remembered = useStorage<ScopeInstitution | null>(
+  'dutiable-timeline-institution',
+  null,
+  undefined,
+  {
+    serializer: {
+      read: (value) => (value ? JSON.parse(value) : null),
+      write: (value) => JSON.stringify(value),
+    },
   },
-});
+);
 
 function setScope(next: ScopeInstitution): void {
   institution.value = next;
@@ -292,5 +315,4 @@ onMounted(() => {
 
   setTimeout(() => startTourIfNew(), TOUR_START_DELAY_MS);
 });
-
 </script>

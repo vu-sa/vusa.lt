@@ -18,7 +18,7 @@ let listening = false;
 let loadedFor: WeatherCity | null = null;
 let loadedAt = 0;
 
-const wanted = () => [...consumers].some(enabled => enabled());
+const wanted = () => [...consumers].some((enabled) => enabled());
 const isHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
 
 const load = async (force = false) => {
@@ -38,12 +38,13 @@ const load = async (force = false) => {
   loadedFor = asked;
   loadedAt = Date.now();
   try {
-    const result = await apiRequest<CityWeather>(route('api.v1.admin.weather.show', { city: asked }));
+    const result = await apiRequest<CityWeather>(
+      route('api.v1.admin.weather.show', { city: asked }),
+    );
     if (city.value === asked) {
       weather.value = result.ok ? result.data : null;
     }
-  }
-  catch {
+  } catch {
     if (city.value === asked) {
       weather.value = null;
     }
@@ -76,7 +77,7 @@ export function useCityWeather(enabled: () => boolean) {
       document.addEventListener('visibilitychange', onVisibilityChange);
       listening = true;
     }
-    load();
+    void load();
   });
 
   onBeforeUnmount(() => {

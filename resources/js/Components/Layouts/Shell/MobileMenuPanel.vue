@@ -22,42 +22,76 @@
         @mount-auto-focus="focusClose"
       >
         <div class="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
-          <span class="flex items-baseline gap-1 text-sm font-semibold uppercase tracking-wide">
+          <span class="flex items-baseline gap-1 text-sm font-semibold tracking-wide uppercase">
             <span>{{ $t('shell.chrome.product').split(' ')[0] }}</span>
-            <span class="text-brand">{{ $t('shell.chrome.product').split(' ').slice(1).join(' ') }}</span>
+            <span class="text-brand">{{
+              $t('shell.chrome.product').split(' ').slice(1).join(' ')
+            }}</span>
           </span>
-          <Button ref="closeRef" variant="ghost" size="icon" class="u-touch" :aria-label="$t('shell.chrome.close_menu')" @click="close">
+          <Button
+            ref="closeRef"
+            variant="ghost"
+            size="icon"
+            class="u-touch"
+            :aria-label="$t('shell.chrome.close_menu')"
+            @click="close"
+          >
             <X class="size-5" />
           </Button>
         </div>
 
         <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <ul>
-            <li v-for="workspace in workspaces" :key="workspace.key" class="border-b border-border" data-slot="mobile-menu-workspace">
+            <li
+              v-for="workspace in workspaces"
+              :key="workspace.key"
+              class="border-b border-border"
+              data-slot="mobile-menu-workspace"
+            >
               <button
                 type="button"
                 :class="[
                   'flex w-full items-center justify-between gap-3 px-4 py-4 text-left',
-                  'text-base font-semibold uppercase tracking-wide text-foreground',
+                  'text-base font-semibold tracking-wide text-foreground uppercase',
                   'transition-colors hover:text-brand',
-                  'focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring',
+                  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
                 ]"
                 :aria-expanded="expandedWorkspaceKey === workspace.key"
                 :aria-controls="`mobile-menu-sections-${workspace.key}`"
                 @click="toggleWorkspace(workspace.key)"
               >
                 <span class="flex items-center gap-2">
-                  <component :is="workspaceIcon(workspace.key)" class="size-4 shrink-0 text-brand" aria-hidden="true" />
+                  <component
+                    :is="workspaceIcon(workspace.key)"
+                    class="size-4 shrink-0 text-brand"
+                    aria-hidden="true"
+                  />
                   {{ $t(workspace.label) }}
-                  <Badge v-if="workspace.experimental" variant="outline">{{ $t('shell.chrome.experimental') }}</Badge>
+                  <Badge v-if="workspace.experimental" variant="outline">{{
+                    $t('shell.chrome.experimental')
+                  }}</Badge>
                 </span>
-                <Plus :class="['size-5 shrink-0 text-brand transition-transform duration-200', expandedWorkspaceKey === workspace.key && 'rotate-45']" aria-hidden="true" />
+                <Plus
+                  :class="[
+                    'size-5 shrink-0 text-brand transition-transform duration-200',
+                    expandedWorkspaceKey === workspace.key && 'rotate-45',
+                  ]"
+                  aria-hidden="true"
+                />
               </button>
-              <ul v-show="expandedWorkspaceKey === workspace.key" :id="`mobile-menu-sections-${workspace.key}`" class="bg-(--inset) pb-2">
+              <ul
+                v-show="expandedWorkspaceKey === workspace.key"
+                :id="`mobile-menu-sections-${workspace.key}`"
+                class="bg-(--inset) pb-2"
+              >
                 <li
                   v-for="item in menuItems(workspace)"
                   :key="item.key"
-                  :class="item.startsGroup ? 'mt-2 border-t border-border pt-2' : 'border-t border-border/50'"
+                  :class="
+                    item.startsGroup
+                      ? 'mt-2 border-t border-border pt-2'
+                      : 'border-t border-border/50'
+                  "
                 >
                   <Link
                     :href="menuItemHref(item)"
@@ -65,9 +99,9 @@
                     :cache-for="SHELL_PREFETCH_CACHE_FOR"
                     v-bind="ariaCurrent(isCurrent(workspace, item.pages[0]))"
                     :class="[
-                      'u-touch flex items-center gap-2 border-l-2 py-3 pl-11 pr-4 text-sm',
-                      'transition-colors hover:text-brand focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring',
-                      item.pages.some(section => isCurrent(workspace, section))
+                      'flex items-center gap-2 border-l-2 py-3 pr-4 pl-11 text-sm u-touch',
+                      'transition-colors hover:text-brand focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                      item.pages.some((section) => isCurrent(workspace, section))
                         ? 'border-l-brand-fill font-semibold text-foreground'
                         : 'border-l-transparent font-medium text-foreground',
                     ]"
@@ -84,7 +118,7 @@
                     :cache-for="SHELL_PREFETCH_CACHE_FOR"
                     v-bind="ariaCurrent(isCurrent(workspace, section))"
                     :class="[
-                      'u-touch flex items-center py-3 pr-4 pl-16 text-sm transition-colors hover:text-brand focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring',
+                      'flex items-center py-3 pr-4 pl-16 text-sm transition-colors u-touch hover:text-brand focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
                       isCurrent(workspace, section) ? 'text-brand' : 'text-muted-foreground',
                     ]"
                     data-slot="mobile-menu-section-child"
@@ -112,19 +146,31 @@
           </Link>
 
           <div class="border-b border-border py-2">
-            <p class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p
+              class="px-4 py-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+            >
               {{ $t('shell.chrome.account') }}
             </p>
             <div v-if="user" class="px-4 py-1.5">
-              <span class="block truncate text-sm font-semibold text-foreground">{{ user.name }}</span>
+              <span class="block truncate text-sm font-semibold text-foreground">{{
+                user.name
+              }}</span>
               <span class="block truncate text-xs text-muted-foreground">{{ user.email }}</span>
-              <span v-if="impersonatorName" class="mt-1 block truncate text-xs text-status-attention">
+              <span
+                v-if="impersonatorName"
+                class="mt-1 block truncate text-xs text-status-attention"
+              >
                 {{ $t('Pradinė paskyra') }}: {{ impersonatorName }}
               </span>
             </div>
             <ul>
               <li v-if="impersonatorName">
-                <button type="button" :class="ROW_CLASS" data-slot="mobile-menu-impersonation-stop" @click="stopImpersonating">
+                <button
+                  type="button"
+                  :class="ROW_CLASS"
+                  data-slot="mobile-menu-impersonation-stop"
+                  @click="stopImpersonating"
+                >
                   <Undo2 class="size-5 text-status-attention" />
                   {{ $t('Grįžti į savo paskyrą') }}
                 </button>
@@ -157,7 +203,9 @@
           </div>
 
           <div class="border-b border-border py-2">
-            <p class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p
+              class="px-4 py-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+            >
               {{ $t('shell.account.appearance') }}
             </p>
             <ul>
@@ -171,11 +219,18 @@
                 </button>
               </li>
               <li>
-                <Link :href="route('profile.appearance')" :class="ROW_CLASS" data-slot="mobile-menu-appearance" @click="close">
+                <Link
+                  :href="route('profile.appearance')"
+                  :class="ROW_CLASS"
+                  data-slot="mobile-menu-appearance"
+                  @click="close"
+                >
                   <span class="flex items-center gap-3">
                     <Wallpaper class="size-5 text-muted-foreground" />
                     {{ $t('appearance.all_settings') }}
-                    <Badge v-if="appearanceSpotlight.isVisible.value">{{ $t('tutorials.spotlight_eyebrow') }}</Badge>
+                    <Badge v-if="appearanceSpotlight.isVisible.value">{{
+                      $t('tutorials.spotlight_eyebrow')
+                    }}</Badge>
                   </span>
                 </Link>
               </li>
@@ -188,7 +243,12 @@
                 </button>
               </li>
               <li>
-                <button type="button" :class="ROW_CLASS" data-slot="mobile-menu-accessibility" @click="openAccessibility">
+                <button
+                  type="button"
+                  :class="ROW_CLASS"
+                  data-slot="mobile-menu-accessibility"
+                  @click="openAccessibility"
+                >
                   <IFluentAccessibility24Regular class="size-5 text-muted-foreground" />
                   {{ $t('accessibility.menu_title') }}
                 </button>
@@ -200,18 +260,31 @@
           </div>
 
           <div class="border-b border-border py-2">
-            <p class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p
+              class="px-4 py-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+            >
               {{ $t('shell.account.help') }}
             </p>
             <ul>
               <li>
-                <a :href="docsBase" target="_blank" rel="noopener noreferrer" :class="ROW_CLASS" @click="close">
+                <a
+                  :href="docsBase"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  :class="ROW_CLASS"
+                  @click="close"
+                >
                   <BookOpen class="size-5 text-muted-foreground" />
                   {{ $t('shell.account.docs') }}
                 </a>
               </li>
               <li v-if="hasTour">
-                <button type="button" data-slot="mobile-menu-tour" :class="ROW_CLASS" @click="replayTour">
+                <button
+                  type="button"
+                  data-slot="mobile-menu-tour"
+                  :class="ROW_CLASS"
+                  @click="replayTour"
+                >
                   <Map class="size-5 text-muted-foreground" />
                   {{ $t('shell.account.tour') }}
                 </button>
@@ -240,7 +313,14 @@
           <div class="border-b border-border py-2">
             <ul>
               <li>
-                <button type="button" :class="ROW_CLASS" @click="startFm.open(); close();">
+                <button
+                  type="button"
+                  :class="ROW_CLASS"
+                  @click="
+                    startFm.open();
+                    close();
+                  "
+                >
                   <Radio class="size-5 text-muted-foreground" />
                   {{ $t('shell.account.start_fm') }}
                 </button>
@@ -251,25 +331,45 @@
           <div class="py-2">
             <ul>
               <li v-if="canImpersonate">
-                <button type="button" :class="ROW_CLASS" data-slot="mobile-menu-impersonate" @click="closeThen(openImpersonatePicker)">
+                <button
+                  type="button"
+                  :class="ROW_CLASS"
+                  data-slot="mobile-menu-impersonate"
+                  @click="closeThen(openImpersonatePicker)"
+                >
                   <UserCog class="size-5 text-muted-foreground" />
                   {{ $t('Apsimesti nariu') }}
                 </button>
               </li>
               <li v-if="isStaging">
-                <button type="button" :class="ROW_CLASS" data-slot="mobile-menu-staging" @click="closeThen(openStagingDetails)">
+                <button
+                  type="button"
+                  :class="ROW_CLASS"
+                  data-slot="mobile-menu-staging"
+                  @click="closeThen(openStagingDetails)"
+                >
                   <FlaskConical class="size-5 text-muted-foreground" />
                   {{ $t('staging.title') }}
                 </button>
               </li>
               <li>
-                <button type="button" :class="cn(ROW_CLASS, 'text-destructive')" data-slot="mobile-menu-logout" @click="logout">
+                <button
+                  type="button"
+                  :class="cn(ROW_CLASS, 'text-destructive')"
+                  data-slot="mobile-menu-logout"
+                  @click="logout"
+                >
                   <LogOut class="size-5" />
                   {{ $t('auth.logout') }}
                 </button>
               </li>
               <li>
-                <button type="button" :class="cn(ROW_CLASS, 'text-destructive')" data-slot="mobile-menu-logout-microsoft" @click="logoutMicrosoft">
+                <button
+                  type="button"
+                  :class="cn(ROW_CLASS, 'text-destructive')"
+                  data-slot="mobile-menu-logout-microsoft"
+                  @click="logoutMicrosoft"
+                >
                   <ISimpleIconsMicrosoft class="size-5" />
                   {{ $t('auth.logout_microsoft') }}
                 </button>
@@ -293,8 +393,6 @@
 
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { onKeyStroke, useScrollLock } from '@vueuse/core';
-import { trans as $t } from 'laravel-vue-i18n';
 import {
   ArrowRight,
   Bell,
@@ -316,14 +414,17 @@ import {
   Wallpaper,
   X,
 } from '@lucide/vue';
+import { onKeyStroke, useScrollLock } from '@vueuse/core';
+import { trans as $t } from 'laravel-vue-i18n';
 import { FocusScope } from 'reka-ui';
 import { computed, nextTick, ref, watch } from 'vue';
+import IFluentAccessibility24Regular from '~icons/fluent/accessibility-24-regular';
+import ISimpleIconsMicrosoft from '~icons/simple-icons/microsoft';
 
-import { Badge } from '@/Components/ui/badge';
 import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/Components/ui/dialog';
-import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import {
   innerPages,
   menuItemHref,
@@ -339,15 +440,13 @@ import { useLogout } from '@/Composables/useLogout';
 import { useShellAccountActions } from '@/Composables/useShellAccountActions';
 import { useStartFm } from '@/Composables/useStartFm';
 import { useTour } from '@/Composables/useTourProvider';
+import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import { SeasonSettingsButton, useSeason } from '@/Features/Admin/Seasons';
+import type { PageProps } from '@/Types/index';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
 import { cn } from '@/Utils/Shadcn/utils';
 
 import TaskCountBadge from './TaskCountBadge.vue';
-
-import type { PageProps } from '@/Types/index';
-import IFluentAccessibility24Regular from '~icons/fluent/accessibility-24-regular';
-import ISimpleIconsMicrosoft from '~icons/simple-icons/microsoft';
 
 const props = defineProps<{
   workspaces: AdminWorkspace[];
@@ -370,8 +469,7 @@ const onAllSections = computed(() => {
   void page.url;
   try {
     return Boolean(route().current('administration'));
-  }
-  catch {
+  } catch {
     return false;
   }
 });
@@ -400,7 +498,9 @@ const appearanceSpotlight = useFeatureSpotlight('appearance-page-v2');
 const { docsBase, changelogHref } = useDocsUpdateIndicator();
 
 const isCurrent = (workspace: AdminWorkspace, section: AdminSection | undefined) =>
-  section !== undefined && section.key === props.activeSection?.key && workspace.key === props.activeWorkspace?.key;
+  section !== undefined &&
+  section.key === props.activeSection?.key &&
+  workspace.key === props.activeWorkspace?.key;
 
 function toggleWorkspace(key: string): void {
   expandedWorkspaceKey.value = expandedWorkspaceKey.value === key ? null : key;

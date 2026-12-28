@@ -11,7 +11,10 @@ import { renderPage } from '@/mocks/renderPage';
 import Search from './Search.vue';
 
 type State = 'mixed' | 'documentsOnly' | 'empty' | 'loading';
-const page = publicPage({ component: 'Public/Search', pageProps: { tenantSwitchTarget: 'same-page' } });
+const page = publicPage({
+  component: 'Public/Search',
+  pageProps: { tenantSwitchTarget: 'same-page' },
+});
 
 /**
  * Visitors use site search to find matching content across the public site.
@@ -23,11 +26,15 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   component: Search as Component,
   globals: { surface: 'public' },
   parameters: { ...page.parameters, controls: { include: ['state'] } },
-  argTypes: { state: { control: 'inline-radio', options: ['mixed', 'documentsOnly', 'empty', 'loading'] } },
+  argTypes: {
+    state: { control: 'inline-radio', options: ['mixed', 'documentsOnly', 'empty', 'loading'] },
+  },
   args: { state: 'mixed' },
   render: withDirectorySettings(
     renderPage<{ state: State }>(Search, {
-      props: ({ state }) => ({ initialQuery: state === 'empty' ? 'Povandeniniai šachmatai' : 'studijų' }),
+      props: ({ state }) => ({
+        initialQuery: state === 'empty' ? 'Povandeniniai šachmatai' : 'studijų',
+      }),
       apiRoutes: ({ state }) => directorySearchRoutes('all', state === 'loading'),
     }),
     ({ state }) => ({
@@ -46,13 +53,21 @@ export const MixedResults = meta.story({
     if (inDocsFrame()) return;
 
     const canvas = within(canvasElement);
-    await expect(await canvas.findByRole('link', { name: /Studijų dirbtuvėse studentai/ })).toBeVisible();
+    await expect(
+      await canvas.findByRole('link', { name: /Studijų dirbtuvėse studentai/ }),
+    ).toBeVisible();
     const documents = await canvas.findByRole('button', { name: /^Dokumentai\b/ });
     await userEvent.click(documents);
-    await expect(await canvas.findByRole('link', { name: /Studijų kokybės tarybos posėdžio protokolas/ })).toBeVisible();
-    await waitFor(() => expect(canvas.queryByRole('link', { name: /Studijų dirbtuvėse studentai/ })).toBeNull());
+    await expect(
+      await canvas.findByRole('link', { name: /Studijų kokybės tarybos posėdžio protokolas/ }),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.queryByRole('link', { name: /Studijų dirbtuvėse studentai/ })).toBeNull(),
+    );
     await userEvent.click(documents);
-    await expect(await canvas.findByRole('link', { name: /Studijų dirbtuvėse studentai/ })).toBeVisible();
+    await expect(
+      await canvas.findByRole('link', { name: /Studijų dirbtuvėse studentai/ }),
+    ).toBeVisible();
   },
 });
 export const DocumentsOnly = meta.story({ args: { state: 'documentsOnly' } });

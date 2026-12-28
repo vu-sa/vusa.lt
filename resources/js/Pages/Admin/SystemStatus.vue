@@ -1,7 +1,11 @@
 <template>
   <OverviewPage :eyebrow="$t('shell.workspaces.sistema.title')" :title="$t('Sistemos būsena')">
     <template #actions>
-      <Button variant="outline" class="u-touch" @click="router.reload({ only: ['status', 'deviceMetrics', 'listMetrics', 'lastUpdated'] })">
+      <Button
+        variant="outline"
+        class="u-touch"
+        @click="router.reload({ only: ['status', 'deviceMetrics', 'listMetrics', 'lastUpdated'] })"
+      >
         <RefreshCw class="size-4" />
         {{ $t('Atnaujinti') }}
       </Button>
@@ -21,8 +25,15 @@
             </div>
             <StatusBadge :status="check.presentation" />
           </div>
-          <dl v-if="check.details.length" class="mt-5 divide-y divide-border border-y border-border text-sm">
-            <div v-for="detail in check.details" :key="detail.key" class="flex justify-between gap-4 py-2">
+          <dl
+            v-if="check.details.length"
+            class="mt-5 divide-y divide-border border-y border-border text-sm"
+          >
+            <div
+              v-for="detail in check.details"
+              :key="detail.key"
+              class="flex justify-between gap-4 py-2"
+            >
               <dt class="text-muted-foreground">
                 {{ detail.key }}
               </dt>
@@ -31,7 +42,11 @@
               </dd>
             </div>
           </dl>
-          <Link v-if="check.href" :href="check.href" class="u-touch mt-3 inline-flex items-center text-sm font-medium text-brand hover:underline">
+          <Link
+            v-if="check.href"
+            :href="check.href"
+            class="mt-3 inline-flex items-center text-sm font-medium text-brand u-touch hover:underline"
+          >
             {{ $t('sistema.key_expiry.manage') }}
           </Link>
         </article>
@@ -49,21 +64,29 @@
         <li v-for="problem in workProblems" :key="problem.name" class="py-4">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-              <p class="break-words font-medium text-foreground">
+              <p class="font-medium break-words text-foreground">
                 {{ problem.name }}
               </p>
               <p class="mt-1 text-sm text-muted-foreground">
                 {{ $t('sistema.background.last_success') }}:
-                <span class="tabular-nums">{{ problem.last_success ? formatNearDate(problem.last_success) : $t('sistema.background.never') }}</span>
+                <span class="tabular-nums">{{
+                  problem.last_success
+                    ? formatNearDate(problem.last_success)
+                    : $t('sistema.background.never')
+                }}</span>
               </p>
             </div>
             <StatusBadge :status="problemStates[problem.state]" class="shrink-0" />
           </div>
           <details v-if="problem.error" class="mt-1">
-            <summary class="u-touch inline-flex cursor-pointer items-center text-sm font-medium text-brand hover:underline">
+            <summary
+              class="inline-flex cursor-pointer items-center text-sm font-medium text-brand u-touch hover:underline"
+            >
               {{ $t('sistema.background.show_error') }}
             </summary>
-            <pre class="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words border border-border bg-card p-3 text-xs text-foreground">{{ problem.error }}</pre>
+            <pre
+              class="mt-2 max-h-64 overflow-auto border border-border bg-card p-3 text-xs break-words whitespace-pre-wrap text-foreground"
+              >{{ problem.error }}</pre>
           </details>
         </li>
       </ul>
@@ -92,12 +115,18 @@
             <p class="mt-1 text-sm text-muted-foreground">
               {{ $t(`sistema.maintenance.actions.${item.action}.description`) }}
             </p>
-            <p v-if="item.queued || item.disruptive" class="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+            <p
+              v-if="item.queued || item.disruptive"
+              class="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground"
+            >
               <span v-if="item.queued" class="inline-flex items-center gap-1">
                 <Clock class="size-3.5" />
                 {{ $t('sistema.maintenance.queued_hint') }}
               </span>
-              <span v-if="item.disruptive" class="inline-flex items-center gap-1 text-status-attention">
+              <span
+                v-if="item.disruptive"
+                class="inline-flex items-center gap-1 text-status-attention"
+              >
                 <TriangleAlert class="size-3.5" />
                 {{ $t('sistema.maintenance.disruptive_hint') }}
               </span>
@@ -106,7 +135,7 @@
           <Button
             variant="outline"
             voice="sentence"
-            class="u-touch shrink-0 self-start sm:self-center"
+            class="shrink-0 self-start u-touch sm:self-center"
             :disabled="runningAction !== null"
             @click="pendingAction = item"
           >
@@ -118,11 +147,25 @@
       </ul>
       <ConfirmDialog
         :open="pendingAction !== null"
-        :title="pendingAction ? $t('sistema.maintenance.confirm_title', { action: maintenanceLabel(pendingAction.action) }) : ''"
-        :description="pendingAction ? $t(`sistema.maintenance.actions.${pendingAction.action}.description`) : undefined"
+        :title="
+          pendingAction
+            ? $t('sistema.maintenance.confirm_title', {
+                action: maintenanceLabel(pendingAction.action),
+              })
+            : ''
+        "
+        :description="
+          pendingAction
+            ? $t(`sistema.maintenance.actions.${pendingAction.action}.description`)
+            : undefined
+        "
         :confirm-label="$t('sistema.maintenance.run')"
         :destructive="pendingAction?.disruptive ?? false"
-        @update:open="(open) => { if (!open) pendingAction = null; }"
+        @update:open="
+          (open) => {
+            if (!open) pendingAction = null;
+          }
+        "
         @confirm="runMaintenance"
       />
     </section>
@@ -133,7 +176,8 @@
           {{ $t('Prisijungimai pagal įrenginį (30 d.)') }}
         </h2>
         <p class="text-sm text-muted-foreground">
-          {{ $t('common.total') }}: <span class="tabular-nums">{{ deviceMetrics.summary.total_logins }}</span>
+          {{ $t('common.total') }}:
+          <span class="tabular-nums">{{ deviceMetrics.summary.total_logins }}</span>
         </p>
       </div>
       <dl class="grid grid-cols-2 gap-px border border-border bg-border lg:grid-cols-4">
@@ -141,9 +185,13 @@
           <dt class="text-sm text-muted-foreground">
             {{ stat.label }}
           </dt>
-          <dd class="mt-1 text-2xl font-semibold tabular-nums text-foreground">
+          <dd class="mt-1 text-2xl font-semibold text-foreground tabular-nums">
             {{ stat.value }}
-            <span v-if="stat.percentage !== undefined" class="text-sm font-normal text-muted-foreground">{{ stat.percentage }}%</span>
+            <span
+              v-if="stat.percentage !== undefined"
+              class="text-sm font-normal text-muted-foreground"
+              >{{ stat.percentage }}%</span
+            >
           </dd>
         </div>
       </dl>
@@ -243,24 +291,57 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
+import {
+  CircleCheck,
+  CircleDashed,
+  CircleX,
+  Clock,
+  LoaderCircle,
+  Play,
+  RefreshCw,
+  TriangleAlert,
+} from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { CircleCheck, CircleDashed, CircleX, Clock, LoaderCircle, Play, RefreshCw, TriangleAlert } from '@lucide/vue';
+import { computed, ref } from 'vue';
 
 import { RuledGrid } from '@/Components/Brand';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import { ConfirmDialog, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
-import type { StatusPresentation } from '@/Constants/statusIcons';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/Components/ui/table';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
+import type { StatusPresentation } from '@/Constants/statusIcons';
 
 const { formatNearDate } = useDateFormatter();
 
-type ServiceStatus = Record<string, unknown> & { status?: string; error?: string; message?: string | null; details?: { key: string; value: string }[] };
-interface WorkProblem { name: string; state: 'failing' | 'skipped' | 'late'; last_success: string | null; last_failure: string | null; error: string | null }
-interface DeviceMetricRow { date: string; phone_logins: number; tablet_logins: number; desktop_logins: number; pwa_launches: number }
+type ServiceStatus = Record<string, unknown> & {
+  status?: string;
+  error?: string;
+  message?: string | null;
+  details?: { key: string; value: string }[];
+};
+interface WorkProblem {
+  name: string;
+  state: 'failing' | 'skipped' | 'late';
+  last_success: string | null;
+  last_failure: string | null;
+  error: string | null;
+}
+interface DeviceMetricRow {
+  date: string;
+  phone_logins: number;
+  tablet_logins: number;
+  desktop_logins: number;
+  pwa_launches: number;
+}
 interface DeviceMetrics {
   records: DeviceMetricRow[];
   summary: {
@@ -274,9 +355,24 @@ interface DeviceMetrics {
     desktop_percentage: number;
   };
 }
-interface ListMetricRow { list: string; rows: number; table: number; preview: number; cards: number; total: number }
-interface ListMetrics { days: number; total: number; records: ListMetricRow[] }
-interface MaintenanceAction { action: string; queued: boolean; disruptive: boolean }
+interface ListMetricRow {
+  list: string;
+  rows: number;
+  table: number;
+  preview: number;
+  cards: number;
+  total: number;
+}
+interface ListMetrics {
+  days: number;
+  total: number;
+  records: ListMetricRow[];
+}
+interface MaintenanceAction {
+  action: string;
+  queued: boolean;
+  disruptive: boolean;
+}
 const props = defineProps<{
   status?: Record<string, ServiceStatus>;
   lastUpdated: string;
@@ -284,39 +380,77 @@ const props = defineProps<{
   listMetrics?: ListMetrics;
   maintenanceActions?: MaintenanceAction[];
 }>();
-const labels: Record<string, string> = { ex_officio: 'Ex officio', redis: 'Redis', database: 'Duomenų bazė', cache: 'Talpykla', typesense: 'Typesense', scheduler: 'Planuoklė', queue: 'Užduočių eilė', long_running_queue: $t('sistema.background.long_running_queue'), background_work: $t('sistema.background.title'), reverb: 'Reverb', digest: 'Laiškų eilė', mail: 'El. paštas', sharepoint_documents: 'SharePoint dokumentai', mailman: 'Konferencijos (Mailman)', key_expiry: $t('sistema.overview.checks.key_expiry'), system: 'Sistema', integrations: 'Integracijos' };
+const labels: Record<string, string> = {
+  ex_officio: 'Ex officio',
+  redis: 'Redis',
+  database: 'Duomenų bazė',
+  cache: 'Talpykla',
+  typesense: 'Typesense',
+  scheduler: 'Planuoklė',
+  queue: 'Užduočių eilė',
+  long_running_queue: $t('sistema.background.long_running_queue'),
+  background_work: $t('sistema.background.title'),
+  reverb: 'Reverb',
+  digest: 'Laiškų eilė',
+  mail: 'El. paštas',
+  sharepoint_documents: 'SharePoint dokumentai',
+  mailman: 'Konferencijos (Mailman)',
+  key_expiry: $t('sistema.overview.checks.key_expiry'),
+  system: 'Sistema',
+  integrations: 'Integracijos',
+};
 const present = (status?: string): StatusPresentation => {
-  if (['healthy', 'connected', 'working', 'configured'].includes(status ?? '')) return { label: $t('Veikia'), role: 'success', icon: CircleCheck };
-  if (['warning', 'degraded'].includes(status ?? '')) return { label: $t('Reikia dėmesio'), role: 'attention', icon: TriangleAlert };
-  if (['error', 'failed', 'disconnected'].includes(status ?? '')) return { label: $t('Neveikia'), role: 'danger', icon: CircleX };
+  if (['healthy', 'connected', 'working', 'configured'].includes(status ?? ''))
+    return { label: $t('Veikia'), role: 'success', icon: CircleCheck };
+  if (['warning', 'degraded'].includes(status ?? ''))
+    return { label: $t('Reikia dėmesio'), role: 'attention', icon: TriangleAlert };
+  if (['error', 'failed', 'disconnected'].includes(status ?? ''))
+    return { label: $t('Neveikia'), role: 'danger', icon: CircleX };
   if (status === 'disabled') return { label: $t('Išjungta'), role: 'neutral', icon: CircleDashed };
   return { label: $t('Nežinoma'), role: 'neutral', icon: CircleDashed };
 };
 const problemStates: Record<WorkProblem['state'], StatusPresentation> = {
   failing: { label: $t('sistema.background.states.failing'), role: 'danger', icon: CircleX },
-  skipped: { label: $t('sistema.background.states.skipped'), role: 'attention', icon: TriangleAlert },
+  skipped: {
+    label: $t('sistema.background.states.skipped'),
+    role: 'attention',
+    icon: TriangleAlert,
+  },
   late: { label: $t('sistema.background.states.late'), role: 'attention', icon: Clock },
 };
-const workProblems = computed(() => (props.status?.background_work?.problems ?? []) as WorkProblem[]);
-const scalarDetails = (check: ServiceStatus) => Object.entries(check)
-  .filter(([key, value]) => !['status', 'error', 'message'].includes(key) && ['string', 'number', 'boolean'].includes(typeof value))
-  .slice(0, 4)
-  .map(([key, value]) => ({ key: key.replaceAll('_', ' '), value: String(value) }));
+const workProblems = computed(
+  () => (props.status?.background_work?.problems ?? []) as WorkProblem[],
+);
+const scalarDetails = (check: ServiceStatus) =>
+  Object.entries(check)
+    .filter(
+      ([key, value]) =>
+        !['status', 'error', 'message'].includes(key) &&
+        ['string', 'number', 'boolean'].includes(typeof value),
+    )
+    .slice(0, 4)
+    .map(([key, value]) => ({ key: key.replaceAll('_', ' '), value: String(value) }));
 const settingsLinks: Record<string, string> = { key_expiry: 'settings.keys.edit' };
-const checks = computed(() => Object.entries(props.status ?? {}).map(([key, value]) => ({
-  key,
-  label: labels[key] ?? key.replaceAll('_', ' '),
-  summary: value.error ?? value.message ?? value.status ?? $t('Duomenų nėra'),
-  presentation: present(value.status),
-  details: value.details ?? scalarDetails(value),
-  href: settingsLinks[key] ? route(settingsLinks[key]) : undefined,
-})));
+const checks = computed(() =>
+  Object.entries(props.status ?? {}).map(([key, value]) => ({
+    key,
+    label: labels[key] ?? key.replaceAll('_', ' '),
+    summary: value.error ?? value.message ?? value.status ?? $t('Duomenų nėra'),
+    presentation: present(value.status),
+    details: value.details ?? scalarDetails(value),
+    href: settingsLinks[key] ? route(settingsLinks[key]) : undefined,
+  })),
+);
 const formattedUpdatedAt = computed(() => formatNearDate(props.lastUpdated));
 const deviceStats = computed(() => {
   const summary = props.deviceMetrics?.summary;
   if (!summary) return [];
   return [
-    { label: $t('Kompiuteriai'), value: summary.total_desktop, percentage: summary.desktop_percentage },
+    {
+      label: $t('Kompiuteriai'),
+      value: summary.total_desktop,
+      percentage: summary.desktop_percentage,
+    },
     { label: $t('Telefonai'), value: summary.total_phone, percentage: summary.phone_percentage },
     { label: $t('Planšetės'), value: summary.total_tablet, percentage: summary.tablet_percentage },
     { label: $t('PWA paleidimai'), value: summary.total_pwa_launches },
@@ -324,41 +458,41 @@ const deviceStats = computed(() => {
 });
 
 const listLabels: Record<string, string> = {
-  'agenda_items': 'shell.sections.darbotvarkes_klausimai',
-  'banners': 'shell.sections.baneriai',
-  'calendar': 'shell.sections.kalendorius',
-  'documents': 'shell.sections.dokumentai',
-  'duties': 'shell.sections.pareigybes',
-  'dutyTypes': 'shell.sections.pareigybiu_tipai',
-  'eventTypes': 'shell.sections.renginiu_tipai',
-  'forms': 'shell.sections.formos',
-  'goals': 'shell.sections.tikslai',
-  'institutions': 'shell.sections.institucijos',
-  'institutionTypes': 'shell.sections.instituciju_tipai',
-  'knowledgeItems': 'shell.sections.wiki_biblioteka',
-  'learningSteps': 'shell.sections.kelio_zingsniai',
-  'mailingLists': 'shell.sections.konferencijos',
-  'mailQueue': 'shell.sections.laisku_eile',
-  'meetings': 'shell.sections.posedziai',
-  'news': 'shell.sections.naujienos',
-  'notifications': 'shell.sections.pranesimai',
-  'pages': 'shell.sections.puslapiai',
-  'permissions': 'shell.sections.leidimai',
-  'problemCategories': 'shell.sections.problemu_kategorijos',
-  'problems': 'shell.sections.problemos',
-  'quickLinks': 'shell.sections.greitosios_nuorodos',
-  'reservations': 'shell.sections.rezervacijos',
-  'resourceCategories': 'shell.sections.kategorijos',
-  'resources': 'shell.sections.istekliai',
-  'roles': 'shell.sections.roles',
+  agenda_items: 'shell.sections.darbotvarkes_klausimai',
+  banners: 'shell.sections.baneriai',
+  calendar: 'shell.sections.kalendorius',
+  documents: 'shell.sections.dokumentai',
+  duties: 'shell.sections.pareigybes',
+  dutyTypes: 'shell.sections.pareigybiu_tipai',
+  eventTypes: 'shell.sections.renginiu_tipai',
+  forms: 'shell.sections.formos',
+  goals: 'shell.sections.tikslai',
+  institutions: 'shell.sections.institucijos',
+  institutionTypes: 'shell.sections.instituciju_tipai',
+  knowledgeItems: 'shell.sections.wiki_biblioteka',
+  learningSteps: 'shell.sections.kelio_zingsniai',
+  mailingLists: 'shell.sections.konferencijos',
+  mailQueue: 'shell.sections.laisku_eile',
+  meetings: 'shell.sections.posedziai',
+  news: 'shell.sections.naujienos',
+  notifications: 'shell.sections.pranesimai',
+  pages: 'shell.sections.puslapiai',
+  permissions: 'shell.sections.leidimai',
+  problemCategories: 'shell.sections.problemu_kategorijos',
+  problems: 'shell.sections.problemos',
+  quickLinks: 'shell.sections.greitosios_nuorodos',
+  reservations: 'shell.sections.rezervacijos',
+  resourceCategories: 'shell.sections.kategorijos',
+  resources: 'shell.sections.istekliai',
+  roles: 'shell.sections.roles',
   'study-programs': 'shell.sections.studiju_programos',
   'study-sets': 'shell.sections.studiju_rinkiniai',
-  'supportRequests': 'shell.sections.mano_uzklausos',
-  'tags': 'shell.sections.zymos',
+  supportRequests: 'shell.sections.mano_uzklausos',
+  tags: 'shell.sections.zymos',
   'tasks-mine': 'shell.sections.uzduotys',
   'tasks-tenant': 'shell.sections.uzduociu_suvestine',
-  'tenants': 'shell.sections.padaliniai',
-  'users': 'shell.sections.nariai',
+  tenants: 'shell.sections.padaliniai',
+  users: 'shell.sections.nariai',
 };
 const listLabel = (list: string): string => {
   const key = listLabels[list];
@@ -374,9 +508,15 @@ const runMaintenance = () => {
   const action = pendingAction.value?.action;
   if (!action) return;
   runningAction.value = action;
-  router.post(route('systemStatus.maintenance'), { action }, {
-    preserveScroll: true,
-    onFinish: () => { runningAction.value = null; },
-  });
+  router.post(
+    route('systemStatus.maintenance'),
+    { action },
+    {
+      preserveScroll: true,
+      onFinish: () => {
+        runningAction.value = null;
+      },
+    },
+  );
 };
 </script>

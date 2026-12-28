@@ -3,11 +3,19 @@
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field>
         <FieldLabel>{{ $t('Institucijų tipas') }}</FieldLabel>
-        <RCTypeSlugSelect :model-value="options?.typeSlug" @update:model-value="(value) => patchOptions({ typeSlug: value })" />
+        <RCTypeSlugSelect
+          :model-value="options?.typeSlug"
+          @update:model-value="(value) => patchOptions({ typeSlug: value })"
+        />
       </Field>
       <Field>
         <FieldLabel>{{ $t('rich-content.limit') }}</FieldLabel>
-        <NumberField :model-value="options?.limit ?? undefined" :min="1" :max="50" @update:model-value="patchOptions({ limit: $event })" />
+        <NumberField
+          :model-value="options?.limit ?? undefined"
+          :min="1"
+          :max="50"
+          @update:model-value="patchOptions({ limit: $event })"
+        />
       </Field>
     </div>
 
@@ -20,20 +28,26 @@
         stack-when-narrow
         @update:model-value="onTenantScopeChange"
       />
-      <RCTenantMultiSelect v-if="tenantScopeMode === 'selected'" :model-value="selectedTenantScope"
-        class="mt-2" @update:model-value="(value) => patchOptions({ tenantScope: value })" />
+      <RCTenantMultiSelect
+        v-if="tenantScopeMode === 'selected'"
+        :model-value="selectedTenantScope"
+        class="mt-2"
+        @update:model-value="(value) => patchOptions({ tenantScope: value })"
+      />
     </Field>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
-import type { InstitutionList } from '@/Types/contentParts';
-import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
+import FormSegmentedControl, {
+  type FormSegmentOption,
+} from '@/Components/Patterns/FormSegmentedControl.vue';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { NumberField } from '@/Components/ui/number-field';
+import type { InstitutionList } from '@/Types/contentParts';
 import { entityText } from '@/Utils/entityText';
 
 import RCTenantMultiSelect from '../Editor/RCTenantMultiSelect.vue';
@@ -50,12 +64,12 @@ const tenantScopeOptions = computed<FormSegmentOption<'current' | 'all' | 'selec
 const tenantScopeMode = computed<'current' | 'all' | 'selected'>(() => {
   const scope = options.value?.tenantScope;
 
-  return Array.isArray(scope) ? 'selected' : scope ?? 'all';
+  return Array.isArray(scope) ? 'selected' : (scope ?? 'all');
 });
 
-const selectedTenantScope = computed<number[]>(() => Array.isArray(options.value?.tenantScope)
-  ? options.value.tenantScope
-  : []);
+const selectedTenantScope = computed<number[]>(() =>
+  Array.isArray(options.value?.tenantScope) ? options.value.tenantScope : [],
+);
 
 function patchOptions(patch: Partial<NonNullable<InstitutionList['options']>>): void {
   options.value = { ...(options.value ?? {}), ...patch };
@@ -64,8 +78,7 @@ function patchOptions(patch: Partial<NonNullable<InstitutionList['options']>>): 
 function onTenantScopeChange(value: unknown): void {
   if (value === 'current' || value === 'all') {
     patchOptions({ tenantScope: value });
-  }
-  else if (value === 'selected') {
+  } else if (value === 'selected') {
     patchOptions({ tenantScope: selectedTenantScope.value });
   }
 }

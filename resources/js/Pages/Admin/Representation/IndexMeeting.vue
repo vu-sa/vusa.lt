@@ -1,7 +1,14 @@
 <template>
   <CollectionPage
-    :create-action="canCreate && !isTrash ? { label: $t('Fiksuoti posėdį'), onClick: () => actionWindow.open({ flow: 'meeting.create' }) } : undefined"
-    :row-actions="item => actionsFor(item)"
+    :create-action="
+      canCreate && !isTrash
+        ? {
+            label: $t('Fiksuoti posėdį'),
+            onClick: () => actionWindow.open({ flow: 'meeting.create' }),
+          }
+        : undefined
+    "
+    :row-actions="(item) => actionsFor(item)"
     :source
     collection="meetings"
     :eyebrow
@@ -18,14 +25,31 @@
     @quick-filter="toggleQuickFilter"
   >
     <template #row="{ item, actions: recordActions, pinned, view }">
-      <CollectionRow v-if="isTrash" :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key)">
-        <CollectionPrimaryCell :match="item._searchMatch" :title-matches="item._searchTitleMatches"
-          :title="item.title" :title-lines="2" :sub="getSearchTranslation(item, 'institution_name')" />
-        <p class="mt-0.5 text-xs tabular-nums text-muted-foreground">
+      <CollectionRow
+        v-if="isTrash"
+        :actions="recordActions"
+        class="px-3 py-2.5 sm:px-4"
+        @select="(key) => actions.select(key)"
+      >
+        <CollectionPrimaryCell
+          :match="item._searchMatch"
+          :title-matches="item._searchTitleMatches"
+          :title="item.title"
+          :title-lines="2"
+          :sub="getSearchTranslation(item, 'institution_name')"
+        />
+        <p class="mt-0.5 text-xs text-muted-foreground tabular-nums">
           {{ formatDate(new Date((item.start_time ?? 0) * 1000)) }}
         </p>
       </CollectionRow>
-      <MeetingCollectionRow v-else :meeting="item" :actions="view === 'preview' ? [] : recordActions" :compact="view === 'preview'" :pinned @select="key => actions.select(key)" />
+      <MeetingCollectionRow
+        v-else
+        :meeting="item"
+        :actions="view === 'preview' ? [] : recordActions"
+        :compact="view === 'preview'"
+        :pinned
+        @select="(key) => actions.select(key)"
+      />
     </template>
 
     <template #cell="{ item, column }">
@@ -35,7 +59,12 @@
     <template #preview="{ item, actions: recordActions }">
       <MeetingPreview :key="item.id" :meeting="item" :trashed="isTrash">
         <template #actions>
-          <CollectionRowActions :actions="previewTrashActions(recordActions)" layout="preview" full-labels @select="key => actions.select(key)" />
+          <CollectionRowActions
+            :actions="previewTrashActions(recordActions)"
+            layout="preview"
+            full-labels
+            @select="(key) => actions.select(key)"
+          />
         </template>
       </MeetingPreview>
     </template>
@@ -45,27 +74,34 @@
         mode="empty"
         :icon="MeetingIcon"
         :title="isTrash ? entityText('empty_trash', 'meeting') : entityText('empty', 'meeting')"
-        :description="isTrash ? undefined : $t('Čia atsiras institucijų posėdžiai. Užfiksuok pirmąjį — užtenka institucijos ir datos, likusį gali papildyti vėliau.')"
+        :description="
+          isTrash
+            ? undefined
+            : $t(
+                'Čia atsiras institucijų posėdžiai. Užfiksuok pirmąjį — užtenka institucijos ir datos, likusį gali papildyti vėliau.',
+              )
+        "
         :action-label="canCreate && !isTrash ? $t('Fiksuoti posėdį') : undefined"
         @action="actionWindow.open({ flow: 'meeting.create' })"
       />
     </template>
   </CollectionPage>
 
-  <CollectionConfirmAction :dialog="actions.dialog.value" @confirm="actions.confirm" @cancel="actions.pending.value = null" />
+  <CollectionConfirmAction
+    :dialog="actions.dialog.value"
+    @confirm="actions.confirm"
+    @cancel="actions.pending.value = null"
+  />
 </template>
 
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { RotateCcw, Trash2 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import { collectionCopyLinkAction } from '@/Components/Collection/collectionCopyLinkAction';
-import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
-import MeetingCollectionCell from '@/Components/Meetings/MeetingCollectionCell.vue';
-import { meetingColumns, meetingKey, meetingValueLabel, useMeetingRowActions } from '@/Components/Meetings/meetingCollection';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
+import { collectionCopyLinkAction } from '@/Components/Collection/collectionCopyLinkAction';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
@@ -73,9 +109,16 @@ import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Colle
 import { previewTrashActions } from '@/Components/Collection/useCollectionRecordActions';
 import { MeetingIcon } from '@/Components/icons';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
+import {
+  meetingColumns,
+  meetingKey,
+  meetingValueLabel,
+  useMeetingRowActions,
+} from '@/Components/Meetings/meetingCollection';
+import MeetingCollectionCell from '@/Components/Meetings/MeetingCollectionCell.vue';
 import MeetingCollectionRow from '@/Components/Meetings/MeetingCollectionRow.vue';
-import { EmptyState } from '@/Components/Patterns';
 import MeetingPreview from '@/Components/Meetings/MeetingPreview.vue';
+import { EmptyState } from '@/Components/Patterns';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import {
   isTrashView,
@@ -83,6 +126,7 @@ import {
   useTypesenseCollectionSource,
   type CollectionSource,
 } from '@/Composables/useCollectionSource';
+import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
 import type { MeetingSearchResult } from '@/Search/core/types';
 import { formatDate } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
@@ -114,20 +158,39 @@ const liveSource = isTrash
       collapsedChips: { institution_ids: $t('Mano institucijos') },
       valueLabel: meetingValueLabel,
     });
-const source: CollectionSource<MeetingSearchResult> = liveSource ?? useTrashCollectionSource<MeetingSearchResult>('meetings');
+const source: CollectionSource<MeetingSearchResult> =
+  liveSource ?? useTrashCollectionSource<MeetingSearchResult>('meetings');
 
-const { actions, actionsFor: liveActionsFor } = useMeetingRowActions(
-  source,
-  () => isTrash ? [] : [...source.items.value, ...props.recentlyChanged].map(item => item.id),
+const { actions, actionsFor: liveActionsFor } = useMeetingRowActions(source, () =>
+  isTrash ? [] : [...source.items.value, ...props.recentlyChanged].map((item) => item.id),
 );
 type MeetingRow = MeetingSearchResult & { abilities?: { restore: boolean; forceDelete: boolean } };
 
-const actionsFor = (meeting: MeetingRow) => isTrash
-  ? [
-      ...(meeting.abilities?.restore ? [{ key: `restore:${meeting.id}:${meeting.title}`, label: $t('common.restore'), icon: RotateCcw, primary: !meeting.abilities?.forceDelete }] : []),
-      ...(meeting.abilities?.forceDelete ? [{ key: `forceDelete:${meeting.id}:${meeting.title}`, label: $t('trash.delete_forever'), icon: Trash2, destructive: true }] : []),
-    ]
-  : [...liveActionsFor(meeting), collectionCopyLinkAction(route('meetings.show', meeting.id))];
+const actionsFor = (meeting: MeetingRow) =>
+  isTrash
+    ? [
+        ...(meeting.abilities?.restore
+          ? [
+              {
+                key: `restore:${meeting.id}:${meeting.title}`,
+                label: $t('common.restore'),
+                icon: RotateCcw,
+                primary: !meeting.abilities?.forceDelete,
+              },
+            ]
+          : []),
+        ...(meeting.abilities?.forceDelete
+          ? [
+              {
+                key: `forceDelete:${meeting.id}:${meeting.title}`,
+                label: $t('trash.delete_forever'),
+                icon: Trash2,
+                destructive: true,
+              },
+            ]
+          : []),
+      ]
+    : [...liveActionsFor(meeting), collectionCopyLinkAction(route('meetings.show', meeting.id))];
 
 const columns = computed<CollectionColumn[]>(() => meetingColumns());
 
@@ -148,32 +211,48 @@ const quickFilters = computed<CollectionQuickFilter[]>(() => {
 
   return [
     ...(mine.length > 0
-      ? [{
-          id: 'mine',
-          label: $t('Mano institucijos'),
-          active: chosenInstitutions.length === mine.length && mine.every(id => chosenInstitutions.includes(id)),
-        }]
+      ? [
+          {
+            id: 'mine',
+            label: $t('Mano institucijos'),
+            active:
+              chosenInstitutions.length === mine.length &&
+              mine.every((id) => chosenInstitutions.includes(id)),
+          },
+        ]
       : []),
-    { id: 'no_votes', label: $t('Neužpildyti'), active: asList(filters.completion_status).includes('incomplete') },
-    { id: 'this_year', label: $t('Šie metai'), active: asList(filters.year).includes(String(currentYear)) },
+    {
+      id: 'no_votes',
+      label: $t('Neužpildyti'),
+      active: asList(filters.completion_status).includes('incomplete'),
+    },
+    {
+      id: 'this_year',
+      label: $t('Šie metai'),
+      active: asList(filters.year).includes(String(currentYear)),
+    },
   ];
 });
 
 function toggleQuickFilter(id: string): void {
-  const active = quickFilters.value.find(filter => filter.id === id)?.active ?? false;
+  const active = quickFilters.value.find((filter) => filter.id === id)?.active ?? false;
 
   if (id === 'mine') {
-    source.setFilter('institution_ids', active ? undefined : liveSource?.directInstitutionIds.value);
-  }
-  else if (id === 'no_votes') {
+    source.setFilter(
+      'institution_ids',
+      active ? undefined : liveSource?.directInstitutionIds.value,
+    );
+  } else if (id === 'no_votes') {
     source.toggleFilter('completion_status', 'incomplete');
-  }
-  else if (id === 'this_year') {
+  } else if (id === 'this_year') {
     source.toggleFilter('year', String(currentYear));
   }
 }
 
 // A pinned change would contradict an active search or filter, so it only shows on the plain list.
 const pinnedMeetings = computed(() =>
-  !isTrash && source.query.value.trim() === '' && source.activeFilterCount.value === 0 ? props.recentlyChanged : []);
+  !isTrash && source.query.value.trim() === '' && source.activeFilterCount.value === 0
+    ? props.recentlyChanged
+    : [],
+);
 </script>

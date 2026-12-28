@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import FilePropertiesDrawer from '../FilePropertiesDrawer.vue';
 
@@ -11,7 +11,8 @@ const ConfirmDialogStub = {
   name: 'ConfirmDialog',
   props: ['open', 'title', 'description', 'confirmLabel'],
   emits: ['confirm', 'update:open'],
-  template: '<div v-if="open" data-testid="compression-dialog"><button type="button" data-testid="confirm-compression" @click="$emit(\'confirm\')">Confirm</button><button type="button" data-testid="cancel-compression" @click="$emit(\'update:open\', false)">Cancel</button></div>',
+  template:
+    '<div v-if="open" data-testid="compression-dialog"><button type="button" data-testid="confirm-compression" @click="$emit(\'confirm\')">Confirm</button><button type="button" data-testid="cancel-compression" @click="$emit(\'update:open\', false)">Cancel</button></div>',
 };
 
 let wrapper: ReturnType<typeof mount> | undefined;
@@ -24,10 +25,23 @@ afterEach(() => {
 function mountDrawer() {
   wrapper = mount(FilePropertiesDrawer, {
     props: {
-      file: { path: 'public/files/large.png', name: 'large.png', type: 'file', size: 600_000, modified: 1_700_000_000 },
+      file: {
+        path: 'public/files/large.png',
+        name: 'large.png',
+        type: 'file',
+        size: 600_000,
+        modified: 1_700_000_000,
+      },
     },
     global: {
-      stubs: { Sheet: passthrough, SheetContent: passthrough, SheetHeader: passthrough, SheetTitle: passthrough, SheetDescription: passthrough, ConfirmDialog: ConfirmDialogStub },
+      stubs: {
+        Sheet: passthrough,
+        SheetContent: passthrough,
+        SheetHeader: passthrough,
+        SheetTitle: passthrough,
+        SheetDescription: passthrough,
+        ConfirmDialog: ConfirmDialogStub,
+      },
     },
   });
   return wrapper;
@@ -36,7 +50,9 @@ function mountDrawer() {
 describe('FilePropertiesDrawer image optimization', () => {
   it('keeps the image unchanged on cancel and submits the captured path on confirm', async () => {
     const drawer = mountDrawer();
-    const optimize = drawer.findAll('button').find(button => button.text().includes('files.ui.optimize'));
+    const optimize = drawer
+      .findAll('button')
+      .find((button) => button.text().includes('files.ui.optimize'));
     expect(optimize).toBeDefined();
 
     await optimize!.trigger('click');
@@ -67,7 +83,9 @@ describe('FilePropertiesDrawer usage check', () => {
   }
 
   async function runScan(drawer: ReturnType<typeof mount>) {
-    const check = drawer.findAll('button').find(button => button.text().includes('files.ui.check_usage'));
+    const check = drawer
+      .findAll('button')
+      .find((button) => button.text().includes('files.ui.check_usage'));
     await check!.trigger('click');
   }
 
@@ -77,8 +95,21 @@ describe('FilePropertiesDrawer usage check', () => {
       total_usages: 2,
       scanned_models: ['contentParts', 'banners'],
       usage_details: [
-        { model_type: 'news', model_class: 'App\\Models\\News', id: 7, title: 'Rudens šventė', url: '/mano/news/7/edit', matched_parts_count: 2 },
-        { model_type: 'contentEditorDrafts', model_class: 'App\\Models\\ContentEditorDraft', id: 3, title: 'ContentEditorDraft #3', url: null },
+        {
+          model_type: 'news',
+          model_class: 'App\\Models\\News',
+          id: 7,
+          title: 'Rudens šventė',
+          url: '/mano/news/7/edit',
+          matched_parts_count: 2,
+        },
+        {
+          model_type: 'contentEditorDrafts',
+          model_class: 'App\\Models\\ContentEditorDraft',
+          id: 3,
+          title: 'ContentEditorDraft #3',
+          url: null,
+        },
       ],
     });
     const drawer = mountDrawer();
@@ -97,7 +128,12 @@ describe('FilePropertiesDrawer usage check', () => {
   });
 
   it('reports a safe file without a usage list', async () => {
-    respondToScan({ is_safe_to_delete: true, total_usages: 0, scanned_models: ['contentParts', 'news', 'banners'], usage_details: [] });
+    respondToScan({
+      is_safe_to_delete: true,
+      total_usages: 0,
+      scanned_models: ['contentParts', 'news', 'banners'],
+      usage_details: [],
+    });
     const drawer = mountDrawer();
 
     await runScan(drawer);

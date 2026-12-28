@@ -1,10 +1,10 @@
-import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 import { defineComponent, h } from 'vue';
 
+import { TooltipProvider } from '@/Components/ui/tooltip';
 import NavigationLinkCard from '@/Features/Admin/NavigationBuilder/NavigationLinkCard.vue';
 import type { AdminNavigationLink } from '@/Features/Admin/NavigationBuilder/types';
-import { TooltipProvider } from '@/Components/ui/tooltip';
 
 // Deliberately NOT using the shared Tooltip stubs here (see resources/js/CLAUDE.md's
 // stubbing policy) — this test exists specifically to catch a real bug in how
@@ -35,7 +35,7 @@ function makeLink(overrides: Partial<AdminNavigationLink> = {}): AdminNavigation
 }
 
 describe('NavigationLinkCard.vue — active switch', () => {
-  it('keeps its own data-state (not the Tooltip trigger\'s) when active', () => {
+  it("keeps its own data-state (not the Tooltip trigger's) when active", () => {
     const wrapper = mountWithTooltipProvider(makeLink({ is_active: true }));
 
     const toggle = wrapper.find('button[role="switch"]');
@@ -61,13 +61,17 @@ describe('NavigationLinkCard.vue — active switch', () => {
     const toggle = wrapper.find('button[role="switch"]');
     await toggle.trigger('click');
 
-    expect(wrapper.findComponent(NavigationLinkCard).emitted('toggle-active')?.[0]).toEqual([false]);
+    expect(wrapper.findComponent(NavigationLinkCard).emitted('toggle-active')?.[0]).toEqual([
+      false,
+    ]);
   });
 });
 
 describe('NavigationLinkCard.vue — card preview', () => {
   it('renders a single root element with the full-height layout classes', () => {
-    const link = makeLink({ extra_attributes: { type: 'card', image: 'https://example.com/hero.jpg' } });
+    const link = makeLink({
+      extra_attributes: { type: 'card', image: 'https://example.com/hero.jpg' },
+    });
     const wrapper = mountWithTooltipProvider(link);
 
     const root = wrapper.find('.nav-link-card');
@@ -95,22 +99,30 @@ describe('NavigationLinkCard.vue — card preview', () => {
   // the source column. The card must render as exactly one node.
   // `$el` is the tell: an element root resolves to the card `<div>`, while a Fragment
   // root resolves to its leading text anchor instead.
-  it.each([
-    ['card'],
-    ['link'],
-  ])('renders as one element node (%s), so SortableJS moves the whole card', (type) => {
-    const wrapper = mount(NavigationLinkCard, {
-      props: { link: makeLink({ extra_attributes: { type: type as 'link' } }) },
-      global: { stubs: { Tooltip: { template: '<div><slot /></div>' }, TooltipTrigger: { template: '<div><slot /></div>' }, TooltipContent: { template: '<div><slot /></div>' } } },
-    });
+  it.each([['card'], ['link']])(
+    'renders as one element node (%s), so SortableJS moves the whole card',
+    (type) => {
+      const wrapper = mount(NavigationLinkCard, {
+        props: { link: makeLink({ extra_attributes: { type: type as 'link' } }) },
+        global: {
+          stubs: {
+            Tooltip: { template: '<div><slot /></div>' },
+            TooltipTrigger: { template: '<div><slot /></div>' },
+            TooltipContent: { template: '<div><slot /></div>' },
+          },
+        },
+      });
 
-    const rootNode = wrapper.vm.$el as Node;
-    expect(rootNode.nodeType).toBe(Node.ELEMENT_NODE);
-    expect((rootNode as HTMLElement).classList).toContain('nav-link-card');
-  });
+      const rootNode = wrapper.vm.$el as Node;
+      expect(rootNode.nodeType).toBe(Node.ELEMENT_NODE);
+      expect((rootNode as HTMLElement).classList).toContain('nav-link-card');
+    },
+  );
 
   it('shows the background image when one is set', () => {
-    const link = makeLink({ extra_attributes: { type: 'card', image: 'https://example.com/hero.jpg' } });
+    const link = makeLink({
+      extra_attributes: { type: 'card', image: 'https://example.com/hero.jpg' },
+    });
     const wrapper = mountWithTooltipProvider(link);
 
     const img = wrapper.find('img');

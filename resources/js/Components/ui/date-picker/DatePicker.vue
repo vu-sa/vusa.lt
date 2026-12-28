@@ -75,7 +75,9 @@ const day = computed<CalendarDate | undefined>(() => {
   const { modelValue: value } = props;
 
   if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? undefined : new CalendarDate(value.getUTCFullYear(), value.getUTCMonth() + 1, value.getUTCDate());
+    return Number.isNaN(value.getTime())
+      ? undefined
+      : new CalendarDate(value.getUTCFullYear(), value.getUTCMonth() + 1, value.getUTCDate());
   }
 
   if (typeof value === 'string') {
@@ -88,9 +90,13 @@ const day = computed<CalendarDate | undefined>(() => {
 const savedText = computed(() => (day.value ? formatDay(day.value) : ''));
 const text = ref('');
 
-watch(savedText, (value) => {
-  text.value = value;
-}, { immediate: true });
+watch(
+  savedText,
+  (value) => {
+    text.value = value;
+  },
+  { immediate: true },
+);
 
 function emitDay(value: DateValue | undefined): void {
   const date = value ? new Date(Date.UTC(value.year, value.month - 1, value.day, 12)) : undefined;
@@ -115,8 +121,7 @@ function onInput(event: Event): void {
 function commit(): void {
   if (text.value === '' && day.value) {
     emitDay(undefined);
-  }
-  else {
+  } else {
     text.value = savedText.value;
   }
 }

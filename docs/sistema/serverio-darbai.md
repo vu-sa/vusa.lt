@@ -12,7 +12,7 @@ tests:
 
 ## Pakeisti prieigos raktą {#raktai}
 
-1. Entra administravimo centre, programos skiltyje *Certificates & secrets*, sukurk naują raktą.
+1. Entra administravimo centre, programos skiltyje _Certificates & secrets_, sukurk naują raktą.
 2. Įrašyk jį serverio `.env` faile (`MICROSOFT_CLIENT_SECRET` arba `SHAREPOINT_CLIENT_SECRET`).
 3. Serveryje atnaujink konfigūracijos talpyklą ir perkrauk eilės procesus.
 4. Paprašyk superadministratoriaus [nustatymuose](/sistema/nustatymai#raktai) įrašyti naują galiojimo datą.

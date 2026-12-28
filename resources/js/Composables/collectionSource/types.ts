@@ -83,5 +83,9 @@ export interface TypesenseCollectionSource<T> extends CollectionSource<T> {
    * What the user reaches beyond public rows, per the scoped key: their padaliniai (the
    * collection's `.padalinys` permission) and own/related institutions (its `.own` permission).
    */
-  accessScope: ComputedRef<{ isSuperAdmin: boolean; tenantIds: number[]; institutionIds: string[] }>;
+  accessScope: ComputedRef<{
+    isSuperAdmin: boolean;
+    tenantIds: number[];
+    institutionIds: string[];
+  }>;
 }

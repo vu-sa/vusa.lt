@@ -20,10 +20,12 @@ export const Colours = meta.story({
   args: { show: 'colours', surface: 'public' },
   play: async ({ canvasElement }) => {
     // A token the sheet cannot paint would leave a see-through swatch.
-    await waitFor(() => expect(canvasElement.querySelectorAll('[data-token]').length).toBeGreaterThan(30));
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll('[data-token]').length).toBeGreaterThan(30),
+    );
     const unpainted = [...canvasElement.querySelectorAll<HTMLElement>('[data-token]')]
-      .filter(swatch => getComputedStyle(swatch).backgroundColor === 'rgba(0, 0, 0, 0)')
-      .map(swatch => swatch.dataset.token);
+      .filter((swatch) => getComputedStyle(swatch).backgroundColor === 'rgba(0, 0, 0, 0)')
+      .map((swatch) => swatch.dataset.token);
     await expect(unpainted).toEqual([]);
   },
 });

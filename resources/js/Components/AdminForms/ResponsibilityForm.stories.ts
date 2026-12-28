@@ -12,13 +12,19 @@ const meta = preview.meta({
   component: ResponsibilityForm,
   globals: { surface: 'admin' },
   args: {
-    responsibility: { id: 'role-1', title: text('Rezervacijų administravimas', 'Reservation management'), description: text('Tvirtina ir išduoda išteklius.', 'Approves and hands out resources.') },
+    responsibility: {
+      id: 'role-1',
+      title: text('Rezervacijų administravimas', 'Reservation management'),
+      description: text('Tvirtina ir išduoda išteklius.', 'Approves and hands out resources.'),
+    },
   },
 });
 
 export default meta;
 
-export const Create = meta.story({ args: { responsibility: {}, rememberKey: 'CreateResponsibility' } });
+export const Create = meta.story({
+  args: { responsibility: {}, rememberKey: 'CreateResponsibility' },
+});
 
 export const Edit = meta.story();
 
@@ -26,7 +32,15 @@ export const Edit = meta.story();
 export const WithPurpose = meta.story({
   tags: ['variant'],
   args: {
-    responsibility: { id: 'role-2', title: text('Išteklių administravimas', 'Resource administration'), description: text('Prižiūri išteklius ir patvirtina jų rezervacijas.', 'Looks after resources and approves their reservations.'), purpose_label: 'Išteklių administravimas' },
+    responsibility: {
+      id: 'role-2',
+      title: text('Išteklių administravimas', 'Resource administration'),
+      description: text(
+        'Prižiūri išteklius ir patvirtina jų rezervacijas.',
+        'Looks after resources and approves their reservations.',
+      ),
+      purpose_label: 'Išteklių administravimas',
+    },
   },
 });
 

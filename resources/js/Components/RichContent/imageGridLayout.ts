@@ -16,7 +16,8 @@ export function phoneSpans(colspans: Colspan[]): ('full' | 'half')[] {
     while (end < colspans.length && colspans[end] === colspan) end++;
 
     const length = end - start;
-    const pairs = colspan === 'col-span-3' || (colspan === 'col-span-2' && length >= THIRDS_TO_PAIR);
+    const pairs =
+      colspan === 'col-span-3' || (colspan === 'col-span-2' && length >= THIRDS_TO_PAIR);
     for (let offset = 0; offset < length; offset++) {
       const isOddLast = length % 2 === 1 && offset === length - 1;
       spans.push(pairs && !isOddLast ? 'half' : 'full');

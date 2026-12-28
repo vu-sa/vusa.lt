@@ -1,4 +1,12 @@
-import { ref, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref, type ShallowRef } from 'vue';
+import {
+  ref,
+  shallowRef,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+  type Ref,
+  type ShallowRef,
+} from 'vue';
 
 import { apiRequest } from '@/Composables/useApi';
 
@@ -21,7 +29,9 @@ export interface UseDutyCadencesReturn {
   loading: Ref<boolean>;
 }
 
-export function useDutyCadences(dutyId: MaybeRefOrGetter<string | number | null | undefined>): UseDutyCadencesReturn {
+export function useDutyCadences(
+  dutyId: MaybeRefOrGetter<string | number | null | undefined>,
+): UseDutyCadencesReturn {
   const cadences = shallowRef<DutyCadence[]>([]);
   const dutyMeta = shallowRef<DutyCadencePreviewMeta | null>(null);
   const loading = ref(false);
@@ -44,22 +54,24 @@ export function useDutyCadences(dutyId: MaybeRefOrGetter<string | number | null 
       loading.value = true;
 
       try {
-        const response = await apiRequest<DutyCadence[]>(route('api.v1.admin.duties.cadences', id), {
-          signal: controller.signal,
-        });
+        const response = await apiRequest<DutyCadence[]>(
+          route('api.v1.admin.duties.cadences', id),
+          {
+            signal: controller.signal,
+          },
+        );
 
         if (!controller.signal.aborted) {
           cadences.value = Array.isArray(response.data) ? response.data : [];
           const metaDuty = response.meta?.duty;
-          dutyMeta.value = metaDuty && typeof metaDuty === 'object' ? (metaDuty as DutyCadencePreviewMeta) : null;
+          dutyMeta.value =
+            metaDuty && typeof metaDuty === 'object' ? (metaDuty as DutyCadencePreviewMeta) : null;
         }
-      }
-      catch (error) {
+      } catch (error) {
         if (!controller.signal.aborted) {
           throw error;
         }
-      }
-      finally {
+      } finally {
         if (!controller.signal.aborted) {
           loading.value = false;
         }

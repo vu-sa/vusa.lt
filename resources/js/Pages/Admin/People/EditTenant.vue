@@ -2,7 +2,9 @@
   <TenantForm
     :tenant
     :can-delete
-    @submit:form="form => form.patch(route('tenants.update', tenant.id), { preserveScroll: true })"
+    @submit:form="
+      (form) => form.patch(route('tenants.update', tenant.id), { preserveScroll: true })
+    "
     @delete="router.delete(route('tenants.destroy', tenant.id))"
   />
 </template>

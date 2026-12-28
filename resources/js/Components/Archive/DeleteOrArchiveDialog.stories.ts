@@ -6,10 +6,12 @@ import { inDocsFrame, openOverlay, overlayStory } from '@/mocks/overlayStory';
 
 import DeleteOrArchiveDialog from './DeleteOrArchiveDialog.vue';
 
-const answer = (history: string | null, duties_count = 0) => () => {
-  const fetch = stubApi({ history, can_archive: true, duties_count });
-  return () => fetch.mockRestore();
-};
+const answer =
+  (history: string | null, duties_count = 0) =>
+  () => {
+    const fetch = stubApi({ history, can_archive: true, duties_count });
+    return () => fetch.mockRestore();
+  };
 
 /** Asks before deleting a record that is archived instead once it has history. */
 const meta = preview.meta({
@@ -31,7 +33,9 @@ export const HasHistory = meta.story({
   play: async (context) => {
     await openOverlay(context);
     if (inDocsFrame()) return;
-    await expect(await screen.findByTestId('archive-history')).toHaveTextContent('12 pareigybės laikotarpių');
+    await expect(await screen.findByTestId('archive-history')).toHaveTextContent(
+      '12 pareigybės laikotarpių',
+    );
     await expect(screen.getByRole('button', { name: 'Archyvuoti' })).toBeEnabled();
   },
 });

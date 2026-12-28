@@ -36,17 +36,16 @@ function deepMerge(target: Record<string, any>, source: Record<string, any>): Re
 
   for (const key of Object.keys(source)) {
     if (
-      source[key] !== null
-      && typeof source[key] === 'object'
-      && !Array.isArray(source[key])
-      && key in result
-      && result[key] !== null
-      && typeof result[key] === 'object'
-      && !Array.isArray(result[key])
+      source[key] !== null &&
+      typeof source[key] === 'object' &&
+      !Array.isArray(source[key]) &&
+      key in result &&
+      result[key] !== null &&
+      typeof result[key] === 'object' &&
+      !Array.isArray(result[key])
     ) {
       result[key] = deepMerge(result[key], source[key]);
-    }
-    else {
+    } else {
       result[key] = source[key];
     }
   }

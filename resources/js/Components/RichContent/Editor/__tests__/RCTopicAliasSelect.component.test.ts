@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -9,7 +9,7 @@ describe('RCTopicAliasSelect', () => {
   it('lists only is_topic tags from the shared page prop, plus a "no topic" option', () => {
     const wrapper = mount(RCTopicAliasSelect, { props: { modelValue: undefined } });
 
-    const values = wrapper.findAll('option').map(o => o.element.value);
+    const values = wrapper.findAll('option').map((o) => o.element.value);
     expect(values).toEqual(['', 'akademine-informacija']);
   });
 

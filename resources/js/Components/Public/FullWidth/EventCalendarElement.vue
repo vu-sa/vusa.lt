@@ -13,16 +13,20 @@
         <div>
           <EyebrowLabel>
             <RCInlineText
-              as="span" :model-value="editable ? (element?.json_content?.eyebrow ?? '') : eyebrowText"
-              :editable :placeholder="$t('Renginių kalendorius')"
+              as="span"
+              :model-value="editable ? (element?.json_content?.eyebrow ?? '') : eyebrowText"
+              :editable
+              :placeholder="$t('Renginių kalendorius')"
               @update:model-value="updateEyebrow"
             />
           </EyebrowLabel>
           <!-- eslint-disable-next-line vuejs-accessibility/heading-has-content -- RCInlineText renders the real text at runtime; eslint can't see through the child component. -->
           <h2 class="u-display mt-2 text-3xl text-foreground @xl/rc-block:text-4xl">
             <RCInlineText
-              as="span" :model-value="editable ? (element?.json_content?.title ?? '') : heading"
-              :editable :placeholder="$t('Artimiausi renginiai')"
+              as="span"
+              :model-value="editable ? (element?.json_content?.title ?? '') : heading"
+              :editable
+              :placeholder="$t('Artimiausi renginiai')"
               @update:model-value="updateTitle"
             />
           </h2>
@@ -30,7 +34,7 @@
         <a
           :href="route('calendar.list', { lang: locale })"
           data-calendar-all-events
-          class="hidden items-center gap-2 text-xs font-bold uppercase tracking-wide text-foreground transition-colors hover:text-brand @xl/rc-block:inline-flex"
+          class="hidden items-center gap-2 text-xs font-bold tracking-wide text-foreground uppercase transition-colors hover:text-brand @xl/rc-block:inline-flex"
         >
           <IFluentCalendarLtr20Regular class="size-4" />
           {{ $t('Visi renginiai') }}
@@ -40,7 +44,11 @@
       <CalendarSyncModal v-model:show-modal="showModal" @close="showModal = false" />
 
       <div v-if="loading">
-        <div v-for="i in 4" :key="i" class="flex items-center gap-4 border-b border-border py-5 @xl/rc-block:gap-6">
+        <div
+          v-for="i in 4"
+          :key="i"
+          class="flex items-center gap-4 border-b border-border py-5 @xl/rc-block:gap-6"
+        >
           <Skeleton class="h-14 w-14 shrink-0 @xl/rc-block:w-16" />
           <div class="flex-1 space-y-2">
             <Skeleton class="h-4 w-2/3" />
@@ -51,11 +59,11 @@
 
       <div v-else-if="error" class="mt-8 flex flex-col items-start gap-4">
         <Alert variant="destructive" :icon="IFluentWarning20Regular">
-          <AlertTitle>{{ $t("Nepavyko įkelti renginių") }}</AlertTitle>
+          <AlertTitle>{{ $t('Nepavyko įkelti renginių') }}</AlertTitle>
         </Alert>
         <Button voice="brand" variant="outline" size="sm" @click="refresh">
           <IFluentArrowSync16Regular class="size-4" />
-          {{ $t("common.try_again") }}
+          {{ $t('common.try_again') }}
         </Button>
       </div>
 
@@ -97,26 +105,25 @@
 </template>
 
 <script setup lang="ts">
-import type { CalendarEventData } from '@/Types/api';
-import { ref, computed, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ref, computed, watch } from 'vue';
+import IFluentWarning20Regular from '~icons/fluent/warning-20-regular';
 
+import { EyebrowLabel, HairlineList } from '@/Components/Public/Base';
 import EventRow from '@/Components/Public/Calendar/EventRow.vue';
+import CalendarSyncModal from '@/Components/Public/CalendarSyncModal.vue';
+import type { BandResolution } from '@/Components/RichContent/bandLayout';
+import RCInlineText from '@/Components/RichContent/Editor/Fullscreen/RCInlineText.vue';
+import { BAND_GROUND_CLASS, BAND_PADDING } from '@/Components/RichContent/sectionClasses';
 import { Alert, AlertTitle } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
-import { EyebrowLabel, HairlineList } from '@/Components/Public/Base';
-import CalendarSyncModal from '@/Components/Public/CalendarSyncModal.vue';
 import Skeleton from '@/Components/ui/skeleton/Skeleton.vue';
 import { useCalendarFetch } from '@/Composables/ContentService';
-import { getCalendarEvent2Route } from '@/Utils/Route';
+import type { CalendarEventData } from '@/Types/api';
 import type { Calendar } from '@/Types/contentParts';
 import { LocaleEnum } from '@/Types/enums';
-import type { BandResolution } from '@/Components/RichContent/bandLayout';
-import { BAND_GROUND_CLASS, BAND_PADDING } from '@/Components/RichContent/sectionClasses';
-import RCInlineText from '@/Components/RichContent/Editor/Fullscreen/RCInlineText.vue';
-
-import IFluentWarning20Regular from '~icons/fluent/warning-20-regular';
+import { getCalendarEvent2Route } from '@/Utils/Route';
 
 const props = defineProps<{
   element?: { json_content: Calendar['json_content']; options: Calendar['options'] };
@@ -139,24 +146,47 @@ const props = defineProps<{
   band?: BandResolution;
 }>();
 
-const emit = defineEmits<(e: 'update:element', value: { json_content: Calendar['json_content']; options: Calendar['options'] }) => void>();
+const emit =
+  defineEmits<
+    (
+      e: 'update:element',
+      value: { json_content: Calendar['json_content']; options: Calendar['options'] },
+    ) => void
+  >();
 
 const heading = computed(() => props.element?.json_content?.title || $t('Artimiausi renginiai'));
-const eyebrowText = computed(() => props.element?.json_content?.eyebrow || $t('Renginių kalendorius'));
+const eyebrowText = computed(
+  () => props.element?.json_content?.eyebrow || $t('Renginių kalendorius'),
+);
 // Fallback only matters standalone (no surrounding document to resolve a band from —
 // e.g. Storybook, a unit test that doesn't pass `band`); every real render path always
 // supplies it once this type is registered `bandRole: 'band'` (Types/index.ts).
-const bandClasses = computed(() => props.band?.classes
-  ?? ['rc-band', 'relative', 'scroll-mt-32', BAND_PADDING, BAND_GROUND_CLASS.tint, 'rc-viewport']);
+const bandClasses = computed(
+  () =>
+    props.band?.classes ?? [
+      'rc-band',
+      'relative',
+      'scroll-mt-32',
+      BAND_PADDING,
+      BAND_GROUND_CLASS.tint,
+      'rc-viewport',
+    ],
+);
 
 function updateTitle(title: string): void {
   if (!props.element) return;
-  emit('update:element', { ...props.element, json_content: { ...props.element.json_content, title } });
+  emit('update:element', {
+    ...props.element,
+    json_content: { ...props.element.json_content, title },
+  });
 }
 
 function updateEyebrow(eyebrow: string): void {
   if (!props.element) return;
-  emit('update:element', { ...props.element, json_content: { ...props.element.json_content, eyebrow } });
+  emit('update:element', {
+    ...props.element,
+    json_content: { ...props.element.json_content, eyebrow },
+  });
 }
 
 const page = usePage();
@@ -193,9 +223,13 @@ const {
 // once at mount, so the display stayed frozen on whatever data it first received and
 // never picked up a later options change. This is the actual "changing the amount does
 // nothing" bug.
-watch(serverCalendar, (events) => {
-  if (events) initializeWithData(events);
-}, { immediate: true });
+watch(
+  serverCalendar,
+  (events) => {
+    if (events) initializeWithData(events);
+  },
+  { immediate: true },
+);
 
 const loading = computed(() => !hasPrefetchedCalendar.value && apiLoading.value);
 const error = computed(() => !hasPrefetchedCalendar.value && apiError.value);
@@ -219,7 +253,7 @@ const upcomingEvents = computed<CalendarEventData[]>(() => {
   startOfToday.setHours(0, 0, 0, 0);
 
   return ((apiCalendar.value ?? []) as CalendarEventData[])
-    .filter(event => new Date(event.end_date ?? event.date) >= startOfToday)
+    .filter((event) => new Date(event.end_date ?? event.date) >= startOfToday)
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 });
 

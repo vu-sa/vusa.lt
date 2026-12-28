@@ -15,7 +15,11 @@
       <p class="text-destructive">
         {{ error }}
       </p>
-      <Link v-if="entity === 'resources'" :href="route('resources.show', recordId)" class="underline underline-offset-4">
+      <Link
+        v-if="entity === 'resources'"
+        :href="route('resources.show', recordId)"
+        class="underline underline-offset-4"
+      >
         {{ $t('archive.show_reservations') }}
       </Link>
     </div>
@@ -23,7 +27,11 @@
       <p>{{ $t('archive.blocked') }}</p>
       <ul class="list-disc pl-4">
         <li v-for="(blocker, index) in summary?.blockers" :key="index">
-          <Link v-if="blocker.kind === 'meeting'" :href="route('meetings.show', blocker.id)" class="underline underline-offset-4">
+          <Link
+            v-if="blocker.kind === 'meeting'"
+            :href="route('meetings.show', blocker.id)"
+            class="underline underline-offset-4"
+          >
             {{ blocker.title }}
           </Link>
           <template v-else>
@@ -35,7 +43,12 @@
     </div>
     <div v-else-if="summary" class="space-y-1 text-sm text-muted-foreground">
       <p v-if="summary.endingCount > 0" data-testid="archive-ending-terms">
-        {{ $t('archive.terms_end', { count: String(summary.endingCount), date: formatDate(summary.effectiveEndDate) }) }}
+        {{
+          $t('archive.terms_end', {
+            count: String(summary.endingCount),
+            date: formatDate(summary.effectiveEndDate),
+          })
+        }}
       </p>
       <p>{{ $t('archive.tasks_end') }}</p>
       <p v-if="summary.hasSuccessor === false" data-testid="archive-successor-hint">
@@ -49,9 +62,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, watch } from 'vue';
 
 import { ConfirmDialog } from '@/Components/Patterns';
 import { Skeleton } from '@/Components/ui/skeleton';
@@ -81,21 +94,27 @@ const pending = ref(false);
 const error = ref<string | null>(null);
 const blocked = computed(() => Boolean(summary.value?.blockers.length));
 
-watch(open, async (isOpen) => {
-  if (!isOpen || error.value) return;
-  summary.value = null;
-  if (props.entity !== 'institutions') return;
+watch(
+  open,
+  async (isOpen) => {
+    if (!isOpen || error.value) return;
+    summary.value = null;
+    if (props.entity !== 'institutions') return;
 
-  loading.value = true;
-  try {
-    const api = useApi<{ archive: ArchiveSummary }>(route('api.v1.admin.institutions.status', props.recordId), { immediate: false });
-    await api.execute();
-    summary.value = api.data.value?.archive ?? null;
-  }
-  finally {
-    loading.value = false;
-  }
-}, { immediate: true });
+    loading.value = true;
+    try {
+      const api = useApi<{ archive: ArchiveSummary }>(
+        route('api.v1.admin.institutions.status', props.recordId),
+        { immediate: false },
+      );
+      await api.execute();
+      summary.value = api.data.value?.archive ?? null;
+    } finally {
+      loading.value = false;
+    }
+  },
+  { immediate: true },
+);
 
 watch(open, (isOpen) => {
   if (!isOpen && !pending.value) error.value = null;
@@ -104,18 +123,22 @@ watch(open, (isOpen) => {
 function archive(): void {
   pending.value = true;
   error.value = null;
-  router.patch(route(`${props.entity}.archive`, props.recordId), {}, {
-    preserveScroll: true,
-    preserveState: true,
-    onSuccess: () => emit('archived'),
-    // The confirmation closes itself, so a refusal opens it again with the reason.
-    onError: (errors) => {
-      error.value = Object.values(errors)[0] ?? null;
-      open.value = true;
+  router.patch(
+    route(`${props.entity}.archive`, props.recordId),
+    {},
+    {
+      preserveScroll: true,
+      preserveState: true,
+      onSuccess: () => emit('archived'),
+      // The confirmation closes itself, so a refusal opens it again with the reason.
+      onError: (errors) => {
+        error.value = Object.values(errors)[0] ?? null;
+        open.value = true;
+      },
+      onFinish: () => {
+        pending.value = false;
+      },
     },
-    onFinish: () => {
-      pending.value = false;
-    },
-  });
+  );
 }
 </script>

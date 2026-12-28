@@ -26,6 +26,16 @@ export const Create = meta.story();
 
 export const Edit = meta.story({
   args: {
-    step: { id: 'step-1', title: text('Išsiųstas raštas dekanui', 'Letter sent to the dean'), description: text('Prašoma atidaryti papildomą skaityklą.'), happened_on: '2026-11-03', goal_id: 'goal-1', problem_id: 'problem-1', url: 'https://www.vusa.lt', performers: people, ...timestamps },
+    step: {
+      id: 'step-1',
+      title: text('Išsiųstas raštas dekanui', 'Letter sent to the dean'),
+      description: text('Prašoma atidaryti papildomą skaityklą.'),
+      happened_on: '2026-11-03',
+      goal_id: 'goal-1',
+      problem_id: 'problem-1',
+      url: 'https://www.vusa.lt',
+      performers: people,
+      ...timestamps,
+    },
   },
 });

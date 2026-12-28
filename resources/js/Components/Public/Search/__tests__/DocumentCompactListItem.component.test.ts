@@ -1,9 +1,9 @@
-import { describe, test, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, test, expect } from 'vite-plus/test';
 
-import { stubIcon } from '@/tests/stubs';
-import { documentWithMatch, type SearchMatchDocument } from '@/Search/core/matches';
 import type { DocumentDisplayItem } from '@/Composables/useDocumentDisplay';
+import { documentWithMatch, type SearchMatchDocument } from '@/Search/core/matches';
+import { stubIcon } from '@/tests/stubs';
 
 import DocumentCompactListItem from '../DocumentCompactListItem.vue';
 
@@ -22,10 +22,13 @@ const baseDocument: DocumentDisplayItem = {
 describe('DocumentCompactListItem', () => {
   test('highlights the matching title in place without a duplicate excerpt', () => {
     const title = 'VU SA Įstatai (nuo 2025 m.)';
-    const matches = documentWithMatch({ document: { title }, highlights: [
-      { field: 'title', snippet: 'VU SA ⟦Įstat⟧ai (nuo 2025 m.)' },
-      { field: 'summary', snippet: 'VU SA ⟦Įstat⟧ai (nuo 2025 m.)' },
-    ] }) as SearchMatchDocument;
+    const matches = documentWithMatch({
+      document: { title },
+      highlights: [
+        { field: 'title', snippet: 'VU SA ⟦Įstat⟧ai (nuo 2025 m.)' },
+        { field: 'summary', snippet: 'VU SA ⟦Įstat⟧ai (nuo 2025 m.)' },
+      ],
+    }) as SearchMatchDocument;
     const wrapper = mount(DocumentCompactListItem, {
       props: { document: { ...baseDocument, ...matches, title } },
       global: { stubs },
@@ -92,7 +95,9 @@ describe('DocumentCompactListItem', () => {
       },
       global: { stubs },
     });
-    expect(unresolved.findAll('[title="search.document_link_unresolved"]').length).toBeGreaterThan(0);
+    expect(unresolved.findAll('[title="search.document_link_unresolved"]').length).toBeGreaterThan(
+      0,
+    );
 
     const resolved = mount(DocumentCompactListItem, {
       props: {

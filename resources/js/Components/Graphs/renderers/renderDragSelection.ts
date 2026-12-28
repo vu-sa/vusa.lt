@@ -6,8 +6,8 @@
  */
 import type * as d3 from 'd3';
 
-import type { GanttColors } from '../ganttColors';
 import type { DragSelectionState } from '../composables/useDragSelection';
+import type { GanttColors } from '../ganttColors';
 
 export interface DragSelectionRenderContext {
   /** Main group element */
@@ -32,7 +32,8 @@ export function setupDragSelectionPattern(
 
   // Create diagonal stripe pattern for drag selection
   // Uses a blue/info color to distinguish from inactive periods (red)
-  const pattern = defs.append('pattern')
+  const pattern = defs
+    .append('pattern')
     .attr('id', 'dragSelectionPattern')
     .attr('patternUnits', 'userSpaceOnUse')
     .attr('width', 8)
@@ -40,13 +41,11 @@ export function setupDragSelectionPattern(
     .attr('patternTransform', 'rotate(-45)');
 
   // Background
-  pattern.append('rect')
-    .attr('width', 8)
-    .attr('height', 8)
-    .attr('fill', colors.selectionFill);
+  pattern.append('rect').attr('width', 8).attr('height', 8).attr('fill', colors.selectionFill);
 
   // Stripes
-  pattern.append('line')
+  pattern
+    .append('line')
     .attr('x1', 0)
     .attr('y1', 0)
     .attr('x2', 0)
@@ -81,12 +80,11 @@ export function renderDragSelection(ctx: DragSelectionRenderContext): void {
   // Don't render if width is too small
   if (width < 2) return;
 
-  const group = g.append('g')
-    .attr('class', 'drag-selection-rect')
-    .attr('pointer-events', 'none');
+  const group = g.append('g').attr('class', 'drag-selection-rect').attr('pointer-events', 'none');
 
   // Main selection rectangle with pattern fill
-  group.append('rect')
+  group
+    .append('rect')
     .attr('x', left)
     .attr('y', dragState.y + 2) // Small padding from row top
     .attr('width', width)
@@ -97,7 +95,8 @@ export function renderDragSelection(ctx: DragSelectionRenderContext): void {
     .attr('stroke-dasharray', '4,2');
 
   // Start marker line
-  group.append('line')
+  group
+    .append('line')
     .attr('x1', x1)
     .attr('x2', x1)
     .attr('y1', dragState.y)
@@ -106,7 +105,8 @@ export function renderDragSelection(ctx: DragSelectionRenderContext): void {
     .attr('stroke-width', 2);
 
   // End marker line
-  group.append('line')
+  group
+    .append('line')
     .attr('x1', x2)
     .attr('x2', x2)
     .attr('y1', dragState.y)
@@ -117,11 +117,13 @@ export function renderDragSelection(ctx: DragSelectionRenderContext): void {
   // Date label (floating above selection)
   const startStr = formatDateShort(dragState.startDate);
   const endStr = formatDateShort(dragState.endDate);
-  const labelText = dragState.startDate <= dragState.endDate
-    ? `${startStr} → ${endStr}`
-    : `${endStr} → ${startStr}`;
+  const labelText =
+    dragState.startDate <= dragState.endDate
+      ? `${startStr} → ${endStr}`
+      : `${endStr} → ${startStr}`;
 
-  group.append('text')
+  group
+    .append('text')
     .attr('x', left + width / 2)
     .attr('y', dragState.y - 4)
     .attr('text-anchor', 'middle')

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 /**
  * Reading-comfort rules for rendered rich content.
@@ -119,19 +119,23 @@ describe('.rc-prose readability rules', () => {
    */
   it('uses the dedicated public prose colour while keeping headings and emphasis at full strength', () => {
     expect(css).toMatch(
-      /\[data-surface="public"\] :is\(\.rc-prose, \.rc-prose-editing\)\s*\{\s*color:\s*var\(--prose-foreground\);/,
+      /\[data-surface=['"]public['"]\]\s+:is\(\.rc-prose, \.rc-prose-editing\)\s*\{\s*color:\s*var\(--prose-foreground\);/,
     );
     expect(css).toMatch(
-      /\[data-surface="public"\] :is\(\.rc-prose, \.rc-prose-editing\) :is\(h1, h2, h3, h4, h5, h6, strong, b, th\)\s*\{\s*color:\s*var\(--foreground\);/,
+      /\[data-surface=['"]public['"]\]\s+:is\(\.rc-prose, \.rc-prose-editing\)\s+:is\(h1, h2, h3, h4, h5, h6, strong, b, th\)\s*\{\s*color:\s*var\(--foreground\);/,
     );
   });
 
   it.each(['red', 'yellow', 'zinc'])('keeps a %s heading coloured on the public site', (accent) => {
-    expect(css).toContain(`[data-surface="public"] :is(.rc-prose, .rc-prose-editing) .rc-h-accent-${accent} {`);
+    expect(css).toMatch(
+      new RegExp(
+        `\\[data-surface=['"]public['"]\\]\\s+:is\\(\\.rc-prose, \\.rc-prose-editing\\)\\s+\\.rc-h-accent-${accent}\\s*\\{`,
+      ),
+    );
   });
 
   it('spaces consecutive paragraphs inside a blockquote', () => {
-    expect(prose).toMatch(/blockquote p\+p\s*\{/);
+    expect(prose).toMatch(/blockquote p\s*\+\s*p\s*\{/);
   });
 
   it('varies list markers by nesting depth', () => {
@@ -173,7 +177,7 @@ describe('text scaling', () => {
    * The site-wide setting scales the root font size, so it only reaches `rem`-based type. A
    * `text-[11px]` chip ignores the reader's choice entirely — and the public surface had twenty
    * of them.
-  */
+   */
   it('sizes public type in rem, never in px', () => {
     const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../..');
     const publicFiles = [
@@ -182,7 +186,9 @@ describe('text scaling', () => {
       ...vueFilesIn(resolve(projectRoot, 'resources/js/Components/RichContent')),
     ];
 
-    const offenders = publicFiles.filter(file => /text-\[\d+px\]/.test(readFileSync(file, 'utf-8')));
+    const offenders = publicFiles.filter((file) =>
+      /text-\[\d+px\]/.test(readFileSync(file, 'utf-8')),
+    );
 
     expect(offenders).toEqual([]);
   });
@@ -203,6 +209,6 @@ describe('text scaling', () => {
 
   /** The lead's size comes from a `text-*` utility, so the paragraph rule would scale it twice. */
   it('opts the lead out of the paragraph multiplier', () => {
-    expect(ruleBody(/^\.rc-lead>p\s*\{/m)).toMatch(/font-size:\s*inherit/);
+    expect(ruleBody(/^\.rc-lead\s*>\s*p\s*\{/m)).toMatch(/font-size:\s*inherit/);
   });
 });

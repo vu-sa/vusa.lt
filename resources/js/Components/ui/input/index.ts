@@ -9,7 +9,7 @@ export const inputVariants = cva(
   [
     'w-full min-w-0 rounded-md border transition-[color,background-color,border-color,box-shadow] outline-none',
     'file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground',
-    'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground',
+    'selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground',
     'disabled:pointer-events-none disabled:u-field-disabled',
     'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
   ],
@@ -23,7 +23,7 @@ export const inputVariants = cva(
         ghost: 'border-transparent bg-transparent focus-visible:border-border',
       },
       size: {
-        default: 'h-10 px-3.5 py-2 pointer-coarse:min-h-11 text-base sm:text-sm',
+        default: 'h-10 px-3.5 py-2 text-base sm:text-sm pointer-coarse:min-h-11',
         sm: 'h-9 px-3 py-1 text-base sm:text-sm',
         xs: 'h-8 px-2.5 py-1 text-xs',
       },

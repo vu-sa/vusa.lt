@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -7,15 +7,17 @@ import { usePage } from '@inertiajs/vue3';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
-import CalendarBlockToolbar from '../CalendarBlockToolbar.vue';
 import type { ContentPart } from '../../Types';
+import CalendarBlockToolbar from '../CalendarBlockToolbar.vue';
 
-vi.mocked(usePage).mockReturnValue(createMockPage({
-  tenants: [
-    { id: 1, shortname: 'VU SA IF' },
-    { id: 2, shortname: 'VU SA FF' },
-  ],
-}));
+vi.mocked(usePage).mockReturnValue(
+  createMockPage({
+    tenants: [
+      { id: 1, shortname: 'VU SA IF' },
+      { id: 2, shortname: 'VU SA FF' },
+    ],
+  }),
+);
 
 const stubs = {
   RCBlockToolbarShell: {
@@ -23,7 +25,11 @@ const stubs = {
     emits: ['move-up', 'move-down', 'delete', 'open-form'],
     template: '<div class="shell-stub"><slot /></div>',
   },
-  RCWidthPicker: { props: ['modelValue', 'allowedWidths'], emits: ['update:modelValue'], template: '<div class="width-picker-stub" />' },
+  RCWidthPicker: {
+    props: ['modelValue', 'allowedWidths'],
+    emits: ['update:modelValue'],
+    template: '<div class="width-picker-stub" />',
+  },
   RCPresentationPicker: {
     props: ['modelValue', 'plainPadding', 'disabled'],
     emits: ['update:modelValue', 'update:plainPadding'],
@@ -32,7 +38,8 @@ const stubs = {
   Select: {
     props: ['modelValue'],
     emits: ['update:modelValue'],
-    template: '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
+    template:
+      '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
   },
   SelectTrigger: { template: '<div><slot /></div>' },
   SelectValue: { template: '<div />' },
@@ -41,7 +48,8 @@ const stubs = {
   RCTenantMultiSelect: {
     props: ['modelValue'],
     emits: ['update:modelValue'],
-    template: '<button type="button" class="tenant-multi-select-stub" @click="$emit(\'update:modelValue\', [])">tenants</button>',
+    template:
+      '<button type="button" class="tenant-multi-select-stub" @click="$emit(\'update:modelValue\', [])">tenants</button>',
   },
 };
 

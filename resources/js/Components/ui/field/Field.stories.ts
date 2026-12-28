@@ -59,8 +59,16 @@ const meta = preview.type<{ args: FieldStoryArgs }>().meta({
   parameters: {
     controls: { include: ['orientation', 'invalid', 'disabled', 'label', 'description', 'error'] },
   },
-  render: args => ({
-    components: { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, Input },
+  render: (args) => ({
+    components: {
+      Field,
+      FieldContent,
+      FieldDescription,
+      FieldError,
+      FieldGroup,
+      FieldLabel,
+      Input,
+    },
     setup() {
       const value = ref('Matematikos ir informatikos fakulteto taryba');
 
@@ -98,7 +106,7 @@ export const Default = meta.story();
 export const Horizontal = meta.story({
   args: { orientation: 'horizontal', label: 'Siųsti priminimus' },
   parameters: { controls: { include: ['label', 'disabled'] } },
-  render: args => ({
+  render: (args) => ({
     components: { Checkbox, Field, FieldLabel },
     setup: () => ({ args, checked: ref(false), id: useId() }),
     template: `

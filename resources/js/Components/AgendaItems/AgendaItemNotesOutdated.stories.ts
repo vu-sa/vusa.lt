@@ -8,7 +8,9 @@ const meta = preview.meta({
   component: AgendaItemNotesOutdated,
   globals: { surface: 'admin' },
   decorators: [() => ({ template: '<div class="u-panel m-4 max-w-sm p-4"><story /></div>' })],
-  args: { html: '<p>Paklausti dėl <strong>stipendijų</strong> tvarkos.</p><ul><li><p>Ona kalba pirma</p></li></ul>' },
+  args: {
+    html: '<p>Paklausti dėl <strong>stipendijų</strong> tvarkos.</p><ul><li><p>Ona kalba pirma</p></li></ul>',
+  },
 });
 
 export default meta;

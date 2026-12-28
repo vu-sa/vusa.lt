@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import * as d3 from 'd3';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { ganttColors } from '../../ganttColors';
 import { renderBackground, type BackgroundRenderContext } from '../renderBackground';
@@ -24,13 +24,20 @@ function setup(overrides: Partial<BackgroundRenderContext> = {}) {
     colors: ganttColors,
     minTime,
     maxTime,
-    rowTop: key => (key === 'group' ? 0 : 28),
+    rowTop: (key) => (key === 'group' ? 0 : 28),
     rowHeightFor: () => 28,
     dayWidthPx: 3,
     ...overrides,
   });
 
-  const marks = (cls: string) => Array.from(container.querySelector(`.${cls}`)?.getAttribute('d')?.matchAll(/M([^,]+),/g) ?? [], match => Number(match[1]));
+  const marks = (cls: string) =>
+    Array.from(
+      container
+        .querySelector(`.${cls}`)
+        ?.getAttribute('d')
+        ?.matchAll(/M([^,]+),/g) ?? [],
+      (match) => Number(match[1]),
+    );
 
   return { x, marks };
 }
@@ -39,7 +46,7 @@ describe('renderBackground day marks', () => {
   it('marks the 1st of every month but January at low zoom, without Sundays', () => {
     const { x, marks } = setup({ markMonthStarts: true });
 
-    const expected = d3.range(1, 12).map(month => x(new Date(2026, month, 1)));
+    const expected = d3.range(1, 12).map((month) => x(new Date(2026, month, 1)));
     expect(marks('month-start-mark')).toEqual(expected);
     expect(marks('sunday-mark')).toEqual([]);
   });
@@ -47,7 +54,9 @@ describe('renderBackground day marks', () => {
   it('leaves month starts inside a vacation period to the vacation shading', () => {
     const { x, marks } = setup({
       markMonthStarts: true,
-      vacationPeriods: [{ start: new Date(2026, 6, 1), end: new Date(2026, 7, 31), type: 'summer' }],
+      vacationPeriods: [
+        { start: new Date(2026, 6, 1), end: new Date(2026, 7, 31), type: 'summer' },
+      ],
     });
 
     expect(marks('month-start-mark')).not.toContain(x(new Date(2026, 6, 1)));
@@ -61,7 +70,9 @@ describe('renderBackground day marks', () => {
     const feb1 = x(new Date(2026, 1, 1));
 
     expect(marks('sunday-mark').length).toBeGreaterThan(40);
-    expect([...marks('sunday-mark'), ...marks('month-start-mark')].filter(value => value === feb1)).toHaveLength(1);
+    expect(
+      [...marks('sunday-mark'), ...marks('month-start-mark')].filter((value) => value === feb1),
+    ).toHaveLength(1);
   });
 
   it('draws no day marks at low zoom when the chart has its own month grid', () => {

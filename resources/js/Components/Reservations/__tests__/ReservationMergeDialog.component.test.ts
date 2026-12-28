@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/vue3';
 import { flushPromises, mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import ReservationMergeDialog from '@/Components/Reservations/ReservationMergeDialog.vue';
 import { apiRequest } from '@/Composables/apiRequest';
@@ -23,10 +23,11 @@ const preview = {
   records: [{ id: 'target', name: target.label, gains: ['Source Participant'] }],
 };
 
-const openDialog = () => mount(ReservationMergeDialog, {
-  props: { records, keepableIds: ['target', 'source'] },
-  global: { stubs: commonStubs },
-});
+const openDialog = () =>
+  mount(ReservationMergeDialog, {
+    props: { records, keepableIds: ['target', 'source'] },
+    global: { stubs: commonStubs },
+  });
 
 describe('ReservationMergeDialog', () => {
   beforeEach(() => {
@@ -49,7 +50,11 @@ describe('ReservationMergeDialog', () => {
     await flushPromises();
 
     const participants = wrapper.get('[data-slot="merge-participants"]').text();
-    for (const name of ['Keep Participant', 'Source Participant', 'reservations.merge.deleted_participant']) {
+    for (const name of [
+      'Keep Participant',
+      'Source Participant',
+      'reservations.merge.deleted_participant',
+    ]) {
       expect(participants).toContain(name);
     }
     expect(wrapper.text()).toContain('reservations.merge.access');
@@ -74,7 +79,9 @@ describe('ReservationMergeDialog', () => {
     await flushPromises();
     await wrapper.get('[data-slot="merge-submit"]').trigger('click');
 
-    await vi.mocked(router.post).mock.calls[0]?.[2]?.onError?.({ preview_token: 'Selection changed' });
+    await vi
+      .mocked(router.post)
+      .mock.calls[0]?.[2]?.onError?.({ preview_token: 'Selection changed' });
     await vi.mocked(router.post).mock.calls[0]?.[2]?.onFinish?.({} as never);
     await flushPromises();
 
@@ -88,25 +95,27 @@ describe('ReservationMergeDialog', () => {
 });
 
 it('searches for a kept reservation when only one source was selected', async () => {
-  vi.mocked(apiRequest).mockResolvedValueOnce({
-    data: [target],
-    body: [target],
-    message: null,
-    status: 200,
-    ok: true,
-    headers: null,
-    errors: null,
-    meta: null,
-  }).mockResolvedValueOnce({
-    data: preview,
-    body: preview,
-    message: null,
-    status: 200,
-    ok: true,
-    headers: null,
-    errors: null,
-    meta: null,
-  });
+  vi.mocked(apiRequest)
+    .mockResolvedValueOnce({
+      data: [target],
+      body: [target],
+      message: null,
+      status: 200,
+      ok: true,
+      headers: null,
+      errors: null,
+      meta: null,
+    })
+    .mockResolvedValueOnce({
+      data: preview,
+      body: preview,
+      message: null,
+      status: 200,
+      ok: true,
+      headers: null,
+      errors: null,
+      meta: null,
+    });
   const wrapper = mount(ReservationMergeDialog, {
     props: { records: [source], keepableIds: [] },
     global: { stubs: commonStubs },
@@ -114,12 +123,15 @@ it('searches for a kept reservation when only one source was selected', async ()
 
   await wrapper.get('input').setValue('Keep this');
   await vi.waitFor(() => expect(wrapper.text()).toContain(target.label));
-  const result = wrapper.findAll('button').find(button => button.text() === target.label);
+  const result = wrapper.findAll('button').find((button) => button.text() === target.label);
   await result?.trigger('click');
   await flushPromises();
 
   expect(wrapper.get('textarea').element.value).toBe(preview.description);
-  expect(apiRequest).toHaveBeenLastCalledWith(expect.stringContaining('reservations.mergePreview'), expect.objectContaining({
-    body: { target_reservation_id: 'target', source_reservation_ids: ['source'] },
-  }));
+  expect(apiRequest).toHaveBeenLastCalledWith(
+    expect.stringContaining('reservations.mergePreview'),
+    expect.objectContaining({
+      body: { target_reservation_id: 'target', source_reservation_ids: ['source'] },
+    }),
+  );
 });

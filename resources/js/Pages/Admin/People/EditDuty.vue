@@ -25,11 +25,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { router, type InertiaForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
-import DutyForm from '@/Components/AdminForms/DutyForm.vue';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
+import DutyForm from '@/Components/AdminForms/DutyForm.vue';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 
 const props = defineProps<{
@@ -49,7 +49,11 @@ const props = defineProps<{
   dutyTypes: App.Entities.DutyType[];
   assignableTenants: { id: number; shortname: string; type?: string }[];
   selectableBaseDuties?: { id: string; name: string; institution_id: string }[];
-  assignableDuties: Array<{ id: string; name: string; institution?: App.Entities.Institution | Record<string, unknown> }>;
+  assignableDuties: Array<{
+    id: string;
+    name: string;
+    institution?: App.Entities.Institution | Record<string, unknown>;
+  }>;
 }>();
 
 const { report, open, guardedSubmit, confirm, cancel } = useAccessChangeGuard();
@@ -65,8 +69,9 @@ const handleSubmit = (form: InertiaForm<Record<string, unknown>>) => {
       form
         .transform(({ base_duty_id, ...data }: Record<string, unknown>) => ({
           ...data,
-          ...(base_duty_id !== null || !props.duty.base_duty_id
-            || props.selectableBaseDuties?.some(base => base.id === props.duty.base_duty_id)
+          ...(base_duty_id !== null ||
+          !props.duty.base_duty_id ||
+          props.selectableBaseDuties?.some((base) => base.id === props.duty.base_duty_id)
             ? { base_duty_id }
             : {}),
           acknowledge_access_change: acknowledge,

@@ -1,12 +1,12 @@
-import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { useForm } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi, afterEach } from 'vite-plus/test';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import MailingListSourceSheet from '@/Features/Admin/MailingLists/MailingListSourceSheet.vue';
 import type { MailingListSourceOptions } from '@/Features/Admin/MailingLists/types';
-import { TenantType } from '@/Types/enums';
 import { createMockForm } from '@/tests/helpers/createMockForm';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
+import { TenantType } from '@/Types/enums';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -27,7 +27,8 @@ const stubs = {
     name: 'SheetForm',
     props: ['open', 'disabled'],
     emits: ['submit'],
-    template: '<form v-if="open" data-testid="source-sheet" @submit.prevent="$emit(\'submit\')"><slot /></form>',
+    template:
+      '<form v-if="open" data-testid="source-sheet" @submit.prevent="$emit(\'submit\')"><slot /></form>',
   },
   FormFieldWrapper: { props: ['id'], template: '<div :data-field="id"><slot /></div>' },
   FormSegmentedControl: true,
@@ -48,7 +49,13 @@ function makeForm(type: string) {
     note: '',
     expires_on: null,
     address_mode: 'holder',
-    filters: { tenant_scope: 'all', tenant_ids: [], include_subtypes: true, exclude_institution_type_ids: [], duty_type_ids: [] },
+    filters: {
+      tenant_scope: 'all',
+      tenant_ids: [],
+      include_subtypes: true,
+      exclude_institution_type_ids: [],
+      duty_type_ids: [],
+    },
   };
   const mock = createMockForm(structuredClone(initial));
   mock.reset.mockImplementation(() => Object.assign(mock, structuredClone(initial)));
@@ -95,9 +102,14 @@ describe('MailingListSourceSheet', () => {
 
     await wrapper.find('[data-testid="source-sheet"]').trigger('submit');
 
-    const transform = form.transform.mock.calls[0]![0] as (data: Record<string, unknown>) => Record<string, unknown>;
+    const transform = form.transform.mock.calls[0]![0] as (
+      data: Record<string, unknown>,
+    ) => Record<string, unknown>;
     expect(transform({ type: 'email', source_id: 'stale' }).source_id).toBeNull();
-    expect(form.post).toHaveBeenCalledWith('/mocked/mailingLists.sources.store/list-1', expect.objectContaining({ preserveScroll: true }));
+    expect(form.post).toHaveBeenCalledWith(
+      '/mocked/mailingLists.sources.store/list-1',
+      expect.objectContaining({ preserveScroll: true }),
+    );
   });
 });
 

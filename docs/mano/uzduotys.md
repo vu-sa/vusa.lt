@@ -47,13 +47,13 @@ ir susijusį **objektą** (posėdį, rezervaciją, instituciją arba žmogų).
 sukurtą **rankinę** užduotį atlikta pažymi atsakingasis. **Automatinę** užduotį sukuria sistema. Ji užbaigiama pati, kai atliekamas su ja susijęs darbas, todėl pažymėti jos atlikta rankiniu
 būdu negalima.
 
-| Užduotis | Kada sukuriama | Kam | Terminas | Kada užbaigiama |
-|---|---|---|---|---|
-| **Sukurti posėdžio darbotvarkės klausimus** | Užregistravus posėdį be darbotvarkės | Institucijos atstovams | 3 d. po posėdžio | Sukūrus pirmą darbotvarkės klausimą |
-| **Užpildyti darbotvarkės klausimų informaciją** | Užregistravus posėdį su darbotvarke | Institucijos atstovams | 7 d. po posėdžio | Užpildžius visus klausimus. Eiga rodoma, pvz., „2 iš 3“ |
-| **Pranešti apie veiklą: …** | Kasdien 10.00, kai institucijai artėja arba jau praėjo posėdžių [periodiškumo](/visak/apzvalga#busenos) terminas | Institucijos atstovams | Savaitė po to, kai institucija pradeda vėluoti; atostogų dienos neskaičiuojamos | Užregistravus posėdį arba pranešus apie veiklą |
-| **Rezervacijos tvirtinimas** | Pateikus rezervaciją | Rezervacijų administravimo paskirties turėtojams; nebaigta peržiūra perduodama dabartiniams nariams | Jei tvirtinimo eigoje nustatytas | Priėmus sprendimą. Plačiau – [Rezervacijos](/rezervacijos/rezervacijos#pranesimai) |
-| **Atsiimti / Grąžinti rezervacijos išteklius** | Patvirtinus / išdavus išteklių | Rezervacijos teikėjams | Atsiėmimo / grąžinimo laikas | Atsiėmus / grąžinus visus išteklius |
+| Užduotis                                        | Kada sukuriama                                                                                                   | Kam                                                                                                 | Terminas                                                                        | Kada užbaigiama                                                                    |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Sukurti posėdžio darbotvarkės klausimus**     | Užregistravus posėdį be darbotvarkės                                                                             | Institucijos atstovams                                                                              | 3 d. po posėdžio                                                                | Sukūrus pirmą darbotvarkės klausimą                                                |
+| **Užpildyti darbotvarkės klausimų informaciją** | Užregistravus posėdį su darbotvarke                                                                              | Institucijos atstovams                                                                              | 7 d. po posėdžio                                                                | Užpildžius visus klausimus. Eiga rodoma, pvz., „2 iš 3“                            |
+| **Pranešti apie veiklą: …**                     | Kasdien 10.00, kai institucijai artėja arba jau praėjo posėdžių [periodiškumo](/visak/apzvalga#busenos) terminas | Institucijos atstovams                                                                              | Savaitė po to, kai institucija pradeda vėluoti; atostogų dienos neskaičiuojamos | Užregistravus posėdį arba pranešus apie veiklą                                     |
+| **Rezervacijos tvirtinimas**                    | Pateikus rezervaciją                                                                                             | Rezervacijų administravimo paskirties turėtojams; nebaigta peržiūra perduodama dabartiniams nariams | Jei tvirtinimo eigoje nustatytas                                                | Priėmus sprendimą. Plačiau – [Rezervacijos](/rezervacijos/rezervacijos#pranesimai) |
+| **Atsiimti / Grąžinti rezervacijos išteklius**  | Patvirtinus / išdavus išteklių                                                                                   | Rezervacijos teikėjams                                                                              | Atsiėmimo / grąžinimo laikas                                                    | Atsiėmus / grąžinus visus išteklius                                                |
 
 Jei institucijos kadencijai paskirti sekretoriai, posėdžio ir periodiškumo užduotys skiriamos
 jiems. Kitu atveju – atstovams, kurie ėjo pareigas posėdžio dieną.
@@ -135,12 +135,12 @@ Nuoroda į konkrečią užduotį (pvz., iš pranešimo) atidaro ją iš karto, n
 
 ### Veiksmai su užduotimi {#veiksmai-su-uzduotimi}
 
-| Veiksmas | Kada rodomas |
-|---|---|
-| **Pranešti apie veiklą** | Neatlikta periodiškumo užduotis: registruojamas posėdis arba pranešimas, kad posėdžio nebuvo |
-| **Pridėti darbotvarkės klausimą** / **Peržiūrėti darbotvarkę** | Neatlikta darbotvarkės užduotis su pasiekiamu posėdžiu: nuoroda į jo darbotvarkę |
-| **Pažymėti atlikta** / **Grąžinti į neatliktas** | Tik rankinė užduotis |
-| **Ištrinti** | Tik jei turi teisę ją ištrinti |
+| Veiksmas                                                       | Kada rodomas                                                                                 |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **Pranešti apie veiklą**                                       | Neatlikta periodiškumo užduotis: registruojamas posėdis arba pranešimas, kad posėdžio nebuvo |
+| **Pridėti darbotvarkės klausimą** / **Peržiūrėti darbotvarkę** | Neatlikta darbotvarkės užduotis su pasiekiamu posėdžiu: nuoroda į jo darbotvarkę             |
+| **Pažymėti atlikta** / **Grąžinti į neatliktas**               | Tik rankinė užduotis                                                                         |
+| **Ištrinti**                                                   | Tik jei turi teisę ją ištrinti                                                               |
 
 Paspaudus pavadinimą atveriama užduotis su instrukcijomis, terminu ir atsakingais. Rankines
 užduotis galima pažymėti atlikta varnele (jei turi teisę jas keisti); kiti veiksmai pasiekiami
@@ -149,13 +149,13 @@ eilutėje arba meniu **⋯**. Jei gali matyti ir padalinio užduotis, sąraše r
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Atsakingas už užduotį | Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Vadovauti padaliniui | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
-|---|---|---|---|---|---|---|
-| Matyti savo užduotis | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Matyti kitų narių užduotis | – | – | ✓, savo padalinio | ✓, savo padalinio | ✓, visų padalinių | ✓, visų padalinių |
-| Pažymėti rankinę užduotį atlikta ar grąžinti | – | ✓ | tik savo | ✓, savo padalinio | tik savo | ✓ |
-| Pažymėti automatinę užduotį atlikta | – | – | – | – | – | – |
-| Ištrinti rankinę ar automatinę užduotį | – | – | ✓, savo padalinio | ✓, savo padalinio | – | ✓ |
+| Veiksmas                                     | Bet kuris narys | Atsakingas už užduotį | Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Vadovauti padaliniui | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
+| -------------------------------------------- | --------------- | --------------------- | ----------------------------------------------------- | -------------------- | -------------------------------------- | -------------------------------------- |
+| Matyti savo užduotis                         | ✓               | ✓                     | ✓                                                     | ✓                    | ✓                                      | ✓                                      |
+| Matyti kitų narių užduotis                   | –               | –                     | ✓, savo padalinio                                     | ✓, savo padalinio    | ✓, visų padalinių                      | ✓, visų padalinių                      |
+| Pažymėti rankinę užduotį atlikta ar grąžinti | –               | ✓                     | tik savo                                              | ✓, savo padalinio    | tik savo                               | ✓                                      |
+| Pažymėti automatinę užduotį atlikta          | –               | –                     | –                                                     | –                    | –                                      | –                                      |
+| Ištrinti rankinę ar automatinę užduotį       | –               | –                     | ✓, savo padalinio                                     | ✓, savo padalinio    | –                                      | ✓                                      |
 
 Posėdžio, institucijos ar rezervacijos užduotį, kuri tau nepriskirta, gali atverti turėdamas
 užduočių peržiūros teisę ir atitinkamą posėdžių, institucijų ar rezervacijų peržiūros teisę. Abi turi
@@ -170,11 +170,11 @@ automatinę užduotį, pvz., kai ji nebegali užsibaigti pati, nes ištrintas jo
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-| Kada | Kas gauna | Ką |
-|---|---|---|
-| Kai užduotį priskiria žmogus | Atsakingi | Pranešimą „Nauja užduotis: …“ su užduoties pavadinimu. Automatinės užduotys (posėdžio darbotvarkė, išteklių atsiėmimas ir grąžinimas, patvirtinimai, veiklos klausimai) sukuriamos be šio pranešimo – apie jas praneša tai, kas jas sukūrė (pvz., [naujas posėdis](/pagrindai/pranesimai#auditorija) ar rezervacijos būsena) |
-| Kasdien 8.00, likus 3 d. arba, jei taip pasirinkta, 1 d. iki termino | Atsakingi | Priminimą. Jei tą dieną priminimas nebuvo išsiųstas, jis išsiunčiamas per kitas dvi dienas, tik vieną kartą. Priminimų pasirinkimas valdomas [pranešimų nustatymuose](/pagrindai/pranesimai). Užduočiai „Pranešti apie veiklą“ jų nesiunčiama – vietoj to vieną kartą siunčiamas laiškas [„Ar vyko posėdis?“](/visak/institucijos#pranesimai) |
-| Pirmadieniais 14.30, jei per savaitę atsirado naujų vėluojančių užduočių arba po ankstesnio priminimo praėjo 4 savaitės | Žmonės, turintys vėluojančių užduočių | Priminimą apie vėluojančias užduotis, kuris numatytai įtraukiamas į pranešimų suvestinę |
+| Kada                                                                                                                    | Kas gauna                             | Ką                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kai užduotį priskiria žmogus                                                                                            | Atsakingi                             | Pranešimą „Nauja užduotis: …“ su užduoties pavadinimu. Automatinės užduotys (posėdžio darbotvarkė, išteklių atsiėmimas ir grąžinimas, patvirtinimai, veiklos klausimai) sukuriamos be šio pranešimo – apie jas praneša tai, kas jas sukūrė (pvz., [naujas posėdis](/pagrindai/pranesimai#auditorija) ar rezervacijos būsena)                  |
+| Kasdien 8.00, likus 3 d. arba, jei taip pasirinkta, 1 d. iki termino                                                    | Atsakingi                             | Priminimą. Jei tą dieną priminimas nebuvo išsiųstas, jis išsiunčiamas per kitas dvi dienas, tik vieną kartą. Priminimų pasirinkimas valdomas [pranešimų nustatymuose](/pagrindai/pranesimai). Užduočiai „Pranešti apie veiklą“ jų nesiunčiama – vietoj to vieną kartą siunčiamas laiškas [„Ar vyko posėdis?“](/visak/institucijos#pranesimai) |
+| Pirmadieniais 14.30, jei per savaitę atsirado naujų vėluojančių užduočių arba po ankstesnio priminimo praėjo 4 savaitės | Žmonės, turintys vėluojančių užduočių | Priminimą apie vėluojančias užduotis, kuris numatytai įtraukiamas į pranešimų suvestinę                                                                                                                                                                                                                                                       |
 
 Automatinių posėdžio ir institucijos užduočių priminimai siunčiami tik tiems atsakingiems, kurie
 vis dar eina pareigas toje institucijoje. [Ankstesnių kadencijų](#ankstesnes-kadencijos) užduočių

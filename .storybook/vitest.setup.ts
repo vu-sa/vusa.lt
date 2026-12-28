@@ -1,4 +1,4 @@
-import { beforeAll } from 'vitest';
+import { beforeAll } from 'vite-plus/test';
 
 /**
  * The storybook project runs in a real Chromium via @vitest/browser, not jsdom — so the browser
@@ -18,10 +18,10 @@ beforeAll(() => {
         matches: false,
         media: query,
         onchange: null,
-        addListener: () => { },
-        removeListener: () => { },
-        addEventListener: () => { },
-        removeEventListener: () => { },
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
         dispatchEvent: () => false,
       }),
     });
@@ -29,9 +29,9 @@ beforeAll(() => {
 
   if (typeof globalThis.ResizeObserver === 'undefined') {
     globalThis.ResizeObserver = class ResizeObserver {
-      observe() { }
-      unobserve() { }
-      disconnect() { }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
     } as unknown as typeof ResizeObserver;
   }
 });

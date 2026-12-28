@@ -8,7 +8,10 @@
              (EditHomePage) carry "1"/"0" strings, which reka-ui's strict boolean
              model renders as always-unchecked. -->
         <div class="flex items-center gap-3">
-          <Switch :model-value="asBoolean(options.autoplay)" @update:model-value="patchOption('autoplay', $event)" />
+          <Switch
+            :model-value="asBoolean(options.autoplay)"
+            @update:model-value="patchOption('autoplay', $event)"
+          />
           <span class="text-sm text-foreground">
             {{ $t('rich-content.enable_autoplay') }}
           </span>
@@ -29,20 +32,31 @@
           <span class="text-sm text-foreground">{{ $t('rich-content.milliseconds') }}</span>
         </div>
         <div class="flex items-center gap-3">
-          <Switch :model-value="asBoolean(options.showArrows ?? true)" @update:model-value="patchOption('showArrows', $event)" />
+          <Switch
+            :model-value="asBoolean(options.showArrows ?? true)"
+            @update:model-value="patchOption('showArrows', $event)"
+          />
           <span class="text-sm text-foreground">
             {{ $t('rich-content.show_arrows') }}
           </span>
         </div>
         <div class="flex items-center gap-3">
-          <Switch :model-value="asBoolean(options.showIndicators ?? true)" @update:model-value="patchOption('showIndicators', $event)" />
+          <Switch
+            :model-value="asBoolean(options.showIndicators ?? true)"
+            @update:model-value="patchOption('showIndicators', $event)"
+          />
           <span class="text-sm text-foreground">
             {{ $t('rich-content.show_indicators') }}
           </span>
         </div>
         <Field>
           <FieldLabel>{{ $t('rich-content.scrim_strength') }}</FieldLabel>
-          <Select :model-value="options.scrim ?? 'medium'" @update:model-value="patchOption('scrim', $event as NonNullable<HeroCarousel['options']>['scrim'])">
+          <Select
+            :model-value="options.scrim ?? 'medium'"
+            @update:model-value="
+              patchOption('scrim', $event as NonNullable<HeroCarousel['options']>['scrim'])
+            "
+          >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -64,7 +78,12 @@
         </Field>
         <Field>
           <FieldLabel>{{ $t('rich-content.carousel_height') }}</FieldLabel>
-          <Select :model-value="options.height ?? 'md'" @update:model-value="patchOption('height', $event as NonNullable<HeroCarousel['options']>['height'])">
+          <Select
+            :model-value="options.height ?? 'md'"
+            @update:model-value="
+              patchOption('height', $event as NonNullable<HeroCarousel['options']>['height'])
+            "
+          >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -93,7 +112,8 @@
         :empty-text="$t('rich-content.no_slides')"
         :add-first-text="$t('rich-content.add_first_slide')"
         :add-text="$t('rich-content.add_slide')"
-        compact>
+        compact
+      >
         <template #item="{ item, update }">
           <div class="flex flex-col gap-3">
             <Field>
@@ -139,14 +159,21 @@
               <FieldLabel>{{ $t('rich-content.slide_image') }}</FieldLabel>
               <TiptapImageButton
                 v-if="!item.imageSrc"
-                @submit:object="(img) => update({ ...item, imageSrc: img.src, imageAlt: img.alt })">
+                @submit:object="(img) => update({ ...item, imageSrc: img.src, imageAlt: img.alt })"
+              >
                 {{ $t('rich-content.select_image') }}
               </TiptapImageButton>
               <div v-else class="flex items-center gap-3">
-                <img :src="item.imageSrc" :alt="item.imageAlt" class="aspect-video h-20 rounded-lg object-cover">
+                <img
+                  :src="item.imageSrc"
+                  :alt="item.imageAlt"
+                  class="aspect-video h-20 rounded-lg object-cover"
+                />
                 <TiptapImageButton
                   size="sm"
-                  @submit:object="(img) => update({ ...item, imageSrc: img.src, imageAlt: img.alt })"
+                  @submit:object="
+                    (img) => update({ ...item, imageSrc: img.src, imageAlt: img.alt })
+                  "
                 >
                   {{ $t('rich-content.select_image') }}
                 </TiptapImageButton>
@@ -171,7 +198,10 @@
 
             <Field>
               <FieldLabel>{{ $t('rich-content.hero_carousel_text_position') }}</FieldLabel>
-              <Select :model-value="item.align ?? 'start'" @update:model-value="update({ ...item, align: $event })">
+              <Select
+                :model-value="item.align ?? 'start'"
+                @update:model-value="update({ ...item, align: $event })"
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -188,7 +218,12 @@
 
             <Field v-if="item.imageSrc">
               <FieldLabel>{{ $t('rich-content.slide_scrim_strength') }}</FieldLabel>
-              <Select :model-value="item.scrim ?? 'default'" @update:model-value="(val) => update({ ...item, scrim: val === 'default' ? undefined : val })">
+              <Select
+                :model-value="item.scrim ?? 'default'"
+                @update:model-value="
+                  (val) => update({ ...item, scrim: val === 'default' ? undefined : val })
+                "
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -221,7 +256,8 @@
                 :empty-text="$t('rich-content.no_buttons')"
                 :add-first-text="$t('rich-content.add_first_button')"
                 :add-text="$t('rich-content.add_button')"
-                @update:model-value="update({ ...item, buttons: $event })">
+                @update:model-value="update({ ...item, buttons: $event })"
+              >
                 <template #item="{ item: buttonItem, update: updateButton }">
                   <div class="flex flex-col gap-3">
                     <Field>
@@ -245,7 +281,10 @@
                     <div class="grid grid-cols-2 gap-4">
                       <Field>
                         <FieldLabel>{{ $t('rich-content.button_variant') }}</FieldLabel>
-                        <Select :model-value="buttonItem.variant || 'default'" @update:model-value="updateButton({ ...buttonItem, variant: $event })">
+                        <Select
+                          :model-value="buttonItem.variant || 'default'"
+                          @update:model-value="updateButton({ ...buttonItem, variant: $event })"
+                        >
                           <SelectTrigger>
                             <SelectValue />
                           </SelectTrigger>
@@ -261,7 +300,11 @@
                       </Field>
                       <Field>
                         <FieldLabel>{{ $t('rich-content.icon') }}</FieldLabel>
-                        <RCIconSelect :model-value="buttonItem.icon" allow-none @update:model-value="updateButton({ ...buttonItem, icon: $event })" />
+                        <RCIconSelect
+                          :model-value="buttonItem.icon"
+                          allow-none
+                          @update:model-value="updateButton({ ...buttonItem, icon: $event })"
+                        />
                       </Field>
                     </div>
                   </div>
@@ -296,23 +339,36 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-import type { HeroCarousel } from '@/Types/contentParts';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import TiptapImageButton from '@/Components/TipTap/TiptapImageButton.vue';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
-import { Switch } from '@/Components/ui/switch';
-import { Input } from '@/Components/ui/input';
-import { Field, FieldLabel } from '@/Components/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
+import { Field, FieldLabel } from '@/Components/ui/field';
+import { Input } from '@/Components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
+import { Switch } from '@/Components/ui/switch';
 import FocalPointPicker from '@/Components/ui/upload/FocalPointPicker.vue';
+import type { HeroCarousel } from '@/Types/contentParts';
 
 import { asBoolean } from '../booleanish';
 import RCIconSelect from '../RCIconSelect.vue';
 
 const options = defineModel<HeroCarousel['options']>('options', {
-  default: () => ({ autoplay: true, autoplayDelay: 8000, showArrows: true, showIndicators: true, scrim: 'medium', height: 'md' }),
+  default: () => ({
+    autoplay: true,
+    autoplayDelay: 8000,
+    showArrows: true,
+    showIndicators: true,
+    scrim: 'medium',
+    height: 'md',
+  }),
 });
 const json_content = defineModel<HeroCarousel['json_content']>({ default: () => [] });
 

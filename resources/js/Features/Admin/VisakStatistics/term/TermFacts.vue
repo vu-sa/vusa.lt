@@ -4,7 +4,11 @@
       {{ heading }}
     </p>
     <dl class="max-w-72 text-sm">
-      <div v-for="fact in facts" :key="fact.label" class="flex items-baseline justify-between gap-4 py-1">
+      <div
+        v-for="fact in facts"
+        :key="fact.label"
+        class="flex items-baseline justify-between gap-4 py-1"
+      >
         <dt class="text-muted-foreground">
           {{ fact.label }}
         </dt>

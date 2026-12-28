@@ -1,12 +1,3 @@
-/**
- * Notification Formatting Composable
- *
- * Provides unified formatting utilities for notification display
- * across toasts, dropdown indicator, and full page views.
- * Handles both new standardized structure and legacy notification formats.
- */
-import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import type { Component } from 'vue';
 import {
   Bell,
   Bookmark,
@@ -27,10 +18,19 @@ import {
   User,
   type LucideIcon,
 } from '@lucide/vue';
+/**
+ * Notification Formatting Composable
+ *
+ * Provides unified formatting utilities for notification display
+ * across toasts, dropdown indicator, and full page views.
+ * Handles both new standardized structure and legacy notification formats.
+ */
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
+import type { Component } from 'vue';
 
-import { formatNearDate } from '@/Utils/dateTime';
 import { getEntityTypeDefinition, type EntityCategory } from '@/Constants/entityTypes';
 import { ModelEnum } from '@/Types/enums';
+import { formatNearDate } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 
 export interface NotificationAction {
@@ -205,7 +205,9 @@ const CATEGORY_TYPES: Record<string, ModelEnum> = {
 /**
  * Record type a notification maps to, or null for system/untyped notices.
  */
-export function getNotificationModelType(notification: Notification): ModelEnum | keyof typeof ModelEnum | null {
+export function getNotificationModelType(
+  notification: Notification,
+): ModelEnum | keyof typeof ModelEnum | null {
   const { data } = notification;
   const modelKey = getModelEnumKey(data);
   if (modelKey && getEntityTypeDefinition(modelKey)) {
@@ -226,7 +228,9 @@ export function getNotificationModelType(notification: Notification): ModelEnum 
  */
 export function getNotificationFamily(notification: Notification): EntityCategory | undefined {
   const { data } = notification;
-  const type = data.category ? CATEGORY_TYPES[data.category] : getModelEnumKey(data) ?? getEntityTypeByType(getNotificationType(notification));
+  const type = data.category
+    ? CATEGORY_TYPES[data.category]
+    : (getModelEnumKey(data) ?? getEntityTypeByType(getNotificationType(notification)));
 
   return type ? getEntityTypeDefinition(type)?.category : undefined;
 }
@@ -341,7 +345,9 @@ export function getNotificationUrl(notification: Notification): string | null {
  * The action the notification asks for. Rows stored before PR 6.1 only carry `actions`, so fall
  * back to its first entry.
  */
-export function getNotificationPrimaryAction(notification: Notification): NotificationAction | null {
+export function getNotificationPrimaryAction(
+  notification: Notification,
+): NotificationAction | null {
   return notification.data.primaryAction ?? notification.data.actions?.[0] ?? null;
 }
 
@@ -380,7 +386,9 @@ export function getNotificationPrimaryActionIcon(notification: Notification): Lu
 }
 
 /** The second action, present only for binary answers (see getNotificationPrimaryAction for the fallback). */
-export function getNotificationSecondaryAction(notification: Notification): NotificationAction | null {
+export function getNotificationSecondaryAction(
+  notification: Notification,
+): NotificationAction | null {
   return notification.data.secondaryAction ?? notification.data.actions?.[1] ?? null;
 }
 

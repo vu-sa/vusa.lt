@@ -9,7 +9,10 @@ export function getDegreeOptions() {
     { label: 'Magistras (MA)', value: DegreeEnum.MA },
     { label: 'Daktaras (PhD)', value: DegreeEnum.PHD },
     { label: 'Vientisosios studijos (Integrated Studies)', value: DegreeEnum.INTEGRATED_STUDIES },
-    { label: 'Profesinės pedagogikos studijos (Professional Pedagogy)', value: DegreeEnum.PROFESSIONAL_PEDAGOGY },
+    {
+      label: 'Profesinės pedagogikos studijos (Professional Pedagogy)',
+      value: DegreeEnum.PROFESSIONAL_PEDAGOGY,
+    },
     { label: 'Kita (Other)', value: DegreeEnum.OTHER },
   ];
 }

@@ -36,21 +36,35 @@ export interface DutyPreviewRecord {
   dutiables_count?: number;
   current_users_count?: number;
   last_members?: LastDutyMember[];
-  institution?: { id: string | number; name?: Translation; short_name?: Translation; is_active?: boolean } | null;
+  institution?: {
+    id: string | number;
+    name?: Translation;
+    short_name?: Translation;
+    is_active?: boolean;
+  } | null;
   types?: { title: Translation }[];
 }
 
 export function dutyPreviewFromSearch(duty: DutySearchResult): DutyPreviewModel {
-  const institutionName = getTranslatedValue({ lt: duty.institution_name_lt, en: duty.institution_name_en });
+  const institutionName = getTranslatedValue({
+    lt: duty.institution_name_lt,
+    en: duty.institution_name_en,
+  });
   const members = (names: string[] | undefined, ids: string[] | undefined): Member[] =>
     (names ?? []).map((name, index) => ({ name, id: ids?.[index] }));
 
   return {
     id: duty.id,
-    name: getTranslatedValue({ lt: duty.name_lt, en: duty.name_en }, undefined, $t('Be pavadinimo')),
+    name: getTranslatedValue(
+      { lt: duty.name_lt, en: duty.name_en },
+      undefined,
+      $t('Be pavadinimo'),
+    ),
     email: duty.email,
     tenantShortname: duty.tenant_shortname,
-    institution: institutionName ? { id: duty.institution_id, name: institutionName, isActive: duty.institution_is_active } : null,
+    institution: institutionName
+      ? { id: duty.institution_id, name: institutionName, isActive: duty.institution_is_active }
+      : null,
     types: duty.type_titles ?? [],
     memberCount: duty.current_users_count ?? duty.current_user_names?.length ?? 0,
     inactive: duty.is_active === false,
@@ -67,9 +81,13 @@ export function dutyPreviewFromRecord(duty: DutyPreviewRecord): DutyPreviewModel
     name: getTranslatedValue(duty.name, undefined, $t('Be pavadinimo')),
     email: duty.email,
     institution: institution
-      ? { id: String(institution.id), name: getTranslatedValue(institution.short_name || institution.name, undefined, '—'), isActive: institution.is_active }
+      ? {
+          id: String(institution.id),
+          name: getTranslatedValue(institution.short_name || institution.name, undefined, '—'),
+          isActive: institution.is_active,
+        }
       : null,
-    types: (duty.types ?? []).map(type => getTranslatedValue(type.title)).filter(Boolean),
+    types: (duty.types ?? []).map((type) => getTranslatedValue(type.title)).filter(Boolean),
     memberCount: duty.current_users_count ?? duty.dutiables_count ?? 0,
     lastMembers: duty.last_members,
     inactive: duty.is_active === false,

@@ -2,7 +2,10 @@
   <!-- The week before the season: a fir and the time left, nothing more. -->
   <div
     v-if="remaining"
-    :class="['flex gap-2', variant === 'hero' ? 'h-full items-end pb-7' : 'items-center border-b border-border pb-4']"
+    :class="[
+      'flex gap-2',
+      variant === 'hero' ? 'h-full items-end pb-7' : 'items-center border-b border-border pb-4',
+    ]"
     :data-slot="`season-countdown-${variant}`"
   >
     <span class="flex items-center gap-2 text-sm font-semibold text-foreground tabular-nums">
@@ -12,7 +15,7 @@
         :class="[
           '-m-1 flex cursor-pointer items-center justify-center p-1 text-muted-foreground hover:text-foreground',
           'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
-          'pointer-coarse:size-11 pointer-coarse:-m-3.5',
+          'pointer-coarse:-m-3.5 pointer-coarse:size-11',
         ]"
         :aria-pressed="gusting"
         :aria-label="gusting ? $t('season.countdown.snow_stop') : $t('season.countdown.snow')"
@@ -23,7 +26,9 @@
         <FirIcon
           :class="[
             'size-4 shrink-0 transition-[fill,color] duration-700',
-            gusting ? 'fill-(--season-fir-light) text-foreground dark:fill-(--season-fir-edge)' : 'fill-transparent',
+            gusting
+              ? 'fill-(--season-fir-light) text-foreground dark:fill-(--season-fir-edge)'
+              : 'fill-transparent',
           ]"
         />
       </button>
@@ -40,13 +45,16 @@ import { computed, ref } from 'vue';
 import { FirIcon } from '../FirIcon';
 import { useSeasonSnow } from '../useSeasonSnow';
 
-const props = withDefaults(defineProps<{
-  /** When the season starts (ISO, Vilnius offset). */
-  startsAt: string;
-  variant?: 'hero' | 'row';
-}>(), {
-  variant: 'hero',
-});
+const props = withDefaults(
+  defineProps<{
+    /** When the season starts (ISO, Vilnius offset). */
+    startsAt: string;
+    variant?: 'hero' | 'row';
+  }>(),
+  {
+    variant: 'hero',
+  },
+);
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -71,7 +79,11 @@ const remaining = computed(() => {
   const hours = Math.floor((totalMinutes % (DAY / MINUTE)) / (HOUR / MINUTE));
   const minutes = String(totalMinutes % (HOUR / MINUTE));
   if (days > 0) {
-    return $t('season.countdown.days_hours_minutes', { days: String(days), hours: String(hours), minutes });
+    return $t('season.countdown.days_hours_minutes', {
+      days: String(days),
+      hours: String(hours),
+      minutes,
+    });
   }
   return hours > 0
     ? $t('season.countdown.hours_minutes', { hours: String(hours), minutes })

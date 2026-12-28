@@ -33,7 +33,9 @@
           <MobileDialogTitle class="sr-only">
             {{ $t('navigation.menu') }}
           </MobileDialogTitle>
-          <div class="flex h-16 shrink-0 items-center justify-between border-b border-border px-5 sm:px-6">
+          <div
+            class="flex h-16 shrink-0 items-center justify-between border-b border-border px-5 sm:px-6"
+          >
             <!-- `inline-flex items-center`: see the same fix in `MainNavigation.vue` — a plain `<a>`
                  is taller than the logo it wraps unless it's a flex container itself. -->
             <SmartLink
@@ -67,8 +69,16 @@
             <MobileNavRootPanel @close="close" />
 
             <div class="flex items-center gap-3 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-              <LocaleButton :locale="page.props.app.locale" size="sm" class="h-9 flex-1 border border-border" />
-              <SearchButton size="sm" :class="cn(mobileNavButtonClass, 'h-9 flex-1')" @click="close">
+              <LocaleButton
+                :locale="page.props.app.locale"
+                size="sm"
+                class="h-9 flex-1 border border-border"
+              />
+              <SearchButton
+                size="sm"
+                :class="cn(mobileNavButtonClass, 'h-9 flex-1')"
+                @click="close"
+              >
                 {{ $t('Paieška') }}
               </SearchButton>
               <AccessibilityMenu :class="mobileNavButtonClass" />
@@ -76,7 +86,13 @@
             </div>
 
             <div class="border-t border-border p-4">
-              <Button voice="brand" as-child variant="outline" size="sm" class="h-11 w-full text-foreground/70">
+              <Button
+                voice="brand"
+                as-child
+                variant="outline"
+                size="sm"
+                class="h-11 w-full text-foreground/70"
+              >
                 <a
                   :href="page.props.auth?.user ? route('dashboard') : route('login')"
                   :title="page.props.auth?.user ? page.props.auth.user?.name : $t('auth.login')"
@@ -105,37 +121,42 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, type HTMLAttributes } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useMounted } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { DialogContent as MobileDialogContent, DialogOverlay, DialogRoot, DialogTitle as MobileDialogTitle, DialogTrigger } from 'reka-ui';
-
-import { useAtLeast } from '@/Composables/useAtLeast';
-import LocaleButton from '@/Components/Public/Nav/LocaleButton.vue';
-import SearchButton from '@/Components/Public/Nav/SearchButton.vue';
-import { AccessibilityMenu, HeaderWordmark } from '@/Components/Public/Base';
-import DarkModeButton from '@/Components/Shared/DarkModeButton.vue';
-import { Button } from '@/Components/ui/button';
-import { cn } from '@/Utils/Shadcn/utils';
-import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
-
-import SmartLink from '../../SmartLink.vue';
-
-import MobileNavRootPanel from './MobileNavRootPanel.vue';
-
-import LineHorizontal320Filled from '~icons/fluent/line-horizontal-3-20-filled';
+import {
+  DialogContent as MobileDialogContent,
+  DialogOverlay,
+  DialogRoot,
+  DialogTitle as MobileDialogTitle,
+  DialogTrigger,
+} from 'reka-ui';
+import { computed, ref, watch, type HTMLAttributes } from 'vue';
 import IFluentDismiss24Regular from '~icons/fluent/dismiss-24-regular';
 import IFluentGrid24Filled from '~icons/fluent/grid-24-filled';
 import IFluentGrid24Regular from '~icons/fluent/grid-24-regular';
+import LineHorizontal320Filled from '~icons/fluent/line-horizontal-3-20-filled';
+
+import { AccessibilityMenu, HeaderWordmark } from '@/Components/Public/Base';
+import LocaleButton from '@/Components/Public/Nav/LocaleButton.vue';
+import SearchButton from '@/Components/Public/Nav/SearchButton.vue';
+import DarkModeButton from '@/Components/Shared/DarkModeButton.vue';
+import { Button } from '@/Components/ui/button';
+import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import { useAtLeast } from '@/Composables/useAtLeast';
+import { cn } from '@/Utils/Shadcn/utils';
+
+import SmartLink from '../../SmartLink.vue';
+import MobileNavRootPanel from './MobileNavRootPanel.vue';
 
 const props = defineProps<{
   class?: HTMLAttributes['class'];
 }>();
 
-const mobileNavButtonClass = 'border border-border text-foreground/70 transition-colors duration-200 '
-  + 'hover:border-brand hover:bg-transparent hover:text-brand '
-  + 'dark:hover:bg-transparent dark:hover:text-brand';
+const mobileNavButtonClass =
+  'border border-border text-foreground/70 transition-colors duration-200 ' +
+  'hover:border-brand hover:bg-transparent hover:text-brand ' +
+  'dark:hover:bg-transparent dark:hover:text-brand';
 
 const page = usePage();
 

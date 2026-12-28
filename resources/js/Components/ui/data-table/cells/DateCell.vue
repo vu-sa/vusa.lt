@@ -20,25 +20,29 @@ import {
 
 import CellTooltip from './CellTooltip.vue';
 
-const props = withDefaults(defineProps<{
-  date?: DateInput;
-  mode?: 'absolute' | 'relative';
-  /** Intl fields for an absolute date; the YYYY-MM-DD table date when omitted. */
-  format?: Intl.DateTimeFormatOptions;
-  locale?: string;
-}>(), {
-  date: undefined,
-  mode: 'absolute',
-  format: undefined,
-  locale: DEFAULT_LOCALE,
-});
+const props = withDefaults(
+  defineProps<{
+    date?: DateInput;
+    mode?: 'absolute' | 'relative';
+    /** Intl fields for an absolute date; the YYYY-MM-DD table date when omitted. */
+    format?: Intl.DateTimeFormatOptions;
+    locale?: string;
+  }>(),
+  {
+    date: undefined,
+    mode: 'absolute',
+    format: undefined,
+    locale: DEFAULT_LOCALE,
+  },
+);
 
 const displayValue = computed(() => {
-  const value = props.mode === 'relative'
-    ? formatNearDate(props.date, { locale: props.locale })
-    : props.format
-      ? formatDateWith(props.date, props.format, { locale: props.locale })
-      : formatDate(props.date);
+  const value =
+    props.mode === 'relative'
+      ? formatNearDate(props.date, { locale: props.locale })
+      : props.format
+        ? formatDateWith(props.date, props.format, { locale: props.locale })
+        : formatDate(props.date);
 
   return value || '—';
 });

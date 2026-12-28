@@ -15,8 +15,14 @@
       </linearGradient>
       <linearGradient :id="`${uid}-ground`" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" style="stop-color: var(--season-snow); stop-opacity: 0" />
-        <stop offset="40%" :style="{ stopColor: 'var(--season-snow)', stopOpacity: 0.2 * groundFade }" />
-        <stop offset="100%" :style="{ stopColor: 'var(--season-snow)', stopOpacity: 0.32 * groundFade }" />
+        <stop
+          offset="40%"
+          :style="{ stopColor: 'var(--season-snow)', stopOpacity: 0.2 * groundFade }"
+        />
+        <stop
+          offset="100%"
+          :style="{ stopColor: 'var(--season-snow)', stopOpacity: 0.32 * groundFade }"
+        />
       </linearGradient>
     </defs>
 
@@ -24,11 +30,24 @@
 
     <!-- A few faint stars, only at night. -->
     <g class="hidden dark:inline" style="fill: var(--season-snowflake)">
-      <circle v-for="(star, i) in stars" :key="i" :cx="star.x" :cy="star.y" :r="star.r" :opacity="star.opacity * fade" />
+      <circle
+        v-for="(star, i) in stars"
+        :key="i"
+        :cx="star.x"
+        :cy="star.y"
+        :r="star.r"
+        :opacity="star.opacity * fade"
+      />
     </g>
 
     <!-- Rows of firs, the farthest palest; the whole forest stays a whisper behind the tree. -->
-    <path v-for="row in rows" :key="row.depth" :d="row.path" style="fill: var(--season-fir-mid)" :fill-opacity="row.opacity * fade" />
+    <path
+      v-for="row in rows"
+      :key="row.depth"
+      :d="row.path"
+      style="fill: var(--season-fir-mid)"
+      :fill-opacity="row.opacity * fade"
+    />
 
     <!-- Snow under a night sky only catches a little light. -->
     <rect y="780" width="1600" height="120" :fill="`url(#${uid}-ground)`" class="dark:opacity-50" />
@@ -40,17 +59,22 @@ import { computed, useId } from 'vue';
 
 import { seededRandom } from '@/Utils/seededRandom';
 
-const props = withDefaults(defineProps<{
-  /** `ambient` behind working pages, where the sky must never compete with the content. */
-  strength?: 'full' | 'ambient';
-}>(), {
-  strength: 'full',
-});
+const props = withDefaults(
+  defineProps<{
+    /** `ambient` behind working pages, where the sky must never compete with the content. */
+    strength?: 'full' | 'ambient';
+  }>(),
+  {
+    strength: 'full',
+  },
+);
 
 const fade = computed(() => (props.strength === 'ambient' ? 0.55 : 1));
 // Across a whole working page the tree page's blue tints everything, so it pales, but keeps enough to show the clouds.
 const skyFade = computed(() => (props.strength === 'ambient' ? 0.6 : 1));
-const skyColor = computed(() => (props.strength === 'ambient' ? 'var(--season-sky-ambient)' : 'var(--season-sky)'));
+const skyColor = computed(() =>
+  props.strength === 'ambient' ? 'var(--season-sky-ambient)' : 'var(--season-sky)',
+);
 // Behind a working page the snowy ground would read as a footer band, so it all but goes.
 const groundFade = computed(() => (props.strength === 'ambient' ? 0.25 : 1));
 
@@ -69,7 +93,14 @@ const fir = (x: number, base: number, height: number): string => {
   return tiers.join(' ');
 };
 
-const row = (depth: number, base: number, minHeight: number, maxHeight: number, spacing: number, opacity: number) => {
+const row = (
+  depth: number,
+  base: number,
+  minHeight: number,
+  maxHeight: number,
+  spacing: number,
+  opacity: number,
+) => {
   const parts: string[] = [];
   for (let x = -40 + random() * spacing; x < 1640; x += spacing * (0.6 + random() * 0.8)) {
     const height = minHeight + random() * (maxHeight - minHeight);

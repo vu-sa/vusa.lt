@@ -26,7 +26,6 @@
 import { computed, ref } from 'vue';
 
 import TreeOrnament from '../tree/ornament/TreeOrnament.vue';
-
 import { useOrnamentBadges } from './useOrnamentBadges';
 
 const props = defineProps<{

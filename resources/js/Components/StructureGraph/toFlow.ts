@@ -4,7 +4,12 @@ import type { StructureNode } from './handles';
 import { nodeKindClasses } from './nodeKinds';
 import type { GraphDef, GraphLocale, GraphNodeDef } from './types';
 
-const positions = { top: Position.Top, right: Position.Right, bottom: Position.Bottom, left: Position.Left } as const;
+const positions = {
+  top: Position.Top,
+  right: Position.Right,
+  bottom: Position.Bottom,
+  left: Position.Left,
+} as const;
 
 export interface GraphArticle {
   title: string;
@@ -45,20 +50,26 @@ function toNode(node: GraphNodeDef, locale: GraphLocale, options: FlowOptions): 
       ...(node.height ? { height: `${node.height}px` } : {}),
     },
     ...(node.parentNode ? { parentId: node.parentNode, extent: 'parent' as const } : {}),
-    ...(isGroup ? {
-      sourcePosition: positions[node.sourcePosition ?? 'bottom'],
-      targetPosition: positions[node.targetPosition ?? 'top'],
-      // Groups sit behind their children and are not dragged apart from them.
-      zIndex: -1,
-    } : {}),
+    ...(isGroup
+      ? {
+          sourcePosition: positions[node.sourcePosition ?? 'bottom'],
+          targetPosition: positions[node.targetPosition ?? 'top'],
+          // Groups sit behind their children and are not dragged apart from them.
+          zIndex: -1,
+        }
+      : {}),
   };
 }
 
 /** A graph definition as vue-flow nodes and edges, in one language. */
-export function toFlow(graph: GraphDef, locale: GraphLocale, options: FlowOptions = {}): { nodes: StructureNode[]; edges: Edge[] } {
+export function toFlow(
+  graph: GraphDef,
+  locale: GraphLocale,
+  options: FlowOptions = {},
+): { nodes: StructureNode[]; edges: Edge[] } {
   return {
-    nodes: graph.nodes.map(node => toNode(node, locale, options)),
-    edges: graph.edges.map(edge => ({
+    nodes: graph.nodes.map((node) => toNode(node, locale, options)),
+    edges: graph.edges.map((edge) => ({
       id: edge.id,
       source: edge.source,
       target: edge.target,

@@ -1,11 +1,15 @@
-import { describe, expect, it, vi, afterEach, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi, afterEach, beforeEach } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import ShowReservations from '@/Pages/Admin/Dashboard/ShowReservations.vue';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { commonStubs } from '@/tests/stubs';
-import type { DashboardReservation, ReservationPivot, ReservationResourceState } from '@/Utils/ReservationStatus';
+import type {
+  DashboardReservation,
+  ReservationPivot,
+  ReservationResourceState,
+} from '@/Utils/ReservationStatus';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -14,7 +18,9 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 beforeEach(() => {
   stubGlobal('route', (name: string, params: Record<string, unknown> = {}) => {
-    const query = Object.entries(params).map(([key, value]) => `${key}=${value}`).join('&');
+    const query = Object.entries(params)
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
     return `/mocked/${name}${query ? `?${query}` : ''}`;
   });
 });
@@ -36,7 +42,11 @@ function pivot(id: string, state: ReservationResourceState): ReservationPivot {
   };
 }
 
-function reservation(id: string, name: string, state: ReservationResourceState = 'created'): DashboardReservation {
+function reservation(
+  id: string,
+  name: string,
+  state: ReservationResourceState = 'created',
+): DashboardReservation {
   return {
     id,
     name,
@@ -45,7 +55,14 @@ function reservation(id: string, name: string, state: ReservationResourceState =
     end_time: '2126-07-20T10:00:00Z',
     created_at: '2026-07-01T10:00:00Z',
     users: [{ id: 'u1', name: 'Jonas Jonaitis', email: 'jonas@vusa.lt', profile_photo_path: null }],
-    resources: [{ id: `r-${id}`, name: 'Projektorius', tenant: { id: 't', shortname: 'MIF' }, pivot: pivot(id, state) }],
+    resources: [
+      {
+        id: `r-${id}`,
+        name: 'Projektorius',
+        tenant: { id: 't', shortname: 'MIF' },
+        pivot: pivot(id, state),
+      },
+    ],
   };
 }
 
@@ -54,21 +71,22 @@ const browseCategories = [
   { id: 2, name: 'Vaizdo technika', filter_value: 'Vaizdo technika', count: 14 },
 ];
 
-const mountPage = (props: Record<string, unknown>) => mount(ShowReservations, {
-  props: {
-    managesResources: true,
-    reservationCart: null,
-    browseCategories,
-    counts,
-    takeBack: [],
-    approve: [],
-    handOver: [],
-    close: [],
-    myUpcoming: [],
-    ...props,
-  },
-  global: { stubs: { ...commonStubs } },
-});
+const mountPage = (props: Record<string, unknown>) =>
+  mount(ShowReservations, {
+    props: {
+      managesResources: true,
+      reservationCart: null,
+      browseCategories,
+      counts,
+      takeBack: [],
+      approve: [],
+      handOver: [],
+      close: [],
+      myUpcoming: [],
+      ...props,
+    },
+    global: { stubs: { ...commonStubs } },
+  });
 
 const filled = {
   takeBack: [reservation('0', 'Paskolinta', 'lent')],
@@ -78,7 +96,7 @@ const filled = {
 };
 
 const queueProps = (wrapper: ReturnType<typeof mount>, prop: string) =>
-  wrapper.findAllComponents({ name: 'ReservationStepQueue' }).map(queue => queue.props(prop));
+  wrapper.findAllComponents({ name: 'ReservationStepQueue' }).map((queue) => queue.props(prop));
 
 describe('ShowReservations overview', () => {
   it('links every queue to the filtered list it counts, not the rows that were loaded', () => {
@@ -94,11 +112,19 @@ describe('ShowReservations overview', () => {
   });
 
   it('moves returns to the top only when something is late', () => {
-    const slots = (wrapper: ReturnType<typeof mount>) => queueProps(wrapper, 'listSlot').slice(0, 3);
+    const slots = (wrapper: ReturnType<typeof mount>) =>
+      queueProps(wrapper, 'listSlot').slice(0, 3);
 
-    expect(slots(mountPage(filled))).toEqual(['reservations-approve', 'reservations-handOver', 'reservations-takeBack']);
-    expect(slots(mountPage({ ...filled, counts: { ...counts, lateReturns: 1 } })))
-      .toEqual(['reservations-takeBack', 'reservations-approve', 'reservations-handOver']);
+    expect(slots(mountPage(filled))).toEqual([
+      'reservations-approve',
+      'reservations-handOver',
+      'reservations-takeBack',
+    ]);
+    expect(slots(mountPage({ ...filled, counts: { ...counts, lateReturns: 1 } }))).toEqual([
+      'reservations-takeBack',
+      'reservations-approve',
+      'reservations-handOver',
+    ]);
   });
 
   it('moves empty queues to the status list and leaves out old records when there are none', async () => {
@@ -110,12 +136,14 @@ describe('ShowReservations overview', () => {
     expect(status).not.toContain('reservations.overview.queues.close');
   });
 
-  it('leads each row with its items and offers the step\'s action', () => {
+  it("leads each row with its items and offers the step's action", () => {
     const row = mountPage({ approve: filled.approve }).get('[data-slot="reservations-approve"]');
 
     expect(row.get('a').text()).toContain('Projektorius');
     expect(row.text()).toContain('Jonas Jonaitis · Pateikta');
-    expect(row.get('[data-slot="collection-row-actions"]').text()).toContain('reservations.actions.approve');
+    expect(row.get('[data-slot="collection-row-actions"]').text()).toContain(
+      'reservations.actions.approve',
+    );
   });
 
   it('gives requesters category browsing and the 3-step guide without admin queues', () => {
@@ -126,8 +154,12 @@ describe('ShowReservations overview', () => {
     });
 
     expect(wrapper.text()).not.toContain('reservations.overview.queues.');
-    expect(wrapper.find('[data-slot="reservation-browse-categories"]').text()).toContain('Garso technika');
-    expect(wrapper.find('[data-slot="requester-guide-sidebar"]').text()).toContain('reservations.overview.how_it_works.title');
+    expect(wrapper.find('[data-slot="reservation-browse-categories"]').text()).toContain(
+      'Garso technika',
+    );
+    expect(wrapper.find('[data-slot="requester-guide-sidebar"]').text()).toContain(
+      'reservations.overview.how_it_works.title',
+    );
     expect(wrapper.text()).toContain('reservations.overview.requester_empty_title');
   });
 });

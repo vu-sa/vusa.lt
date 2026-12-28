@@ -21,19 +21,22 @@ import { controlCountClass, controlVariants, type ControlVariants } from '@/Comp
 import { cn } from '@/Utils/Shadcn/utils';
 
 /** The „Filtrai“ button beside a list's search, with how many are set. Icons come from the caller: each site has its own set. */
-const props = withDefaults(defineProps<{
-  open: boolean;
-  count: number;
-  /** Tinted: admin while the filters show, public also while any is set. */
-  active: boolean;
-  voice?: ControlVariants['voice'];
-  labelClass?: HTMLAttributes['class'];
-  class?: HTMLAttributes['class'];
-}>(), {
-  voice: 'brand',
-  labelClass: undefined,
-  class: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    open: boolean;
+    count: number;
+    /** Tinted: admin while the filters show, public also while any is set. */
+    active: boolean;
+    voice?: ControlVariants['voice'];
+    labelClass?: HTMLAttributes['class'];
+    class?: HTMLAttributes['class'];
+  }>(),
+  {
+    voice: 'brand',
+    labelClass: undefined,
+    class: undefined,
+  },
+);
 
 const emit = defineEmits<{
   toggle: [];

@@ -1,12 +1,14 @@
 <template>
   <div
     data-slot="empty-state"
-    :class="cn(
-      'flex flex-col items-center justify-center px-4 text-center',
-      compact ? 'py-6' : 'py-12 sm:py-16',
-      !plain && 'u-panel',
-      props.class,
-    )"
+    :class="
+      cn(
+        'flex flex-col items-center justify-center px-4 text-center',
+        compact ? 'py-6' : 'py-12 sm:py-16',
+        !plain && 'u-panel',
+        props.class,
+      )
+    "
   >
     <!-- Icon or mascot -->
     <div v-if="!compact" class="mb-5 flex w-full items-center justify-center">
@@ -27,8 +29,12 @@
 
     <!-- Title -->
     <component
-      :is="compact ? 'p' : headingTag ?? defaultHeadingTag"
-      :class="compact ? 'text-sm text-muted-foreground' : 'text-lg font-semibold tracking-tight text-foreground sm:text-xl'"
+      :is="compact ? 'p' : (headingTag ?? defaultHeadingTag)"
+      :class="
+        compact
+          ? 'text-sm text-muted-foreground'
+          : 'text-lg font-semibold tracking-tight text-foreground sm:text-xl'
+      "
     >
       <slot name="title">
         {{ displayTitle }}
@@ -54,13 +60,7 @@
       <!-- Mode: No-results clear button -->
       <template v-if="mode === 'no-results'">
         <slot name="clear">
-          <Button
-            type="button"
-            variant="outline"
-            voice="sentence"
-            size="sm"
-            @click="emit('clear')"
-          >
+          <Button type="button" variant="outline" voice="sentence" size="sm" @click="emit('clear')">
             {{ clearLabel || $t('common.clear_filters') }}
           </Button>
         </slot>
@@ -77,7 +77,12 @@
             size="sm"
           >
             <Link :href="actionHref">
-              <component :is="shownActionIcon" v-if="shownActionIcon" class="size-4" aria-hidden="true" />
+              <component
+                :is="shownActionIcon"
+                v-if="shownActionIcon"
+                class="size-4"
+                aria-hidden="true"
+              />
               {{ actionLabel }}
             </Link>
           </Button>
@@ -89,7 +94,12 @@
             size="sm"
             @click="emit('action')"
           >
-            <component :is="shownActionIcon" v-if="shownActionIcon" class="size-4" aria-hidden="true" />
+            <component
+              :is="shownActionIcon"
+              v-if="shownActionIcon"
+              class="size-4"
+              aria-hidden="true"
+            />
             {{ actionLabel }}
           </Button>
         </slot>
@@ -107,11 +117,11 @@
 </template>
 
 <script setup lang="ts">
-import type { Component, HTMLAttributes } from 'vue';
-import { computed, inject, ref, useSlots } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { Plus, SearchX } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import type { Component, HTMLAttributes } from 'vue';
+import { computed, inject, ref, useSlots } from 'vue';
 
 import DocsLink from '@/Components/Patterns/DocsLink.vue';
 import TurtleTerrarium from '@/Components/Patterns/TurtleTerrarium.vue';
@@ -169,14 +179,12 @@ const emit = defineEmits<{
 const slots = useSlots();
 const quiet = inject(QUIET_EMPTY_STATE_KEY, ref(false));
 
-const shownActionIcon = computed(() => props.actionIcon === undefined ? Plus : props.actionIcon);
+const shownActionIcon = computed(() => (props.actionIcon === undefined ? Plus : props.actionIcon));
 const shownIcon = computed(() => props.icon ?? (props.mode === 'no-results' ? SearchX : undefined));
 
 const displayTitle = computed(() => {
   if (props.title) return props.title;
-  return props.mode === 'no-results'
-    ? $t('common.nothing_found')
-    : '';
+  return props.mode === 'no-results' ? $t('common.nothing_found') : '';
 });
 
 const displayDescription = computed(() => {
@@ -191,12 +199,12 @@ const hasActionRow = computed(() => {
     return true;
   }
   return Boolean(
-    props.actionLabel
-    || props.actionHref
-    || props.docsHref
-    || slots.action
-    || slots.docs
-    || slots.clear,
+    props.actionLabel ||
+    props.actionHref ||
+    props.docsHref ||
+    slots.action ||
+    slots.docs ||
+    slots.clear,
   );
 });
 </script>

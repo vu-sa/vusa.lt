@@ -1,5 +1,5 @@
-import { useDebouncedQuery } from '@/Composables/useDebouncedQuery';
 import type { DuplicateUserMatch } from '@/Components/AdminForms/DuplicateUserWarning.vue';
+import { useDebouncedQuery } from '@/Composables/useDebouncedQuery';
 
 /**
  * Looks for an existing account for the person being created.
@@ -12,7 +12,11 @@ import type { DuplicateUserMatch } from '@/Components/AdminForms/DuplicateUserWa
  * Advisory only: the caller shows the matches, never blocks on them.
  */
 export function useDuplicateUserCheck(name: () => string, email: () => string) {
-  const { data: matches, isChecking, check } = useDebouncedQuery<DuplicateUserMatch[]>({
+  const {
+    data: matches,
+    isChecking,
+    check,
+  } = useDebouncedQuery<DuplicateUserMatch[]>({
     url: () => {
       const currentName = (name() ?? '').trim();
       const currentEmail = (email() ?? '').trim();
@@ -20,7 +24,7 @@ export function useDuplicateUserCheck(name: () => string, email: () => string) {
       // Matching needs two name parts (see UserSimilarityFinder), so a half-typed name
       // can only ever come back empty — don't spend a request on it. An email alone is
       // still worth asking about, since it can match exactly.
-      const hasFullName = currentName.split(/\s+/).filter(part => part.length >= 3).length >= 2;
+      const hasFullName = currentName.split(/\s+/).filter((part) => part.length >= 3).length >= 2;
 
       if (!hasFullName && currentEmail.length < 3) {
         return null;

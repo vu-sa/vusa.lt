@@ -18,7 +18,7 @@ if (import.meta.env.DEV) {
 
 // Pusher-js is used as the WebSocket client (Reverb is Pusher-compatible)
 // We need to assign it to window for Echo to find it
-(window as any).Pusher = Pusher;
+(window as unknown as { Pusher: typeof Pusher }).Pusher = Pusher;
 
 let echoInstance: Echo<'reverb'> | null = null;
 

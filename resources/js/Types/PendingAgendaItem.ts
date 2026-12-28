@@ -46,7 +46,12 @@ export interface AgendaItemConfirmation {
   confirmed_at: string | null;
   confirmed_by: string | null;
   /** Bodies the item starts waiting at once confirmed, and who there gets the message. */
-  passes_to: Array<{ institution: string; members: ConfirmationPerson[]; recipients: ConfirmationPerson[]; already_notified: boolean }>;
+  passes_to: Array<{
+    institution: string;
+    members: ConfirmationPerson[];
+    recipients: ConfirmationPerson[];
+    already_notified: boolean;
+  }>;
   /** Bodies that would consider it next, known before the vote; empty once it is refused or confirmed. */
   if_adopted: Array<{ institution: string; members: ConfirmationPerson[] }>;
   /** Who hears that the whole agenda is filled in, when only this item is left. */

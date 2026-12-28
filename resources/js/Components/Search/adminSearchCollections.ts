@@ -3,8 +3,6 @@ import { defineAsyncComponent, type Component } from 'vue';
 import { calendarEventPreviewFromSearch } from '@/Components/Calendar/calendarEventPreview';
 import { dutyPreviewFromSearch } from '@/Components/Duties/dutyPreview';
 import { userPreviewFromSearch } from '@/Components/Users/userPreview';
-import type { MultiSearchResults } from '@/Search/core/types';
-import { hasExactNameMatch, normalizeSearchName } from '@/Search/core/matches';
 import {
   getSearchHitMatchTier,
   getSearchHitTextMatch,
@@ -22,6 +20,8 @@ import {
   type MapperContext,
   type SearchHit,
 } from '@/Search/admin/Utils/searchHitMappers';
+import { hasExactNameMatch, normalizeSearchName } from '@/Search/core/matches';
+import type { MultiSearchResults } from '@/Search/core/types';
 
 type HitFields = Omit<SearchHit<string>, 'id' | 'collection' | 'raw'>;
 
@@ -60,7 +60,7 @@ export const adminSearchCollections = {
     dateField: 'start_time',
     preview: {
       component: defineAsyncComponent(() => import('@/Components/Meetings/MeetingPreview.vue')),
-      props: doc => ({ meeting: doc }),
+      props: (doc) => ({ meeting: doc }),
     },
   }),
   agenda_items: defineCollection(mapAgendaItem, {
@@ -69,8 +69,10 @@ export const adminSearchCollections = {
     rank: 4,
     dateField: 'meeting_start_time',
     preview: {
-      component: defineAsyncComponent(() => import('@/Components/AgendaItems/AgendaItemPreview.vue')),
-      props: doc => ({ item: doc }),
+      component: defineAsyncComponent(
+        () => import('@/Components/AgendaItems/AgendaItemPreview.vue'),
+      ),
+      props: (doc) => ({ item: doc }),
     },
   }),
   institutions: defineCollection(mapInstitution, {
@@ -79,8 +81,10 @@ export const adminSearchCollections = {
     rank: 1,
     dateField: 'created_at',
     preview: {
-      component: defineAsyncComponent(() => import('@/Components/Institutions/InstitutionPreview.vue')),
-      props: doc => ({ institution: doc }),
+      component: defineAsyncComponent(
+        () => import('@/Components/Institutions/InstitutionPreview.vue'),
+      ),
+      props: (doc) => ({ institution: doc }),
     },
   }),
   resources: defineCollection(mapResource, {
@@ -89,8 +93,10 @@ export const adminSearchCollections = {
     rank: 5,
     dateField: 'created_at',
     preview: {
-      component: defineAsyncComponent(() => import('@/Components/Reservations/ResourcePreview.vue')),
-      props: doc => ({
+      component: defineAsyncComponent(
+        () => import('@/Components/Reservations/ResourcePreview.vue'),
+      ),
+      props: (doc) => ({
         resource: doc,
         showUpcomingReservations: true,
         showPreviousReservations: true,
@@ -115,7 +121,7 @@ export const adminSearchCollections = {
     dateField: 'document_date',
     preview: {
       component: defineAsyncComponent(() => import('@/Components/Files/DocumentPreview.vue')),
-      props: doc => ({ document: doc }),
+      props: (doc) => ({ document: doc }),
     },
   }),
   news: defineCollection(mapNews, {
@@ -125,7 +131,7 @@ export const adminSearchCollections = {
     dateField: 'publish_time',
     preview: {
       component: defineAsyncComponent(() => import('@/Components/News/NewsPreview.vue')),
-      props: doc => ({ news: doc }),
+      props: (doc) => ({ news: doc }),
     },
   }),
   pages: defineCollection(mapPage, {
@@ -135,7 +141,7 @@ export const adminSearchCollections = {
     dateField: 'created_at',
     preview: {
       component: defineAsyncComponent(() => import('@/Components/ContentPages/PagePreview.vue')),
-      props: doc => ({ page: doc }),
+      props: (doc) => ({ page: doc }),
     },
   }),
   calendar: defineCollection(mapCalendar, {
@@ -144,8 +150,10 @@ export const adminSearchCollections = {
     rank: 8,
     dateField: 'date',
     preview: {
-      component: defineAsyncComponent(() => import('@/Components/Calendar/CalendarEventPreview.vue')),
-      props: doc => ({ event: calendarEventPreviewFromSearch(doc) }),
+      component: defineAsyncComponent(
+        () => import('@/Components/Calendar/CalendarEventPreview.vue'),
+      ),
+      props: (doc) => ({ event: calendarEventPreviewFromSearch(doc) }),
     },
   }),
   users: defineCollection(mapUser, {
@@ -155,15 +163,18 @@ export const adminSearchCollections = {
     dateField: 'created_at',
     preview: {
       component: defineAsyncComponent(() => import('@/Components/Users/UserPreview.vue')),
-      props: doc => ({ user: userPreviewFromSearch(doc) }),
+      props: (doc) => ({ user: userPreviewFromSearch(doc) }),
     },
   }),
-  topics: defineCollection((topic: { id: number; name: string }) => ({ recordId: String(topic.id), title: topic.name }), {
-    entityType: 'tag',
-    labels: { one: 'Tema', many: 'Temos' },
-    limit: 0,
-    rank: 10,
-  }),
+  topics: defineCollection(
+    (topic: { id: number; name: string }) => ({ recordId: String(topic.id), title: topic.name }),
+    {
+      entityType: 'tag',
+      labels: { one: 'Tema', many: 'Temos' },
+      limit: 0,
+      rank: 10,
+    },
+  ),
 };
 
 type HitCollectionId = keyof typeof adminSearchCollections;
@@ -171,15 +182,24 @@ type HitCollectionId = keyof typeof adminSearchCollections;
 export type AdminSearchCollectionId = Exclude<HitCollectionId, 'topics'>;
 export type NormalizedSearchHit = SearchHit<HitCollectionId>;
 
-const collectionIds = Object.keys(adminSearchCollections).filter(id => id !== 'topics') as AdminSearchCollectionId[];
+const collectionIds = Object.keys(adminSearchCollections).filter(
+  (id) => id !== 'topics',
+) as AdminSearchCollectionId[];
 
-export function adminSearchRequests(collections?: readonly AdminSearchCollectionId[], limit?: number) {
+export function adminSearchRequests(
+  collections?: readonly AdminSearchCollectionId[],
+  limit?: number,
+) {
   return collectionIds
-    .filter(id => !collections || collections.includes(id))
-    .map(id => ({ id, limit: limit ?? adminSearchCollections[id].limit }));
+    .filter((id) => !collections || collections.includes(id))
+    .map((id) => ({ id, limit: limit ?? adminSearchCollections[id].limit }));
 }
 
-export function normalizeHit(collection: HitCollectionId, doc: unknown, ctx?: MapperContext): NormalizedSearchHit {
+export function normalizeHit(
+  collection: HitCollectionId,
+  doc: unknown,
+  ctx?: MapperContext,
+): NormalizedSearchHit {
   const entry = adminSearchCollections[collection];
   const mapped = entry.mapHit(doc, ctx);
   return {
@@ -200,17 +220,20 @@ export function collectAllTabHits(
   results: MultiSearchResults<AdminSearchCollectionId>,
   { query, mapperContext }: { query?: string; mapperContext?: MapperContext } = {},
 ): NormalizedSearchHit[] {
-  const hits = collectionIds.flatMap(id => (results[id]?.hits ?? []).map(doc => ({ id, doc })));
+  const hits = collectionIds.flatMap((id) => (results[id]?.hits ?? []).map((doc) => ({ id, doc })));
   const normalizedQuery = normalizeSearchName(query ?? '');
   if (normalizedQuery) {
     hits.sort((a, b) => {
       const scoreDifference = getSearchHitTextMatch(b.doc) - getSearchHitTextMatch(a.doc);
-      return Number(hasExactNameMatch(b.doc, normalizedQuery)) - Number(hasExactNameMatch(a.doc, normalizedQuery))
-        || getSearchHitMatchTier(b.doc) - getSearchHitMatchTier(a.doc)
-        || getSearchHitTokens(b.doc) - getSearchHitTokens(a.doc)
-        || adminSearchCollections[a.id].rank - adminSearchCollections[b.id].rank
-        || (scoreDifference > 0n ? 1 : scoreDifference < 0n ? -1 : 0)
-        || hitTimestamp(b.id, b.doc) - hitTimestamp(a.id, a.doc);
+      return (
+        Number(hasExactNameMatch(b.doc, normalizedQuery)) -
+          Number(hasExactNameMatch(a.doc, normalizedQuery)) ||
+        getSearchHitMatchTier(b.doc) - getSearchHitMatchTier(a.doc) ||
+        getSearchHitTokens(b.doc) - getSearchHitTokens(a.doc) ||
+        adminSearchCollections[a.id].rank - adminSearchCollections[b.id].rank ||
+        (scoreDifference > 0n ? 1 : scoreDifference < 0n ? -1 : 0) ||
+        hitTimestamp(b.id, b.doc) - hitTimestamp(a.id, a.doc)
+      );
     });
   }
 

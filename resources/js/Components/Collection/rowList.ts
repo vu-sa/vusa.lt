@@ -28,12 +28,13 @@ export const ROW_SUB_CLASS = 'text-xs text-muted-foreground';
 /** How a short list sits: open rules, a closed panel, or dividers inside an existing frame. */
 export type RowListFrame = 'rules' | 'box' | 'panel' | 'flush';
 
-export const rowListClass = (frame: RowListFrame = 'rules'): string => ({
-  rules: ROW_LIST_CLASS,
-  box: ROW_LIST_BOX_CLASS,
-  panel: ROW_LIST_PANEL_CLASS,
-  flush: 'divide-y divide-border/60',
-})[frame];
+export const rowListClass = (frame: RowListFrame = 'rules'): string =>
+  ({
+    rules: ROW_LIST_CLASS,
+    box: ROW_LIST_BOX_CLASS,
+    panel: ROW_LIST_PANEL_CLASS,
+    flush: 'divide-y divide-border/60',
+  })[frame];
 
 /** A row that is one link (or button) as a whole: row padding, full width, an inset focus ring. */
 export const ROW_LINK_CLASS = [
@@ -44,4 +45,5 @@ export const ROW_LINK_CLASS = [
 ].join(' ');
 
 /** Inactive rows go grey rather than transparent: opacity would drag their already muted text below 4.5:1. */
-export const ROW_MUTED_CLASS = 'text-muted-foreground [&_.text-foreground:not(:hover)]:text-muted-foreground';
+export const ROW_MUTED_CLASS =
+  'text-muted-foreground [&_.text-foreground:not(:hover)]:text-muted-foreground';

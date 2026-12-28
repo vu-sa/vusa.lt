@@ -14,14 +14,17 @@
         v-if="filter.spotlight"
         :filter
         :spotlight="filter.spotlight"
-        @toggle="id => emit('toggle', id)"
+        @toggle="(id) => emit('toggle', id)"
       />
       <button
         v-else
         type="button"
         :data-filter-id="filter.id"
         :aria-pressed="filter.active"
-        :class="[controlVariants({ size: 'sm', active: filter.active, voice: 'sentence' }), filter.changed && LIVE_WASH_CLASS]"
+        :class="[
+          controlVariants({ size: 'sm', active: filter.active, voice: 'sentence' }),
+          filter.changed && LIVE_WASH_CLASS,
+        ]"
         @click="emit('toggle', filter.id)"
       >
         <span>{{ filter.label }}</span>
@@ -36,8 +39,8 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { LIVE_WASH_CLASS } from '@/Components/Patterns/liveWash';
 import { controlVariants } from '@/Components/ui/control';
 
-import type { CollectionQuickFilter } from './types';
 import CollectionQuickFilterSpotlight from './CollectionQuickFilterSpotlight.vue';
+import type { CollectionQuickFilter } from './types';
 
 defineProps<{
   filters: CollectionQuickFilter[];

@@ -1,25 +1,27 @@
 <template>
   <component
     :is="as"
-    :class="cn(
-      'flex flex-wrap',
-      align === 'center' ? 'justify-center' : 'justify-start',
-      topRule === 'full' && 'border-t border-border',
-      '[&>*]:min-w-0 [&>*]:shrink-0 [&>*]:grow-0 [&>*]:border-b [&>*]:border-l [&>*]:border-border',
-      basisClasses.base[resolvedColumns.base],
-      basisClasses.sm[resolvedColumns.sm],
-      basisClasses.lg[resolvedColumns.lg],
-      basisClasses.xl[resolvedColumns.xl],
-      rightEdgeClasses.base[resolvedColumns.base],
-      rightEdgeClasses.sm[resolvedColumns.sm],
-      rightEdgeClasses.lg[resolvedColumns.lg],
-      rightEdgeClasses.xl[resolvedColumns.xl],
-      topRule === 'cells' && firstRowClasses.base[resolvedColumns.base],
-      topRule === 'cells' && firstRowClasses.sm[resolvedColumns.sm],
-      topRule === 'cells' && firstRowClasses.lg[resolvedColumns.lg],
-      topRule === 'cells' && firstRowClasses.xl[resolvedColumns.xl],
-      props.class,
-    )"
+    :class="
+      cn(
+        'flex flex-wrap',
+        align === 'center' ? 'justify-center' : 'justify-start',
+        topRule === 'full' && 'border-t border-border',
+        '[&>*]:min-w-0 [&>*]:shrink-0 [&>*]:grow-0 [&>*]:border-b [&>*]:border-l [&>*]:border-border',
+        basisClasses.base[resolvedColumns.base],
+        basisClasses.sm[resolvedColumns.sm],
+        basisClasses.lg[resolvedColumns.lg],
+        basisClasses.xl[resolvedColumns.xl],
+        rightEdgeClasses.base[resolvedColumns.base],
+        rightEdgeClasses.sm[resolvedColumns.sm],
+        rightEdgeClasses.lg[resolvedColumns.lg],
+        rightEdgeClasses.xl[resolvedColumns.xl],
+        topRule === 'cells' && firstRowClasses.base[resolvedColumns.base],
+        topRule === 'cells' && firstRowClasses.sm[resolvedColumns.sm],
+        topRule === 'cells' && firstRowClasses.lg[resolvedColumns.lg],
+        topRule === 'cells' && firstRowClasses.xl[resolvedColumns.xl],
+        props.class,
+      )
+    "
     data-slot="ruled-grid"
   >
     <slot />
@@ -41,18 +43,21 @@ export interface RuledGridColumns {
   xl?: ColumnCount;
 }
 
-const props = withDefaults(defineProps<{
-  as?: 'div' | 'ul' | 'dl';
-  columns: RuledGridColumns;
-  align?: 'start' | 'center';
-  topRule?: 'none' | 'full' | 'cells';
-  class?: HTMLAttributes['class'];
-}>(), {
-  as: 'div',
-  align: 'start',
-  topRule: 'none',
-  class: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    as?: 'div' | 'ul' | 'dl';
+    columns: RuledGridColumns;
+    align?: 'start' | 'center';
+    topRule?: 'none' | 'full' | 'cells';
+    class?: HTMLAttributes['class'];
+  }>(),
+  {
+    as: 'div',
+    align: 'start',
+    topRule: 'none',
+    class: undefined,
+  },
+);
 
 const resolvedColumns = computed(() => ({
   base: props.columns.base,

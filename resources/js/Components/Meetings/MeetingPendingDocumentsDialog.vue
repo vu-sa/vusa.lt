@@ -3,14 +3,24 @@
     v-model:open="open"
     multiple
     :title="$t('Laukia SharePoint')"
-    :description="$t('Šio padalinio failai, dar nepaskelbti vusa.lt. Susietas failas bus paskelbtas.')"
+    :description="
+      $t('Šio padalinio failai, dar nepaskelbti vusa.lt. Susietas failas bus paskelbtas.')
+    "
     :confirm-label="$t('Paskelbti ir susieti')"
-    @confirm="hits => $emit('confirm', hits.map(hit => Number(hit.recordId)))"
+    @confirm="
+      (hits) =>
+        $emit(
+          'confirm',
+          hits.map((hit) => Number(hit.recordId)),
+        )
+    "
   >
     <template #trigger>
       <SectionHeaderAction tone="muted" :icon="FileClock" data-slot="meeting-pending-trigger">
         {{ $t('Laukia SharePoint') }}
-        <span class="tabular-nums text-muted-foreground">· {{ suggestions.length }}{{ suggestions.length >= SUGGESTION_COUNT ? '+' : '' }}</span>
+        <span class="text-muted-foreground tabular-nums"
+          >· {{ suggestions.length }}{{ suggestions.length >= SUGGESTION_COUNT ? '+' : '' }}</span
+        >
       </SectionHeaderAction>
     </template>
 
@@ -43,18 +53,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { FileClock } from '@lucide/vue';
 import { refDebounced } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { FileClock } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
 
 import type { DocumentFolderRow } from '@/Components/Files';
 import { SectionHeaderAction } from '@/Components/Patterns';
-import SearchField from '@/Components/Shared/SearchField.vue';
-import { useApi } from '@/Composables/useApi';
-import SearchResultList from '@/Components/Search/SearchResultList.vue';
 import SearchSelectDialog from '@/Components/Pickers/SearchSelectDialog.vue';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import SearchResultList from '@/Components/Search/SearchResultList.vue';
+import SearchField from '@/Components/Shared/SearchField.vue';
+import { useApi } from '@/Composables/useApi';
 
 const props = defineProps<{
   meetingId: string;
@@ -73,11 +83,17 @@ const search = ref('');
 const debouncedSearch = refDebounced(search, 300);
 const searching = computed(() => debouncedSearch.value.trim() !== '');
 
-const searchUrl = computed(() => route('api.v1.admin.meetings.pendingDocuments', {
-  meeting: props.meetingId,
-  search: debouncedSearch.value.trim(),
-}));
-const { data: found, isFetching, abort } = useApi<DocumentFolderRow[]>(searchUrl, {
+const searchUrl = computed(() =>
+  route('api.v1.admin.meetings.pendingDocuments', {
+    meeting: props.meetingId,
+    search: debouncedSearch.value.trim(),
+  }),
+);
+const {
+  data: found,
+  isFetching,
+  abort,
+} = useApi<DocumentFolderRow[]>(searchUrl, {
   immediate: false,
   refetch: computed(() => open.value && searching.value && search.value.trim() !== ''),
 });
@@ -98,5 +114,5 @@ const toHit = (row: DocumentFolderRow): NormalizedSearchHit => ({
   raw: row,
 });
 
-const hits = computed(() => (searching.value ? found.value ?? [] : props.suggestions).map(toHit));
+const hits = computed(() => (searching.value ? (found.value ?? []) : props.suggestions).map(toHit));
 </script>

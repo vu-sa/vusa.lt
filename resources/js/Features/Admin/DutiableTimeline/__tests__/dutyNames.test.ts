@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { timelineDutyName, timelineSourceDutyName } from '../dutyNames';
 import type { TimelineRow } from '../types';
@@ -19,6 +19,11 @@ describe('timeline assignment names', () => {
 
   it('preserves English and supports payloads without pronouns', () => {
     expect(timelineDutyName({ ...row, duty_name: 'Coordinator' }, 'en')).toBe('Coordinator');
-    expect(timelineDutyName({ ...row, holder_name: 'Petras', holder_pronouns: undefined, duty_name: 'Koordinatorė' }, 'lt')).toBe('Koordinatorius');
+    expect(
+      timelineDutyName(
+        { ...row, holder_name: 'Petras', holder_pronouns: undefined, duty_name: 'Koordinatorė' },
+        'lt',
+      ),
+    ).toBe('Koordinatorius');
   });
 });

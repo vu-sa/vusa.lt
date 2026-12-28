@@ -3,10 +3,13 @@
     v-bind="delegatedProps"
     :id
     data-slot="command-group"
-    :class="cn('text-foreground overflow-hidden p-1', props.class)"
+    :class="cn('overflow-hidden p-1 text-foreground', props.class)"
     :hidden="isRender ? undefined : true"
   >
-    <ListboxGroupLabel v-if="heading || $slots.heading" class="px-2 py-1.5 text-xs font-medium text-muted-foreground">
+    <ListboxGroupLabel
+      v-if="heading || $slots.heading"
+      class="px-2 py-1.5 text-xs font-medium text-muted-foreground"
+    >
       <slot name="heading">
         {{ heading }}
       </slot>
@@ -24,10 +27,12 @@ import { cn } from '@/Utils/Shadcn/utils';
 
 import { provideCommandGroupContext, useCommand } from '.';
 
-const props = defineProps<ListboxGroupProps & {
-  class?: HTMLAttributes['class'];
-  heading?: string;
-}>();
+const props = defineProps<
+  ListboxGroupProps & {
+    class?: HTMLAttributes['class'];
+    heading?: string;
+  }
+>();
 
 const delegatedProps = computed(() => {
   const { class: _, ...delegated } = props;
@@ -38,12 +43,11 @@ const delegatedProps = computed(() => {
 const { allGroups, filterState } = useCommand();
 const id = useId();
 
-const isRender = computed(() => !filterState.search ? true : filterState.filtered.groups.has(id));
+const isRender = computed(() => (!filterState.search ? true : filterState.filtered.groups.has(id)));
 
 provideCommandGroupContext({ id });
 onMounted(() => {
-  if (!allGroups.value.has(id))
-    allGroups.value.set(id, new Set());
+  if (!allGroups.value.has(id)) allGroups.value.set(id, new Set());
 });
 onUnmounted(() => {
   allGroups.value.delete(id);

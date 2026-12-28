@@ -1,7 +1,7 @@
 import { flushPromises } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { effectScope, nextTick, ref, type EffectScope } from 'vue';
 import { toast } from 'vue-sonner';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
@@ -65,9 +65,12 @@ describe('useDutyCadences', () => {
 
   function deferFetches(): DeferredFetch[] {
     const pending: DeferredFetch[] = [];
-    mockFetch.mockImplementation((_url: string, init?: RequestInit) => new Promise<Response>((resolve, reject) => {
-      pending.push({ signal: init?.signal ?? undefined, resolve, reject });
-    }));
+    mockFetch.mockImplementation(
+      (_url: string, init?: RequestInit) =>
+        new Promise<Response>((resolve, reject) => {
+          pending.push({ signal: init?.signal ?? undefined, resolve, reject });
+        }),
+    );
     return pending;
   }
 

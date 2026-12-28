@@ -20,10 +20,26 @@ const meta = preview.meta({
     });
   },
   args: {
-    reservationResourceForm: useForm({ id: 'booking-1', resource_id: 'resource-1', reservation_id: 'reservation-1', quantity: 2, start_time: Date.parse('2026-10-02T09:00:00+03:00'), end_time: Date.parse('2026-10-04T17:00:00+03:00') }) as never,
+    reservationResourceForm: useForm({
+      id: 'booking-1',
+      resource_id: 'resource-1',
+      reservation_id: 'reservation-1',
+      quantity: 2,
+      start_time: Date.parse('2026-10-02T09:00:00+03:00'),
+      end_time: Date.parse('2026-10-04T17:00:00+03:00'),
+    }) as never,
     reservationResourceFormRouteName: 'reservationResources.update',
     currentlyUsedCapacity: 2,
-    allResources: [{ id: 'resource-1', name: 'Projektorius', capacity: 3, is_reservable: true, lowestCapacityAtDateTimeRange: 3, tenant: { shortname: 'VU SA' } }] as never,
+    allResources: [
+      {
+        id: 'resource-1',
+        name: 'Projektorius',
+        capacity: 3,
+        is_reservable: true,
+        lowestCapacityAtDateTimeRange: 3,
+        tenant: { shortname: 'VU SA' },
+      },
+    ] as never,
   },
 });
 
@@ -33,7 +49,14 @@ export const Edit = meta.story();
 
 export const Create = meta.story({
   args: {
-    reservationResourceForm: useForm({ id: undefined, resource_id: null, reservation_id: 'reservation-1', quantity: 1, start_time: Date.parse('2026-10-02T09:00:00+03:00'), end_time: Date.parse('2026-10-04T17:00:00+03:00') }) as never,
+    reservationResourceForm: useForm({
+      id: undefined,
+      resource_id: null,
+      reservation_id: 'reservation-1',
+      quantity: 1,
+      start_time: Date.parse('2026-10-02T09:00:00+03:00'),
+      end_time: Date.parse('2026-10-04T17:00:00+03:00'),
+    }) as never,
     reservationResourceFormRouteName: 'reservationResources.store',
     currentlyUsedCapacity: 0,
   },

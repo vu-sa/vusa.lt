@@ -2,14 +2,23 @@ import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { phoneStory } from '@/mocks/phoneStory';
-import { categoryInstitutions, directoryTabs, pkpInstitutions, pkpType, unitType } from '@/mocks/publicDirectoryFixtures';
+import {
+  categoryInstitutions,
+  directoryTabs,
+  pkpInstitutions,
+  pkpType,
+  unitType,
+} from '@/mocks/publicDirectoryFixtures';
 import { publicPage } from '@/mocks/publicPageStory';
 import { renderPage } from '@/mocks/renderPage';
 
 import ShowContactCategory from './ShowContactCategory.vue';
 
 type State = 'units' | 'projects' | 'empty';
-const page = publicPage({ component: 'Public/Contacts/ShowContactCategory', pageProps: { tenantSwitchTarget: 'same-page' } });
+const page = publicPage({
+  component: 'Public/Contacts/ShowContactCategory',
+  pageProps: { tenantSwitchTarget: 'same-page' },
+});
 
 /**
  * Visitors use this Contacts page to browse a category such as units or projects.
@@ -26,7 +35,9 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   render: renderPage<{ state: State }>(ShowContactCategory, {
     props: ({ state }) => {
       const type = state === 'projects' ? pkpType : unitType;
-      const institutions = { units: categoryInstitutions, projects: pkpInstitutions, empty: [] }[state];
+      const institutions = { units: categoryInstitutions, projects: pkpInstitutions, empty: [] }[
+        state
+      ];
 
       return { institutions, type, tabs: directoryTabs, activeTab: type.slug };
     },

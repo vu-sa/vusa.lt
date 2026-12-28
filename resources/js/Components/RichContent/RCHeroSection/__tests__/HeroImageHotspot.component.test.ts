@@ -1,13 +1,13 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-import type { Hero } from '@/Types/contentParts';
 import { commonStubs, stubPopover, stubPopoverAnchor, stubPopoverContent } from '@/tests/stubs';
+import type { Hero } from '@/Types/contentParts';
 
-import HeroImageHotspot from '../HeroImageHotspot.vue';
 import { ACTIVE_HOTSPOT_KEY, useActiveHotspot } from '../../Editor/Fullscreen/useActiveHotspot';
+import HeroImageHotspot from '../HeroImageHotspot.vue';
 
 const stubs = {
   ...commonStubs,
@@ -16,12 +16,19 @@ const stubs = {
   PopoverContent: stubPopoverContent,
   ImageWithDecorations: { template: '<div class="image-with-decorations" />' },
   TiptapImageButton: { template: '<button class="tiptap-image-button"><slot /></button>' },
-  FocalPointPicker: { props: ['imageUrl', 'modelValue'], template: '<div class="focal-point-picker" />' },
-  RCDecorationListEditor: { props: ['modelValue'], template: '<div class="decoration-list-editor" />' },
+  FocalPointPicker: {
+    props: ['imageUrl', 'modelValue'],
+    template: '<div class="focal-point-picker" />',
+  },
+  RCDecorationListEditor: {
+    props: ['modelValue'],
+    template: '<div class="decoration-list-editor" />',
+  },
   Select: {
     props: ['modelValue'],
     emits: ['update:modelValue'],
-    template: '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
+    template:
+      '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
   },
   SelectTrigger: { template: '<div><slot /></div>' },
   SelectValue: { template: '<div />' },
@@ -29,7 +36,10 @@ const stubs = {
   SelectItem: { props: ['value'], template: '<option :value="value"><slot /></option>' },
 };
 
-function makeHero(overrides: Partial<Hero['options']> = {}, jsonOverrides: Partial<Hero['json_content']> = {}): Hero {
+function makeHero(
+  overrides: Partial<Hero['options']> = {},
+  jsonOverrides: Partial<Hero['json_content']> = {},
+): Hero {
   return {
     json_content: {
       title: 'T',
@@ -83,7 +93,9 @@ describe('HeroImageHotspot', () => {
 
     const rail = wrapper.get('[data-testid="hero-image-spotlight-rail"]');
     expect(rail.findAll('[data-rc-interactive]')).toHaveLength(3);
-    expect(rail.element.parentElement?.classList.contains('grid-cols-[minmax(0,1fr)_1.5rem]')).toBe(true);
+    expect(rail.element.parentElement?.classList.contains('grid-cols-[minmax(0,1fr)_1.5rem]')).toBe(
+      true,
+    );
   });
 
   it('shows only the image picker when no image is set yet', async () => {
@@ -112,7 +124,9 @@ describe('HeroImageHotspot', () => {
   });
 
   it('opens image, overlay, and decoration settings from separate spotlights', async () => {
-    const { wrapper, hotspots } = mountHotspot(makeHero({ variant: 'split' }, { imageSrc: '/img.jpg' }));
+    const { wrapper, hotspots } = mountHotspot(
+      makeHero({ variant: 'split' }, { imageSrc: '/img.jpg' }),
+    );
 
     hotspots.openPopover('hero-1:image');
     await wrapper.vm.$nextTick();
@@ -144,7 +158,9 @@ describe('HeroImageHotspot', () => {
     const { wrapper, hotspots } = mountHotspot(makeHero({}, { imageSrc: '/img.jpg' }));
     hotspots.openPopover('hero-1:image');
     await wrapper.vm.$nextTick();
-    const deleteBtn = wrapper.findAll('button').find(b => b.text() === 'rich-content.delete_image');
+    const deleteBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'rich-content.delete_image');
     await deleteBtn!.trigger('click');
     const emitted = wrapper.emitted('update:content');
     expect((emitted!.at(-1)![0] as Hero).json_content.imageSrc).toBe('');

@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -10,16 +10,17 @@ const records = [
   { id: 'other', email: 'other@stud.vu.lt', can_update_identity: true },
 ];
 
-const render = (targetId = 'protected') => mount(UserMergeDetails, {
-  props: { records, targetId },
-  global: { stubs: { ...commonStubs, UserMergeDutyEmails: true } },
-});
+const render = (targetId = 'protected') =>
+  mount(UserMergeDetails, {
+    props: { records, targetId },
+    global: { stubs: { ...commonStubs, UserMergeDutyEmails: true } },
+  });
 
 describe('UserMergeDetails', () => {
   it('offers only the existing email when the kept identity is protected', () => {
     const wrapper = render();
 
-    expect(wrapper.findAll('label').map(label => label.text())).toEqual(['protected@stud.vu.lt']);
+    expect(wrapper.findAll('label').map((label) => label.text())).toEqual(['protected@stud.vu.lt']);
     expect(wrapper.text()).toContain('users.merge.login_email_locked');
     expect(wrapper.find('[data-testid="logins-dropped"]').exists()).toBe(true);
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['protected@stud.vu.lt']);
@@ -28,7 +29,10 @@ describe('UserMergeDetails', () => {
   it('offers the involved addresses when the kept identity can change', () => {
     const wrapper = render('other');
 
-    expect(wrapper.findAll('label').map(label => label.text())).toEqual(['protected@stud.vu.lt', 'other@stud.vu.lt']);
+    expect(wrapper.findAll('label').map((label) => label.text())).toEqual([
+      'protected@stud.vu.lt',
+      'other@stud.vu.lt',
+    ]);
     expect(wrapper.find('[data-testid="logins-dropped"]').exists()).toBe(false);
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['other@stud.vu.lt']);
   });

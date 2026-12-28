@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -8,13 +8,14 @@ import MobileBottomBar from '../MobileBottomBar.vue';
 import SectionTabs from '../SectionTabs.vue';
 import TaskCountBadge from '../TaskCountBadge.vue';
 import WorkspacePicker from '../WorkspacePicker.vue';
-
 import { atstovavimas, pradzia } from './fixtures';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const setTasks = (pending: number, overdue = 0) => {
-  vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { user: { tasks_count: pending, overdue_tasks_count: overdue } } }));
+  vi.mocked(usePage).mockReturnValue(
+    createMockPage({ auth: { user: { tasks_count: pending, overdue_tasks_count: overdue } } }),
+  );
 };
 
 describe('TaskCountBadge', () => {
@@ -59,7 +60,9 @@ describe('where the badge sits', () => {
       PopoverTrigger: { template: '<div><slot /></div>' },
       PopoverContent: { template: '<div><slot /></div>' },
     };
-    const tabs = mount(SectionTabs, { props: { workspace: pradzia, activeSection: pradzia.sections[0] } });
+    const tabs = mount(SectionTabs, {
+      props: { workspace: pradzia, activeSection: pradzia.sections[0] },
+    });
     const picker = mount(WorkspacePicker, {
       props: { workspaces: [pradzia, atstovavimas], activeWorkspace: pradzia },
       global: { stubs },
@@ -72,6 +75,10 @@ describe('where the badge sits', () => {
   it('is on the mobile Užduotys tab', () => {
     const links = mount(MobileBottomBar, { props: { activeWorkspace: pradzia } }).findAll('a');
 
-    expect(links.map(link => link.find('[data-slot="task-count-badge"]').exists())).toEqual([false, true, false]);
+    expect(links.map((link) => link.find('[data-slot="task-count-badge"]').exists())).toEqual([
+      false,
+      true,
+      false,
+    ]);
   });
 });

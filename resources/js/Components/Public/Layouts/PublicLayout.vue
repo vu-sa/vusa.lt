@@ -6,7 +6,10 @@
   <!-- Pages own their measure (`SectionBand`, `max-w-7xl`); the layout adds none.
        `overflow-x-clip` absorbs the half-scrollbar overhang of rich-content `.rc-viewport`
        bands; `clip`, not `hidden`, so sticky descendants keep working. -->
-  <div class="@container min-h-screen flex flex-col overflow-x-clip bg-background text-foreground font-sans" :style="bottomChromeStyle">
+  <div
+    class="@container flex min-h-screen flex-col overflow-x-clip bg-background font-sans text-foreground"
+    :style="bottomChromeStyle"
+  >
     <!-- data-nosnippet (honoured on div/span/section only) keeps site chrome out of Google's
          snippets, which are built from rendered text in DOM order. See .ai/rules/seo.md. -->
     <div data-nosnippet>
@@ -15,7 +18,7 @@
         href="#main-content"
         :class="[
           'sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[9999]',
-          'focus:bg-background focus:text-foreground focus:px-4 focus:py-2 focus:border-2 focus:border-brand',
+          'focus:border-2 focus:border-brand focus:bg-background focus:px-4 focus:py-2 focus:text-foreground',
         ]"
       >
         {{ $t('accessibility.skip_to_main_content') }}
@@ -24,12 +27,19 @@
       <MainNavigation :is-theme-dark="isDark" />
     </div>
 
-    <div class="flex-1 flex flex-col antialiased">
-      <main id="main-content" :class="[!$page.props.tenant?.banners?.length && 'pb-8', mainContentMarginClass]">
+    <div class="flex flex-1 flex-col antialiased">
+      <main
+        id="main-content"
+        :class="[!$page.props.tenant?.banners?.length && 'pb-8', mainContentMarginClass]"
+      >
         <slot />
       </main>
 
-      <div v-if="$page.props.tenant?.banners && $page.props.tenant.banners.length > 0" data-nosnippet class="pb-8">
+      <div
+        v-if="$page.props.tenant?.banners && $page.props.tenant.banners.length > 0"
+        data-nosnippet
+        class="pb-8"
+      >
         <PartnersBanner :banners="$page.props.tenant.banners" />
       </div>
 
@@ -43,7 +53,13 @@
     <div data-nosnippet class="mt-auto">
       <SiteFooter />
     </div>
-    <div ref="bottomPlayer" :class="['fixed inset-x-0 bottom-0 z-40 md:static', radio.isOpen.value && 'pb-[env(safe-area-inset-bottom,0px)] md:pb-0']">
+    <div
+      ref="bottomPlayer"
+      :class="[
+        'fixed inset-x-0 bottom-0 z-40 md:static',
+        radio.isOpen.value && 'pb-[env(safe-area-inset-bottom,0px)] md:pb-0',
+      ]"
+    >
       <StartFmPlayer />
     </div>
     <div :style="{ height: `${bottomHeight}px` }" class="shrink-0 md:hidden" aria-hidden="true" />
@@ -55,29 +71,30 @@
 </template>
 
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
+import { useDark, useElementSize } from '@vueuse/core';
 /**
  * PublicLayout - Main layout component for public pages
  */
 import { computed, h, defineAsyncComponent, onMounted, ref, watch, nextTick } from 'vue';
-import { useDark, useElementSize } from '@vueuse/core';
-import { usePage } from '@inertiajs/vue3';
 
+import MainNavigation from '@/Components/Public/Layouts/MainNavigation.vue';
 import FadeTransition from '@/Components/Shared/FadeTransition.vue';
 import StagingWatermark from '@/Components/Shared/StagingWatermark.vue';
 import StartFmPlayer from '@/Components/Shared/StartFmPlayer.vue';
-import { createStartFmProvider } from '@/Composables/useStartFm';
-import { createBreadcrumbState } from '@/Composables/useBreadcrumbsUnified';
+import { Skeleton } from '@/Components/ui/skeleton';
 import { Toaster } from '@/Components/ui/sonner';
-import { useToasts } from '@/Composables/useToasts';
+import { publicToastAppearance } from '@/Composables/publicToastAppearance';
+import { createBreadcrumbState } from '@/Composables/useBreadcrumbsUnified';
 import { useCookieConsent } from '@/Composables/useCookieConsent';
 import { usePublicEditLinkToast } from '@/Composables/usePublicEditLinkToast';
-import { publicStagingToast, useStagingToast } from '@/Composables/useStagingToast';
-import { publicToastAppearance } from '@/Composables/publicToastAppearance';
 import { useSecondMenu } from '@/Composables/useSecondMenu';
-import MainNavigation from '@/Components/Public/Layouts/MainNavigation.vue';
-import { Skeleton } from '@/Components/ui/skeleton';
+import { publicStagingToast, useStagingToast } from '@/Composables/useStagingToast';
+import { createStartFmProvider } from '@/Composables/useStartFm';
+import { useToasts } from '@/Composables/useToasts';
 
 import SiteFooter from '../FullWidth/SiteFooter.vue';
+
 import 'vue-sonner/style.css';
 
 // Inertia passes page props to the persistent layout; keep them off the root element.
@@ -87,7 +104,10 @@ defineOptions({ inheritAttrs: false });
 const PartnersBanner = defineAsyncComponent({
   loader: () => import('../FullWidth/PartnersBanner.vue'),
   loadingComponent: {
-    setup: () => () => h('div', { class: 'mx-auto mt-8 max-w-7xl px-5 sm:px-6 lg:px-8' }, [h(Skeleton, { class: 'h-32 rounded-none' })]),
+    setup: () => () =>
+      h('div', { class: 'mx-auto mt-8 max-w-7xl px-5 sm:px-6 lg:px-8' }, [
+        h(Skeleton, { class: 'h-32 rounded-none' }),
+      ]),
   },
   delay: 200,
 });
@@ -126,17 +146,19 @@ const breadcrumbState = createBreadcrumbState('public');
 const mainContentMarginClass = computed(() => {
   // Must track MainNavigation's real height: a 4rem primary bar, plus a 2.75rem SecondMenu row
   // that only renders from `md` up (max-md:hidden), hence the same mobile value either way.
-  return hasSecondMenu.value
-    ? 'mt-16 md:mt-[6.75rem]'
-    : 'mt-16';
+  return hasSecondMenu.value ? 'mt-16 md:mt-[6.75rem]' : 'mt-16';
 });
 
 // Clear breadcrumbs when on home page
-watch(() => usePage().component, (component) => {
-  if (component === 'Public/HomePage') {
-    breadcrumbState.clear();
-  }
-}, { immediate: true });
+watch(
+  () => usePage().component,
+  (component) => {
+    if (component === 'Public/HomePage') {
+      breadcrumbState.clear();
+    }
+  },
+  { immediate: true },
+);
 
 const mounted = ref(false);
 
@@ -154,6 +176,8 @@ onMounted(() => {
   mounted.value = true;
 
   // Initialize flash message handling
-  toasts.initializeToasts({ validationErrors: () => usePage().component !== 'Public/RegistrationPage' });
+  toasts.initializeToasts({
+    validationErrors: () => usePage().component !== 'Public/RegistrationPage',
+  });
 });
 </script>

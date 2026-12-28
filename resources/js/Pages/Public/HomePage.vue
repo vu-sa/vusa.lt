@@ -6,7 +6,10 @@
     <h1 class="sr-only">
       {{ heading }}
     </h1>
-    <RichContentParser :content="(content as ContentWithParts)?.parts ?? []" :resolved="resolvedParts" />
+    <RichContentParser
+      :content="(content as ContentWithParts)?.parts ?? []"
+      :resolved="resolvedParts"
+    />
   </div>
 </template>
 

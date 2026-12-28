@@ -1,23 +1,38 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { ComponentPublicInstance } from 'vue';
 
 import LinkField from '@/Components/AdminForms/LinkField.vue';
 
-const target = { kind: 'record', type: 'pages', title: 'Stipendijos', host: null, state: 'published' };
+const target = {
+  kind: 'record',
+  type: 'pages',
+  title: 'Stipendijos',
+  host: null,
+  state: 'published',
+};
 
-const describeUrl = vi.fn(async (_url: string): Promise<{ ok: boolean; data: unknown }> => ({ ok: true, data: target }));
-const resolveUrl = vi.fn(async (_body: unknown): Promise<{ ok: boolean; data: unknown }> => ({ ok: true, data: { url: '/lt/parama' } }));
+const describeUrl = vi.fn(async (_url: string): Promise<{ ok: boolean; data: unknown }> => ({
+  ok: true,
+  data: target,
+}));
+const resolveUrl = vi.fn(async (_body: unknown): Promise<{ ok: boolean; data: unknown }> => ({
+  ok: true,
+  data: { url: '/lt/parama' },
+}));
 
 vi.mock('@/Composables/useApi', () => ({
-  apiRequest: vi.fn((url: string, { body }: { body: { url: string } }) => (url.includes('describeUrl') ? describeUrl(body.url) : resolveUrl(body))),
+  apiRequest: vi.fn((url: string, { body }: { body: { url: string } }) =>
+    url.includes('describeUrl') ? describeUrl(body.url) : resolveUrl(body),
+  ),
 }));
 
 const stubs = {
   MultiCollectionSelectDialog: {
     props: ['localHits'],
     emits: ['confirm'],
-    template: '<div data-testid="picker"><slot name="trigger" /><button type="button" data-testid="confirm-hit" @click="$emit(\'confirm\', [{ collection: \'pages\', recordId: \'42\', title: \'Parama\' }])" /></div>',
+    template:
+      '<div data-testid="picker"><slot name="trigger" /><button type="button" data-testid="confirm-hit" @click="$emit(\'confirm\', [{ collection: \'pages\', recordId: \'42\', title: \'Parama\' }])" /></div>',
   },
 };
 
@@ -25,8 +40,9 @@ function mountField(modelValue: string) {
   const wrapper = mount(LinkField, {
     props: {
       modelValue,
-      'topicOptions': [{ id: 5, name: 'Renginiai', alias: 'renginiai' }],
-      'onUpdate:modelValue': (value: string | null) => wrapper.setProps({ modelValue: value ?? '' }),
+      topicOptions: [{ id: 5, name: 'Renginiai', alias: 'renginiai' }],
+      'onUpdate:modelValue': (value: string | null) =>
+        wrapper.setProps({ modelValue: value ?? '' }),
     },
     global: { stubs },
   });
@@ -70,7 +86,9 @@ describe('LinkField.vue', () => {
     expect(wrapper.get('input').element.value).toBe('/lt/parama');
 
     await wrapper.setProps({ modelValue: '' });
-    const picker = wrapper.getComponent('[data-testid="picker"]') as VueWrapper<ComponentPublicInstance<{ localHits: unknown[] }>>;
+    const picker = wrapper.getComponent('[data-testid="picker"]') as VueWrapper<
+      ComponentPublicInstance<{ localHits: unknown[] }>
+    >;
     picker.vm.$emit('confirm', picker.props('localHits'));
     await flushPromises();
     expect(resolveUrl).toHaveBeenLastCalledWith({ collection: 'topics', id: '5' });
@@ -79,9 +97,12 @@ describe('LinkField.vue', () => {
 
   it('never shows the answer about an older address', async () => {
     let answerFirst: (value: { ok: boolean; data: unknown }) => void = () => {};
-    describeUrl.mockImplementationOnce(() => new Promise((resolve) => {
-      answerFirst = resolve;
-    }));
+    describeUrl.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerFirst = resolve;
+        }),
+    );
     describeUrl.mockResolvedValueOnce({ ok: true, data: { ...target, title: 'Naujas' } });
 
     const wrapper = mountField('/lt/senas');
@@ -109,9 +130,12 @@ describe('LinkField.vue', () => {
 
   it('keeps typed text when a record picked earlier answers late', async () => {
     let answerPick: (value: { ok: boolean; data: unknown }) => void = () => {};
-    resolveUrl.mockImplementationOnce(() => new Promise((resolve) => {
-      answerPick = resolve;
-    }));
+    resolveUrl.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerPick = resolve;
+        }),
+    );
 
     const wrapper = mountField('');
     await wrapper.get('[data-testid="confirm-hit"]').trigger('click');
@@ -124,10 +148,15 @@ describe('LinkField.vue', () => {
   });
 
   it('warns about a record visitors cannot open, and still offers the pickers when the lookup fails', async () => {
-    describeUrl.mockResolvedValueOnce({ ok: true, data: { ...target, title: null, state: 'unpublished' } });
+    describeUrl.mockResolvedValueOnce({
+      ok: true,
+      data: { ...target, title: null, state: 'unpublished' },
+    });
     const hidden = mountField('/lt/juodrastis');
     await flushPromises();
-    expect(hidden.get('[data-testid="link-target"]').text()).toContain('navigation.form.link_unpublished');
+    expect(hidden.get('[data-testid="link-target"]').text()).toContain(
+      'navigation.form.link_unpublished',
+    );
     hidden.unmount();
 
     describeUrl.mockResolvedValueOnce({ ok: false, data: null });

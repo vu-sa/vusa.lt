@@ -136,19 +136,25 @@ test('every file path named in the rule docs exists', function (): void {
     expect(array_values(array_unique($missing)))->toBeEmpty(implode("\n", array_unique($missing)));
 });
 
-test('every Composer and npm script named in the rule docs exists', function (): void {
+test('every Composer script, npm script and vp task named in the rule docs exists', function (): void {
     $composer = json_decode(file_get_contents(base_path('composer.json')), true, flags: JSON_THROW_ON_ERROR);
     $package = json_decode(file_get_contents(base_path('package.json')), true, flags: JSON_THROW_ON_ERROR);
     $composerCommands = ['install', 'update', 'require', 'remove', 'show', 'dump-autoload', 'run-script', ...array_keys($composer['scripts'])];
     $npmScripts = array_keys($package['scripts']);
+    preg_match_all("/^ {4}'?([\w:]+)'?: [\['\"`]/m", file_get_contents(base_path('tasks.config.ts')), $tasks);
+    $runners = [
+        'composer' => $composerCommands,
+        'npm run' => $npmScripts,
+        'vp run' => [...$npmScripts, ...$tasks[1]],
+    ];
     $missing = [];
 
     foreach (ruleReferenceDocs() as $doc => $markdown) {
         foreach (ruleReferenceCodeSpans($markdown) as $span) {
-            preg_match_all('/(?<![\w\/-])(composer|npm\h+run)\h+([\w][\w:.-]*)/', $span, $matches, PREG_SET_ORDER);
+            preg_match_all('/(?<![\w\/-])(composer|npm\h+run|vp\h+run)\h+([\w][\w:.-]*)/', $span, $matches, PREG_SET_ORDER);
 
             foreach ($matches as [, $runner, $script]) {
-                $allowed = $runner === 'composer' ? $composerCommands : $npmScripts;
+                $allowed = $runners[preg_replace('/\h+/', ' ', $runner)];
 
                 if (! in_array($script, $allowed, true)) {
                     $missing[] = "{$doc}: {$runner} {$script}";

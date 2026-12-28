@@ -34,7 +34,7 @@
         :aria-label="`${$t('notifications.preferences.email_label')}: ${$t(`notifications.types.${type.value}.label`)}`"
         :model-value="email"
         :options="emailOptions"
-        @update:model-value="value => emit('update:email', value as EmailDeliveryValue)"
+        @update:model-value="(value) => emit('update:email', value as EmailDeliveryValue)"
       />
 
       <button
@@ -43,10 +43,17 @@
         :aria-pressed="push"
         :disabled="!pushAvailable"
         :aria-label="`${$t('notifications.preferences.push_label')}: ${$t(`notifications.types.${type.value}.label`)}`"
-        :class="[controlVariants({ size: 'sm', active: push && pushAvailable, voice: 'sentence' }), 'h-9 font-medium']"
+        :class="[
+          controlVariants({ size: 'sm', active: push && pushAvailable, voice: 'sentence' }),
+          'h-9 font-medium',
+        ]"
         @click="emit('update:push', !push)"
       >
-        <component :is="push && pushAvailable ? BellRing : BellOff" class="size-3.5" aria-hidden="true" />
+        <component
+          :is="push && pushAvailable ? BellRing : BellOff"
+          class="size-3.5"
+          aria-hidden="true"
+        />
         {{ $t('notifications.preferences.push_label') }}
       </button>
     </div>
@@ -54,13 +61,16 @@
 </template>
 
 <script setup lang="ts">
-import { Comment, computed, Fragment, Text, useSlots, type VNode } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { BellOff, BellRing, Lock } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { Comment, computed, Fragment, Text, useSlots, type VNode } from 'vue';
 
 import { controlVariants } from '@/Components/ui/control';
 import { NativeSelect } from '@/Components/ui/native-select';
-import { emailDeliveryOptions, type EmailDeliveryValue } from '@/Features/Admin/Notifications/emailDelivery';
+import {
+  emailDeliveryOptions,
+  type EmailDeliveryValue,
+} from '@/Features/Admin/Notifications/emailDelivery';
 
 export interface NotificationTypeOption {
   value: string;
@@ -89,8 +99,10 @@ const slots = useSlots();
 const hasRenderableNode = (nodes: VNode[] | undefined): boolean =>
   (nodes ?? []).some((node) => {
     if (node.type === Comment) return false;
-    if (node.type === Text) return typeof node.children === 'string' && node.children.trim().length > 0;
-    if (node.type === Fragment) return Array.isArray(node.children) && hasRenderableNode(node.children as VNode[]);
+    if (node.type === Text)
+      return typeof node.children === 'string' && node.children.trim().length > 0;
+    if (node.type === Fragment)
+      return Array.isArray(node.children) && hasRenderableNode(node.children as VNode[]);
     return true;
   });
 
@@ -99,5 +111,7 @@ const hasExtraContent = () => hasRenderableNode(slots.default?.());
 // Computed: the admin bundle mounts before its translations load.
 const emailOptions = computed(() => emailDeliveryOptions());
 
-const selectedOption = computed(() => emailOptions.value.find(option => option.value === props.email) ?? emailOptions.value[0]);
+const selectedOption = computed(
+  () => emailOptions.value.find((option) => option.value === props.email) ?? emailOptions.value[0],
+);
 </script>

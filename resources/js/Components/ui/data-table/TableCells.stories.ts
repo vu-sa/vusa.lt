@@ -1,14 +1,17 @@
 import preview from '#storybook/preview';
+import TableFrame from '@/Components/Collection/TableFrame.vue';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/Components/ui/table';
 import { defaultPageProps } from '@/mocks/defaultPageProps';
 import { withPageProps } from '@/mocks/withPageProps';
-import TableFrame from '@/Components/Collection/TableFrame.vue';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 
-import {
-  CellTooltip,
-  DateCell,
-  TruncatedText,
-} from './cells';
+import { CellTooltip, DateCell, TruncatedText } from './cells';
 
 const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (days: number) => new Date(Date.now() - days * DAY).toISOString();
@@ -29,7 +32,10 @@ const meta = preview.type<{ args: TableCellsArgs }>().meta({
   component: TruncatedText,
   subcomponents: { DateCell, CellTooltip },
   globals: { surface: 'admin' },
-  decorators: [withPageProps(defaultPageProps()), () => ({ template: '<div class="p-6"><story /></div>' })],
+  decorators: [
+    withPageProps(defaultPageProps()),
+    () => ({ template: '<div class="p-6"><story /></div>' }),
+  ],
   argTypes: {
     text: { control: 'text' },
     lines: { control: 'inline-radio', options: [1, 2, 3] },
@@ -51,7 +57,7 @@ export default meta;
 
 /** Shrink `containerWidth` to see truncation and hover tooltips activate automatically. */
 export const Playground = meta.story({
-  render: args => ({
+  render: (args) => ({
     components: {
       DateCell,
       Table,

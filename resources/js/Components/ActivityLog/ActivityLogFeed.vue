@@ -25,7 +25,14 @@
         <ActivityLogEntry :entry />
       </div>
 
-      <Button v-if="hasMore" variant="outline" size="sm" class="w-full" :disabled="loadingMore" @click="$emit('load-more')">
+      <Button
+        v-if="hasMore"
+        variant="outline"
+        size="sm"
+        class="w-full"
+        :disabled="loadingMore"
+        @click="$emit('load-more')"
+      >
         {{ loadingMore ? $t('common.loading') : $t('common.show_more') }}
       </Button>
     </div>
@@ -36,21 +43,24 @@
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { Button } from '@/Components/ui/button';
-import type { ActivityEntry } from '@/Types/activityLog';
 import { Skeleton } from '@/Components/ui/skeleton';
+import type { ActivityEntry } from '@/Types/activityLog';
 
 import ActivityLogEntry from './ActivityLogEntry.vue';
 
-withDefaults(defineProps<{
-  entries: ActivityEntry[];
-  loading?: boolean;
-  loadingMore?: boolean;
-  hasMore?: boolean;
-}>(), {
-  loading: false,
-  loadingMore: false,
-  hasMore: false,
-});
+withDefaults(
+  defineProps<{
+    entries: ActivityEntry[];
+    loading?: boolean;
+    loadingMore?: boolean;
+    hasMore?: boolean;
+  }>(),
+  {
+    loading: false,
+    loadingMore: false,
+    hasMore: false,
+  },
+);
 
 defineEmits<{
   'load-more': [];

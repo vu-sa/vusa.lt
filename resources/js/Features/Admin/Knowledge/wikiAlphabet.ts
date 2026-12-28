@@ -20,7 +20,8 @@ export function groupByLetter(pages: WikiIndexEntry[], locale = 'lt'): WikiLette
   return groups;
 }
 
-export const letterAnchor = (letter: string): string => `letter-${letter === '#' ? 'other' : letter.toLocaleLowerCase('lt')}`;
+export const letterAnchor = (letter: string): string =>
+  `letter-${letter === '#' ? 'other' : letter.toLocaleLowerCase('lt')}`;
 
 /** One letter of the A–Ž jump list. */
 export const letterChipClass = `${controlVariants({ size: 'md', voice: 'sentence' })} w-9 px-0! pointer-coarse:min-w-11`;

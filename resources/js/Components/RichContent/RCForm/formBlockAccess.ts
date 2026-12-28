@@ -1,5 +1,5 @@
-import { computed, inject, type ComputedRef, type InjectionKey } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { computed, inject, type ComputedRef, type InjectionKey } from 'vue';
 
 /** What the server lets this editor offer; form rights are separate from page rights. */
 export interface FormBlockAccess {
@@ -10,11 +10,15 @@ export interface FormBlockAccess {
 }
 
 /** Tenant of the content being edited; a quick-created form belongs to it. */
-export const CONTENT_TENANT_ID: InjectionKey<ComputedRef<number | null>> = Symbol('content-tenant-id');
+export const CONTENT_TENANT_ID: InjectionKey<ComputedRef<number | null>> =
+  Symbol('content-tenant-id');
 
 export function useFormBlockAccess() {
   const page = usePage();
-  const tenantId = inject(CONTENT_TENANT_ID, computed(() => null));
+  const tenantId = inject(
+    CONTENT_TENANT_ID,
+    computed(() => null),
+  );
   const access = computed(() => page.props.formBlock as FormBlockAccess | undefined);
 
   const canPick = computed(() => access.value?.canPick === true);

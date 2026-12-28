@@ -1,5 +1,5 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils';
-import { beforeAll, beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
@@ -54,9 +54,12 @@ beforeEach(() => {
 });
 
 beforeAll(() => {
-  if (!customElements.get('cropper-canvas')) customElements.define('cropper-canvas', class extends HTMLElement {});
-  if (!customElements.get('cropper-image')) customElements.define('cropper-image', TestCropperImage);
-  if (!customElements.get('cropper-selection')) customElements.define('cropper-selection', TestCropperSelection);
+  if (!customElements.get('cropper-canvas'))
+    customElements.define('cropper-canvas', class extends HTMLElement {});
+  if (!customElements.get('cropper-image'))
+    customElements.define('cropper-image', TestCropperImage);
+  if (!customElements.get('cropper-selection'))
+    customElements.define('cropper-selection', TestCropperSelection);
 });
 
 function mountCropper(aspectRatio = 0) {
@@ -96,18 +99,23 @@ describe('ImageCropper', () => {
     await ratio.setValue('free');
     expect(selection.aspectRatio).toBe(0);
 
-    await wrapper.findAll('button').find(button => button.text() === 'Atstatyti')!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'Atstatyti')!
+      .trigger('click');
     expect(selection.aspectRatio).toBeCloseTo(4 / 3);
     expect(resetSelection).toHaveBeenCalled();
   });
 
   it('caps the crop by source pixels and emits the encoded blob', async () => {
     const blob = new Blob(['image'], { type: 'image/webp' });
-    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback, type, quality) => {
-      expect(type).toBe('image/webp');
-      expect(quality).toBe(0.9);
-      callback(blob);
-    });
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(
+      (callback, type, quality) => {
+        expect(type).toBe('image/webp');
+        expect(quality).toBe(0.9);
+        callback(blob);
+      },
+    );
 
     const wrapper = mount(ImageCropper, {
       props: { src: 'data:image/png;base64,AA==', maxOutputWidth: 300, maxOutputHeight: 300 },
@@ -122,7 +130,9 @@ describe('ImageCropper', () => {
       },
     });
     await nextTick();
-    const saveButton = wrapper.findAll('button').find(button => button.text() === 'Išsaugoti kadrą')!;
+    const saveButton = wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'Išsaugoti kadrą')!;
     await vi.waitFor(() => expect(saveButton.attributes('disabled')).toBeUndefined());
     await saveButton.trigger('click');
     await vi.waitFor(() => expect(wrapper.emitted('crop')).toHaveLength(1));

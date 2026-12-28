@@ -32,7 +32,10 @@
     </p>
 
     <PreviewFacts>
-      <PreviewFact :label="$t('forms.fields.tenant')" :value="page.tenant_shortname ?? page.tenant_name" />
+      <PreviewFact
+        :label="$t('forms.fields.tenant')"
+        :value="page.tenant_shortname ?? page.tenant_name"
+      />
       <PreviewFact :label="$t('Kalba')" :value="page.lang === 'en' ? 'English' : 'Lietuvių'" />
       <PreviewFact v-if="page.permalink" :label="$t('Nuoroda')" :value="page.permalink" />
       <PreviewFact v-if="date" :label="dateLabel ?? $t('Sukurta')" :value="date" tabular />
@@ -41,12 +44,12 @@
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { ExternalLink } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { PreviewFact, PreviewFacts, PreviewPane, StatusBadge } from '@/Components/Patterns';
+import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { Button } from '@/Components/ui/button';
 import { resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { stripHtml } from '@/Search/admin/Utils/html';

@@ -20,7 +20,11 @@ const props = defineProps<{
   assignableInstitutions: App.Entities.Institution[];
   assignableTenants: { id: number; shortname: string; type?: string }[];
   selectableBaseDuties?: { id: string; name: string; institution_id: string }[];
-  assignableDuties: Array<{ id: string; name: string; institution?: App.Entities.Institution | Record<string, unknown> }>;
+  assignableDuties: Array<{
+    id: string;
+    name: string;
+    institution?: App.Entities.Institution | Record<string, unknown>;
+  }>;
   prefillInstitutionId?: string | null;
 }>();
 

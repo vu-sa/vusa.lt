@@ -1,10 +1,10 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import IndexNavigation from '@/Pages/Admin/Navigation/IndexNavigation.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { commonStubs } from '@/tests/stubs';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
@@ -17,7 +17,10 @@ vi.mock('@vueuse/integrations/useSortable', () => ({
 }));
 
 vi.mock('@/Composables/useBatchedAbilities', () => ({
-  useBatchedAbilities: () => ({ can: (id: string | number) => String(id) !== '23', invalidate: vi.fn() }),
+  useBatchedAbilities: () => ({
+    can: (id: string | number) => String(id) !== '23',
+    invalidate: vi.fn(),
+  }),
 }));
 
 const mockRoute = (name?: string, params?: Record<string, unknown> | string | number) => {
@@ -31,10 +34,13 @@ const mockRoute = (name?: string, params?: Record<string, unknown> | string | nu
     return `/mocked-route/${name}/${params}`;
   }
 
-  const paramEntries = params ? Object.entries(params).filter(([, value]) => value !== undefined) : [];
-  const queryString = paramEntries.length > 0
-    ? `?${paramEntries.map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`).join('&')}`
-    : '';
+  const paramEntries = params
+    ? Object.entries(params).filter(([, value]) => value !== undefined)
+    : [];
+  const queryString =
+    paramEntries.length > 0
+      ? `?${paramEntries.map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`).join('&')}`
+      : '';
 
   return `/mocked-route/${name}${queryString}`;
 };
@@ -52,12 +58,14 @@ const pageStubs = {
   ConfirmDialog: {
     props: ['open', 'confirmationText'],
     emits: ['confirm', 'update:open'],
-    template: '<div v-if="open" data-testid="force-delete-dialog"><span>{{ confirmationText }}</span><button data-testid="confirm-force-delete" @click="$emit(\'confirm\')">confirm</button></div>',
+    template:
+      '<div v-if="open" data-testid="force-delete-dialog"><span>{{ confirmationText }}</span><button data-testid="confirm-force-delete" @click="$emit(\'confirm\')">confirm</button></div>',
   },
   NavigationBuilder: {
     props: ['roots', 'lang', 'translationSummary'],
     emits: ['update:lang'],
-    template: '<div data-testid="navigation-builder">{{ lang }}<button data-testid="trigger-lang-change" @click="$emit(\'update:lang\', \'en\')">switch</button></div>',
+    template:
+      '<div data-testid="navigation-builder">{{ lang }}<button data-testid="trigger-lang-change" @click="$emit(\'update:lang\', \'en\')">switch</button></div>',
   },
 };
 
@@ -80,15 +88,17 @@ describe('IndexNavigation.vue', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      auth: {
-        can: {
-          forceDelete: {
-            navigation: true,
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        auth: {
+          can: {
+            forceDelete: {
+              navigation: true,
+            },
           },
         },
-      },
-    }));
+      }),
+    );
   });
 
   afterEach(() => {
@@ -100,7 +110,14 @@ describe('IndexNavigation.vue', () => {
       showDeleted: true,
       deletedCount: 1,
       navigation: [
-        { id: 11, name: 'Deleted navigation', url: '/deleted', parent_id: 0, order: 1, deleted_at: '2026-07-27T00:00:00Z' },
+        {
+          id: 11,
+          name: 'Deleted navigation',
+          url: '/deleted',
+          parent_id: 0,
+          order: 1,
+          deleted_at: '2026-07-27T00:00:00Z',
+        },
       ],
     });
 
@@ -116,13 +133,24 @@ describe('IndexNavigation.vue', () => {
       showDeleted: true,
       deletedCount: 1,
       navigation: [
-        { id: 12, name: 'Deleted navigation', url: '/deleted', parent_id: 0, order: 1, deleted_at: '2026-07-27T00:00:00Z' },
+        {
+          id: 12,
+          name: 'Deleted navigation',
+          url: '/deleted',
+          parent_id: 0,
+          order: 1,
+          deleted_at: '2026-07-27T00:00:00Z',
+        },
       ],
     });
 
     await wrapper.find('[data-testid="restore-button"]').trigger('click');
 
-    expect(router.patch).toHaveBeenCalledWith('/mocked-route/navigation.restore/12', {}, { preserveScroll: true });
+    expect(router.patch).toHaveBeenCalledWith(
+      '/mocked-route/navigation.restore/12',
+      {},
+      { preserveScroll: true },
+    );
   });
 
   it('gates and confirms permanent navigation deletion', async () => {
@@ -130,49 +158,80 @@ describe('IndexNavigation.vue', () => {
       showDeleted: true,
       deletedCount: 1,
       navigation: [
-        { id: 13, name: 'Danger navigation', url: '/danger', parent_id: 0, order: 1, deleted_at: '2026-07-27T00:00:00Z' },
+        {
+          id: 13,
+          name: 'Danger navigation',
+          url: '/danger',
+          parent_id: 0,
+          order: 1,
+          deleted_at: '2026-07-27T00:00:00Z',
+        },
       ],
     });
 
     await wrapper.find('[data-testid="force-delete-button"]').trigger('click');
 
-    expect(wrapper.find('[data-testid="force-delete-dialog"]').text()).toContain('Danger navigation');
+    expect(wrapper.find('[data-testid="force-delete-dialog"]').text()).toContain(
+      'Danger navigation',
+    );
 
     await wrapper.find('[data-testid="confirm-force-delete"]').trigger('click');
 
-    expect(router.delete).toHaveBeenCalledWith('/mocked-route/navigation.forceDelete/13', { preserveScroll: true });
+    expect(router.delete).toHaveBeenCalledWith('/mocked-route/navigation.forceDelete/13', {
+      preserveScroll: true,
+    });
   });
 
   it('restores every selectable item at once', async () => {
     wrapper = createWrapper({
       showDeleted: true,
       deletedCount: 3,
-      navigation: [21, 22, 23].map(id => ({ id, name: `Item ${id}`, url: '/x', parent_id: 0, order: id, deleted_at: '2026-07-27T00:00:00Z' })),
+      navigation: [21, 22, 23].map((id) => ({
+        id,
+        name: `Item ${id}`,
+        url: '/x',
+        parent_id: 0,
+        order: id,
+        deleted_at: '2026-07-27T00:00:00Z',
+      })),
     });
 
     expect(wrapper.findAll('[data-testid="select-item"]')).toHaveLength(2);
     await wrapper.find('[data-testid="select-all"]').trigger('click');
     await wrapper.find('[data-slot="collection-trash-restore"]').trigger('click');
 
-    expect(router.patch).toHaveBeenCalledWith('/mocked-route/trash.bulkRestore/navigation', { ids: ['21', '22'] }, expect.objectContaining({ preserveScroll: true }));
+    expect(router.patch).toHaveBeenCalledWith(
+      '/mocked-route/trash.bulkRestore/navigation',
+      { ids: ['21', '22'] },
+      expect.objectContaining({ preserveScroll: true }),
+    );
   });
 
   it('hides permanent delete when the user lacks force delete permission', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      auth: {
-        can: {
-          forceDelete: {
-            navigation: false,
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        auth: {
+          can: {
+            forceDelete: {
+              navigation: false,
+            },
           },
         },
-      },
-    }));
+      }),
+    );
 
     wrapper = createWrapper({
       showDeleted: true,
       deletedCount: 1,
       navigation: [
-        { id: 14, name: 'Protected navigation', url: '/protected', parent_id: 0, order: 1, deleted_at: '2026-07-27T00:00:00Z' },
+        {
+          id: 14,
+          name: 'Protected navigation',
+          url: '/protected',
+          parent_id: 0,
+          order: 1,
+          deleted_at: '2026-07-27T00:00:00Z',
+        },
       ],
     });
 
@@ -182,7 +241,19 @@ describe('IndexNavigation.vue', () => {
   it('delegates the live tree to NavigationBuilder with the current language', () => {
     wrapper = createWrapper({
       lang: 'lt',
-      navigation: [{ id: 1, name: 'Root', url: '#', parent_id: 0, order: 0, is_active: true, extra_attributes: {}, links: [[], [], []], cols: 0 }],
+      navigation: [
+        {
+          id: 1,
+          name: 'Root',
+          url: '#',
+          parent_id: 0,
+          order: 0,
+          is_active: true,
+          extra_attributes: {},
+          links: [[], [], []],
+          cols: 0,
+        },
+      ],
     });
 
     const builder = wrapper.find('[data-testid="navigation-builder"]');

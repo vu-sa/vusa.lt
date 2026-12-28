@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi, afterEach } from 'vite-plus/test';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import ShowSupportRequests from '@/Pages/Admin/Dashboard/ShowSupportRequests.vue';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { commonStubs } from '@/tests/stubs';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
@@ -11,7 +11,10 @@ afterEach(restoreGlobals);
 
 const rowAbilityState = vi.hoisted(() => ({ update: false, delete: false }));
 vi.mock('@/Composables/useRowAbilities', () => ({
-  useRowAbilities: () => ({ can: (_id: string, ability: 'update' | 'delete') => rowAbilityState[ability], invalidate: vi.fn() }),
+  useRowAbilities: () => ({
+    can: (_id: string, ability: 'update' | 'delete') => rowAbilityState[ability],
+    invalidate: vi.fn(),
+  }),
 }));
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -39,39 +42,41 @@ const CollectionPageStub = {
   name: 'CollectionPage',
   props: ['source', 'quickFilters', 'title', 'rowActions'],
   emits: ['quickFilter'],
-  template: '<div><div v-for="item in source.items.value" :key="item.id" data-testid="row"><slot name="row" :item="item" :actions="rowActions?.(item) ?? []" /></div></div>',
+  template:
+    '<div><div v-for="item in source.items.value" :key="item.id" data-testid="row"><slot name="row" :item="item" :actions="rowActions?.(item) ?? []" /></div></div>',
 };
 
-const createWrapper = (tabCounts = { all: 4, mine: 1 }) => mount(ShowSupportRequests, {
-  props: {
-    requests: {
-      data: [request],
-      total: 1,
-      per_page: 20,
-      current_page: 1,
-      last_page: 1,
-      from: 1,
-      to: 1,
+const createWrapper = (tabCounts = { all: 4, mine: 1 }) =>
+  mount(ShowSupportRequests, {
+    props: {
+      requests: {
+        data: [request],
+        total: 1,
+        per_page: 20,
+        current_page: 1,
+        last_page: 1,
+        from: 1,
+        to: 1,
+      },
+      currentTab: 'all',
+      tabCounts,
+      statusCounts: { new: 2, reviewing: 1, planned: 0, in_progress: 1, done: 0, declined: 0 },
+      filters: {},
+      sorting: [{ id: 'created_at', desc: true }],
+      types: [{ id: 1, name: 'Klaida' }],
+      areas: [{ id: 1, name: 'Svetainė' }],
+      assignees: [],
+      statusOptions: [
+        { value: 'new', label: 'Naujas', badgeVariant: 'sky' },
+        { value: 'reviewing', label: 'Peržiūrima', badgeVariant: 'warning' },
+        { value: 'planned', label: 'Suplanuota', badgeVariant: 'zinc' },
+        { value: 'in_progress', label: 'Vykdoma', badgeVariant: 'amber' },
+        { value: 'done', label: 'Išspręsta', badgeVariant: 'success' },
+        { value: 'declined', label: 'Atmesta', badgeVariant: 'destructive' },
+      ],
     },
-    currentTab: 'all',
-    tabCounts,
-    statusCounts: { new: 2, reviewing: 1, planned: 0, in_progress: 1, done: 0, declined: 0 },
-    filters: {},
-    sorting: [{ id: 'created_at', desc: true }],
-    types: [{ id: 1, name: 'Klaida' }],
-    areas: [{ id: 1, name: 'Svetainė' }],
-    assignees: [],
-    statusOptions: [
-      { value: 'new', label: 'Naujas', badgeVariant: 'sky' },
-      { value: 'reviewing', label: 'Peržiūrima', badgeVariant: 'warning' },
-      { value: 'planned', label: 'Suplanuota', badgeVariant: 'zinc' },
-      { value: 'in_progress', label: 'Vykdoma', badgeVariant: 'amber' },
-      { value: 'done', label: 'Išspręsta', badgeVariant: 'success' },
-      { value: 'declined', label: 'Atmesta', badgeVariant: 'destructive' },
-    ],
-  },
-  global: { stubs: { ...commonStubs, CollectionPage: CollectionPageStub } },
-});
+    global: { stubs: { ...commonStubs, CollectionPage: CollectionPageStub } },
+  });
 
 beforeEach(() => {
   vi.mocked(router.get).mockClear();
@@ -116,14 +121,17 @@ beforeEach(() => {
   rowAbilityState.delete = false;
 });
 
-it.each([true, false])('offers support request edit and delete only when allowed (%s)', (allowed) => {
-  rowAbilityState.update = allowed;
-  rowAbilityState.delete = allowed;
-  const wrapper = createWrapper();
-  const actions = wrapper.findComponent(CollectionPageStub).props('rowActions')(request);
-  expect(actions[0]).toMatchObject({ role: 'open', primary: true, label: 'common.open' });
-  expect(actions.some(action => action.role === 'edit')).toBe(allowed);
-  if (allowed) expect(actions.find(action => action.role === 'edit')?.menuOnly).toBeUndefined();
-  expect(actions.some(action => action.destructive)).toBe(allowed);
-  wrapper.unmount();
-});
+it.each([true, false])(
+  'offers support request edit and delete only when allowed (%s)',
+  (allowed) => {
+    rowAbilityState.update = allowed;
+    rowAbilityState.delete = allowed;
+    const wrapper = createWrapper();
+    const actions = wrapper.findComponent(CollectionPageStub).props('rowActions')(request);
+    expect(actions[0]).toMatchObject({ role: 'open', primary: true, label: 'common.open' });
+    expect(actions.some((action) => action.role === 'edit')).toBe(allowed);
+    if (allowed) expect(actions.find((action) => action.role === 'edit')?.menuOnly).toBeUndefined();
+    expect(actions.some((action) => action.destructive)).toBe(allowed);
+    wrapper.unmount();
+  },
+);

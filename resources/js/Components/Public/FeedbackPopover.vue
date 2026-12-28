@@ -13,7 +13,12 @@
         class="fixed z-50 -translate-x-1/2 -translate-y-full"
         :style="{ left: `${coordinates.x}px`, top: `${coordinates.y}px` }"
       >
-        <Button variant="brand" size="icon" :aria-label="$t('feedback.button_label')" @click="handleFeedbackClick">
+        <Button
+          variant="brand"
+          size="icon"
+          :aria-label="$t('feedback.button_label')"
+          @click="handleFeedbackClick"
+        >
           <IFluentPersonFeedback24Filled />
         </Button>
       </div>
@@ -32,13 +37,19 @@
         <p class="mb-4 text-xs text-muted-foreground">
           {{ textInQuestion }}
         </p>
-        <Textarea v-model="feedback" rows="4" maxlength="5000" :aria-label="$t('feedback.title')" :placeholder="$t('feedback.placeholder')" />
+        <Textarea
+          v-model="feedback"
+          rows="4"
+          maxlength="5000"
+          :aria-label="$t('feedback.title')"
+          :placeholder="$t('feedback.placeholder')"
+        />
       </div>
       <DialogFooter>
         <Button variant="brand" :disabled="loading" @click="handleSend">
           <Spinner v-if="loading" />
           <IFluentSend24Filled v-else />
-          {{ $t("Siųsti") }}
+          {{ $t('Siųsti') }}
         </Button>
       </DialogFooter>
     </DialogContent>
@@ -46,13 +57,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import { trans } from 'laravel-vue-i18n';
 import { router } from '@inertiajs/vue3';
 import { useMounted, useMousePressed, useTextSelection } from '@vueuse/core';
+import { trans } from 'laravel-vue-i18n';
+import { ref, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog';
 import { Spinner } from '@/Components/ui/spinner';
 import { Textarea } from '@/Components/ui/textarea';
 import { useToasts } from '@/Composables/useToasts';
@@ -69,27 +87,26 @@ const mousePressed = useMousePressed();
 const textInQuestion = ref('');
 const feedback = ref('');
 
-const coordinates = ref({ x: typeof window === 'undefined' ? 0 : window.innerWidth / 2, y: typeof window === 'undefined' ? 0 : window.innerHeight / 2 });
+const coordinates = ref({
+  x: typeof window === 'undefined' ? 0 : window.innerWidth / 2,
+  y: typeof window === 'undefined' ? 0 : window.innerHeight / 2,
+});
 
-watch(
-  mousePressed.pressed,
-  (value) => {
-    if (selectionState.text.value !== '' && value === false) {
-      const rect = selectionState.rects.value?.[0];
-      // Sometimes the feedback button jumps to the top left corner, so we need to check if it's not there
-      if (rect && rect.x !== 0 && rect.y !== 0 && showModal.value === false) {
-        coordinates.value = {
-          x: rect.x + rect.width / 2,
-          y: rect.y,
-        };
-        showPopover.value = true;
-      }
+watch(mousePressed.pressed, (value) => {
+  if (selectionState.text.value !== '' && value === false) {
+    const rect = selectionState.rects.value?.[0];
+    // Sometimes the feedback button jumps to the top left corner, so we need to check if it's not there
+    if (rect && rect.x !== 0 && rect.y !== 0 && showModal.value === false) {
+      coordinates.value = {
+        x: rect.x + rect.width / 2,
+        y: rect.y,
+      };
+      showPopover.value = true;
     }
-    else if (selectionState.text.value === '') {
-      showPopover.value = false;
-    }
-  },
-);
+  } else if (selectionState.text.value === '') {
+    showPopover.value = false;
+  }
+});
 
 function handleFeedbackClick() {
   textInQuestion.value = selectionState.text.value.slice(0, 2000);
@@ -109,25 +126,31 @@ function handleModalClose() {
 function handleSend() {
   loading.value = true;
 
-  router.post(route('feedback.send'), {
-    selectedText: textInQuestion.value,
-    feedback: feedback.value,
-    href: window.location.href,
-  }, {
-    preserveScroll: true,
-    onHttpException: (response) => {
-      if (response.status === 429) {
-        toasts.error(trans('Too Many Requests'));
+  router.post(
+    route('feedback.send'),
+    {
+      selectedText: textInQuestion.value,
+      feedback: feedback.value,
+      href: window.location.href,
+    },
+    {
+      preserveScroll: true,
+      onHttpException: (response) => {
+        if (response.status === 429) {
+          toasts.error(trans('Too Many Requests'));
 
-        return false;
-      }
+          return false;
+        }
+      },
+      onFinish: () => {
+        loading.value = false;
+      },
+      onSuccess: () => {
+        showModal.value = false;
+        feedback.value = '';
+        // Flash message will be handled automatically by the layout's useToasts
+      },
     },
-    onFinish: () => { loading.value = false; },
-    onSuccess: () => {
-      showModal.value = false;
-      feedback.value = '';
-      // Flash message will be handled automatically by the layout's useToasts
-    },
-  });
+  );
 }
 </script>

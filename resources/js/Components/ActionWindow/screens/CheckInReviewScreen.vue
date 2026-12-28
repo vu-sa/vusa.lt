@@ -30,20 +30,24 @@
 
     <template #footer>
       <ActionWindowPrimaryButton :loading="submitting" @click="submit">
-        {{ submitting ? $t('action_window.check_in.review.submitting') : $t('action_window.check_in.review.submit') }}
+        {{
+          submitting
+            ? $t('action_window.check_in.review.submitting')
+            : $t('action_window.check_in.review.submit')
+        }}
       </ActionWindowPrimaryButton>
     </template>
   </ActionWindowScreen>
 </template>
 
 <script setup lang="ts">
-import { computed, useId } from 'vue';
 import { router } from '@inertiajs/vue3';
+import { computed, useId } from 'vue';
 
-import { useActionWindow, useScreenState, type ScreenId } from '@/Composables/useActionWindow';
-import { invalidateActionWindowData } from '@/Composables/useActionWindowData';
 import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
+import { useActionWindow, useScreenState, type ScreenId } from '@/Composables/useActionWindow';
+import { invalidateActionWindowData } from '@/Composables/useActionWindowData';
 
 import ActionWindowPrimaryButton from '../ActionWindowPrimaryButton.vue';
 import ActionWindowScreen from '../ActionWindowScreen.vue';
@@ -56,7 +60,7 @@ const { draft, stack, editFromHere, close, updateCheckIn } = useActionWindow();
 const dates = useWindowDates();
 const submitting = useScreenState('submitting', () => false);
 
-const isOnStack = (id: ScreenId) => stack.some(frame => frame.id === id);
+const isOnStack = (id: ScreenId) => stack.some((frame) => frame.id === id);
 
 const periodLabel = computed(() => {
   const { startDate, endDate } = draft.checkIn;
@@ -74,21 +78,25 @@ const submit = () => {
 
   submitting.value = true;
 
-  router.post(route('institutions.check-ins.store', draft.institution.id), {
-    start_date: draft.checkIn.startDate,
-    end_date: draft.checkIn.endDate,
-    note: draft.checkIn.note || undefined,
-  }, {
-    preserveScroll: true,
-    onSuccess: () => {
-      invalidateActionWindowData();
-      close();
-      // The check-in changes what the page behind the window is showing.
-      router.reload();
+  router.post(
+    route('institutions.check-ins.store', draft.institution.id),
+    {
+      start_date: draft.checkIn.startDate,
+      end_date: draft.checkIn.endDate,
+      note: draft.checkIn.note || undefined,
     },
-    onFinish: () => {
-      submitting.value = false;
+    {
+      preserveScroll: true,
+      onSuccess: () => {
+        invalidateActionWindowData();
+        close();
+        // The check-in changes what the page behind the window is showing.
+        router.reload();
+      },
+      onFinish: () => {
+        submitting.value = false;
+      },
     },
-  });
+  );
 };
 </script>

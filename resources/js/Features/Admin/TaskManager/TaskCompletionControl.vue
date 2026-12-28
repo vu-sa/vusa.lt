@@ -1,5 +1,8 @@
 <template>
-  <div class="flex size-9 shrink-0 items-center justify-center pointer-coarse:size-11" data-slot="task-completion-control">
+  <div
+    class="flex size-9 shrink-0 items-center justify-center pointer-coarse:size-11"
+    data-slot="task-completion-control"
+  >
     <RotateCw v-if="loading" class="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
 
     <!-- The system closes an automatic task itself: show how far it has got, not a checkbox. -->
@@ -9,7 +12,15 @@
       :title="`${task.progress.current} / ${task.progress.total} ${$t('completed')}`"
     >
       <svg class="size-6 -rotate-90" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2" class="text-muted" />
+        <circle
+          cx="12"
+          cy="12"
+          r="10"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          class="text-muted"
+        />
         <circle
           cx="12"
           cy="12"
@@ -39,15 +50,17 @@
       v-else-if="canCompleteByHand(task)"
       class="relative after:absolute after:-inset-2.5 pointer-coarse:after:-inset-3.5"
       :model-value="Boolean(task.completed_at)"
-      :aria-label="task.completed_at ? $t('tasks.collection.reopen') : $t('tasks.collection.complete')"
+      :aria-label="
+        task.completed_at ? $t('tasks.collection.reopen') : $t('tasks.collection.complete')
+      "
       @update:model-value="emit('toggle')"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { RotateCw } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import { Checkbox } from '@/Components/ui/checkbox';
 import {

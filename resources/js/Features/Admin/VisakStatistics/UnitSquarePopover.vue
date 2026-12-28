@@ -47,7 +47,9 @@
                 <span v-if="institution.duties_total > 0">
                   {{
                     $t('visak.statistics.coverage.count', {
-                      filled: String(filledDuties(institution.duties_total, institution.duties_vacant)),
+                      filled: String(
+                        filledDuties(institution.duties_total, institution.duties_vacant),
+                      ),
                       total: String(institution.duties_total),
                     })
                   }}
@@ -57,13 +59,25 @@
                 </span>
               </p>
             </div>
-            <span :class="['shrink-0 font-semibold tabular-nums', statusRoleParts[statusFor(institution).role].text]">
+            <span
+              :class="[
+                'shrink-0 font-semibold tabular-nums',
+                statusRoleParts[statusFor(institution).role].text,
+              ]"
+            >
               {{ statusLabelFor(institution) }}
             </span>
           </div>
 
-          <ul v-if="(institution.representatives?.length ?? 0) > 0" class="flex flex-wrap gap-x-3 gap-y-1">
-            <li v-for="rep in institution.representatives" :key="rep.id" class="inline-flex items-center gap-1.5">
+          <ul
+            v-if="(institution.representatives?.length ?? 0) > 0"
+            class="flex flex-wrap gap-x-3 gap-y-1"
+          >
+            <li
+              v-for="rep in institution.representatives"
+              :key="rep.id"
+              class="inline-flex items-center gap-1.5"
+            >
               <UserAvatar :user="rep" size="xxs" />
               <Link
                 v-if="rep.can_view"
@@ -108,19 +122,22 @@ import { activityStates, periodStates } from './periodStates';
 import { filledDuties } from './statisticsLayout';
 import type { GridColorMode, StatisticsInstitution } from './types';
 
-const props = withDefaults(defineProps<{
-  open: boolean;
-  x: number;
-  y: number;
-  title: string;
-  subtitle?: string;
-  institutions: StatisticsInstitution[];
-  colorMode?: GridColorMode;
-  jumpAnchor?: string;
-  jumpLabel?: string;
-}>(), {
-  colorMode: 'period',
-});
+const props = withDefaults(
+  defineProps<{
+    open: boolean;
+    x: number;
+    y: number;
+    title: string;
+    subtitle?: string;
+    institutions: StatisticsInstitution[];
+    colorMode?: GridColorMode;
+    jumpAnchor?: string;
+    jumpLabel?: string;
+  }>(),
+  {
+    colorMode: 'period',
+  },
+);
 
 const emit = defineEmits<{
   close: [];
@@ -131,7 +148,9 @@ const panelEl = ref<HTMLDivElement | null>(null);
 const panelX = ref(props.x + 12);
 const panelY = ref(props.y + 12);
 
-const sortedInstitutions = computed(() => [...props.institutions].sort((a, b) => a.name.localeCompare(b.name, 'lt')));
+const sortedInstitutions = computed(() =>
+  [...props.institutions].sort((a, b) => a.name.localeCompare(b.name, 'lt')),
+);
 
 function statusFor(institution: StatisticsInstitution) {
   return props.colorMode === 'status'
@@ -189,15 +208,19 @@ function onKeyDown(event: KeyboardEvent): void {
   }
 }
 
-watch(() => [props.open, props.x, props.y, props.institutions.length], async () => {
-  if (!props.open) {
-    return;
-  }
-  panelX.value = props.x + 12;
-  panelY.value = props.y + 12;
-  await nextTick();
-  position();
-}, { immediate: true });
+watch(
+  () => [props.open, props.x, props.y, props.institutions.length],
+  async () => {
+    if (!props.open) {
+      return;
+    }
+    panelX.value = props.x + 12;
+    panelY.value = props.y + 12;
+    await nextTick();
+    position();
+  },
+  { immediate: true },
+);
 
 onMounted(() => {
   document.addEventListener('pointerdown', onPointerDown);

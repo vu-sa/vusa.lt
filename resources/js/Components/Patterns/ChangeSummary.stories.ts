@@ -12,7 +12,10 @@ const meta = preview.meta({
   globals: { surface: 'admin' },
   args: {
     changes: ['Abiejų institucijų puslapiuose matysis, kuri kurios veiklą tęsia ir nuo kada.'],
-    stays: ['Nariai, pareigybės ir posėdžiai liks ankstesnėje institucijoje.', 'Prieigos prie kitos institucijos niekas negaus.'],
+    stays: [
+      'Nariai, pareigybės ir posėdžiai liks ankstesnėje institucijoje.',
+      'Prieigos prie kitos institucijos niekas negaus.',
+    ],
     docsHref: '/gidas/visak/institucijos#pertvarkymas',
   },
 });

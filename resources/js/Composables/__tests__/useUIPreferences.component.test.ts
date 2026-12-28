@@ -1,10 +1,10 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { defineComponent } from 'vue';
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
+import { defineComponent } from 'vue';
 
-import { createMockPage } from '@/tests/helpers/createMockPage';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -36,7 +36,20 @@ beforeEach(() => {
     createMockPage({
       csrf_token: 'test-token',
       adminNavigation: {
-        workspaces: [{ key: 'visak', sections: [{ key: 'meetings', label: 'Posėdžiai', routeName: 'meetings.index', routeParams: {}, matches: ['meetings.*'] }] }],
+        workspaces: [
+          {
+            key: 'visak',
+            sections: [
+              {
+                key: 'meetings',
+                label: 'Posėdžiai',
+                routeName: 'meetings.index',
+                routeParams: {},
+                matches: ['meetings.*'],
+              },
+            ],
+          },
+        ],
       },
       auth: {
         user: {
@@ -76,7 +89,13 @@ describe('recentPages', () => {
           user: {
             ui_preferences: {
               recent_pages: [
-                { route: 'users.edit', params: { user: 1 }, title: 'Jonas Jonaitis', url: '/mano/users/1/edit', visited_at: '2026-05-19T10:00:00Z' },
+                {
+                  route: 'users.edit',
+                  params: { user: 1 },
+                  title: 'Jonas Jonaitis',
+                  url: '/mano/users/1/edit',
+                  visited_at: '2026-05-19T10:00:00Z',
+                },
               ],
             },
           },
@@ -112,7 +131,7 @@ describe('trackVisit', () => {
     ctx.trackVisit('users.index', {}, 'Users', '/mano/users');
     ctx.trackVisit('users.index', { page: 2 }, 'Users', '/mano/users');
 
-    const usersEntries = ctx.recentPages.value.filter(p => p.href === '/mano/users');
+    const usersEntries = ctx.recentPages.value.filter((p) => p.href === '/mano/users');
     expect(usersEntries).toHaveLength(1);
   });
 
@@ -166,11 +185,17 @@ describe('pinned pages', () => {
 });
 
 it('uses the route fallback for a stored page with an unsupported URL', () => {
-  vi.mocked(usePage).mockReturnValue(createMockPage({
-    auth: { user: { ui_preferences: {
-      recent_pages: [{ route: 'meetings.index', params: {}, url: 'javascript:void(0)' }],
-    } } },
-  }));
+  vi.mocked(usePage).mockReturnValue(
+    createMockPage({
+      auth: {
+        user: {
+          ui_preferences: {
+            recent_pages: [{ route: 'meetings.index', params: {}, url: 'javascript:void(0)' }],
+          },
+        },
+      },
+    }),
+  );
 
   const ctx = mountProvider();
 
@@ -183,9 +208,11 @@ afterEach(() => {
 
 describe('seasonal decorations', () => {
   it('defaults to enabled and saves the switch immediately', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      season: { key: 'advent', year: 2026, treeLocked: false },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        season: { key: 'advent', year: 2026, treeLocked: false },
+      }),
+    );
     const ctx = mountProvider();
 
     expect(ctx.seasonalDecorations.value).toBe(true);
@@ -197,10 +224,12 @@ describe('seasonal decorations', () => {
   });
 
   it('respects an account opt-out on initial render', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      season: { key: 'advent', year: 2026, treeLocked: false },
-      auth: { user: { ui_preferences: { seasonal_decorations: false } } },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        season: { key: 'advent', year: 2026, treeLocked: false },
+        auth: { user: { ui_preferences: { seasonal_decorations: false } } },
+      }),
+    );
 
     expect(mountProvider().seasonalDecorations.value).toBe(false);
   });

@@ -12,16 +12,28 @@
       </DialogHeader>
 
       <div class="flex flex-col gap-4">
-        <div :class="['flex flex-col gap-3 rounded-md border p-3 text-sm', isDestructive ? 'border-destructive/40' : 'border-border']">
+        <div
+          :class="[
+            'flex flex-col gap-3 rounded-md border p-3 text-sm',
+            isDestructive ? 'border-destructive/40' : 'border-border',
+          ]"
+        >
           <div v-for="group in groups" :key="group.state" class="flex flex-col gap-1">
             <StatusText :status="group.status" class="gap-1.5 font-medium" />
             <ul class="ml-5 flex flex-col gap-0.5">
               <li v-for="item in group.items" :key="item.key" class="flex gap-2">
-                <span :class="['mt-[0.45rem] size-1.5 shrink-0 rounded-xs', isDestructive ? 'bg-destructive' : 'bg-foreground']" />
+                <span
+                  :class="[
+                    'mt-[0.45rem] size-1.5 shrink-0 rounded-xs',
+                    isDestructive ? 'bg-destructive' : 'bg-foreground',
+                  ]"
+                />
                 <!-- One run of text, so a long name and its reservation wrap together. -->
                 <span class="min-w-0 break-words">
                   {{ item.name }}
-                  <span v-if="item.quantity > 1" class="mr-1 text-muted-foreground">×{{ item.quantity }}</span>
+                  <span v-if="item.quantity > 1" class="mr-1 text-muted-foreground"
+                    >×{{ item.quantity }}</span
+                  >
                   <span class="text-xs text-muted-foreground">· {{ item.reservation }}</span>
                 </span>
               </li>
@@ -43,9 +55,16 @@
         <div class="flex flex-col gap-2">
           <Label for="reservation-decision-notes">
             {{ $t('reservations.actions.notes') }}
-            <span class="text-muted-foreground">({{ $t('reservations.actions.notes_optional') }})</span>
+            <span class="text-muted-foreground"
+              >({{ $t('reservations.actions.notes_optional') }})</span
+            >
           </Label>
-          <Textarea id="reservation-decision-notes" v-model="notes" rows="2" :placeholder="notesPlaceholder" />
+          <Textarea
+            id="reservation-decision-notes"
+            v-model="notes"
+            rows="2"
+            :placeholder="notesPlaceholder"
+          />
         </div>
 
         <div class="flex justify-end gap-2">
@@ -68,8 +87,8 @@
 
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Ban, Check, CheckCheck, PackageCheck, PackageX, Undo2, X } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
 import { StatusText } from '@/Components/Patterns';
@@ -106,17 +125,20 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:open': [open: boolean];
   /** The server accepted the decision; the caller refreshes its rows. */
-  'done': [];
+  done: [];
 }>();
 
 const notes = ref('');
 const processing = ref(false);
 
-watch(() => props.open, (open) => {
-  if (open) {
-    notes.value = '';
-  }
-});
+watch(
+  () => props.open,
+  (open) => {
+    if (open) {
+      notes.value = '';
+    }
+  },
+);
 
 /** The step an approval advances; an expired request has none, so a bulk approval skips it. */
 function approvalOf(reservation: DashboardReservation): ReservationPrimaryAction | null {
@@ -125,13 +147,17 @@ function approvalOf(reservation: DashboardReservation): ReservationPrimaryAction
   return primary?.decision === 'approved' ? primary : null;
 }
 
-const pivotIdsFor = (reservation: DashboardReservation) => decisionPivotIds(reservation, props.decision);
+const pivotIdsFor = (reservation: DashboardReservation) =>
+  decisionPivotIds(reservation, props.decision);
 
 const pivotIds = computed(() => props.targets.flatMap(pivotIdsFor));
 
 const hasUnrejectable = computed(() =>
-  props.targets.some(reservation =>
-    getActionablePivotIds(reservation).length > getRejectablePivotIds(reservation).length));
+  props.targets.some(
+    (reservation) =>
+      getActionablePivotIds(reservation).length > getRejectablePivotIds(reservation).length,
+  ),
+);
 
 const TRANSITION_LABELS: Partial<Record<ReservationResourceState, string>> = {
   created: 'reservations.bulk.will_approve',
@@ -187,14 +213,17 @@ function resultingState(from: ReservationResourceState): ReservationResourceStat
 
 /** Group the affected items by the transition they trigger, so the dialog cannot mislead. */
 const groups = computed(() => {
-  const byKey = new Map<string, { key: string; name: string; quantity: number; reservation: string }[]>();
+  const byKey = new Map<
+    string,
+    { key: string; name: string; quantity: number; reservation: string }[]
+  >();
   const perState = props.decision === 'approved' || props.decision === 'backtracked';
 
   props.targets.forEach((reservation) => {
     const ids = pivotIdsFor(reservation);
 
     reservation.resources
-      .filter(resource => ids.includes(String(resource.pivot.id)))
+      .filter((resource) => ids.includes(String(resource.pivot.id)))
       .forEach((resource) => {
         // Approving advances each state differently, so group by state. The others are uniform.
         const key = perState ? resource.pivot.state : props.decision;
@@ -211,11 +240,12 @@ const groups = computed(() => {
   });
 
   return [...byKey.entries()].map(([state, items]) => {
-    const labelKey = props.decision === 'approved'
-      ? TRANSITION_LABELS[state as ReservationResourceState]
-      : props.decision === 'backtracked'
-        ? BACKTRACK_LABELS[state as ReservationResourceState]
-        : OUTCOME_LABELS[props.decision];
+    const labelKey =
+      props.decision === 'approved'
+        ? TRANSITION_LABELS[state as ReservationResourceState]
+        : props.decision === 'backtracked'
+          ? BACKTRACK_LABELS[state as ReservationResourceState]
+          : OUTCOME_LABELS[props.decision];
 
     const status = reservationResourceStatuses[resultingState(state as ReservationResourceState)];
 
@@ -223,22 +253,34 @@ const groups = computed(() => {
   });
 });
 
-const isDestructive = computed(() => ['rejected', 'cancelled', 'not_collected'].includes(props.decision));
+const isDestructive = computed(() =>
+  ['rejected', 'cancelled', 'not_collected'].includes(props.decision),
+);
 
 /** The one stage every approved item moves to; a mixed bulk selection has none and keeps the general wording. */
 const sharedApproval = computed(() => {
-  const approvals = props.targets.map(approvalOf).filter(approval => approval !== null);
+  const approvals = props.targets.map(approvalOf).filter((approval) => approval !== null);
 
-  return approvals.length > 0 && approvals.every(({ kind }) => kind === approvals[0]!.kind) ? approvals[0]! : null;
+  return approvals.length > 0 && approvals.every(({ kind }) => kind === approvals[0]!.kind)
+    ? approvals[0]!
+    : null;
 });
 
 /** Items past their time are being recorded as returned rather than hurried through the remaining steps. */
-const isClosing = computed(() => props.targets.length > 0
-  && props.targets.every(reservation => getPrimaryAction(reservation)?.kind === 'close'));
+const isClosing = computed(
+  () =>
+    props.targets.length > 0 &&
+    props.targets.every((reservation) => getPrimaryAction(reservation)?.kind === 'close'),
+);
 
 const titleKey = computed(() => {
   if (props.decision === 'approved') {
-    return { handOver: 'hand_over_title', takeBack: 'return_title', approve: 'approve_title', close: 'approve_title' }[sharedApproval.value?.kind ?? 'approve'];
+    return {
+      handOver: 'hand_over_title',
+      takeBack: 'return_title',
+      approve: 'approve_title',
+      close: 'approve_title',
+    }[sharedApproval.value?.kind ?? 'approve'];
   }
   if (props.decision === 'resolved') {
     return isClosing.value ? 'return_title' : 'resolve_title';
@@ -256,45 +298,63 @@ const titleKey = computed(() => {
 const title = computed(() => $t(`reservations.bulk.${titleKey.value}`));
 
 const description = computed(() =>
-  $tChoice('reservations.bulk.affects', pivotIds.value.length, { count: pivotIds.value.length }));
+  $tChoice('reservations.bulk.affects', pivotIds.value.length, { count: pivotIds.value.length }),
+);
 
 const confirmLabel = computed(() => {
   if (props.decision === 'approved') {
-    return $t(sharedApproval.value ? getPrimaryActionLabelKey(sharedApproval.value) : 'reservations.actions.approve');
+    return $t(
+      sharedApproval.value
+        ? getPrimaryActionLabelKey(sharedApproval.value)
+        : 'reservations.actions.approve',
+    );
   }
   if (props.decision === 'resolved' && isClosing.value) {
     return $t('reservations.actions.mark_returned');
   }
 
-  return $t(`reservations.actions.${{
-    lent: 'mark_lent',
-    rejected: 'reject',
-    cancelled: 'cancel_reservation',
-    resolved: 'resolve',
-    backtracked: 'backtrack',
-    not_collected: 'not_collected',
-  }[props.decision]}`);
+  return $t(
+    `reservations.actions.${
+      {
+        lent: 'mark_lent',
+        rejected: 'reject',
+        cancelled: 'cancel_reservation',
+        resolved: 'resolve',
+        backtracked: 'backtrack',
+        not_collected: 'not_collected',
+      }[props.decision]
+    }`,
+  );
 });
 
-const notesPlaceholder = computed(() => $t(`reservations.actions.${{
-  approved: 'notes_placeholder',
-  lent: 'notes_placeholder',
-  rejected: 'reject_notes_placeholder',
-  cancelled: 'notes_placeholder',
-  resolved: 'notes_placeholder',
-  not_collected: 'notes_placeholder',
-  backtracked: 'backtrack_notes_placeholder',
-}[props.decision]}`));
+const notesPlaceholder = computed(() =>
+  $t(
+    `reservations.actions.${
+      {
+        approved: 'notes_placeholder',
+        lent: 'notes_placeholder',
+        rejected: 'reject_notes_placeholder',
+        cancelled: 'notes_placeholder',
+        resolved: 'notes_placeholder',
+        not_collected: 'notes_placeholder',
+        backtracked: 'backtrack_notes_placeholder',
+      }[props.decision]
+    }`,
+  ),
+);
 
-const icon = computed(() => ({
-  approved: Check,
-  lent: PackageCheck,
-  resolved: CheckCheck,
-  cancelled: Ban,
-  backtracked: Undo2,
-  rejected: X,
-  not_collected: PackageX,
-}[props.decision]));
+const icon = computed(
+  () =>
+    ({
+      approved: Check,
+      lent: PackageCheck,
+      resolved: CheckCheck,
+      cancelled: Ban,
+      backtracked: Undo2,
+      rejected: X,
+      not_collected: PackageX,
+    })[props.decision],
+);
 
 function submit(): void {
   if (pivotIds.value.length === 0) {
@@ -304,11 +364,12 @@ function submit(): void {
   processing.value = true;
 
   // Fully resolving and backtracking walk the state chain server-side; the rest are a single decision.
-  const url = props.decision === 'resolved'
-    ? route('approvals.resolve')
-    : props.decision === 'backtracked'
-      ? route('approvals.backtrack')
-      : route('approvals.bulkStore');
+  const url =
+    props.decision === 'resolved'
+      ? route('approvals.resolve')
+      : props.decision === 'backtracked'
+        ? route('approvals.backtrack')
+        : route('approvals.bulkStore');
 
   const payload: Record<string, unknown> = {
     approvable_type: 'reservation_resource',
@@ -318,15 +379,18 @@ function submit(): void {
 
   // The server skips an item that has moved on since this dialog listed it.
   if (props.decision !== 'resolved') {
-    payload.expected_states = Object.fromEntries(props.targets
-      .flatMap(({ resources }) => resources)
-      .filter(({ pivot }) => pivotIds.value.includes(String(pivot.id)))
-      .map(({ pivot }) => [String(pivot.id), pivot.state]));
+    payload.expected_states = Object.fromEntries(
+      props.targets
+        .flatMap(({ resources }) => resources)
+        .filter(({ pivot }) => pivotIds.value.includes(String(pivot.id)))
+        .map(({ pivot }) => [String(pivot.id), pivot.state]),
+    );
   }
 
   if (props.decision !== 'resolved' && props.decision !== 'backtracked') {
     // Never collected is a cancellation the administrator records.
-    payload.decision = { not_collected: 'cancelled', lent: 'approved' }[props.decision as string] ?? props.decision;
+    payload.decision =
+      { not_collected: 'cancelled', lent: 'approved' }[props.decision as string] ?? props.decision;
     payload.step = 1;
   }
 

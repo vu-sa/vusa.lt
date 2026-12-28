@@ -20,8 +20,8 @@ export const controlVariants = cva(
         default: 'h-10 px-3 sm:px-4 pointer-coarse:min-h-11',
       },
       voice: {
-        brand: 'uppercase tracking-wide',
-        sentence: 'normal-case tracking-normal',
+        brand: 'tracking-wide uppercase',
+        sentence: 'tracking-normal normal-case',
       },
       active: {
         true: 'border-brand bg-brand/5 text-brand [backdrop-filter:var(--surface-blur)] hover:bg-brand/10',
@@ -42,18 +42,20 @@ export const controlVariants = cva(
 );
 
 /** The small count square that rides inside an active control ("Filtrai 3"). */
-export const controlCountClass = 'flex h-4 min-w-4 items-center justify-center rounded-xs bg-brand-fill px-1 tabular-nums text-2xs leading-none text-brand-foreground';
+export const controlCountClass =
+  'flex h-4 min-w-4 items-center justify-center rounded-xs bg-brand-fill px-1 tabular-nums text-2xs leading-none text-brand-foreground';
 
 /** The toggle's height beside `md` controls and a `sm` search field. */
 export const segmentGroupCompactClass = 'h-9 pointer-coarse:h-11';
 
 /** A segmented toggle (view modes): one hairline frame, the chosen segment is brand-filled. */
-export const segmentGroupClass = 'inline-flex h-10 shrink-0 rounded-md border u-control-ground p-0.5 [--button-outline-fill:var(--control-fill)] pointer-coarse:h-11';
+export const segmentGroupClass =
+  'inline-flex h-10 shrink-0 rounded-md border u-control-ground p-0.5 [--button-outline-fill:var(--control-fill)] pointer-coarse:h-11';
 
 export const segmentVariants = cva(
   [
     'flex h-full items-center justify-center gap-1.5 rounded-sm px-3',
-    'text-xs font-(--label-weight) uppercase tracking-wide transition-colors',
+    'text-xs font-(--label-weight) tracking-wide uppercase transition-colors',
     'outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 [&_svg]:size-4 [&_svg]:shrink-0',
   ],
   {

@@ -1,7 +1,7 @@
 <template>
   <DialogTitle
     data-slot="sheet-title"
-    :class="cn('min-h-6 text-foreground font-semibold', props.class)"
+    :class="cn('min-h-6 font-semibold text-foreground', props.class)"
     v-bind="delegatedProps"
   >
     <slot />
@@ -9,10 +9,10 @@
 </template>
 
 <script setup lang="ts">
-import type { DialogTitleProps } from 'reka-ui';
-import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
+import type { DialogTitleProps } from 'reka-ui';
 import { DialogTitle } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 

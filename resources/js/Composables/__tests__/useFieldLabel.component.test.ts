@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { h } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
@@ -32,7 +32,13 @@ describe('useFieldLabel', () => {
 
   it('names a bare input after its Field, unless it names itself', () => {
     const wrapper = mount(Field, {
-      slots: { default: () => [h(FieldLabel, () => 'Pavadinimas'), h(Input, { placeholder: 'pvz. Stipendijos' }), h(Input, { 'aria-label': 'Paantraštė' })] },
+      slots: {
+        default: () => [
+          h(FieldLabel, () => 'Pavadinimas'),
+          h(Input, { placeholder: 'pvz. Stipendijos' }),
+          h(Input, { 'aria-label': 'Paantraštė' }),
+        ],
+      },
     });
     const [named, selfNamed] = wrapper.findAll('input');
 

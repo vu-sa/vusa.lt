@@ -1,15 +1,27 @@
 <template>
-  <div v-if="facet.type === 'year-pills'" class="flex flex-wrap gap-2 p-1" data-slot="collection-facet-options">
+  <div
+    v-if="facet.type === 'year-pills'"
+    class="flex flex-wrap gap-2 p-1"
+    data-slot="collection-facet-options"
+  >
     <button
       v-for="value in facet.values"
       :key="value.value"
       type="button"
       :aria-pressed="value.isSelected"
-      :class="[controlVariants({ size: 'sm', active: value.isSelected, voice: 'sentence' }), 'tabular-nums']"
+      :class="[
+        controlVariants({ size: 'sm', active: value.isSelected, voice: 'sentence' }),
+        'tabular-nums',
+      ]"
       @click="emit('toggle', facet.field, value.value)"
     >
       {{ capitalize(value.label) }}
-      <span v-if="value.count !== undefined" class="text-xs text-muted-foreground" data-slot="collection-facet-count">{{ value.count }}</span>
+      <span
+        v-if="value.count !== undefined"
+        class="text-xs text-muted-foreground"
+        data-slot="collection-facet-count"
+        >{{ value.count }}</span
+      >
     </button>
   </div>
 
@@ -22,7 +34,7 @@
     :unbounded
     capitalize
     data-slot="collection-facet-options"
-    @toggle="value => emit('toggle', facet.field, value)"
+    @toggle="(value) => emit('toggle', facet.field, value)"
   />
 </template>
 
@@ -44,5 +56,7 @@ const emit = defineEmits<{
   toggle: [field: string, value: string];
 }>();
 
-const selected = computed(() => props.facet.values.filter(value => value.isSelected).map(value => value.value));
+const selected = computed(() =>
+  props.facet.values.filter((value) => value.isSelected).map((value) => value.value),
+);
 </script>

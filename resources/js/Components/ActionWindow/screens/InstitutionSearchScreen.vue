@@ -1,7 +1,11 @@
 <template>
   <ActionWindowScreen
     :title="$t('action_window.institution.search_title')"
-    :subtitle="draft.calendarEvent ? $t('action_window.institution.subtitle_internal') : $t('action_window.institution.search_subtitle')"
+    :subtitle="
+      draft.calendarEvent
+        ? $t('action_window.institution.subtitle_internal')
+        : $t('action_window.institution.search_subtitle')
+    "
   >
     <div class="pb-3">
       <SearchField
@@ -16,7 +20,8 @@
       <Skeleton v-for="n in 3" :key="n" class="h-16 w-full" />
     </div>
 
-    <EmptyState plain
+    <EmptyState
+      plain
       v-else-if="hits.length === 0"
       :title="emptyTitle"
       :description="$t('action_window.institution.search_empty')"
@@ -61,23 +66,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Landmark } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
+import { EmptyState } from '@/Components/Patterns';
+import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import SearchHitCardText from '@/Components/Search/SearchHitCardText.vue';
+import SearchField from '@/Components/Shared/SearchField.vue';
+import { Button } from '@/Components/ui/button';
+import { Skeleton } from '@/Components/ui/skeleton';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { useActionWindowData } from '@/Composables/useActionWindowData';
 import { useAdminCollectionSearch } from '@/Search/admin/Composables/useAdminCollectionSearch';
-import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
-import SearchField from '@/Components/Shared/SearchField.vue';
-import { EmptyState } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
-import { Skeleton } from '@/Components/ui/skeleton';
 
-import ActionWindowScreen from '../ActionWindowScreen.vue';
-import ActionChoiceList from '../ActionChoiceList.vue';
 import ActionChoiceButton from '../ActionChoiceButton.vue';
+import ActionChoiceList from '../ActionChoiceList.vue';
+import ActionWindowScreen from '../ActionWindowScreen.vue';
 
 const { draft, advance, setInstitution } = useActionWindow();
 const { institutionSearch } = useActionWindowData();
@@ -118,15 +123,21 @@ const controller = useAdminCollectionSearch({
 });
 
 const hits = computed<NormalizedSearchHit[]>(() =>
-  controller.results.value.map(doc => normalizeHit('institutions', doc)));
+  controller.results.value.map((doc) => normalizeHit('institutions', doc)),
+);
 
 const emptyTitle = computed(() =>
-  controller.error.value ? $t('action_window.common.error') : $t('action_window.institution.empty'));
+  controller.error.value ? $t('action_window.common.error') : $t('action_window.institution.empty'),
+);
 
 const pick = (hit: NormalizedSearchHit) => {
   // Governance scope is not in the search document, so `isInternal` is known only when the
   // filter above enforced it; otherwise the review hides the "announce publicly" option.
-  setInstitution({ id: hit.recordId, name: hit.title, isInternal: draft.calendarEvent ? true : undefined });
+  setInstitution({
+    id: hit.recordId,
+    name: hit.title,
+    isInternal: draft.calendarEvent ? true : undefined,
+  });
   advance('meeting.type');
 };
 </script>

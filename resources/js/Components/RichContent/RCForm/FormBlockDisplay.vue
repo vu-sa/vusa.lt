@@ -1,10 +1,10 @@
 <template>
-  <section
-    v-if="name"
-    :aria-label="name"
-    data-testid="form-block"
-  >
-    <component :is="titleTag" v-if="element.options?.showTitle" class="mb-6 text-xl font-bold leading-normal tracking-tight text-foreground">
+  <section v-if="name" :aria-label="name" data-testid="form-block">
+    <component
+      :is="titleTag"
+      v-if="element.options?.showTitle"
+      class="mb-6 text-xl leading-normal font-bold tracking-tight text-foreground"
+    >
       {{ name }}
     </component>
 
@@ -32,8 +32,16 @@
       </div>
     </template>
   </section>
-  <div v-else-if="editable" class="border border-dashed border-border p-6 text-center text-sm text-muted-foreground sm:p-8" data-testid="form-block-empty">
-    {{ element.options?.formId && resolved?.status === 'unavailable' ? $t('rich-content.form_unavailable') : $t('rich-content.form_not_chosen') }}
+  <div
+    v-else-if="editable"
+    class="border border-dashed border-border p-6 text-center text-sm text-muted-foreground sm:p-8"
+    data-testid="form-block-empty"
+  >
+    {{
+      element.options?.formId && resolved?.status === 'unavailable'
+        ? $t('rich-content.form_unavailable')
+        : $t('rich-content.form_not_chosen')
+    }}
   </div>
   <div v-else hidden />
 </template>
@@ -41,9 +49,9 @@
 <script setup lang="ts">
 /** An existing `Form` embedded in content; a missing or unpublished one shows nothing to readers. */
 import { usePage } from '@inertiajs/vue3';
-import { computed, nextTick, ref } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Check } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, nextTick, ref } from 'vue';
 
 import RegistrationForm from '@/Components/Public/Registrations/RegistrationForm.vue';
 import { useBlockTitleTag } from '@/Composables/usePageHeading';
@@ -66,7 +74,9 @@ const form = computed(() => (props.resolved?.status === 'open' ? props.resolved.
 const closed = computed(() => (props.resolved?.status === 'closed' ? props.resolved.form : null));
 const name = computed(() => (form.value ?? closed.value)?.name);
 // Relative, so a form on a faculty subdomain posts to its own origin.
-const submitUrl = computed(() => route('registrations.store', { form: form.value?.id ?? '', lang: page.props.app.locale }, false));
+const submitUrl = computed(() =>
+  route('registrations.store', { form: form.value?.id ?? '', lang: page.props.app.locale }, false),
+);
 
 const sent = ref(false);
 const sentMessage = ref<HTMLElement | null>(null);

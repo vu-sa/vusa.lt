@@ -4,8 +4,10 @@
     v-bind="forwarded"
     :class="cn(checkboxVariants({ size }), props.class)"
   >
-    <CheckboxIndicator data-slot="checkbox-indicator"
-      class="flex items-center justify-center text-current transition-none">
+    <CheckboxIndicator
+      data-slot="checkbox-indicator"
+      class="flex items-center justify-center text-current transition-none"
+    >
       <slot>
         <Minus v-if="props.modelValue === 'indeterminate'" />
         <Check v-else />
@@ -15,8 +17,8 @@
 </template>
 
 <script setup lang="ts">
-import type { CheckboxRootEmits, CheckboxRootProps } from 'reka-ui';
 import { Check, Minus } from '@lucide/vue';
+import type { CheckboxRootEmits, CheckboxRootProps } from 'reka-ui';
 import { CheckboxIndicator, CheckboxRoot, useForwardPropsEmits } from 'reka-ui';
 import { computed, type HTMLAttributes } from 'vue';
 
@@ -24,7 +26,9 @@ import { cn } from '@/Utils/Shadcn/utils';
 
 import { checkboxVariants, type CheckboxVariants } from './index';
 
-const props = defineProps<CheckboxRootProps & { size?: CheckboxVariants['size']; class?: HTMLAttributes['class'] }>();
+const props = defineProps<
+  CheckboxRootProps & { size?: CheckboxVariants['size']; class?: HTMLAttributes['class'] }
+>();
 const emits = defineEmits<CheckboxRootEmits>();
 
 const delegatedProps = computed(() => {

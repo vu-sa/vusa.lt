@@ -1,11 +1,16 @@
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 import FormBlockDisplay from '../FormBlockDisplay.vue';
 
-const RegistrationForm = { name: 'RegistrationForm', props: { form: Object, submitUrl: String, embedded: Boolean }, emits: ['sent'], template: '<form />' };
+const RegistrationForm = {
+  name: 'RegistrationForm',
+  props: { form: Object, submitUrl: String, embedded: Boolean },
+  emits: ['sent'],
+  template: '<form />',
+};
 const field = { id: 1, label: 'Kas patiko?', type: 'string', is_required: true };
 
 function resolved(status: 'open' | 'closed' | 'unavailable', overrides = {}) {
@@ -13,17 +18,26 @@ function resolved(status: 'open' | 'closed' | 'unavailable', overrides = {}) {
     type: 'form' as const,
     status,
     form: {
-      open: { id: 'f1', name: 'Atsiliepimai', description: null, is_closed: false, closed_message: null, form_fields: [field], ...overrides },
+      open: {
+        id: 'f1',
+        name: 'Atsiliepimai',
+        description: null,
+        is_closed: false,
+        closed_message: null,
+        form_fields: [field],
+        ...overrides,
+      },
       closed: { name: 'Atsiliepimai', closed_message: null, ...overrides },
       unavailable: null,
     }[status],
   };
 }
 
-const render = (props: Record<string, unknown>) => mount(FormBlockDisplay, {
-  props: { element: { json_content: {}, options: { formId: 'f1' } }, ...props },
-  global: { stubs: { RegistrationForm } },
-});
+const render = (props: Record<string, unknown>) =>
+  mount(FormBlockDisplay, {
+    props: { element: { json_content: {}, options: { formId: 'f1' } }, ...props },
+    global: { stubs: { RegistrationForm } },
+  });
 
 describe('FormBlockDisplay', () => {
   const route = vi.fn(() => '/registration/f1');
@@ -33,7 +47,10 @@ describe('FormBlockDisplay', () => {
     const wrapper = render({ resolved: resolved('open') });
 
     expect(route).toHaveBeenCalledWith('registrations.store', { form: 'f1', lang: 'lt' }, false);
-    expect(wrapper.getComponent(RegistrationForm).props()).toMatchObject({ submitUrl: '/registration/f1', embedded: true });
+    expect(wrapper.getComponent(RegistrationForm).props()).toMatchObject({
+      submitUrl: '/registration/f1',
+      embedded: true,
+    });
   });
 
   it('replaces the form with a confirmation once sent', async () => {
@@ -58,12 +75,17 @@ describe('FormBlockDisplay', () => {
     await plain.vm.$nextTick();
     expect(plain.find('h2, h3').exists()).toBe(false);
 
-    const titled = render({ resolved: resolved('open'), element: { json_content: {}, options: { formId: 'f1', showTitle: true } } });
+    const titled = render({
+      resolved: resolved('open'),
+      element: { json_content: {}, options: { formId: 'f1', showTitle: true } },
+    });
     expect(titled.get('h2').text()).toBe('Atsiliepimai');
   });
 
   it('tells only the editor about an unavailable form', () => {
     expect(render({ resolved: resolved('unavailable') }).text()).toBe('');
-    expect(render({ resolved: resolved('unavailable'), editable: true }).text()).toBe('rich-content.form_unavailable');
+    expect(render({ resolved: resolved('unavailable'), editable: true }).text()).toBe(
+      'rich-content.form_unavailable',
+    );
   });
 });

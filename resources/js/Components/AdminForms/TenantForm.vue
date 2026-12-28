@@ -22,7 +22,11 @@
         required
         :error="form.errors.fullname"
       >
-        <Input id="tenant-fullname" v-model="form.fullname" :placeholder="$t('pvz. Matematikos ir informatikos fakultetas')" />
+        <Input
+          id="tenant-fullname"
+          v-model="form.fullname"
+          :placeholder="$t('pvz. Matematikos ir informatikos fakultetas')"
+        />
       </FormFieldWrapper>
 
       <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
@@ -33,7 +37,11 @@
           :hint="$t('forms.tenants.shortname_hint')"
           :error="form.errors.shortname"
         >
-          <Input id="tenant-shortname" v-model="form.shortname" :placeholder="$t('pvz. VU SA MIF')" />
+          <Input
+            id="tenant-shortname"
+            v-model="form.shortname"
+            :placeholder="$t('pvz. VU SA MIF')"
+          />
         </FormFieldWrapper>
         <FormFieldWrapper
           id="tenant-shortname-vu"
@@ -41,7 +49,11 @@
           :hint="$t('forms.tenants.shortname_vu_hint')"
           :error="form.errors.shortname_vu"
         >
-          <Input id="tenant-shortname-vu" v-model="form.shortname_vu" :placeholder="$t('pvz. MIF')" />
+          <Input
+            id="tenant-shortname-vu"
+            v-model="form.shortname_vu"
+            :placeholder="$t('pvz. MIF')"
+          />
         </FormFieldWrapper>
       </div>
 
@@ -64,13 +76,19 @@
           :initial-hits
           :empty-message="$t('forms.tenants.no_institutions')"
           :search-placeholder="$t('Ieškoti institucijos pagal pavadinimą...')"
-          @confirm="hits => selectInstitution(hits[0])"
+          @confirm="(hits) => selectInstitution(hits[0])"
         >
           <template #trigger>
             <Button id="tenant-primary-institution" type="button" variant="field" class="w-full">
               <span class="min-w-0 truncate" :class="{ 'text-muted-foreground': !institution }">
-                <InstitutionName :name="institution?.name ?? $t('forms.tenants.pick_institution')" :archived="institution?.is_active === false" native-title />
-                <span v-if="foreignInstitution" class="text-muted-foreground">· {{ institution?.tenant?.shortname }}</span>
+                <InstitutionName
+                  :name="institution?.name ?? $t('forms.tenants.pick_institution')"
+                  :archived="institution?.is_active === false"
+                  native-title
+                />
+                <span v-if="foreignInstitution" class="text-muted-foreground"
+                  >· {{ institution?.tenant?.shortname }}</span
+                >
               </span>
               <span class="flex shrink-0 items-center gap-2">
                 <ChevronsUpDown class="size-4 opacity-50" aria-hidden="true" />
@@ -82,7 +100,7 @@
           {{ $t('forms.tenants.cross_tenant_warning') }}
         </p>
       </FormFieldWrapper>
-      <div v-else class="u-panel overflow-hidden">
+      <div v-else class="overflow-hidden u-panel">
         <FormCheckboxRow
           v-model="form.create_institution"
           :label="$t('forms.tenants.create_institution')"
@@ -108,20 +126,30 @@
           :hint="$t('forms.tenants.type_hint')"
           :error="form.errors.type"
         >
-          <NativeSelect id="tenant-type" v-model="form.type" :options="typeOptions" required :error="form.errors.type" />
+          <NativeSelect
+            id="tenant-type"
+            v-model="form.type"
+            :options="typeOptions"
+            required
+            :error="form.errors.type"
+          />
         </FormFieldWrapper>
         <FormFieldWrapper
           id="tenant-alias"
           :label="$t('forms.tenants.alias')"
           required
-          :hint="form.type === TenantType.Pkp ? $t('forms.tenants.alias_hint_pkp') : $t('forms.tenants.alias_hint')"
+          :hint="
+            form.type === TenantType.Pkp
+              ? $t('forms.tenants.alias_hint_pkp')
+              : $t('forms.tenants.alias_hint')
+          "
           :error="form.errors.alias"
         >
           <Input id="tenant-alias" v-model="form.alias" placeholder="mif" autocomplete="off" />
         </FormFieldWrapper>
       </FormPanel>
 
-      <div class="u-panel overflow-hidden">
+      <div class="overflow-hidden u-panel">
         <FormCheckboxRow
           v-model="form.goals_enabled"
           :label="$t('Įjungti tikslus')"
@@ -143,12 +171,12 @@
 
 <script setup lang="ts">
 import { useForm, type InertiaForm } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronsUpDown, Settings2 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
-import FormPage from '@/Components/Layouts/FormPage.vue';
 import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
+import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormCheckboxRow, FormDangerZone, FormPanel } from '@/Components/Patterns';
 import { CollectionSelectDialog, normalizeHit } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
@@ -179,7 +207,10 @@ export interface TenantFormData {
   create_institution?: boolean;
 }
 
-export interface EditableTenant extends Omit<TenantFormData, 'type' | 'shortname_vu' | 'create_institution'> {
+export interface EditableTenant extends Omit<
+  TenantFormData,
+  'type' | 'shortname_vu' | 'create_institution'
+> {
   id: number;
   type: string | null;
   shortname_vu: string | null;
@@ -188,7 +219,11 @@ export interface EditableTenant extends Omit<TenantFormData, 'type' | 'shortname
   updated_at: string | null;
 }
 
-const { tenant = undefined, canDelete, rememberKey = undefined } = defineProps<{
+const {
+  tenant = undefined,
+  canDelete,
+  rememberKey = undefined,
+} = defineProps<{
   /** Absent while creating. */
   tenant?: EditableTenant;
   canDelete?: boolean;
@@ -197,7 +232,7 @@ const { tenant = undefined, canDelete, rememberKey = undefined } = defineProps<{
 
 const emit = defineEmits<{
   'submit:form': [form: InertiaForm<TenantFormData>];
-  'delete': [];
+  delete: [];
 }>();
 
 const initial: TenantFormData = {
@@ -229,22 +264,34 @@ const typeOptions = computed(() => [
 
 const picking = ref(false);
 const institution = ref<TenantInstitution | null>(tenant?.primary_institution ?? null);
-const foreignInstitution = computed(() => institution.value?.tenant != null && institution.value.tenant.id !== tenant?.id);
+const foreignInstitution = computed(
+  () => institution.value?.tenant != null && institution.value.tenant.id !== tenant?.id,
+);
 /** Another unit's institution cannot be saved, so the dialog does not offer it as already chosen. */
-const initialHits = computed(() => institution.value && !foreignInstitution.value
-  ? [normalizeHit('institutions', {
-      id: institution.value.id,
-      name_lt: institution.value.name,
-      name_en: institution.value.name,
-      tenant_shortname: institution.value.tenant?.shortname,
-      is_active: institution.value.is_active,
-    })]
-  : []);
+const initialHits = computed(() =>
+  institution.value && !foreignInstitution.value
+    ? [
+        normalizeHit('institutions', {
+          id: institution.value.id,
+          name_lt: institution.value.name,
+          name_en: institution.value.name,
+          tenant_shortname: institution.value.tenant?.shortname,
+          is_active: institution.value.is_active,
+        }),
+      ]
+    : [],
+);
 
 function selectInstitution(hit?: NormalizedSearchHit): void {
   form.primary_institution_id = hit?.recordId ?? null;
-  institution.value = hit && tenant
-    ? { id: hit.recordId, name: hit.title, is_active: !hit.inactiveInstitution, tenant: { id: tenant.id, shortname: tenant.shortname } }
-    : null;
+  institution.value =
+    hit && tenant
+      ? {
+          id: hit.recordId,
+          name: hit.title,
+          is_active: !hit.inactiveInstitution,
+          tenant: { id: tenant.id, shortname: tenant.shortname },
+        }
+      : null;
 }
 </script>

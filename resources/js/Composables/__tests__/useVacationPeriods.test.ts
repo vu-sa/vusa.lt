@@ -1,4 +1,4 @@
-import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
@@ -44,7 +44,7 @@ describe('useVacationPeriods', () => {
     expect(mockFetch.mock.calls[0][0]).toContain('from_year=2025');
     expect(periods.value).toHaveLength(2);
 
-    const summer = periods.value.find(period => period.type === 'summer');
+    const summer = periods.value.find((period) => period.type === 'summer');
 
     expect(summer?.start).toBeInstanceOf(Date);
     expect(summer?.start.getFullYear()).toBe(2025);

@@ -1,9 +1,9 @@
-import { mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { commonStubs } from '@/tests/stubs';
 import { createMockPage } from '@/tests/helpers/createMockPage';
+import { commonStubs } from '@/tests/stubs';
 
 import NewsPreview from '../NewsPreview.vue';
 
@@ -52,7 +52,10 @@ describe('NewsPreview', () => {
 
   it('labels a future publication date as scheduled and preserves a trash date label', async () => {
     const wrapper = mount(NewsPreview, {
-      props: { news: { ...baseNews, draft: false, publish_time: Math.floor(Date.now() / 1000) + 86400 }, date: 'Tomorrow' },
+      props: {
+        news: { ...baseNews, draft: false, publish_time: Math.floor(Date.now() / 1000) + 86400 },
+        date: 'Tomorrow',
+      },
       global: { stubs: commonStubs },
     });
     expect(wrapper.text()).toContain('Suplanuota');

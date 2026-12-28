@@ -2,7 +2,11 @@
   <Popover v-model:open="open">
     <PopoverAnchor as-child>
       <div ref="anchor" class="flex items-center">
-        <slot :toggle="toggleFromClick" :open :hover="{ onPointerenter: onPointerEnter, onPointerleave: onPointerLeave }" />
+        <slot
+          :toggle="toggleFromClick"
+          :open
+          :hover="{ onPointerenter: onPointerEnter, onPointerleave: onPointerLeave }"
+        />
       </div>
     </PopoverAnchor>
     <PopoverContent
@@ -13,11 +17,15 @@
       data-slot="reaction-picker"
       @pointerenter="cancelClose"
       @pointerleave="onPointerLeave"
-      @open-auto-focus="event => openedByHover && event.preventDefault()"
+      @open-auto-focus="(event) => openedByHover && event.preventDefault()"
       @close-auto-focus="restoreFocus"
       @interact-outside="keepOpenForAnchor"
     >
-      <div class="flex items-center gap-0.5" role="group" :aria-label="$t('discussions.reactions.add')">
+      <div
+        class="flex items-center gap-0.5"
+        role="group"
+        :aria-label="$t('discussions.reactions.add')"
+      >
         <button
           v-for="(reaction, index) in REACTIONS"
           :key="reaction.emoji"
@@ -29,8 +37,10 @@
           :style="{ animationDelay: `${index * 25}ms` }"
           :class="[
             'group/reaction flex size-9 items-center justify-center transition-colors duration-150 pointer-coarse:size-11',
-            'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:fill-mode-backwards',
-            mine.includes(reaction.emoji) ? 'bg-brand/10 text-brand' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+            'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:fill-mode-backwards motion-safe:slide-in-from-bottom-1',
+            mine.includes(reaction.emoji)
+              ? 'bg-brand/10 text-brand'
+              : 'text-muted-foreground hover:bg-accent hover:text-foreground',
           ]"
           @click="choose(reaction.emoji)"
         >
@@ -50,8 +60,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 
 import { REACTIONS } from '@/Components/Discussions/reactions';
 import { Popover, PopoverAnchor, PopoverContent } from '@/Components/ui/popover';
@@ -67,7 +77,7 @@ const openedByHover = ref(false);
 const anchor = useTemplateRef<HTMLElement>('anchor');
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-watch(open, value => emit('openChange', value));
+watch(open, (value) => emit('openChange', value));
 
 function cancelClose() {
   clearTimeout(timer);
@@ -107,7 +117,8 @@ function keepOpenForAnchor(event: Event) {
 /** Without a registered trigger Reka cannot return focus itself; a hover-opened picker never took it. */
 function restoreFocus(event: Event) {
   event.preventDefault();
-  if (!openedByHover.value) anchor.value?.querySelector<HTMLElement>('[data-reaction-trigger]')?.focus();
+  if (!openedByHover.value)
+    anchor.value?.querySelector<HTMLElement>('[data-reaction-trigger]')?.focus();
 }
 
 function choose(emoji: string) {

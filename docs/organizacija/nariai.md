@@ -132,8 +132,8 @@ Narių sąraše (`/mano/users`) pateikiama visų pasiekiamų narių suvestinė:
 - **Stulpelis „Pareigos“** rodo, kiek pareigų narys eina dabar ir kiek jų turėjo iš viso (paspaudus
   atsiveria institucijų sąrašas).
 - **Filtrai**:
-  - *Narystė* – tas pats pasirinkimas tarp dabartinių ir buvusių narių.
-  - *Suplanuotos pareigybės* – atrenka narius, kuriems priskirti būsimi pareigybių laikotarpiai (kurių pradžios data yra ateityje).
+  - _Narystė_ – tas pats pasirinkimas tarp dabartinių ir buvusių narių.
+  - _Suplanuotos pareigybės_ – atrenka narius, kuriems priskirti būsimi pareigybių laikotarpiai (kurių pradžios data yra ateityje).
 
 Kai renkantis narį ieškoma pagal vardą (pvz., [priskiriant pareigybę](/organizacija/pareigybes#priskirti-nari)),
 buvę nariai iš pradžių nerodomi. Jie parodomi paspaudus **Rodyti buvusius** ir pažymimi metais.
@@ -159,19 +159,19 @@ Profilis suskirstytas į skirtukus:
 <DocScreenshot name="user-record" alt="Nario puslapis: el. paštas, telefonas, dabartinės ir buvusios pareigos su datomis" caption="Narys, kuris anksčiau buvo parlamento narys, o dabar eina pirmininko pareigas." />
 
 1. **Pareigos**:
-   - *Dabartinės pareigos* – aktyvūs pareigybių laikotarpiai, institucija, kadencijos pradžia ir pabaiga.
-   - *Būsimos pareigos* – pareigos, kurios prasidės ateityje.
-   - *Buvusios pareigos* – visa istorinė asmens veikla VU SA.
+   - _Dabartinės pareigos_ – aktyvūs pareigybių laikotarpiai, institucija, kadencijos pradžia ir pabaiga.
+   - _Būsimos pareigos_ – pareigos, kurios prasidės ateityje.
+   - _Buvusios pareigos_ – visa istorinė asmens veikla VU SA.
    - Mygtukas **Pridėti pareigybę** atidaro [pareigybės pasirinkimo langą](/organizacija/pareigybes#priskirti-nari), kuriame pasirenkama pareigybė ir pareigų datos, o kuratoriams – ir studijų programa.
 2. **Prieiga** (matoma superadministratoriui arba kai narys pats yra superadministratorius):
    - Jungiklis **Super administratorius** suteikia arba atima visą prieigą prie platformos. Jį perjungti gali tik superadministratorius; prieš išsaugant prašoma patvirtinti.
    - Kitas teises narys gauna per savo pareigybių atsakomybes. Anksčiau tiesiogiai paskyrai suteiktos atsakomybės matomos ir atimamos [atsakomybės skirtuke „Kam suteikta“](/sistema/roles-ir-leidimai#atsakomybes-suteikimas).
 3. **Užduotys**:
    - Visi nariui priskirti darbai, jų terminai ir atlikimo būsenos.
-Nario įrašo [pakeitimų istorija](/pagrindai/platforma#pakeitimu-istorija) atveriama iš meniu **⋯**; tai nėra atskiras profilio skirtukas.
-Nario ar pareigybės formoje pakeitus dabartinę ar būsimą narystę, pakeitimas iškart matomas
-abiejuose veiklos žurnaluose. Kol pareigos neprasidėjo, jas žurnale mato pats narys ir galintys redaguoti
-instituciją. Perkėlus narį į padalinio kvotą toje pačioje pareigybėje, jo pareigos tęsiasi.
+     Nario įrašo [pakeitimų istorija](/pagrindai/platforma#pakeitimu-istorija) atveriama iš meniu **⋯**; tai nėra atskiras profilio skirtukas.
+     Nario ar pareigybės formoje pakeitus dabartinę ar būsimą narystę, pakeitimas iškart matomas
+     abiejuose veiklos žurnaluose. Kol pareigos neprasidėjo, jas žurnale mato pats narys ir galintys redaguoti
+     instituciją. Perkėlus narį į padalinio kvotą toje pačioje pareigybėje, jo pareigos tęsiasi.
 
 Per meniu **⋯** profilio viršuje pasiekiami veiksmai: **Redaguoti**, laikotarpių tvarkyklė,
 **Generuoti naują slaptažodį** (tik superadministratoriui) ir **Ištrinti narį**.
@@ -272,21 +272,21 @@ Jei narys dirba keliuose padaliniuose, kito padalinio užklausos savaime neatskl
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Padalinio administratoriai | Stebėtojai | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
-|---|---|---|---|---|---|
-| Matyti savo profilį | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Matyti padalinio narius | – | ✓ | ✓, visų padalinių | ✓, visų padalinių | ✓ |
-| Matyti paskyras be pareigų istorijos | – | – | ✓ | ✓ | ✓ |
-| Sukurti naują narį | – | ✓ | – | ✓ | ✓ |
-| Redaguoti nario kontaktus ir nuotrauką | tik savo | ✓, savo padalinio | tik savo | ✓ | ✓ |
-| Keisti nario el. paštą | – | ✓, tik jei narys priklauso tik šiam padaliniui | – | ✓ (išskyrus superadministratorių) | ✓ |
-| Keisti nario vardą ir pavardę | – | – | – | – | ✓ |
-| Priskirti padalinio pareigybes | – | ✓ | – | ✓ | ✓ |
-| Sujungti to paties asmens įrašus | – | ✓, tik savo padaliniui priklausančius | – | ✓ | ✓ |
-| Suteikti ar atimti superadministratoriaus teises | – | – | – | – | ✓ |
-| Generuoti / trinti slaptažodį | – | – | – | – | ✓ |
-| Ištrinti narį į šiukšliadėžę / atkurti | – | ✓, tik savo padaliniui priklausantį narį | – | ✓ | ✓ |
-| Ištrinti narį visam laikui (jei nėra blokatorių) | – | – | – | ✓ | ✓ |
+| Veiksmas                                         | Bet kuris narys | Padalinio administratoriai                     | Stebėtojai        | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
+| ------------------------------------------------ | --------------- | ---------------------------------------------- | ----------------- | -------------------------------------- | --------------------- |
+| Matyti savo profilį                              | ✓               | ✓                                              | ✓                 | ✓                                      | ✓                     |
+| Matyti padalinio narius                          | –               | ✓                                              | ✓, visų padalinių | ✓, visų padalinių                      | ✓                     |
+| Matyti paskyras be pareigų istorijos             | –               | –                                              | ✓                 | ✓                                      | ✓                     |
+| Sukurti naują narį                               | –               | ✓                                              | –                 | ✓                                      | ✓                     |
+| Redaguoti nario kontaktus ir nuotrauką           | tik savo        | ✓, savo padalinio                              | tik savo          | ✓                                      | ✓                     |
+| Keisti nario el. paštą                           | –               | ✓, tik jei narys priklauso tik šiam padaliniui | –                 | ✓ (išskyrus superadministratorių)      | ✓                     |
+| Keisti nario vardą ir pavardę                    | –               | –                                              | –                 | –                                      | ✓                     |
+| Priskirti padalinio pareigybes                   | –               | ✓                                              | –                 | ✓                                      | ✓                     |
+| Sujungti to paties asmens įrašus                 | –               | ✓, tik savo padaliniui priklausančius          | –                 | ✓                                      | ✓                     |
+| Suteikti ar atimti superadministratoriaus teises | –               | –                                              | –                 | –                                      | ✓                     |
+| Generuoti / trinti slaptažodį                    | –               | –                                              | –                 | –                                      | ✓                     |
+| Ištrinti narį į šiukšliadėžę / atkurti           | –               | ✓, tik savo padaliniui priklausantį narį       | –                 | ✓                                      | ✓                     |
+| Ištrinti narį visam laikui (jei nėra blokatorių) | –               | –                                              | –                 | ✓                                      | ✓                     |
 
 Šias atsakomybes turi:
 
@@ -302,10 +302,10 @@ vusa.lt** arba superadministratorių.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-| Kada | Kas nutinka | Kas gauna |
-|---|---|---|
-| Paskyrai priskiriamas pareigybės laikotarpis | Narys įgyja pareigybės atsakomybes ir prieigos teises | Paskirtas narys |
-| Baigiasi pareigybės laikotarpio pabaigos data | Prieiga iš šio laikotarpio nustoja galioti | Buvęs narys |
-| Sukuriamas naujas narys | Įrašomi duomenys; **pranešimai ar el. laiškai nesiunčiami** | Niekas |
-| Sukuriamas slaptažodis | Slaptažodis parodomas vieną kartą ekrane administratoriui; el. paštu nesiunčiamas | Administratorius |
-| Nariui paskiriama užduotis | Narys gauna vidinį pranešimą ir užduotį darbų sąraše | Narys |
+| Kada                                          | Kas nutinka                                                                       | Kas gauna        |
+| --------------------------------------------- | --------------------------------------------------------------------------------- | ---------------- |
+| Paskyrai priskiriamas pareigybės laikotarpis  | Narys įgyja pareigybės atsakomybes ir prieigos teises                             | Paskirtas narys  |
+| Baigiasi pareigybės laikotarpio pabaigos data | Prieiga iš šio laikotarpio nustoja galioti                                        | Buvęs narys      |
+| Sukuriamas naujas narys                       | Įrašomi duomenys; **pranešimai ar el. laiškai nesiunčiami**                       | Niekas           |
+| Sukuriamas slaptažodis                        | Slaptažodis parodomas vieną kartą ekrane administratoriui; el. paštu nesiunčiamas | Administratorius |
+| Nariui paskiriama užduotis                    | Narys gauna vidinį pranešimą ir užduotį darbų sąraše                              | Narys            |

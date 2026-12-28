@@ -1,7 +1,11 @@
 <template>
   <CollectionPage
-    :create-action="canCreate && !isDeleted ? { label: entityText('new', 'problem'), href: route('problems.create') } : undefined"
-    :row-actions="item => rowActions(item)"
+    :create-action="
+      canCreate && !isDeleted
+        ? { label: entityText('new', 'problem'), href: route('problems.create') }
+        : undefined
+    "
+    :row-actions="(item) => rowActions(item)"
     :source
     collection="problems"
     :eyebrow="$t('shell.workspaces.atstovavimas.title')"
@@ -19,10 +23,19 @@
     @quick-filter="toggleQuickFilter"
   >
     <template #lead>
-      <p>{{ $t('Registruok studentų problemas, sek sprendimo eigą ir koordinuok veiksmus su institucijomis.') }}</p>
+      <p>
+        {{
+          $t(
+            'Registruok studentų problemas, sek sprendimo eigą ir koordinuok veiksmus su institucijomis.',
+          )
+        }}
+      </p>
       <p class="mt-3 text-sm">
         {{ $t('problems.internal_support.guidance') }}
-        <Link :href="route('mySupportRequests.index')" class="text-brand underline underline-offset-4">
+        <Link
+          :href="route('mySupportRequests.index')"
+          class="text-brand underline underline-offset-4"
+        >
           {{ $t('problems.internal_support.link') }}
         </Link>
       </p>
@@ -35,7 +48,7 @@
         :href="isDeleted ? undefined : route('problems.show', item.id)"
         :actions="view === 'preview' ? [] : recordActions"
         :show-status="view !== 'preview'"
-        @select="key => deleteActions.select(key)"
+        @select="(key) => deleteActions.select(key)"
       />
     </template>
 
@@ -45,11 +58,15 @@
           v-if="!isDeleted"
           :href="route('problems.show', item.id)"
           data-collection-open
-          class="block whitespace-normal wrap-break-word font-medium hover:text-brand"
+          class="block font-medium wrap-break-word whitespace-normal hover:text-brand"
         >
           {{ localizedTitle(item) }}
         </Link>
-        <span v-else class="block whitespace-normal wrap-break-word font-medium text-muted-foreground">{{ localizedTitle(item) }}</span>
+        <span
+          v-else
+          class="block font-medium wrap-break-word whitespace-normal text-muted-foreground"
+          >{{ localizedTitle(item) }}</span
+        >
       </div>
 
       <div v-else-if="column.key === 'status'">
@@ -91,7 +108,13 @@
     <template #preview="{ item, actions: recordActions }">
       <ProblemPreview :key="item.id" :problem="item" :trashed="isDeleted">
         <template #actions>
-          <CollectionRowActions :actions="recordActions" layout="preview" full-labels class="flex-wrap" @select="key => deleteActions.select(key)" />
+          <CollectionRowActions
+            :actions="recordActions"
+            layout="preview"
+            full-labels
+            class="flex-wrap"
+            @select="(key) => deleteActions.select(key)"
+          />
         </template>
       </ProblemPreview>
     </template>
@@ -101,32 +124,43 @@
         :mode="isFiltered ? 'no-results' : 'empty'"
         :icon="ProblemIcon"
         :title="isDeleted ? entityText('empty_trash', 'problem') : entityText('empty', 'problem')"
-        :description="isDeleted ? undefined : $t('Registruok studentų problemas ir sek sprendimo eigą.')"
+        :description="
+          isDeleted ? undefined : $t('Registruok studentų problemas ir sek sprendimo eigą.')
+        "
         :action-label="canCreate && !isDeleted ? entityText('new', 'problem') : undefined"
         @action="router.visit(route('problems.create'))"
       />
     </template>
   </CollectionPage>
-  <CollectionConfirmAction :dialog="deleteActions.dialog.value" @confirm="deleteActions.confirm" @cancel="deleteActions.pending.value = null" />
+  <CollectionConfirmAction
+    :dialog="deleteActions.dialog.value"
+    @confirm="deleteActions.confirm"
+    @cancel="deleteActions.pending.value = null"
+  />
 </template>
 
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Pencil, Trash2 } from '@lucide/vue';
+import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
+import CollectionRowActions, {
+  type CollectionRowAction,
+} from '@/Components/Collection/CollectionRowActions.vue';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
-import ProblemCollectionRow from '@/Components/Problems/ProblemRow.vue';
-import CollectionRowActions, { type CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
-import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
-import ProblemPreview from '@/Components/Problems/ProblemPreview.vue';
-import { EmptyState, StatusBadge } from '@/Components/Patterns';
-import { Badge } from '@/Components/ui/badge';
+import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { ProblemIcon } from '@/Components/icons';
-import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
+import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
+import { EmptyState, StatusBadge } from '@/Components/Patterns';
+import ProblemPreview from '@/Components/Problems/ProblemPreview.vue';
+import ProblemCollectionRow from '@/Components/Problems/ProblemRow.vue';
+import { Badge } from '@/Components/ui/badge';
+import {
+  useDatabaseCollectionSource,
+  type DatabaseFacetDefinition,
+} from '@/Composables/useCollectionSource';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { problemStatuses, type ProblemStatus } from '@/Constants/statusIcons';
 import { formatDate } from '@/Utils/dateTime';
@@ -161,13 +195,39 @@ type ProblemRow = App.Entities.Problem & {
   can_force_delete?: boolean;
 };
 
-const rowActions = (item: ProblemRow): CollectionRowAction[] => isDeleted.value
-  ? deleteActions.rowActions(item, localizedTitle(item), true)
-  : [
-      { key: 'open', label: $t('common.open'), role: 'open' as const, primary: true, href: route('problems.show', item.id) },
-      ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('problems.edit', item.id) }] : []),
-      ...(item.can_delete ? [{ key: `delete:${item.id}:${localizedTitle(item)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
-    ];
+const rowActions = (item: ProblemRow): CollectionRowAction[] =>
+  isDeleted.value
+    ? deleteActions.rowActions(item, localizedTitle(item), true)
+    : [
+        {
+          key: 'open',
+          label: $t('common.open'),
+          role: 'open' as const,
+          primary: true,
+          href: route('problems.show', item.id),
+        },
+        ...(item.can_update
+          ? [
+              {
+                key: 'edit',
+                role: 'edit' as const,
+                label: $t('common.edit'),
+                icon: Pencil,
+                href: route('problems.edit', item.id),
+              },
+            ]
+          : []),
+        ...(item.can_delete
+          ? [
+              {
+                key: `delete:${item.id}:${localizedTitle(item)}`,
+                label: $t('common.delete'),
+                icon: Trash2,
+                destructive: true,
+              },
+            ]
+          : []),
+      ];
 
 const problemKey = (item: App.Entities.Problem) => String(item.id);
 
@@ -181,7 +241,8 @@ const localizedTitle = (item: App.Entities.Problem): string => {
 };
 
 const myTenantIds = computed<number[]>(() =>
-  (usePage().props.auth?.user?.tenants ?? []).map(tenant => tenant.id));
+  (usePage().props.auth?.user?.tenants ?? []).map((tenant) => tenant.id),
+);
 
 const userId = computed(() => usePage().props.auth?.user?.id);
 
@@ -200,14 +261,19 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
   {
     field: 'category',
     label: $t('Kategorija'),
-    values: props.categories.map(cat => ({ value: String(cat.id), label: String(cat.name) })),
+    values: props.categories.map((cat) => ({ value: String(cat.id), label: String(cat.name) })),
   },
   ...(tenants.value.length > 0
-    ? [{
-        field: 'tenant.id',
-        label: $tChoice('entities.tenant.model', 1),
-        values: tenants.value.map(tenant => ({ value: String(tenant.id), label: $t(tenant.shortname) })),
-      }]
+    ? [
+        {
+          field: 'tenant.id',
+          label: $tChoice('entities.tenant.model', 1),
+          values: tenants.value.map((tenant) => ({
+            value: String(tenant.id),
+            label: $t(tenant.shortname),
+          })),
+        },
+      ]
     : []),
 ]);
 
@@ -243,13 +309,26 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'title', label: $t('entities.problem.title'), sortField: 'title' },
   { key: 'tenant', label: $tChoice('entities.tenant.model', 1), class: 'w-24' },
   { key: 'status', label: $t('entities.problem.status'), class: 'w-32', sortField: 'status' },
-  { key: 'occurred_at', label: $t('entities.problem.occurred_at'), class: 'w-32', defaultHidden: true, sortField: 'occurred_at' },
-  { key: 'resolved_at', label: $t('entities.problem.resolved_at'), class: 'w-32', defaultHidden: true, sortField: 'resolved_at' },
+  {
+    key: 'occurred_at',
+    label: $t('entities.problem.occurred_at'),
+    class: 'w-32',
+    defaultHidden: true,
+    sortField: 'occurred_at',
+  },
+  {
+    key: 'resolved_at',
+    label: $t('entities.problem.resolved_at'),
+    class: 'w-32',
+    defaultHidden: true,
+    sortField: 'resolved_at',
+  },
   { key: 'responsible_user', label: $t('entities.problem.responsible_user'), class: 'w-44' },
   { key: 'categories', label: $t('entities.problem.categories'), class: 'w-40' },
 ]);
 
-const asList = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : value ? [String(value)] : []);
+const asList = (value: unknown): string[] =>
+  Array.isArray(value) ? value.map(String) : value ? [String(value)] : [];
 
 const quickFilters = computed<CollectionQuickFilter[]>(() => {
   const filters = source.filters.value;
@@ -258,16 +337,24 @@ const quickFilters = computed<CollectionQuickFilter[]>(() => {
   const createdBy = asList(filters.created_by);
   const responsible = asList(filters.responsible_user_id);
 
-  const isActiveFilterOn = statuses.length === 2 && statuses.includes('open') && statuses.includes('in_progress');
-  const isMineTenantOn = myTenantIds.value.length > 0
-    && tenantIds.length === myTenantIds.value.length
-    && myTenantIds.value.every(id => tenantIds.includes(String(id)));
-  const isCreatedByMeOn = Boolean(userId.value && createdBy.length === 1 && createdBy[0] === String(userId.value));
-  const isAssignedToMeOn = Boolean(userId.value && responsible.length === 1 && responsible[0] === String(userId.value));
+  const isActiveFilterOn =
+    statuses.length === 2 && statuses.includes('open') && statuses.includes('in_progress');
+  const isMineTenantOn =
+    myTenantIds.value.length > 0 &&
+    tenantIds.length === myTenantIds.value.length &&
+    myTenantIds.value.every((id) => tenantIds.includes(String(id)));
+  const isCreatedByMeOn = Boolean(
+    userId.value && createdBy.length === 1 && createdBy[0] === String(userId.value),
+  );
+  const isAssignedToMeOn = Boolean(
+    userId.value && responsible.length === 1 && responsible[0] === String(userId.value),
+  );
 
   return [
     { id: 'active', label: $t('Atviros ir vykdomos'), active: isActiveFilterOn },
-    ...(myTenantIds.value.length > 0 ? [{ id: 'mine_tenant', label: $t('Mano padalinio'), active: isMineTenantOn }] : []),
+    ...(myTenantIds.value.length > 0
+      ? [{ id: 'mine_tenant', label: $t('Mano padalinio'), active: isMineTenantOn }]
+      : []),
     ...(userId.value
       ? [
           { id: 'assigned_to_me', label: $t('Man priskirtos'), active: isAssignedToMeOn },
@@ -278,23 +365,30 @@ const quickFilters = computed<CollectionQuickFilter[]>(() => {
 });
 
 function toggleQuickFilter(id: string): void {
-  const active = quickFilters.value.find(filter => filter.id === id)?.active ?? false;
+  const active = quickFilters.value.find((filter) => filter.id === id)?.active ?? false;
 
   if (id === 'active') {
     source.setFilter('status', active ? undefined : ['open', 'in_progress']);
-  }
-  else if (id === 'mine_tenant') {
+  } else if (id === 'mine_tenant') {
     source.setFilter('tenant.id', active ? undefined : myTenantIds.value.map(String));
-  }
-  else if (id === 'assigned_to_me') {
-    source.setFilter('responsible_user_id', active || !userId.value ? undefined : [String(userId.value)]);
-  }
-  else if (id === 'created_by_me') {
+  } else if (id === 'assigned_to_me') {
+    source.setFilter(
+      'responsible_user_id',
+      active || !userId.value ? undefined : [String(userId.value)],
+    );
+  } else if (id === 'created_by_me') {
     source.setFilter('created_by', active || !userId.value ? undefined : [String(userId.value)]);
   }
 }
 
-const isFiltered = computed(() => source.query.value.trim() !== '' || source.activeFilterCount.value > 0);
+const isFiltered = computed(
+  () => source.query.value.trim() !== '' || source.activeFilterCount.value > 0,
+);
 
-const deleteActions = useCollectionRecordActions<ProblemRow>({ source, routePrefix: 'problems', canRestore: item => Boolean(item.can_restore), canForceDelete: item => Boolean(item.can_force_delete) });
+const deleteActions = useCollectionRecordActions<ProblemRow>({
+  source,
+  routePrefix: 'problems',
+  canRestore: (item) => Boolean(item.can_restore),
+  canForceDelete: (item) => Boolean(item.can_force_delete),
+});
 </script>

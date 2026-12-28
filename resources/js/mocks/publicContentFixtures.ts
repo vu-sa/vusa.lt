@@ -1,8 +1,12 @@
-import { fn } from 'storybook/test';
-
 import type { FilterOption } from '@/Components/Public/Base/PublicFilterPopover.vue';
 import type { RegistrationDefinition } from '@/Components/Public/Registrations/types';
-import type { EventListResolved, InstitutionListItem, InstitutionListResolved, LinkListResolved, NewsItem } from '@/Types/contentParts';
+import type {
+  EventListResolved,
+  InstitutionListItem,
+  InstitutionListResolved,
+  LinkListResolved,
+  NewsItem,
+} from '@/Types/contentParts';
 import { GoalStatus, TenantType } from '@/Types/enums';
 import type { ImageData } from '@/Types/media';
 
@@ -19,9 +23,15 @@ export function at(offsetDays: number, hour = 10): string {
 
 export const dayAt = (offsetDays: number): string => at(offsetDays).slice(0, 10);
 
-const calendarUrl = (date: string, permalink: string): string => `/lt/kalendorius/${date.slice(0, 4)}/${permalink}`;
+const calendarUrl = (date: string, permalink: string): string =>
+  `/lt/kalendorius/${date.slice(0, 4)}/${permalink}`;
 
-function mediaImage(id: number, url: string, alt: string, focalPoint: string | null = '50% 40%'): ImageData {
+function mediaImage(
+  id: number,
+  url: string,
+  alt: string,
+  focalPoint: string | null = '50% 40%',
+): ImageData {
   return {
     id,
     url,
@@ -64,23 +74,21 @@ interface TiptapNode {
 export function tiptapDoc(paragraphs: string[]): { type: 'doc'; content: TiptapNode[] } {
   return {
     type: 'doc',
-    content: paragraphs.map(text => ({
+    content: paragraphs.map((text) => ({
       type: 'paragraph',
       content: [{ type: 'text', text }],
     })),
   };
 }
 
-type MockFunction<T extends (...args: never[]) => unknown> = T & {
-  getMockImplementation: () => T | undefined;
-  mockImplementation: (implementation: T) => unknown;
-};
-
 const defaultUseForm = useForm.getMockImplementation();
 
 /** Pre-populates Inertia `useForm` errors for a story; restores only if still the active stub. */
 export function stubFormErrors(errors: Record<string, string>): () => void {
-  const impl = (keyOrData?: string | Record<string, unknown>, rememberedData?: Record<string, unknown>) => {
+  const impl = (
+    keyOrData?: string | Record<string, unknown>,
+    rememberedData?: Record<string, unknown>,
+  ) => {
     const form = defaultUseForm!(keyOrData, rememberedData);
     form.setError(errors);
     return form;
@@ -95,11 +103,61 @@ export function stubFormErrors(errors: Record<string, string>): () => void {
 }
 
 export const partnerBanners = [
-  { id: 1, title: 'Vilniaus universitetas', link_url: 'https://example.com/universitetas', image_url: PLACEHOLDER_IMAGES[0], image_media: null, lang: 'lt', order: 1, is_active: 1, tenant_id: 1 },
-  { id: 2, title: 'Lietuvos studentų fondas', link_url: 'https://example.com/fondas', image_url: PLACEHOLDER_IMAGES[1], image_media: null, lang: 'lt', order: 2, is_active: 1, tenant_id: 1 },
-  { id: 3, title: 'Akademinė biblioteka', link_url: 'https://example.com/biblioteka', image_url: PLACEHOLDER_IMAGES[2], image_media: null, lang: 'lt', order: 3, is_active: 1, tenant_id: 1 },
-  { id: 4, title: 'Studentų inovacijų centras', link_url: 'https://example.com/inovacijos', image_url: '', image_media: null, lang: 'lt', order: 4, is_active: 1, tenant_id: 1 },
-  { id: 5, title: 'Jaunųjų mokslininkų draugija', link_url: '', image_url: '', image_media: null, lang: 'lt', order: 5, is_active: 1, tenant_id: 1 },
+  {
+    id: 1,
+    title: 'Vilniaus universitetas',
+    link_url: 'https://example.com/universitetas',
+    image_url: PLACEHOLDER_IMAGES[0],
+    image_media: null,
+    lang: 'lt',
+    order: 1,
+    is_active: 1,
+    tenant_id: 1,
+  },
+  {
+    id: 2,
+    title: 'Lietuvos studentų fondas',
+    link_url: 'https://example.com/fondas',
+    image_url: PLACEHOLDER_IMAGES[1],
+    image_media: null,
+    lang: 'lt',
+    order: 2,
+    is_active: 1,
+    tenant_id: 1,
+  },
+  {
+    id: 3,
+    title: 'Akademinė biblioteka',
+    link_url: 'https://example.com/biblioteka',
+    image_url: PLACEHOLDER_IMAGES[2],
+    image_media: null,
+    lang: 'lt',
+    order: 3,
+    is_active: 1,
+    tenant_id: 1,
+  },
+  {
+    id: 4,
+    title: 'Studentų inovacijų centras',
+    link_url: 'https://example.com/inovacijos',
+    image_url: '',
+    image_media: null,
+    lang: 'lt',
+    order: 4,
+    is_active: 1,
+    tenant_id: 1,
+  },
+  {
+    id: 5,
+    title: 'Jaunųjų mokslininkų draugija',
+    link_url: '',
+    image_url: '',
+    image_media: null,
+    lang: 'lt',
+    order: 5,
+    is_active: 1,
+    tenant_id: 1,
+  },
 ];
 
 export const publicNewsItems: NewsItem[] = [
@@ -107,7 +165,8 @@ export const publicNewsItems: NewsItem[] = [
     id: 101,
     title: 'Prasideda socialinių stipendijų prašymų teikimas',
     lang: 'lt',
-    short: '<p>Paraiškas gali pateikti iki rugsėjo pabaigos universiteto informacinėje sistemoje.</p>',
+    short:
+      '<p>Paraiškas gali pateikti iki rugsėjo pabaigos universiteto informacinėje sistemoje.</p>',
     publish_time: '2026-09-14T09:00:00Z',
     permalink: 'socialines-stipendijos',
     image: PLACEHOLDER_IMAGES[0],
@@ -118,7 +177,8 @@ export const publicNewsItems: NewsItem[] = [
     id: 102,
     title: 'Pirmakursių stovyklos: pirmoji pažintis su bendruomene',
     lang: 'lt',
-    short: '<p>Trys dienos gamtoje, naujos pažintys ir atsakymai į visus studijų pradžios klausimus.</p>',
+    short:
+      '<p>Trys dienos gamtoje, naujos pažintys ir atsakymai į visus studijų pradžios klausimus.</p>',
     publish_time: '2026-08-22T11:30:00Z',
     permalink: 'pirmakursiu-stovyklos',
     image: PLACEHOLDER_IMAGES[1],
@@ -140,7 +200,8 @@ export const publicNewsItems: NewsItem[] = [
     id: 104,
     title: 'Atnaujinta studijų rezultatų apeliavimo tvarka',
     lang: 'lt',
-    short: '<p>Trumpa atmintinė, kaip ir per kiek laiko gali pateikti prašymą dėl įvertinimo peržiūros.</p>',
+    short:
+      '<p>Trumpa atmintinė, kaip ir per kiek laiko gali pateikti prašymą dėl įvertinimo peržiūros.</p>',
     publish_time: '2026-04-03T13:00:00Z',
     permalink: 'apeliavimo-tvarka',
     image: PLACEHOLDER_IMAGES[3],
@@ -188,7 +249,8 @@ export const upcomingCalendarEvents: PublicCalendarFixtureEvent[] = [
     id: 201,
     title: 'Atvira diskusija apie studijų kokybę ir grįžtamąjį ryšį',
     permalink: 'atvira-diskusija',
-    description: '<p>Atvira diskusija apie studijų dalykų vertinimą ir studentų grįžtamojo ryšio taikymą.</p>',
+    description:
+      '<p>Atvira diskusija apie studijų dalykų vertinimą ir studentų grįžtamojo ryšio taikymą.</p>',
     date: event201Date,
     end_date: event201EndDate,
     location: 'VU Centriniai rūmai, Teatro salė, Universiteto g. 3, Vilnius',
@@ -206,16 +268,25 @@ export const upcomingCalendarEvents: PublicCalendarFixtureEvent[] = [
     meeting_id: null,
     event_type: { id: 2, name: 'Konferencija' },
     main_image_url: PLACEHOLDER_IMAGES[0],
-    main_image_media: mediaImage(601, PLACEHOLDER_IMAGES[0], 'Atvira diskusija apie studijų kokybę ir grįžtamąjį ryšį'),
+    main_image_media: mediaImage(
+      601,
+      PLACEHOLDER_IMAGES[0],
+      'Atvira diskusija apie studijų kokybę ir grįžtamąjį ryšį',
+    ),
     images: [mediaImage(601, PLACEHOLDER_IMAGES[0], '')],
-    googleLink: googleCalendarLink('Atvira diskusija apie studijų kokybę ir grįžtamąjį ryšį', event201Date, event201EndDate),
+    googleLink: googleCalendarLink(
+      'Atvira diskusija apie studijų kokybę ir grįžtamąjį ryšį',
+      event201Date,
+      event201EndDate,
+    ),
     public_url: calendarUrl(event201Date, 'atvira-diskusija'),
   },
   {
     id: 202,
     title: 'Studentų atstovų rudens mokymai',
     permalink: 'atstovu-mokymai',
-    description: '<p>Praktiniai mokymai fakultetų studentų atstovams apie atstovavimą ir komandinį darbą.</p>',
+    description:
+      '<p>Praktiniai mokymai fakultetų studentų atstovams apie atstovavimą ir komandinį darbą.</p>',
     date: event202Date,
     end_date: event202EndDate,
     location: 'Molėtų rajono stovyklavietė, Ežero g. 14',
@@ -235,14 +306,19 @@ export const upcomingCalendarEvents: PublicCalendarFixtureEvent[] = [
     main_image_url: PLACEHOLDER_IMAGES[1],
     main_image_media: mediaImage(602, PLACEHOLDER_IMAGES[1], 'Studentų atstovų rudens mokymai'),
     images: [mediaImage(602, PLACEHOLDER_IMAGES[1], '')],
-    googleLink: googleCalendarLink('Studentų atstovų rudens mokymai', event202Date, event202EndDate),
+    googleLink: googleCalendarLink(
+      'Studentų atstovų rudens mokymai',
+      event202Date,
+      event202EndDate,
+    ),
     public_url: calendarUrl(event202Date, 'atstovu-mokymai'),
   },
   {
     id: 203,
     title: 'Kandidatų į fakultetų tarybas susitikimas',
     permalink: 'kandidatu-susitikimas',
-    description: '<p>Susitikimas su kandidatais į fakultetų tarybas ir rinkimų eigos pristatymas.</p>',
+    description:
+      '<p>Susitikimas su kandidatais į fakultetų tarybas ir rinkimų eigos pristatymas.</p>',
     date: event203Date,
     end_date: null,
     location: 'Saulėtekio al. 9, I rūmai, 210 auditorija (Didžioji posėdžių salė)',
@@ -278,11 +354,15 @@ export const homeContent = {
           eyebrow: 'VU SA kviečia',
           title: 'Prisijunk prie bendruomenės, kuri keičia universitetą',
           subtitle: 'Atstovaujame studentams ir kuriame atvirą akademinę erdvę.',
-          description: tiptapDoc(['Susipažink su iniciatyvomis, rask bendraminčių ir prisidėk prie sprendimų savo fakultete.']),
+          description: tiptapDoc([
+            'Susipažink su iniciatyvomis, rask bendraminčių ir prisidėk prie sprendimų savo fakultete.',
+          ]),
           imageSrc: PLACEHOLDER_IMAGES[0],
           imageAlt: 'Studentų bendruomenės renginys',
           align: 'start',
-          buttons: [{ text: 'Tapk nariu', link: '/lt/registracija/nariu-registracija', variant: 'default' }],
+          buttons: [
+            { text: 'Tapk nariu', link: '/lt/registracija/nariu-registracija', variant: 'default' },
+          ],
         },
         {
           eyebrow: 'Studijos',
@@ -295,7 +375,14 @@ export const homeContent = {
           buttons: [{ text: 'Susisiek su mumis', link: '/lt/kontaktai', variant: 'outline' }],
         },
       ],
-      options: { autoplay: false, autoplayDelay: 8000, showArrows: true, showIndicators: true, scrim: 'medium', height: 'md' },
+      options: {
+        autoplay: false,
+        autoplayDelay: 8000,
+        showArrows: true,
+        showIndicators: true,
+        scrim: 'medium',
+        height: 'md',
+      },
     },
     {
       id: 2,
@@ -328,7 +415,9 @@ export const homeContent = {
         description: '',
         imageSrc: '',
         imageAlt: '',
-        buttons: [{ text: 'Registruotis', link: '/lt/registracija/nariu-registracija', variant: 'default' }],
+        buttons: [
+          { text: 'Registruotis', link: '/lt/registracija/nariu-registracija', variant: 'default' },
+        ],
       },
       options: { variant: 'banner' },
     },
@@ -337,7 +426,11 @@ export const homeContent = {
 
 export const homeResolvedParts: Record<number, unknown> = {
   2: { type: 'news', items: publicNewsItems, meta: { total: publicNewsItems.length } },
-  3: { type: 'calendar', items: upcomingCalendarEvents, meta: { total: upcomingCalendarEvents.length } },
+  3: {
+    type: 'calendar',
+    items: upcomingCalendarEvents,
+    meta: { total: upcomingCalendarEvents.length },
+  },
 };
 
 export const unitHomeContent = {
@@ -349,14 +442,19 @@ export const unitHomeContent = {
       json_content: {
         eyebrow: 'VU SA MIF',
         title: 'Matematikos ir informatikos fakulteto studentų balsas',
-        description: 'Padedame išspręsti akademinius klausimus, buriame kuratorius ir organizuojame fakulteto bendruomenės renginius.',
+        description:
+          'Padedame išspręsti akademinius klausimus, buriame kuratorius ir organizuojame fakulteto bendruomenės renginius.',
         imageSrc: PLACEHOLDER_IMAGES[3],
         imageAlt: 'MIF studentų renginys',
         objectPosition: '50% 50%',
         overlayContent: { title: '80+', subtitle: 'aktyvių narių fakultete' },
         buttons: [
           { text: 'Parašyk mums', link: '/lt/kontaktai', variant: 'default' },
-          { text: 'Individualių studijų komplektai', link: '/lt/ind-komplektai', variant: 'outline' },
+          {
+            text: 'Individualių studijų komplektai',
+            link: '/lt/ind-komplektai',
+            variant: 'outline',
+          },
         ],
       },
       options: { variant: 'split', textLeft: true, imageDecorations: [] },
@@ -385,9 +483,30 @@ export const contentPageResolvedParts: Record<number, unknown> = {
   304: {
     type: 'link-list',
     items: [
-      { id: 1, title: 'Socialinės stipendijos ir jų skyrimo tvarka', href: '/lt/socialines-stipendijos', public_url: '/lt/socialines-stipendijos', imageUrl: null, publishedAt: null },
-      { id: 2, title: 'Skatinamosios stipendijos už akademinius pasiekimus', href: '/lt/skatinamosios-stipendijos', public_url: '/lt/skatinamosios-stipendijos', imageUrl: null, publishedAt: null },
-      { id: 3, title: 'Vienkartinė tikslinė parama sudėtingoje situacijoje', href: '/lt/tiksline-parama', public_url: '/lt/tiksline-parama', imageUrl: null, publishedAt: null },
+      {
+        id: 1,
+        title: 'Socialinės stipendijos ir jų skyrimo tvarka',
+        href: '/lt/socialines-stipendijos',
+        public_url: '/lt/socialines-stipendijos',
+        imageUrl: null,
+        publishedAt: null,
+      },
+      {
+        id: 2,
+        title: 'Skatinamosios stipendijos už akademinius pasiekimus',
+        href: '/lt/skatinamosios-stipendijos',
+        public_url: '/lt/skatinamosios-stipendijos',
+        imageUrl: null,
+        publishedAt: null,
+      },
+      {
+        id: 3,
+        title: 'Vienkartinė tikslinė parama sudėtingoje situacijoje',
+        href: '/lt/tiksline-parama',
+        public_url: '/lt/tiksline-parama',
+        imageUrl: null,
+        publishedAt: null,
+      },
     ],
     meta: { total: 3, truncated: false, droppedForLocale: 0 },
   } satisfies LinkListResolved,
@@ -407,12 +526,48 @@ const guideTiptapPart = {
   json_content: {
     type: 'doc',
     content: [
-      { type: 'heading', attrs: { level: 2, id: 'kas-gali-kreiptis' }, content: [{ type: 'text', text: 'Kas gali kreiptis dėl paramos' }] },
-      { type: 'paragraph', content: [{ type: 'text', text: 'Finansinė parama skiriama bakalauro, magistrantūros ir vientisųjų studijų studentams, atitinkantiems nustatytus socialinius ar akademinius kriterijus.' }] },
-      { type: 'heading', attrs: { level: 3, id: 'reikalingi-dokumentai' }, content: [{ type: 'text', text: 'Reikalingi dokumentai' }] },
-      { type: 'paragraph', content: [{ type: 'text', text: 'Prieš pildydamas prašymą pasiruošk reikalingas pažymas ir patikrink, ar tavo duomenys universiteto sistemoje yra aktualūs.' }] },
-      { type: 'heading', attrs: { level: 2, id: 'terminai-ir-eiga' }, content: [{ type: 'text', text: 'Terminai ir vertinimo eiga' }] },
-      { type: 'paragraph', content: [{ type: 'text', text: 'Prašymai priimami kiekvieno semestro pradžioje, o sprendimai skelbiami per dešimt darbo dienų nuo paraiškų teikimo pabaigos.' }] },
+      {
+        type: 'heading',
+        attrs: { level: 2, id: 'kas-gali-kreiptis' },
+        content: [{ type: 'text', text: 'Kas gali kreiptis dėl paramos' }],
+      },
+      {
+        type: 'paragraph',
+        content: [
+          {
+            type: 'text',
+            text: 'Finansinė parama skiriama bakalauro, magistrantūros ir vientisųjų studijų studentams, atitinkantiems nustatytus socialinius ar akademinius kriterijus.',
+          },
+        ],
+      },
+      {
+        type: 'heading',
+        attrs: { level: 3, id: 'reikalingi-dokumentai' },
+        content: [{ type: 'text', text: 'Reikalingi dokumentai' }],
+      },
+      {
+        type: 'paragraph',
+        content: [
+          {
+            type: 'text',
+            text: 'Prieš pildydamas prašymą pasiruošk reikalingas pažymas ir patikrink, ar tavo duomenys universiteto sistemoje yra aktualūs.',
+          },
+        ],
+      },
+      {
+        type: 'heading',
+        attrs: { level: 2, id: 'terminai-ir-eiga' },
+        content: [{ type: 'text', text: 'Terminai ir vertinimo eiga' }],
+      },
+      {
+        type: 'paragraph',
+        content: [
+          {
+            type: 'text',
+            text: 'Prašymai priimami kiekvieno semestro pradžioje, o sprendimai skelbiami per dešimt darbo dienų nuo paraiškų teikimo pabaigos.',
+          },
+        ],
+      },
     ],
   },
   html: '<h2 id="kas-gali-kreiptis">Kas gali kreiptis dėl paramos</h2><p>Finansinė parama skiriama bakalauro, magistrantūros ir vientisųjų studijų studentams, atitinkantiems nustatytus socialinius ar akademinius kriterijus.</p><h3 id="reikalingi-dokumentai">Reikalingi dokumentai</h3><p>Prieš pildydamas prašymą pasiruošk reikalingas pažymas ir patikrink, ar tavo duomenys universiteto sistemoje yra aktualūs.</p><h2 id="terminai-ir-eiga">Terminai ir vertinimo eiga</h2><p>Prašymai priimami kiekvieno semestro pradžioje, o sprendimai skelbiami per dešimt darbo dienų nuo paraiškų teikimo pabaigos.</p>',
@@ -430,18 +585,29 @@ export const defaultContentPage = {
   show_title: true,
   show_breadcrumbs: true,
   highlights: null,
-  meta_description: 'Trumpas gidas apie socialines, skatinamąsias ir vienkartines stipendijas Vilniaus universiteto studentams.',
+  meta_description:
+    'Trumpas gidas apie socialines, skatinamąsias ir vienkartines stipendijas Vilniaus universiteto studentams.',
   featured_image: PLACEHOLDER_IMAGES[1],
   featured_image_media: null,
   last_edited_at: '2026-09-10T10:00:00Z',
   updated_at: '2026-09-10T10:00:00Z',
-  ancestors: [
-    { id: 10, title: 'Studijos ir mokslas', permalink: 'studijos', url: '/lt/studijos' },
-  ],
+  ancestors: [{ id: 10, title: 'Studijos ir mokslas', permalink: 'studijos', url: '/lt/studijos' }],
   children: [
-    { title: 'Socialinė stipendija', url: '/lt/socialine-stipendija', meta_description: 'Kada ir kaip teikti paraišką Valstybinio studijų fondo sistemoje.' },
-    { title: 'Skatinamoji stipendija', url: '/lt/skatinamoji-stipendija', meta_description: 'Geriausiai besimokančių studentų eilių sudarymo principai.' },
-    { title: 'Vienkartinė tikslinė stipendija', url: '/lt/tiksline-stipendija', meta_description: 'Pagalba netikėtų išlaidų ar sudėtingos situacijos atveju.' },
+    {
+      title: 'Socialinė stipendija',
+      url: '/lt/socialine-stipendija',
+      meta_description: 'Kada ir kaip teikti paraišką Valstybinio studijų fondo sistemoje.',
+    },
+    {
+      title: 'Skatinamoji stipendija',
+      url: '/lt/skatinamoji-stipendija',
+      meta_description: 'Geriausiai besimokančių studentų eilių sudarymo principai.',
+    },
+    {
+      title: 'Vienkartinė tikslinė stipendija',
+      url: '/lt/tiksline-stipendija',
+      meta_description: 'Pagalba netikėtų išlaidų ar sudėtingos situacijos atveju.',
+    },
   ],
   content: {
     parts: [
@@ -449,7 +615,9 @@ export const defaultContentPage = {
       {
         id: 302,
         type: 'shadcn-card',
-        json_content: tiptapDoc(['Jei abejoji, kuri paramos rūšis tau tinka, parašyk savo fakulteto VU SA socialinių reikalų koordinatoriui.']),
+        json_content: tiptapDoc([
+          'Jei abejoji, kuri paramos rūšis tau tinka, parašyk savo fakulteto VU SA socialinių reikalų koordinatoriui.',
+        ]),
         html: '<p>Jei abejoji, kuri paramos rūšis tau tinka, parašyk savo fakulteto VU SA socialinių reikalų koordinatoriui.</p>',
         options: { title: 'Svarbu žinoti', width: 'prose' },
       },
@@ -457,8 +625,18 @@ export const defaultContentPage = {
         id: 303,
         type: 'shadcn-accordion',
         json_content: [
-          { label: 'Ar galiu gauti kelias stipendijas vienu metu?', content: tiptapDoc(['Taip, socialinė ir skatinamoji stipendijos viena kitos nepaneigia.']) },
-          { label: 'Kur kreiptis kilus klausimų dėl pažymų?', content: tiptapDoc(['Kreipkis į savo fakulteto studijų skyrių arba VU SA padalinio socialinių reikalų koordinatorių.']) },
+          {
+            label: 'Ar galiu gauti kelias stipendijas vienu metu?',
+            content: tiptapDoc([
+              'Taip, socialinė ir skatinamoji stipendijos viena kitos nepaneigia.',
+            ]),
+          },
+          {
+            label: 'Kur kreiptis kilus klausimų dėl pažymų?',
+            content: tiptapDoc([
+              'Kreipkis į savo fakulteto studijų skyrių arba VU SA padalinio socialinių reikalų koordinatorių.',
+            ]),
+          },
         ],
         options: { title: 'Dažniausi klausimai', eyebrow: 'DUK' },
       },
@@ -466,7 +644,14 @@ export const defaultContentPage = {
         id: 304,
         type: 'link-list',
         json_content: { links: [] },
-        options: { title: 'Susiję puslapiai', source: 'pages', mode: 'specific', pageIds: [1, 2, 3], limit: 3, style: 'compact' },
+        options: {
+          title: 'Susiję puslapiai',
+          source: 'pages',
+          mode: 'specific',
+          pageIds: [1, 2, 3],
+          limit: 3,
+          style: 'compact',
+        },
       },
     ],
   },
@@ -480,7 +665,8 @@ export const wideContentPage = {
   other_lang_id: null,
   show_table_of_contents: false,
   featured_image: null,
-  meta_description: 'Visi renginiai, stovyklos ir mentorystės programos, padedančios sklandžiai pradėti studijas universitete.',
+  meta_description:
+    'Visi renginiai, stovyklos ir mentorystės programos, padedančios sklandžiai pradėti studijas universitete.',
   highlights: [
     'Registracija į stovyklas atidaroma rugpjūčio pradžioje.',
     'Kiekviena pirmakursių grupė turi savo kuratorius fakultete.',
@@ -501,11 +687,25 @@ export const wideContentPage = {
         id: 312,
         type: 'process-steps',
         json_content: [
-          { title: 'Susipažink su kuratoriais', text: 'Pirmąją savaitę tavo grupę pasitiks vyresniųjų kursų studentai.' },
-          { title: 'Sudalyvauk stovykloje', text: 'Tris dienas skirk naujoms pažintims ir klausimams apie studijas.' },
-          { title: 'Atrask veiklas', text: 'Apsilankyk integracijos festivalyje ir išsirink klubą ar projektą.' },
+          {
+            title: 'Susipažink su kuratoriais',
+            text: 'Pirmąją savaitę tavo grupę pasitiks vyresniųjų kursų studentai.',
+          },
+          {
+            title: 'Sudalyvauk stovykloje',
+            text: 'Tris dienas skirk naujoms pažintims ir klausimams apie studijas.',
+          },
+          {
+            title: 'Atrask veiklas',
+            text: 'Apsilankyk integracijos festivalyje ir išsirink klubą ar projektą.',
+          },
         ],
-        options: { title: 'Trys pirmieji žingsniai', eyebrow: 'Integracija', columns: 3, align: 'start' },
+        options: {
+          title: 'Trys pirmieji žingsniai',
+          eyebrow: 'Integracija',
+          columns: 3,
+          align: 'start',
+        },
       },
       {
         id: 313,
@@ -534,8 +734,14 @@ const stepsPart = (id: number, width: string) => ({
 const questionsPart = (id: number, width?: string) => ({
   id,
   type: 'shadcn-accordion',
-  json_content: [{ label: 'Kada priimami prašymai?', content: tiptapDoc(['Kiekvieno semestro pradžioje.']) }],
-  options: { title: `Klausimai (${width ?? 'numatytasis'})`, align: 'start', ...(width && { width }) },
+  json_content: [
+    { label: 'Kada priimami prašymai?', content: tiptapDoc(['Kiekvieno semestro pradžioje.']) },
+  ],
+  options: {
+    title: `Klausimai (${width ?? 'numatytasis'})`,
+    align: 'start',
+    ...(width && { width }),
+  },
 });
 
 /** Text, then a section at every width. */
@@ -561,10 +767,12 @@ export const sectionWidthsContentPage = {
 export const longTitleContentPage = {
   ...defaultContentPage,
   id: 42,
-  title: 'Vilniaus universiteto studentų akademinių teisių, apeliacijų ir studijų programų vertinimo atmintinė',
+  title:
+    'Vilniaus universiteto studentų akademinių teisių, apeliacijų ir studijų programų vertinimo atmintinė',
   permalink: 'akademiniu-teisiu-atmintine',
   other_lang_id: 142,
-  meta_description: 'Išsami instrukcija, ką daryti susidūrus su vertinimo nesklandumais ar studijų kokybės problemomis.',
+  meta_description:
+    'Išsami instrukcija, ką daryti susidūrus su vertinimo nesklandumais ar studijų kokybės problemomis.',
   featured_image: null,
 };
 
@@ -572,13 +780,29 @@ export const topicItem = {
   id: 1,
   name: 'Akademinė informacija',
   alias: 'akademine-informacija',
-  description: '<p>Svarbiausia informacija apie studijų procesą, akademines teises, stipendijas ir pagalbą studentams.</p>',
+  description:
+    '<p>Svarbiausia informacija apie studijų procesą, akademines teises, stipendijas ir pagalbą studentams.</p>',
 };
 
 export const topicPages = [
-  { id: 11, title: 'Studijų rezultatų vertinimo ir apeliavimo tvarka', tenant_name: 'VU SA', public_url: '/lt/apeliavimo-tvarka' },
-  { id: 12, title: 'Individualių studijų pasirinkimo gidas', tenant_name: 'VU SA MIF', public_url: '/lt/individualios-studijos' },
-  { id: 13, title: 'Akademinių atostogų suteikimo sąlygos', tenant_name: 'VU SA', public_url: '/lt/akademines-atostogos' },
+  {
+    id: 11,
+    title: 'Studijų rezultatų vertinimo ir apeliavimo tvarka',
+    tenant_name: 'VU SA',
+    public_url: '/lt/apeliavimo-tvarka',
+  },
+  {
+    id: 12,
+    title: 'Individualių studijų pasirinkimo gidas',
+    tenant_name: 'VU SA MIF',
+    public_url: '/lt/individualios-studijos',
+  },
+  {
+    id: 13,
+    title: 'Akademinių atostogų suteikimo sąlygos',
+    tenant_name: 'VU SA',
+    public_url: '/lt/akademines-atostogos',
+  },
 ];
 
 export const topicNews = publicNewsItems.slice(0, 3);
@@ -587,26 +811,41 @@ const topicEvent1Date = at(4, 15);
 const topicEvent2Date = at(9, 13);
 
 export const topicEvents = [
-  { id: 201, title: 'Atvira diskusija apie studijų kokybę', date: topicEvent1Date, end_date: null, is_all_day: false, location: 'VU Centriniai rūmai', tenant_name: 'VU SA', public_url: calendarUrl(topicEvent1Date, 'atvira-diskusija') },
-  { id: 202, title: 'Individualių studijų mugė fakultete', date: topicEvent2Date, end_date: null, is_all_day: true, location: null, tenant_name: 'VU SA MIF', public_url: calendarUrl(topicEvent2Date, 'studiju-muge') },
+  {
+    id: 201,
+    title: 'Atvira diskusija apie studijų kokybę',
+    date: topicEvent1Date,
+    end_date: null,
+    is_all_day: false,
+    location: 'VU Centriniai rūmai',
+    tenant_name: 'VU SA',
+    public_url: calendarUrl(topicEvent1Date, 'atvira-diskusija'),
+  },
+  {
+    id: 202,
+    title: 'Individualių studijų mugė fakultete',
+    date: topicEvent2Date,
+    end_date: null,
+    is_all_day: true,
+    location: null,
+    tenant_name: 'VU SA MIF',
+    public_url: calendarUrl(topicEvent2Date, 'studiju-muge'),
+  },
 ];
 
 const filfStudySetTenant = { id: 4, shortname: 'VU SA FilF', alias: 'filf', shortname_vu: 'FilF' };
 const ifStudySetTenant = { id: 2, shortname: 'VU SA IF', alias: 'if', shortname_vu: 'IF' };
 const mifStudySetTenant = { id: 3, shortname: 'VU SA MIF', alias: 'mif', shortname_vu: 'MIF' };
 
-export const studySetTenants = [
-  filfStudySetTenant,
-  ifStudySetTenant,
-  mifStudySetTenant,
-];
+export const studySetTenants = [filfStudySetTenant, ifStudySetTenant, mifStudySetTenant];
 
 export const studySetsByTenant = {
   3: [
     {
       id: 'set-mif-1',
       name: 'Duomenų analizės pagrindai',
-      description: 'Komplektas norintiems derinti statistiką, programavimą ir praktinį duomenų vizualizavimą.',
+      description:
+        'Komplektas norintiems derinti statistiką, programavimą ir praktinį duomenų vizualizavimą.',
       order: 1,
       is_visible: true,
       tenant_id: 3,
@@ -623,8 +862,21 @@ export const studySetsByTenant = {
           credits: 5,
           is_visible: true,
           reviews: [
-            { id: 'rev-1', study_set_course_id: 'course-1', lecturer: 'doc. dr. R. Kalinauskas', comment: 'Aiškios praktinės užduotys ir reguliarus grįžtamasis ryšys po laboratorinių darbų.', is_visible: true },
-            { id: 'rev-2', study_set_course_id: 'course-1', lecturer: 'lekt. A. Šimkutė', comment: 'Pratybose daug dėmesio skiriama realių duomenų rinkinių analizei.', is_visible: true },
+            {
+              id: 'rev-1',
+              study_set_course_id: 'course-1',
+              lecturer: 'doc. dr. R. Kalinauskas',
+              comment:
+                'Aiškios praktinės užduotys ir reguliarus grįžtamasis ryšys po laboratorinių darbų.',
+              is_visible: true,
+            },
+            {
+              id: 'rev-2',
+              study_set_course_id: 'course-1',
+              lecturer: 'lekt. A. Šimkutė',
+              comment: 'Pratybose daug dėmesio skiriama realių duomenų rinkinių analizei.',
+              is_visible: true,
+            },
           ],
         },
         {
@@ -636,7 +888,13 @@ export const studySetsByTenant = {
           credits: 5,
           is_visible: true,
           reviews: [
-            { id: 'rev-3', study_set_course_id: 'course-2', lecturer: 'prof. dr. L. Vaitkutė', comment: 'Įdomus baigiamasis projektas, kurį galima atlikti komandoje.', is_visible: true },
+            {
+              id: 'rev-3',
+              study_set_course_id: 'course-2',
+              lecturer: 'prof. dr. L. Vaitkutė',
+              comment: 'Įdomus baigiamasis projektas, kurį galima atlikti komandoje.',
+              is_visible: true,
+            },
           ],
         },
         {
@@ -654,7 +912,8 @@ export const studySetsByTenant = {
     {
       id: 'set-mif-2',
       name: 'Programų kokybė ir testavimas',
-      description: 'Praktiniai dalykai apie automatizuotą testavimą, architektūrą ir komandinį kūrimą.',
+      description:
+        'Praktiniai dalykai apie automatizuotą testavimą, architektūrą ir komandinį kūrimą.',
       order: 2,
       is_visible: true,
       tenant_id: 3,
@@ -671,7 +930,14 @@ export const studySetsByTenant = {
           credits: 5,
           is_visible: true,
           reviews: [
-            { id: 'rev-4', study_set_course_id: 'course-4', lecturer: 'lekt. M. Žilinskas', comment: 'Dalykas orientuotas į praktiką, atsiskaitymai paskirstyti per visą semestrą.', is_visible: true },
+            {
+              id: 'rev-4',
+              study_set_course_id: 'course-4',
+              lecturer: 'lekt. M. Žilinskas',
+              comment:
+                'Dalykas orientuotas į praktiką, atsiskaitymai paskirstyti per visą semestrą.',
+              is_visible: true,
+            },
           ],
         },
         {
@@ -708,7 +974,13 @@ export const studySetsByTenant = {
           credits: 5,
           is_visible: true,
           reviews: [
-            { id: 'rev-5', study_set_course_id: 'course-6', lecturer: 'doc. dr. G. Petrauskienė', comment: 'Draugiška atmosfera ir aiškūs vertinimo kriterijai nuo pirmos paskaitos.', is_visible: true },
+            {
+              id: 'rev-5',
+              study_set_course_id: 'course-6',
+              lecturer: 'doc. dr. G. Petrauskienė',
+              comment: 'Draugiška atmosfera ir aiškūs vertinimo kriterijai nuo pirmos paskaitos.',
+              is_visible: true,
+            },
           ],
         },
         {
@@ -774,7 +1046,8 @@ export const goalWithSteps = {
     id: 'goal-1',
     title: 'Sutrumpinti egzaminų vertinimo skelbimo terminus visuose fakulteto dalykuose',
     expected_result: 'Ne mažiau kaip 90 % galutinių įvertinimų paskelbiami per 5 darbo dienas.',
-    description: '<p>Studentų apklausos parodė, kad vėluojantys egzaminų rezultatai apsunkina pasiruošimą perlaikymams ir stipendijų planavimą.</p><p>Tikslas apima aiškių terminų įtvirtinimą fakulteto studijų tvarkoje ir reguliarų jų stebėjimą po kiekvienos sesijos.</p>',
+    description:
+      '<p>Studentų apklausos parodė, kad vėluojantys egzaminų rezultatai apsunkina pasiruošimą perlaikymams ir stipendijų planavimą.</p><p>Tikslas apima aiškių terminų įtvirtinimą fakulteto studijų tvarkoje ir reguliarų jų stebėjimą po kiekvienos sesijos.</p>',
     evaluation: null,
     status: GoalStatus.InProgress,
     status_label: 'Vykdomas',
@@ -795,7 +1068,8 @@ export const goalWithSteps = {
     {
       id: 'step-2',
       title: 'Parengtas studijų tvarkos pakeitimų projektas',
-      description: 'Suderinta formuluotė su studijų prodekanu ir studijų programų komitetų pirmininkais.',
+      description:
+        'Suderinta formuluotė su studijų prodekanu ir studijų programų komitetų pirmininkais.',
       happened_on: '2026-09-09',
       url: 'https://example.com/studijos',
       meeting_url: null,
@@ -804,7 +1078,8 @@ export const goalWithSteps = {
     {
       id: 'step-1',
       title: 'Pristatyta pavasario sesijos apklausos analizė fakulteto taryboje',
-      description: 'Aptarti pagrindiniai vėlavimo atvejai ir sutarta parengti rekomendacijas katedroms.',
+      description:
+        'Aptarti pagrindiniai vėlavimo atvejai ir sutarta parengti rekomendacijas katedroms.',
       happened_on: '2026-06-18',
       url: null,
       meeting_url: '/lt/posedziai/meeting-101',
@@ -818,7 +1093,8 @@ export const goalNoSteps = {
     id: 'goal-2',
     title: 'Įrengti papildomas tylaus darbo vietas skaitykloje prieš sesiją',
     expected_result: 'Pailgintas darbo laikas ir 24 papildomos darbo vietos.',
-    description: '<p>Prieš žiemos ir pavasario sesijas studentams trūksta tylių erdvių individualiam darbui.</p>',
+    description:
+      '<p>Prieš žiemos ir pavasario sesijas studentams trūksta tylių erdvių individualiam darbui.</p>',
     evaluation: null,
     status: GoalStatus.Planned,
     status_label: 'Planuojamas',
@@ -834,8 +1110,10 @@ export const goalEvaluated = {
     id: 'goal-3',
     title: 'Atnaujinti pirmakursių kuratorių mokymų programą',
     expected_result: 'Visi padalinio kuratoriai išklauso atnaujintą psichologinio saugumo modulį.',
-    description: '<p>Kuratorių programa papildyta praktinėmis simuliacijomis ir pagalbos kontaktų gidu.</p>',
-    evaluation: '<p><strong>Tikslas pasiektas.</strong> Mokymuose dalyvavo 42 kuratoriai (100 % komandos), o pirmakursių grįžtamajame ryšyje kuratorių pagalba įvertinta 4,8 iš 5 balų.</p>',
+    description:
+      '<p>Kuratorių programa papildyta praktinėmis simuliacijomis ir pagalbos kontaktų gidu.</p>',
+    evaluation:
+      '<p><strong>Tikslas pasiektas.</strong> Mokymuose dalyvavo 42 kuratoriai (100 % komandos), o pirmakursių grįžtamajame ryšyje kuratorių pagalba įvertinta 4,8 iš 5 balų.</p>',
     status: GoalStatus.Achieved,
     status_label: 'Pasiektas',
     cadence: '2025–2026',
@@ -869,7 +1147,8 @@ export const REGISTRATION_PREFILLED_INSTITUTION_ID = '01J8B000000000000000000001
 export const registrationForm: RegistrationDefinition = {
   id: '01J8A000000000000000000001',
   name: 'Kandidatų į studentų atstovus registracija',
-  description: '<p>Užpildyk anketą ir prisijunk prie studentų atstovavimo savo fakultete. Po registracijos su tavimi susisieks padalinio koordinatorius.</p>',
+  description:
+    '<p>Užpildyk anketą ir prisijunk prie studentų atstovavimo savo fakultete. Po registracijos su tavimi susisieks padalinio koordinatorius.</p>',
   form_fields: [
     {
       id: 101,
@@ -881,7 +1160,10 @@ export const registrationForm: RegistrationDefinition = {
       is_required: true,
       options: [
         { value: REGISTRATION_PREFILLED_INSTITUTION_ID, label: 'MIF taryba' },
-        { value: '01J8B000000000000000000002', label: 'Programų sistemų studijų programos komitetas' },
+        {
+          value: '01J8B000000000000000000002',
+          label: 'Programų sistemų studijų programos komitetas',
+        },
         { value: '01J8B000000000000000000003', label: 'Ginčų nagrinėjimo komisija' },
       ],
     },
@@ -934,7 +1216,8 @@ export const registrationForm: RegistrationDefinition = {
       id: 106,
       type: 'boolean',
       option_source: null,
-      label: 'Susipažinau su privatumo politika ir sutinku, kad mano duomenys būtų naudojami atrankai',
+      label:
+        'Susipažinau su privatumo politika ir sutinku, kad mano duomenys būtų naudojami atrankai',
       description: null,
       placeholder: null,
       is_required: true,
@@ -947,8 +1230,9 @@ export const registrationFieldErrors: Record<string, string> = {
   'data.102.value': 'Vardas ir pavardė yra privalomas (-a).',
   'data.103.value': 'El. paštas pateiktas neteisingu formatu.',
   'data.105.value': 'Kodėl nori atstovauti studentams? yra privalomas (-a).',
-  'data.106.value': 'Susipažinau su privatumo politika ir sutinku, kad mano duomenys būtų naudojami atrankai turi būti patvirtintas (-a).',
-  'data': 'data turi būti masyvas.',
+  'data.106.value':
+    'Susipažinau su privatumo politika ir sutinku, kad mano duomenys būtų naudojami atrankai turi būti patvirtintas (-a).',
+  data: 'data turi būti masyvas.',
 };
 
 export const unitSelectorTenants = [
@@ -959,7 +1243,12 @@ export const unitSelectorTenants = [
     fullname: 'Vilniaus universiteto Studentų atstovybė',
     type: TenantType.Pagrindinis,
     primary_institution_id: 'inst-vusa',
-    primary_institution: { id: 'inst-vusa', short_name: 'VU SA', image_url: PLACEHOLDER_IMAGES[0], image_focal_point: '50% 35%' },
+    primary_institution: {
+      id: 'inst-vusa',
+      short_name: 'VU SA',
+      image_url: PLACEHOLDER_IMAGES[0],
+      image_focal_point: '50% 35%',
+    },
   },
   {
     id: 3,
@@ -968,7 +1257,12 @@ export const unitSelectorTenants = [
     fullname: 'Vilniaus universiteto Studentų atstovybė Matematikos ir informatikos fakultete',
     type: TenantType.Padalinys,
     primary_institution_id: 'inst-mif',
-    primary_institution: { id: 'inst-mif', short_name: 'VU SA MIF', image_url: PLACEHOLDER_IMAGES[1], image_focal_point: '50% 40%' },
+    primary_institution: {
+      id: 'inst-mif',
+      short_name: 'VU SA MIF',
+      image_url: PLACEHOLDER_IMAGES[1],
+      image_focal_point: '50% 40%',
+    },
   },
   {
     id: 4,
@@ -977,7 +1271,12 @@ export const unitSelectorTenants = [
     fullname: 'Vilniaus universiteto Studentų atstovybė Filosofijos fakultete',
     type: TenantType.Padalinys,
     primary_institution_id: 'inst-fsf',
-    primary_institution: { id: 'inst-fsf', short_name: 'VU SA FsF', image_url: null, image_focal_point: null },
+    primary_institution: {
+      id: 'inst-fsf',
+      short_name: 'VU SA FsF',
+      image_url: null,
+      image_focal_point: null,
+    },
   },
   {
     id: 2,
@@ -995,7 +1294,12 @@ export const unitSelectorTenants = [
     fullname: 'Vilniaus universiteto Studentų atstovybė Teisės fakultete',
     type: TenantType.Padalinys,
     primary_institution_id: 'inst-tf',
-    primary_institution: { id: 'inst-tf', short_name: 'VU SA TF', image_url: PLACEHOLDER_IMAGES[2], image_focal_point: '50% 30%' },
+    primary_institution: {
+      id: 'inst-tf',
+      short_name: 'VU SA TF',
+      image_url: PLACEHOLDER_IMAGES[2],
+      image_focal_point: '50% 30%',
+    },
   },
 ];
 
@@ -1056,7 +1360,11 @@ export const publishedCompositionResolved: Record<number, unknown> = {
         href: '/lt/naujiena/atstovavimas-fakultete',
         public_url: '/lt/naujiena/atstovavimas-fakultete',
         imageUrl: PLACEHOLDER_IMAGES[0],
-        image_media: mediaImage(511, PLACEHOLDER_IMAGES[0], 'Kaip veikia studentų atstovavimas fakultete'),
+        image_media: mediaImage(
+          511,
+          PLACEHOLDER_IMAGES[0],
+          'Kaip veikia studentų atstovavimas fakultete',
+        ),
         publishedAt: '2026-09-02T09:00:00Z',
       },
       {
@@ -1084,8 +1392,28 @@ export const publishedCompositionResolved: Record<number, unknown> = {
     type: 'event-list',
     groups: [],
     items: [
-      { id: 1, title: 'Rudens narių susirinkimas', date: compositionEvent1Date, endDate: at(3, 19), location: 'VU Centriniai rūmai', isAllDay: false, ctoUrl: null, imageUrl: PLACEHOLDER_IMAGES[3], href: calendarUrl(compositionEvent1Date, 'susirinkimas') },
-      { id: 2, title: 'Atstovų mokymai', date: compositionEvent2Date, endDate: at(11, 17), location: 'Trakai', isAllDay: true, ctoUrl: null, imageUrl: PLACEHOLDER_IMAGES[4], href: calendarUrl(compositionEvent2Date, 'mokymai') },
+      {
+        id: 1,
+        title: 'Rudens narių susirinkimas',
+        date: compositionEvent1Date,
+        endDate: at(3, 19),
+        location: 'VU Centriniai rūmai',
+        isAllDay: false,
+        ctoUrl: null,
+        imageUrl: PLACEHOLDER_IMAGES[3],
+        href: calendarUrl(compositionEvent1Date, 'susirinkimas'),
+      },
+      {
+        id: 2,
+        title: 'Atstovų mokymai',
+        date: compositionEvent2Date,
+        endDate: at(11, 17),
+        location: 'Trakai',
+        isAllDay: true,
+        ctoUrl: null,
+        imageUrl: PLACEHOLDER_IMAGES[4],
+        href: calendarUrl(compositionEvent2Date, 'mokymai'),
+      },
     ],
     meta: { total: 2, truncated: false, style: 'list' },
   } satisfies EventListResolved,
@@ -1103,7 +1431,8 @@ export const publishedCompositionParts = [
     json_content: {
       eyebrow: 'Publikuotas puslapis',
       title: 'Kaip dėliojasi turinio blokai',
-      description: 'Skyriai apgaubia po jais esančius blokus, juostos automatiškai kaitalioja foną, o serveris perduoda išsaugotą HTML ir paruoštus duomenis.',
+      description:
+        'Skyriai apgaubia po jais esančius blokus, juostos automatiškai kaitalioja foną, o serveris perduoda išsaugotą HTML ir paruoštus duomenis.',
       imageSrc: PLACEHOLDER_IMAGES[0],
       imageAlt: 'Studentų susitikimas',
       objectPosition: '50% 50%',
@@ -1118,7 +1447,8 @@ export const publishedCompositionParts = [
     options: {
       eyebrow: 'Skyrius su vaikais',
       title: 'Svarbiausi faktai vienoje vietoje',
-      subtitle: 'Visi žemiau esantys blokai patenka į šio skyriaus vidinį tinklelį ir išlaiko savo plotį.',
+      subtitle:
+        'Visi žemiau esantys blokai patenka į šio skyriaus vidinį tinklelį ir išlaiko savo plotį.',
       wraps: 'following',
       align: 'start',
     },
@@ -1150,7 +1480,14 @@ export const publishedCompositionParts = [
     id: 506,
     type: 'link-list',
     json_content: { links: [] },
-    options: { title: 'Naujausios naujienos iš serverio', eyebrow: 'Dinaminis blokas', source: 'news', mode: 'latest', limit: 3, style: 'photo' },
+    options: {
+      title: 'Naujausios naujienos iš serverio',
+      eyebrow: 'Dinaminis blokas',
+      source: 'news',
+      mode: 'latest',
+      limit: 3,
+      style: 'photo',
+    },
   },
   {
     id: 507,
@@ -1173,13 +1510,24 @@ export const publishedCompositionParts = [
     id: 509,
     type: 'event-list',
     json_content: {},
-    options: { title: 'Artimiausi renginiai', eyebrow: 'Iš serverio', style: 'list', groupBy: 'none' },
+    options: {
+      title: 'Artimiausi renginiai',
+      eyebrow: 'Iš serverio',
+      style: 'list',
+      groupBy: 'none',
+    },
   },
   {
     id: 510,
     type: 'section',
     json_content: {},
-    options: { eyebrow: 'Tik antraštė', title: 'Iniciatyvos fakultetuose', subtitle: 'Šis skyrius turi wraps: none, todėl neapgaubia tolesnio bloko.', wraps: 'none', align: 'center' },
+    options: {
+      eyebrow: 'Tik antraštė',
+      title: 'Iniciatyvos fakultetuose',
+      subtitle: 'Šis skyrius turi wraps: none, todėl neapgaubia tolesnio bloko.',
+      wraps: 'none',
+      align: 'center',
+    },
   },
   {
     id: 511,
@@ -1210,7 +1558,8 @@ export const alternatingBandParts = [
     json_content: {
       eyebrow: 'Trečioji juosta (grįžta į pagrindinį foną)',
       title: 'Plain blokas tarp juostų kaitaliojimosi nesugadina',
-      description: 'Skaičių juosta aukščiau pažymėta presentation: plain, todėl šis blokas lieka trečiasis eilėje.',
+      description:
+        'Skaičių juosta aukščiau pažymėta presentation: plain, todėl šis blokas lieka trečiasis eilėje.',
       imageSrc: '',
       imageAlt: '',
       buttons: [{ text: 'Sužinoti daugiau', link: '#', variant: 'outline' }],

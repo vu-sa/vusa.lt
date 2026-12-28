@@ -1,8 +1,13 @@
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { inDocsFrame } from '@/mocks/overlayStory';
 import preview from '#storybook/preview';
-import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import { inDocsFrame } from '@/mocks/overlayStory';
+import {
+  isEditor,
+  recordPageMeta,
+  type RecordPageStoryMeta,
+  type RecordStoryArgs,
+} from '@/Pages/Admin/recordPageStory';
 
 import ShowProblem from './ShowProblem.vue';
 
@@ -23,7 +28,10 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         status: args.state,
         occurred_at: '2025-09-01',
         resolved_at: args.state === 'resolved' ? '2026-03-01' : null,
-        categories: [{ id: 1, name: 'Procesai' }, { id: 2, name: 'Studijų kokybė' }],
+        categories: [
+          { id: 1, name: 'Procesai' },
+          { id: 2, name: 'Studijų kokybė' },
+        ],
         tenant: { id: 1, shortname: 'VU SA EVAF' },
         responsible_user: null,
         created_by: { id: 'user-1', name: 'Ona Onaitė' },
@@ -57,6 +65,8 @@ export const FirstComment = meta.story({
     const canvas = within(canvasElement);
     const add = await canvas.findByRole('button', { name: /pridėti komentarą/i });
     await userEvent.click(add);
-    await waitFor(() => expect(canvasElement.querySelector('[data-slot="discussion-panel"]')).toBeVisible());
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-slot="discussion-panel"]')).toBeVisible(),
+    );
   },
 });

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { computed } from 'vue';
 
 import type { GanttSortBy } from '@/Components/Graphs/composables/useGanttSettings';
@@ -27,7 +27,11 @@ const gaps = [
 function rowDate(sortBy: GanttSortBy, id: string) {
   const { rowDateFor } = useGanttLabels(
     { institutionNames: () => undefined, tenantNames: () => undefined, sortBy: () => sortBy },
-    { institutions: () => institutions, filteredMeetings: computed(() => []), filteredGaps: computed(() => gaps) },
+    {
+      institutions: () => institutions,
+      filteredMeetings: computed(() => []),
+      filteredGaps: computed(() => gaps),
+    },
   );
   const result = rowDateFor(id);
 
@@ -36,9 +40,18 @@ function rowDate(sortBy: GanttSortBy, id: string) {
 
 describe('useGanttLabels row date', () => {
   it('shows the date the rows are sorted by', () => {
-    expect(rowDate('last_activity', 'senatas')).toEqual({ kind: 'last_activity', date: '2026-10-12' });
-    expect(rowDate('next_meeting', 'senatas')).toEqual({ kind: 'next_meeting', date: '2026-10-28' });
-    expect(rowDate('last_meeting', 'senatas')).toEqual({ kind: 'last_meeting', date: '2026-10-01' });
+    expect(rowDate('last_activity', 'senatas')).toEqual({
+      kind: 'last_activity',
+      date: '2026-10-12',
+    });
+    expect(rowDate('next_meeting', 'senatas')).toEqual({
+      kind: 'next_meeting',
+      date: '2026-10-28',
+    });
+    expect(rowDate('last_meeting', 'senatas')).toEqual({
+      kind: 'last_meeting',
+      date: '2026-10-01',
+    });
     expect(rowDate('next_meeting', 'taryba')).toBeNull();
   });
 

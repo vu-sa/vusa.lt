@@ -1,10 +1,12 @@
 <template>
   <button
     type="button"
-    :class="cn(
-      'absolute z-20 size-3 rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2',
-      props.class,
-    )"
+    :class="
+      cn(
+        'absolute z-20 size-3 animate-pulse rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)] transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none',
+        props.class,
+      )
+    "
     data-rc-interactive
     :aria-label="label"
     :title="label"

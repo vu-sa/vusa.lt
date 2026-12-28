@@ -1,14 +1,16 @@
 import { flushPromises, mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { computed, h, nextTick, ref } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
 
-import type { CollectionSource } from '@/Composables/useCollectionSource';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import type { CollectionSource } from '@/Composables/useCollectionSource';
 import { commonStubs } from '@/tests/stubs';
 
 import SearchSelectView from '../SearchSelectView.vue';
 
-function createSource(overrides: Partial<CollectionSource<unknown>> = {}): CollectionSource<unknown> {
+function createSource(
+  overrides: Partial<CollectionSource<unknown>> = {},
+): CollectionSource<unknown> {
   return {
     items: computed(() => [{ id: '1', title: 'Naujiena' }]),
     total: ref(1),
@@ -64,7 +66,10 @@ const mapHit = (doc: unknown): NormalizedSearchHit => {
 describe('SearchSelectView', () => {
   it('lets the picker search input move through the results', async () => {
     const source = createSource({
-      items: computed(() => [{ id: '1', title: 'Naujiena' }, { id: '2', title: 'Kita naujiena' }]),
+      items: computed(() => [
+        { id: '1', title: 'Naujiena' },
+        { id: '2', title: 'Kita naujiena' },
+      ]),
     });
     const wrapper = mount(SearchSelectView, {
       props: {
@@ -75,7 +80,10 @@ describe('SearchSelectView', () => {
         emptyMessage: 'Nieko nerasta',
         searchPlaceholder: 'Ieškoti naujienų',
       },
-      slots: { detail: ({ hit }: { hit: NormalizedSearchHit | null }) => h('p', { class: 'detail-title' }, hit?.title) },
+      slots: {
+        detail: ({ hit }: { hit: NormalizedSearchHit | null }) =>
+          h('p', { class: 'detail-title' }, hit?.title),
+      },
     });
 
     await nextTick();
@@ -143,7 +151,12 @@ describe('SearchSelectView over the Typesense source', () => {
     const isSearching = ref(true);
     const toggleFilter = vi.fn();
     adminSearch.controller = {
-      facetConfig: { facetBy: 'year', queryBy: 'title', defaultSortBy: 'publish_time:desc', fields: [{ field: 'year', label: 'Metai', type: 'year-pills' }] },
+      facetConfig: {
+        facetBy: 'year',
+        queryBy: 'title',
+        defaultSortBy: 'publish_time:desc',
+        fields: [{ field: 'year', label: 'Metai', type: 'year-pills' }],
+      },
       status: ref('searching'),
       error: ref(null),
       filters: ref({ query: '' }),
@@ -153,13 +166,25 @@ describe('SearchSelectView over the Typesense source', () => {
       isSearching,
       isLoadingMore: ref(false),
       hasMoreResults: ref(false),
-      facets: computed(() => [{ field: 'year', label: 'Metai', type: 'year-pills', values: [
-        { value: '2026', count: 4, isSelected: false },
-        { value: '2025', count: 1, isSelected: false },
-      ] }]),
+      facets: computed(() => [
+        {
+          field: 'year',
+          label: 'Metai',
+          type: 'year-pills',
+          values: [
+            { value: '2026', count: 4, isSelected: false },
+            { value: '2025', count: 1, isSelected: false },
+          ],
+        },
+      ]),
       sortBy: ref('publish_time:desc'),
       sortOptions: computed(() => [{ value: 'publish_time:desc', label: 'Naujausi viršuje' }]),
-      adminSearch: { getDirectInstitutionIds: () => [], isSuperAdmin: ref(false), getCollectionTenantIds: () => [], getCollectionInstitutionIds: () => [] },
+      adminSearch: {
+        getDirectInstitutionIds: () => [],
+        isSuperAdmin: ref(false),
+        getCollectionTenantIds: () => [],
+        getCollectionInstitutionIds: () => [],
+      },
       search: vi.fn(),
       setFilter: vi.fn(),
       toggleFilter,
@@ -172,7 +197,14 @@ describe('SearchSelectView over the Typesense source', () => {
     const source = useTypesenseCollectionSource({ collection: 'news', syncToUrl: false });
 
     const wrapper = mount(SearchSelectView, {
-      props: { source, mapHit, multiple: false, selectedIds: new Set<string>(), emptyMessage: 'Nieko nerasta', searchPlaceholder: 'Ieškoti naujienų…' },
+      props: {
+        source,
+        mapHit,
+        multiple: false,
+        selectedIds: new Set<string>(),
+        emptyMessage: 'Nieko nerasta',
+        searchPlaceholder: 'Ieškoti naujienų…',
+      },
       global: { stubs: { ...commonStubs, SearchDetailPane: { template: '<div />' } } },
       attachTo: document.body,
     });
@@ -187,10 +219,14 @@ describe('SearchSelectView over the Typesense source', () => {
     await flushPromises();
 
     // The year options open in a popover portalled to the body.
-    const counts = [...document.querySelectorAll('[data-slot="collection-facet-count"]')].map(count => count.textContent);
+    const counts = [...document.querySelectorAll('[data-slot="collection-facet-count"]')].map(
+      (count) => count.textContent,
+    );
     expect(counts).toEqual(['4', '1']);
 
-    document.querySelector<HTMLButtonElement>('[data-slot="collection-facet-options"] button')?.click();
+    document
+      .querySelector<HTMLButtonElement>('[data-slot="collection-facet-options"] button')
+      ?.click();
     expect(toggleFilter).toHaveBeenCalledWith('year', 2026);
     wrapper.unmount();
   });

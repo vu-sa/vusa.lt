@@ -6,19 +6,39 @@
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field>
         <FieldLabel>{{ $t('rich-content.title') }}</FieldLabel>
-        <Input :model-value="options.title" type="text" :placeholder="$t('rich-content.example_section_title')" @update:model-value="patchOptions({ title: $event })" />
+        <Input
+          :model-value="options.title"
+          type="text"
+          :placeholder="$t('rich-content.example_section_title')"
+          @update:model-value="patchOptions({ title: $event })"
+        />
       </Field>
       <Field>
         <FieldLabel>{{ $t('rich-content.subtitle') }}</FieldLabel>
-        <Input :model-value="options.subtitle" type="text" :placeholder="$t('rich-content.example_section_subtitle')" @update:model-value="patchOptions({ subtitle: $event })" />
+        <Input
+          :model-value="options.subtitle"
+          type="text"
+          :placeholder="$t('rich-content.example_section_subtitle')"
+          @update:model-value="patchOptions({ subtitle: $event })"
+        />
       </Field>
       <Field>
         <FieldLabel>{{ $t('rich-content.section_eyebrow') }}</FieldLabel>
-        <Input :model-value="options.eyebrow" type="text" :placeholder="$t('rich-content.example_section_eyebrow')" @update:model-value="patchOptions({ eyebrow: $event })" />
+        <Input
+          :model-value="options.eyebrow"
+          type="text"
+          :placeholder="$t('rich-content.example_section_eyebrow')"
+          @update:model-value="patchOptions({ eyebrow: $event })"
+        />
       </Field>
       <Field>
         <FieldLabel>{{ $t('rich-content.section_heading_level') }}</FieldLabel>
-        <Select :model-value="options.headingLevel" @update:model-value="patchOptions({ headingLevel: $event as SectionOptions['headingLevel'] })">
+        <Select
+          :model-value="options.headingLevel"
+          @update:model-value="
+            patchOptions({ headingLevel: $event as SectionOptions['headingLevel'] })
+          "
+        >
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
@@ -37,7 +57,10 @@
       </Field>
       <Field v-if="!fixedAlign">
         <FieldLabel>{{ $t('rich-content.section_align') }}</FieldLabel>
-        <Select :model-value="options.align" @update:model-value="patchOptions({ align: $event as SectionOptions['align'] })">
+        <Select
+          :model-value="options.align"
+          @update:model-value="patchOptions({ align: $event as SectionOptions['align'] })"
+        >
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
@@ -56,13 +79,18 @@
           <FieldLabel class="mb-0">
             {{ $t('rich-content.section_show_separator') }}
           </FieldLabel>
-          <Switch :model-value="options.showSeparator ?? separatorDefault" @update:model-value="patchOptions({ showSeparator: $event })" />
+          <Switch
+            :model-value="options.showSeparator ?? separatorDefault"
+            @update:model-value="patchOptions({ showSeparator: $event })"
+          />
         </div>
       </Field>
     </div>
 
     <RCPresentationPicker
-      :model-value="options.presentation" :plain-padding="options.plainPadding" :disabled="presentationDisabled"
+      :model-value="options.presentation"
+      :plain-padding="options.plainPadding"
+      :disabled="presentationDisabled"
       @update:model-value="patchOptions({ presentation: $event })"
       @update:plain-padding="patchOptions({ plainPadding: $event })"
     />
@@ -74,20 +102,28 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
 import { Switch } from '@/Components/ui/switch';
 import type { SectionOptions } from '@/Types/contentParts';
 
 import RCPresentationPicker from './RCPresentationPicker.vue';
 
-withDefaults(defineProps<{
-  presentationDisabled?: boolean;
-  /** The block always aligns to the left, so there is nothing to choose. */
-  fixedAlign?: boolean;
-  /** Whether the header line shows while the author has not chosen (`separatorDefault()`). */
-  separatorDefault?: boolean;
-  // eslint-disable-next-line vue/no-boolean-default -- an absent prop would read as "off"
-}>(), { separatorDefault: true });
+withDefaults(
+  defineProps<{
+    presentationDisabled?: boolean;
+    /** The block always aligns to the left, so there is nothing to choose. */
+    fixedAlign?: boolean;
+    /** Whether the header line shows while the author has not chosen (`separatorDefault()`). */
+    separatorDefault?: boolean;
+  }>(),
+  { separatorDefault: true },
+);
 
 const options = defineModel<SectionOptions>({ required: true });
 

@@ -51,18 +51,20 @@ const meta = preview.meta({
 export default meta;
 
 /** Categories and tags: document rows and news articles. */
-export const Tags = meta.type<{ args: { label: string; variant: 'solid' | 'outline' | 'muted'; removable: boolean } }>().story({
-  argTypes: {
-    label: { control: 'text' },
-    variant: { control: 'inline-radio', options: ['solid', 'outline', 'muted'] },
-    removable: { control: 'boolean' },
-  },
-  args: { label: 'Atstovavimas', variant: 'solid', removable: false },
-  parameters: { controls: { include: ['label', 'variant', 'removable'] } },
-  render: args => ({
-    components: { TagChip, SectionBand },
-    setup: () => ({ args }),
-    template: `
+export const Tags = meta
+  .type<{ args: { label: string; variant: 'solid' | 'outline' | 'muted'; removable: boolean } }>()
+  .story({
+    argTypes: {
+      label: { control: 'text' },
+      variant: { control: 'inline-radio', options: ['solid', 'outline', 'muted'] },
+      removable: { control: 'boolean' },
+    },
+    args: { label: 'Atstovavimas', variant: 'solid', removable: false },
+    parameters: { controls: { include: ['label', 'variant', 'removable'] } },
+    render: (args) => ({
+      components: { TagChip, SectionBand },
+      setup: () => ({ args }),
+      template: `
       <SectionBand spacing="tight">
         <div class="flex flex-wrap items-center gap-3">
           <TagChip :label="args.label" :variant="args.variant" :removable="args.removable" />
@@ -73,21 +75,23 @@ export const Tags = meta.type<{ args: { label: string; variant: 'solid' | 'outli
         </div>
       </SectionBand>
     `,
-  }),
-});
+    }),
+  });
 
 /** `brand` for the one main action, `outline` beside it, `ghost` for the quietest. */
-export const Buttons = meta.type<{ args: { size: 'sm' | 'default' | 'lg'; disabled: boolean } }>().story({
-  argTypes: {
-    size: { control: 'inline-radio', options: ['sm', 'default', 'lg'] },
-    disabled: { control: 'boolean' },
-  },
-  args: { size: 'default', disabled: false },
-  parameters: { controls: { include: ['size', 'disabled'] } },
-  render: args => ({
-    components: { Button, SectionBand },
-    setup: () => ({ args }),
-    template: `
+export const Buttons = meta
+  .type<{ args: { size: 'sm' | 'default' | 'lg'; disabled: boolean } }>()
+  .story({
+    argTypes: {
+      size: { control: 'inline-radio', options: ['sm', 'default', 'lg'] },
+      disabled: { control: 'boolean' },
+    },
+    args: { size: 'default', disabled: false },
+    parameters: { controls: { include: ['size', 'disabled'] } },
+    render: (args) => ({
+      components: { Button, SectionBand },
+      setup: () => ({ args }),
+      template: `
       <SectionBand spacing="tight">
         <div class="flex flex-wrap items-center gap-3">
           <Button variant="brand" :size="args.size" :disabled="args.disabled">SUŽINOK DAUGIAU</Button>
@@ -96,8 +100,8 @@ export const Buttons = meta.type<{ args: { size: 'sm' | 'default' | 'lg'; disabl
         </div>
       </SectionBand>
     `,
-  }),
-});
+    }),
+  });
 
 /** `sm` in event cards grouped by unit, `default` in event and meeting rows and on event photos, `lg` in an event page's hero. */
 export const DatePlates = meta.story({
@@ -122,22 +126,24 @@ export const DatePlates = meta.story({
  * A list without boxes: goals, a topic's pages, subpages and the site search. Events use `EventRow`
  * (Public/Calendar/Event row) in the same `HairlineList`.
  */
-export const Hairlines = meta.type<{ args: { eyebrow: string; title: string; meta: string } }>().story({
-  argTypes: {
-    eyebrow: { control: 'text' },
-    title: { control: 'text' },
-    meta: { control: 'text' },
-  },
-  args: {
-    eyebrow: '',
-    title: 'Studijų rezultatų vertinimo ir apeliavimo tvarka',
-    meta: 'VU SA',
-  },
-  parameters: { controls: { include: ['eyebrow', 'title', 'meta'] } },
-  render: args => ({
-    components: { HairlineList, HairlineRow, SectionBand, TagChip },
-    setup: () => ({ args }),
-    template: `
+export const Hairlines = meta
+  .type<{ args: { eyebrow: string; title: string; meta: string } }>()
+  .story({
+    argTypes: {
+      eyebrow: { control: 'text' },
+      title: { control: 'text' },
+      meta: { control: 'text' },
+    },
+    args: {
+      eyebrow: '',
+      title: 'Studijų rezultatų vertinimo ir apeliavimo tvarka',
+      meta: 'VU SA',
+    },
+    parameters: { controls: { include: ['eyebrow', 'title', 'meta'] } },
+    render: (args) => ({
+      components: { HairlineList, HairlineRow, SectionBand, TagChip },
+      setup: () => ({ args }),
+      template: `
       <SectionBand spacing="tight">
         <HairlineList as="ul">
           <HairlineRow as="li" :eyebrow="args.eyebrow || undefined" :title="args.title" :meta="args.meta || undefined" href="#" />
@@ -148,18 +154,24 @@ export const Hairlines = meta.type<{ args: { eyebrow: string; title: string; met
         </HairlineList>
       </SectionBand>
     `,
-  }),
-});
+    }),
+  });
 
 /** A section's heading inside a page. `rule` is off when the list below draws its own top line. */
-export const SectionHeadings = meta.type<{ args: { title: string; count: number; rule: boolean } }>().story({
-  argTypes: { title: { control: 'text' }, count: { control: 'number' }, rule: { control: 'boolean' } },
-  args: { title: 'Posėdžiai', count: 51, rule: true },
-  parameters: { controls: { include: ['title', 'count', 'rule'] } },
-  render: args => ({
-    components: { HairlineList, HairlineRow, SectionBand, SectionHeading },
-    setup: () => ({ args }),
-    template: `
+export const SectionHeadings = meta
+  .type<{ args: { title: string; count: number; rule: boolean } }>()
+  .story({
+    argTypes: {
+      title: { control: 'text' },
+      count: { control: 'number' },
+      rule: { control: 'boolean' },
+    },
+    args: { title: 'Posėdžiai', count: 51, rule: true },
+    parameters: { controls: { include: ['title', 'count', 'rule'] } },
+    render: (args) => ({
+      components: { HairlineList, HairlineRow, SectionBand, SectionHeading },
+      setup: () => ({ args }),
+      template: `
       <SectionBand spacing="tight">
         <div class="space-y-10">
           <SectionHeading :title="args.title" :count="args.count" :rule="args.rule">
@@ -174,16 +186,21 @@ export const SectionHeadings = meta.type<{ args: { title: string; count: number;
         </div>
       </SectionBand>
     `,
-  }),
-});
+    }),
+  });
 
 /** Sibling pages in one row. Narrow the window to see it scroll sideways. */
 export const Tabs = meta.story({
   render: () => ({
     components: { LinkTabs, SectionBand },
     setup: () => ({
-      tabs: ['Visi kontaktai', 'Padaliniai', 'Studentų atstovai', 'Programos, klubai, projektai', 'VU SA dariniai']
-        .map((label, index) => ({ key: String(index), label, href: '#' })),
+      tabs: [
+        'Visi kontaktai',
+        'Padaliniai',
+        'Studentų atstovai',
+        'Programos, klubai, projektai',
+        'VU SA dariniai',
+      ].map((label, index) => ({ key: String(index), label, href: '#' })),
     }),
     template: `
       <SectionBand spacing="tight">
@@ -194,25 +211,27 @@ export const Tabs = meta.story({
 });
 
 /** Photos in news, institutions and content pages: always in colour. */
-export const Media = meta.type<{ args: { ratio: '16/10' | '16/9' | '4/3'; scrim: boolean } }>().story({
-  argTypes: {
-    ratio: { control: 'inline-radio', options: ['16/10', '16/9', '4/3'] },
-    scrim: { control: 'boolean' },
-  },
-  args: { ratio: '16/10', scrim: false },
-  parameters: { controls: { include: ['ratio', 'scrim'] } },
-  render: args => ({
-    components: { MediaFrame, SectionBand },
-    setup: () => ({ args }),
-    template: `
+export const Media = meta
+  .type<{ args: { ratio: '16/10' | '16/9' | '4/3'; scrim: boolean } }>()
+  .story({
+    argTypes: {
+      ratio: { control: 'inline-radio', options: ['16/10', '16/9', '4/3'] },
+      scrim: { control: 'boolean' },
+    },
+    args: { ratio: '16/10', scrim: false },
+    parameters: { controls: { include: ['ratio', 'scrim'] } },
+    render: (args) => ({
+      components: { MediaFrame, SectionBand },
+      setup: () => ({ args }),
+      template: `
       <SectionBand spacing="tight">
         <div class="max-w-md">
           <MediaFrame src="/images/placeholders/foto1.jpg" alt="Studentai paskaitoje" :ratio="args.ratio" :scrim="args.scrim" />
         </div>
       </SectionBand>
     `,
-  }),
-});
+    }),
+  });
 
 /** `official` stands in the header and phone menu, `wordmark` in the footer. */
 export const Wordmarks = meta.story({
@@ -288,7 +307,7 @@ export const Share = meta.type<{ args: { title: string; variant: 'outline' | 'br
   },
   args: { title: 'Pradedama kandidatų registracija', variant: 'outline' },
   parameters: { controls: { include: ['title', 'variant'] } },
-  render: args => ({
+  render: (args) => ({
     components: { SectionBand, ShareButton },
     setup: () => ({ args }),
     template: `
@@ -319,7 +338,9 @@ export const ListingControls = meta.story({
     await waitFor(() => expect(trigger).toHaveFocus());
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await userEvent.keyboard('{ArrowDown}');
-    await expect(await body.findByRole('menuitemradio', { name: 'Naujausi viršuje' })).toHaveAttribute('aria-checked', 'true');
+    await expect(
+      await body.findByRole('menuitemradio', { name: 'Naujausi viršuje' }),
+    ).toHaveAttribute('aria-checked', 'true');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(trigger).toHaveFocus());
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
@@ -353,53 +374,71 @@ export const ListingControls = meta.story({
   }),
 });
 
-export const ButtonPlayground = meta.type<{
-  args: {
-    variant: NonNullable<ButtonVariants['variant']>;
-    voice: NonNullable<ButtonVariants['voice']>;
-    size: 'xs' | 'sm' | 'default' | 'lg';
-    disabled: boolean;
-  };
-}>().story({
-  argTypes: {
-    variant: { control: 'select', options: ['brand', 'outline', 'default', 'secondary', 'ghost', 'destructive', 'destructive-outline', 'link', 'success', 'warning'] },
-    voice: { control: 'inline-radio', options: ['brand', 'sentence', 'plain'] },
-    size: { control: 'inline-radio', options: ['xs', 'sm', 'default', 'lg'] },
-    disabled: { control: 'boolean' },
-  },
-  args: { variant: 'brand', voice: 'brand', size: 'default', disabled: false },
-  parameters: { controls: { include: ['variant', 'voice', 'size', 'disabled'] } },
-  render: args => ({
-    components: { Button, SectionBand },
-    setup: () => ({ args }),
-    template: `
+export const ButtonPlayground = meta
+  .type<{
+    args: {
+      variant: NonNullable<ButtonVariants['variant']>;
+      voice: NonNullable<ButtonVariants['voice']>;
+      size: 'xs' | 'sm' | 'default' | 'lg';
+      disabled: boolean;
+    };
+  }>()
+  .story({
+    argTypes: {
+      variant: {
+        control: 'select',
+        options: [
+          'brand',
+          'outline',
+          'default',
+          'secondary',
+          'ghost',
+          'destructive',
+          'destructive-outline',
+          'link',
+          'success',
+          'warning',
+        ],
+      },
+      voice: { control: 'inline-radio', options: ['brand', 'sentence', 'plain'] },
+      size: { control: 'inline-radio', options: ['xs', 'sm', 'default', 'lg'] },
+      disabled: { control: 'boolean' },
+    },
+    args: { variant: 'brand', voice: 'brand', size: 'default', disabled: false },
+    parameters: { controls: { include: ['variant', 'voice', 'size', 'disabled'] } },
+    render: (args) => ({
+      components: { Button, SectionBand },
+      setup: () => ({ args }),
+      template: `
       <SectionBand spacing="tight">
         <Button :variant="args.variant" :voice="args.voice" :size="args.size" :disabled="args.disabled">
           Sužinok daugiau
         </Button>
       </SectionBand>
     `,
-  }),
-});
+    }),
+  });
 
-export const WordmarkPlayground = meta.type<{
-  args: { variant: 'official' | 'wordmark'; primaryLine: string; secondaryLine: string };
-}>().story({
-  argTypes: {
-    variant: { control: 'inline-radio', options: ['official', 'wordmark'] },
-    primaryLine: { control: 'text' },
-    secondaryLine: { control: 'text' },
-  },
-  args: {
-    variant: 'wordmark',
-    primaryLine: 'Vilniaus universiteto',
-    secondaryLine: 'Studentų atstovybė',
-  },
-  parameters: { controls: { include: ['variant', 'primaryLine', 'secondaryLine'] } },
-  render: args => ({
-    components: { HeaderWordmark, SectionBand },
-    setup: () => ({ args }),
-    template: `
+export const WordmarkPlayground = meta
+  .type<{
+    args: { variant: 'official' | 'wordmark'; primaryLine: string; secondaryLine: string };
+  }>()
+  .story({
+    argTypes: {
+      variant: { control: 'inline-radio', options: ['official', 'wordmark'] },
+      primaryLine: { control: 'text' },
+      secondaryLine: { control: 'text' },
+    },
+    args: {
+      variant: 'wordmark',
+      primaryLine: 'Vilniaus universiteto',
+      secondaryLine: 'Studentų atstovybė',
+    },
+    parameters: { controls: { include: ['variant', 'primaryLine', 'secondaryLine'] } },
+    render: (args) => ({
+      components: { HeaderWordmark, SectionBand },
+      setup: () => ({ args }),
+      template: `
       <SectionBand spacing="tight">
         <HeaderWordmark
           :variant="args.variant"
@@ -408,47 +447,49 @@ export const WordmarkPlayground = meta.type<{
         />
       </SectionBand>
     `,
-  }),
-});
+    }),
+  });
 
-export const ListingControlsPlayground = meta.type<{
-  args: { placeholder: string; query: string; sort: 'relevance' | 'newest' | 'oldest' };
-}>().story({
-  argTypes: {
-    placeholder: { control: 'text' },
-    query: { control: 'text' },
-    sort: { control: 'inline-radio', options: ['relevance', 'newest', 'oldest'] },
-  },
-  args: {
-    placeholder: 'Ieškoti naujienų...',
-    query: 'Studentų atstovai',
-    sort: 'relevance',
-  },
-  parameters: { controls: { include: ['placeholder', 'query', 'sort'] } },
-  render: (args) => {
-    const [, updateArgs] = useArgs();
-    const sortOptions = [
-      { value: 'relevance' as const, label: 'Pagal aktualumą' },
-      { value: 'newest' as const, label: 'Naujausi viršuje' },
-      { value: 'oldest' as const, label: 'Seniausi viršuje' },
-    ];
+export const ListingControlsPlayground = meta
+  .type<{
+    args: { placeholder: string; query: string; sort: 'relevance' | 'newest' | 'oldest' };
+  }>()
+  .story({
+    argTypes: {
+      placeholder: { control: 'text' },
+      query: { control: 'text' },
+      sort: { control: 'inline-radio', options: ['relevance', 'newest', 'oldest'] },
+    },
+    args: {
+      placeholder: 'Ieškoti naujienų...',
+      query: 'Studentų atstovai',
+      sort: 'relevance',
+    },
+    parameters: { controls: { include: ['placeholder', 'query', 'sort'] } },
+    render: (args) => {
+      const [, updateArgs] = useArgs();
+      const sortOptions = [
+        { value: 'relevance' as const, label: 'Pagal aktualumą' },
+        { value: 'newest' as const, label: 'Naujausi viršuje' },
+        { value: 'oldest' as const, label: 'Seniausi viršuje' },
+      ];
 
-    return {
-      components: { PublicSearchInput, PublicSortMenu, SectionBand },
-      setup() {
-        function updateQuery(query: string): void {
-          args.query = query;
-          updateArgs({ query });
-        }
+      return {
+        components: { PublicSearchInput, PublicSortMenu, SectionBand },
+        setup() {
+          function updateQuery(query: string): void {
+            args.query = query;
+            updateArgs({ query });
+          }
 
-        function updateSort(sort: 'relevance' | 'newest' | 'oldest'): void {
-          args.sort = sort;
-          updateArgs({ sort });
-        }
+          function updateSort(sort: 'relevance' | 'newest' | 'oldest'): void {
+            args.sort = sort;
+            updateArgs({ sort });
+          }
 
-        return { args, sortOptions, updateQuery, updateSort };
-      },
-      template: `
+          return { args, sortOptions, updateQuery, updateSort };
+        },
+        template: `
         <SectionBand spacing="tight">
           <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <PublicSearchInput :model-value="args.query" :placeholder="args.placeholder" @update:model-value="updateQuery" />
@@ -456,6 +497,6 @@ export const ListingControlsPlayground = meta.type<{
           </div>
         </SectionBand>
       `,
-    };
-  },
-});
+      };
+    },
+  });

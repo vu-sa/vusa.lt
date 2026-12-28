@@ -1,10 +1,7 @@
 <template>
-  <div
-    data-slot="record-skeleton"
-    :class="cn('space-y-6', props.class)"
-  >
+  <div data-slot="record-skeleton" :class="cn('space-y-6', props.class)">
     <!-- Title band skeleton -->
-    <div class="space-y-3 pb-6 border-b border-border">
+    <div class="space-y-3 border-b border-border pb-6">
       <!-- Eyebrow -->
       <Skeleton class="h-3 w-28" />
 
@@ -29,7 +26,7 @@
     </div>
 
     <!-- Main record section card -->
-    <div class="u-panel p-5 space-y-4">
+    <div class="space-y-4 u-panel p-5">
       <Skeleton class="h-5 w-36" />
       <div class="space-y-2">
         <Skeleton class="h-4 w-full" />

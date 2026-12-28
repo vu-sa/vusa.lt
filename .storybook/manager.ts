@@ -8,10 +8,19 @@ import { taxonomy } from './taxonomy';
 /** Storybook's own id for a title: `Admin UI/Form fields` → `admin-ui-form-fields`. */
 const titleId = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
 
-const groupIcons = new Map(Object.entries(taxonomy).flatMap(([root, groups]) =>
-  Object.entries(groups).map(([group, { icon }]) => [titleId(`${root}/${group}`), icon] as const)));
+const groupIcons = new Map(
+  Object.entries(taxonomy).flatMap(([root, groups]) =>
+    Object.entries(groups).map(([group, { icon }]) => [titleId(`${root}/${group}`), icon] as const),
+  ),
+);
 
-interface SidebarItem { id: string; type: string; name: string; tags?: string[]; exportName?: string }
+interface SidebarItem {
+  id: string;
+  type: string;
+  name: string;
+  tags?: string[];
+  exportName?: string;
+}
 
 function sidebarIcon({ id, type, name, tags, exportName }: SidebarItem): string | undefined {
   if (type === 'group') return groupIcons.get(id);
@@ -34,7 +43,12 @@ addons.setConfig({
       const icon = sidebarIcon(item as SidebarItem);
       if (!icon) return item.name;
 
-      return createElement('span', { 'data-story-icon': item.type }, createElement(icons[icon as keyof typeof icons], { 'size': 14, 'aria-hidden': true }), item.name);
+      return createElement(
+        'span',
+        { 'data-story-icon': item.type },
+        createElement(icons[icon as keyof typeof icons], { size: 14, 'aria-hidden': true }),
+        item.name,
+      );
     },
   },
 });
@@ -68,7 +82,8 @@ function addGlobalSelect({ key, label, options, root }: GlobalSelectOptions) {
     addons.add(`${id}/select`, {
       type: types.TOOL,
       title: label,
-      match: ({ storyId, viewMode }) => Boolean(storyId?.startsWith(root) && viewMode?.match(/^(story|docs)$/)),
+      match: ({ storyId, viewMode }) =>
+        Boolean(storyId?.startsWith(root) && viewMode?.match(/^(story|docs)$/)),
       render: GlobalSelect,
     });
   });

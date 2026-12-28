@@ -55,8 +55,13 @@
     >
       <template #toolbar>
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <p v-if="source.hasSearched.value && !source.error.value" class="text-xs text-muted-foreground" aria-live="polite">
-            {{ $t('Rasta') }} <span class="font-semibold tabular-nums text-foreground">{{ source.total.value }}</span>
+          <p
+            v-if="source.hasSearched.value && !source.error.value"
+            class="text-xs text-muted-foreground"
+            aria-live="polite"
+          >
+            {{ $t('Rasta') }}
+            <span class="font-semibold text-foreground tabular-nums">{{ source.total.value }}</span>
           </p>
           <span v-else />
 
@@ -78,18 +83,18 @@
 </template>
 
 <script setup lang="ts" generic="T = unknown">
-import { computed, ref, useTemplateRef } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, useTemplateRef } from 'vue';
 
 import CollectionActiveChips from '@/Components/Collection/CollectionActiveChips.vue';
 import CollectionControlRow from '@/Components/Collection/CollectionControlRow.vue';
 import CollectionFilterBar from '@/Components/Collection/CollectionFilterBar.vue';
 import CollectionSortSelect from '@/Components/Collection/CollectionSortSelect.vue';
-import type { CollectionSource } from '@/Composables/useCollectionSource';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import type { CollectionSource } from '@/Composables/useCollectionSource';
 
-import SearchSplitView from '../Search/SearchSplitView.vue';
 import SearchDetailPane from '../Search/SearchDetailPane.vue';
+import SearchSplitView from '../Search/SearchSplitView.vue';
 
 const props = defineProps<{
   source: CollectionSource<T>;
@@ -112,7 +117,9 @@ const pickerRoot = useTemplateRef<HTMLElement>('pickerRoot');
 const selectedHit = ref<NormalizedSearchHit | null>(null);
 const filtersOpen = ref(false);
 
-const resultHits = computed<NormalizedSearchHit[]>(() => props.source.items.value.map(props.mapHit));
+const resultHits = computed<NormalizedSearchHit[]>(() =>
+  props.source.items.value.map(props.mapHit),
+);
 
 /**
  * While browsing (no query) the currently-selected hits are pinned to the top so
@@ -124,11 +131,11 @@ const hits = computed<NormalizedSearchHit[]>(() => {
   if (pinned.length === 0 || props.source.query.value.trim() !== '') {
     return resultHits.value;
   }
-  const resultIds = new Set(resultHits.value.map(h => h.id));
-  const pinnedIds = new Set(pinned.map(h => h.id));
-  const pinnedNotInResults = pinned.filter(h => !resultIds.has(h.id));
-  const pinnedFromResults = resultHits.value.filter(h => pinnedIds.has(h.id));
-  const rest = resultHits.value.filter(h => !pinnedIds.has(h.id));
+  const resultIds = new Set(resultHits.value.map((h) => h.id));
+  const pinnedIds = new Set(pinned.map((h) => h.id));
+  const pinnedNotInResults = pinned.filter((h) => !resultIds.has(h.id));
+  const pinnedFromResults = resultHits.value.filter((h) => pinnedIds.has(h.id));
+  const rest = resultHits.value.filter((h) => !pinnedIds.has(h.id));
   return [...pinnedNotInResults, ...pinnedFromResults, ...rest];
 });
 

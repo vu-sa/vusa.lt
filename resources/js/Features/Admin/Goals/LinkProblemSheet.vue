@@ -8,7 +8,11 @@
     @cancel="form.reset()"
     @submit="submit"
   >
-    <FormFieldWrapper id="goal-problem" :label="entityText('choose', 'problem')" :error="form.errors.problem_id">
+    <FormFieldWrapper
+      id="goal-problem"
+      :label="entityText('choose', 'problem')"
+      :error="form.errors.problem_id"
+    >
       <Skeleton v-if="options === undefined" class="h-11" />
       <SingleSelect
         v-else
@@ -43,22 +47,30 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:open': [value: boolean] }>();
 
-const open = computed({ get: () => props.open, set: (value: boolean) => emit('update:open', value) });
+const open = computed({
+  get: () => props.open,
+  set: (value: boolean) => emit('update:open', value),
+});
 const form = useForm<{ problem_id: string | null }>({ problem_id: null });
 
-watch(() => props.open, (isOpen) => {
-  if (isOpen) {
-    router.reload({ only: ['problemOptions'] });
-  }
-});
+watch(
+  () => props.open,
+  (isOpen) => {
+    if (isOpen) {
+      router.reload({ only: ['problemOptions'] });
+    }
+  },
+);
 
-const labelled = computed(() => (props.options ?? []).map(option => ({
-  ...option,
-  label: option.tenant ? `${option.title} · ${option.tenant}` : option.title,
-})));
+const labelled = computed(() =>
+  (props.options ?? []).map((option) => ({
+    ...option,
+    label: option.tenant ? `${option.title} · ${option.tenant}` : option.title,
+  })),
+);
 
 const selected = computed({
-  get: () => labelled.value.find(option => option.id === form.problem_id) ?? null,
+  get: () => labelled.value.find((option) => option.id === form.problem_id) ?? null,
   set: (option: { id: string } | null) => {
     form.problem_id = option?.id ?? null;
   },

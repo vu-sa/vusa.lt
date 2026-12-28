@@ -6,12 +6,13 @@
       v-bind="{ ...$attrs, ...forwarded }"
       :class="
         cn(
-          'fixed z-50 grid gap-4 bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-200',
+          'fixed z-50 grid gap-4 bg-popover text-popover-foreground duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
           fullscreen
             ? 'inset-0 size-full'
             : 'top-[50%] left-[50%] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] rounded-md border border-border p-6 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:max-w-lg',
           props.class,
-        )"
+        )
+      "
     >
       <slot />
 
@@ -54,16 +55,21 @@ defineOptions({
   inheritAttrs: false,
 });
 
-const props = withDefaults(defineProps<DialogContentProps & {
-  class?: HTMLAttributes['class'];
-  showCloseButton?: boolean;
-  fullscreen?: boolean;
-  /** `title`: level with a DialogTitle inside the default padding. `corner`: centred in a 3.25rem band (`min-h-13`), for dialogs with `p-0`. */
-  closeAt?: 'title' | 'corner';
-}>(), {
-  showCloseButton: true,
-  closeAt: 'title',
-});
+const props = withDefaults(
+  defineProps<
+    DialogContentProps & {
+      class?: HTMLAttributes['class'];
+      showCloseButton?: boolean;
+      fullscreen?: boolean;
+      /** `title`: level with a DialogTitle inside the default padding. `corner`: centred in a 3.25rem band (`min-h-13`), for dialogs with `p-0`. */
+      closeAt?: 'title' | 'corner';
+    }
+  >(),
+  {
+    showCloseButton: true,
+    closeAt: 'title',
+  },
+);
 const emits = defineEmits<DialogContentEmits>();
 
 const delegatedProps = computed(() => {

@@ -13,7 +13,7 @@
     <ul class="grid grid-cols-2 gap-x-6 gap-y-1 @lg/share:grid-cols-4">
       <li v-for="segment in segments" :key="segment.key">
         <div class="flex flex-col items-start gap-1 py-2" :data-legend="segment.key">
-          <span class="text-2xl font-semibold leading-none tabular-nums">{{ segment.value }}</span>
+          <span class="text-2xl leading-none font-semibold tabular-nums">{{ segment.value }}</span>
           <span class="flex items-center gap-1.5 text-sm text-muted-foreground">
             <span :class="['size-2.5 shrink-0', fillClass[segment.tone]]" aria-hidden="true" />
             {{ segment.label }}
@@ -38,7 +38,7 @@ export interface ShareSegment {
 
 const props = defineProps<{ segments: ShareSegment[] }>();
 
-const drawn = computed(() => props.segments.filter(segment => segment.value > 0));
+const drawn = computed(() => props.segments.filter((segment) => segment.value > 0));
 
 const fillClass: Record<StatusRole, string> = {
   neutral: 'bg-status-neutral',

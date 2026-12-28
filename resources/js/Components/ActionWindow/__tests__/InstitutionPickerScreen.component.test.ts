@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect, vi } from 'vite-plus/test';
 import { defineComponent, h, ref } from 'vue';
 
 import InstitutionPickerScreen from '@/Components/ActionWindow/screens/InstitutionPickerScreen.vue';
@@ -9,7 +9,12 @@ import { commonStubs } from '@/tests/stubs';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const apiInstitutions: unknown[] = [];
-const institutionSearch = ref({ enabled: false, tenant_ids: [] as number[], internal_type_ids: [] as number[], external_type_ids: [] as number[] });
+const institutionSearch = ref({
+  enabled: false,
+  tenant_ids: [] as number[],
+  internal_type_ids: [] as number[],
+  external_type_ids: [] as number[],
+});
 
 // Real refs, not `{ value }` literals: the template unwraps refs, and a plain
 // object is truthy — `v-if="isLoading"` would pin the screen on its skeleton.
@@ -25,8 +30,16 @@ vi.mock('@/Composables/useActionWindowData', () => ({
   invalidateActionWindowData: vi.fn(),
 }));
 
-const withStatus = (status: Record<string, unknown>, institutionOverrides: Record<string, unknown> = {}) => {
-  institutionSearch.value = { enabled: false, tenant_ids: [], internal_type_ids: [], external_type_ids: [] };
+const withStatus = (
+  status: Record<string, unknown>,
+  institutionOverrides: Record<string, unknown> = {},
+) => {
+  institutionSearch.value = {
+    enabled: false,
+    tenant_ids: [],
+    internal_type_ids: [],
+    external_type_ids: [],
+  };
   apiInstitutions.length = 0;
   apiInstitutions.push({
     id: '1',
@@ -52,13 +65,16 @@ const withStatus = (status: Record<string, unknown>, institutionOverrides: Recor
     ...institutionOverrides,
   });
 
-  return mount(defineComponent({
-    setup() {
-      const window = createActionWindowProvider();
-      window.open({ flow: 'meeting.create' });
-      return () => h(InstitutionPickerScreen);
-    },
-  }), { global: { stubs: { ...commonStubs } } });
+  return mount(
+    defineComponent({
+      setup() {
+        const window = createActionWindowProvider();
+        window.open({ flow: 'meeting.create' });
+        return () => h(InstitutionPickerScreen);
+      },
+    }),
+    { global: { stubs: { ...commonStubs } } },
+  );
 };
 
 describe('InstitutionPickerScreen.vue', () => {
@@ -99,17 +115,20 @@ describe('InstitutionPickerScreen.vue', () => {
     expect(wrapper.text()).toContain('action_window.institution.last_meeting');
   });
 
-  it.each(['recent_check_in', 'overdue'])('explains %s with the completed check-in instead of the old meeting', (status) => {
-    const wrapper = withStatus({
-      status,
-      last_activity_type: 'check_in',
-      last_completed_check_in_at: '2026-10-16',
-      last_meeting_at: '2026-04-01T10:00:00.000Z',
-    });
+  it.each(['recent_check_in', 'overdue'])(
+    'explains %s with the completed check-in instead of the old meeting',
+    (status) => {
+      const wrapper = withStatus({
+        status,
+        last_activity_type: 'check_in',
+        last_completed_check_in_at: '2026-10-16',
+        last_meeting_at: '2026-04-01T10:00:00.000Z',
+      });
 
-    expect(wrapper.text()).toContain('activity_requests.check_in_ended');
-    expect(wrapper.text()).not.toContain('action_window.institution.last_meeting');
-  });
+      expect(wrapper.text()).toContain('activity_requests.check_in_ended');
+      expect(wrapper.text()).not.toContain('action_window.institution.last_meeting');
+    },
+  );
 
   it('says so when the body has never met', () => {
     const wrapper = withStatus({});
@@ -122,7 +141,10 @@ describe('InstitutionPickerScreen.vue', () => {
     expect(noMeetings.findComponent({ name: 'ActionChoiceButton' }).props('tone')).toBe('neutral');
     expect(noMeetings.text()).not.toContain('action_window.institution.no_meetings_yet');
 
-    const overduePast = withStatus({ status: 'overdue', last_meeting_at: '2025-10-01T10:00:00Z' }, { tracks_periodicity: false });
+    const overduePast = withStatus(
+      { status: 'overdue', last_meeting_at: '2025-10-01T10:00:00Z' },
+      { tracks_periodicity: false },
+    );
     expect(overduePast.findComponent({ name: 'ActionChoiceButton' }).props('tone')).toBe('neutral');
     expect(overduePast.text()).toContain('action_window.institution.last_meeting');
   });
@@ -139,7 +161,12 @@ describe('InstitutionPickerScreen.vue', () => {
 
   it('offers the wider institution search when the caller may create beyond their duties', async () => {
     const wrapper = withStatus({});
-    institutionSearch.value = { enabled: true, tenant_ids: [16], internal_type_ids: [], external_type_ids: [] };
+    institutionSearch.value = {
+      enabled: true,
+      tenant_ids: [16],
+      internal_type_ids: [],
+      external_type_ids: [],
+    };
     await wrapper.vm.$nextTick();
 
     expect(wrapper.text()).toContain('action_window.institution.other');
@@ -147,15 +174,26 @@ describe('InstitutionPickerScreen.vue', () => {
 
   it('lists only VU SA bodies for a meeting created from a calendar event', () => {
     withStatus({});
-    apiInstitutions.push({ ...(apiInstitutions[0] as object), id: '2', name: 'VU Senatas', is_internal: false });
+    apiInstitutions.push({
+      ...(apiInstitutions[0] as object),
+      id: '2',
+      name: 'VU Senatas',
+      is_internal: false,
+    });
 
-    const wrapper = mount(defineComponent({
-      setup() {
-        const window = createActionWindowProvider();
-        window.open({ flow: 'meeting.create', calendarEvent: { id: 5, title: 'Posėdis', date: '2026-11-03 18:00:00' } });
-        return () => h(InstitutionPickerScreen);
-      },
-    }), { global: { stubs: { ...commonStubs } } });
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          const window = createActionWindowProvider();
+          window.open({
+            flow: 'meeting.create',
+            calendarEvent: { id: 5, title: 'Posėdis', date: '2026-11-03 18:00:00' },
+          });
+          return () => h(InstitutionPickerScreen);
+        },
+      }),
+      { global: { stubs: { ...commonStubs } } },
+    );
 
     expect(wrapper.text()).toContain('VU SA MIF');
     expect(wrapper.text()).not.toContain('VU Senatas');

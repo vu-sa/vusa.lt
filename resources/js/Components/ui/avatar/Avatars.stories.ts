@@ -13,12 +13,48 @@ import { inDocsFrame } from '@/mocks/overlayStory';
 import { Avatar, AvatarFallback, AvatarImage, type AvatarSize } from '.';
 
 const members = [
-  { id: 'user-1', name: 'Ieva Petrauskaitė', email: 'ieva.petrauskaite@mif.stud.vu.lt', phone: '+370 612 34567', profile_photo_path: '/images/placeholders/foto1.jpg' },
-  { id: 'user-2', name: 'Jonas Kazlauskas', email: 'jonas.kazlauskas@if.stud.vu.lt', phone: null, profile_photo_path: null },
-  { id: 'user-3', name: 'Miglė Jankauskaitė', email: 'migle.jankauskaite@fsf.stud.vu.lt', phone: null, profile_photo_path: null },
-  { id: 'user-4', name: 'Lukas Butkus', email: 'lukas.butkus@chgf.stud.vu.lt', phone: null, profile_photo_path: null },
-  { id: 'user-5', name: 'Gabija Žukauskienė', email: 'gabija.zukauskiene@mf.stud.vu.lt', phone: null, profile_photo_path: null },
-  { id: 'user-6', name: 'Matas Stankevičius', email: 'matas.stankevicius@tf.stud.vu.lt', phone: null, profile_photo_path: null },
+  {
+    id: 'user-1',
+    name: 'Ieva Petrauskaitė',
+    email: 'ieva.petrauskaite@mif.stud.vu.lt',
+    phone: '+370 612 34567',
+    profile_photo_path: '/images/placeholders/foto1.jpg',
+  },
+  {
+    id: 'user-2',
+    name: 'Jonas Kazlauskas',
+    email: 'jonas.kazlauskas@if.stud.vu.lt',
+    phone: null,
+    profile_photo_path: null,
+  },
+  {
+    id: 'user-3',
+    name: 'Miglė Jankauskaitė',
+    email: 'migle.jankauskaite@fsf.stud.vu.lt',
+    phone: null,
+    profile_photo_path: null,
+  },
+  {
+    id: 'user-4',
+    name: 'Lukas Butkus',
+    email: 'lukas.butkus@chgf.stud.vu.lt',
+    phone: null,
+    profile_photo_path: null,
+  },
+  {
+    id: 'user-5',
+    name: 'Gabija Žukauskienė',
+    email: 'gabija.zukauskiene@mf.stud.vu.lt',
+    phone: null,
+    profile_photo_path: null,
+  },
+  {
+    id: 'user-6',
+    name: 'Matas Stankevičius',
+    email: 'matas.stankevicius@tf.stud.vu.lt',
+    phone: null,
+    profile_photo_path: null,
+  },
 ];
 
 const sizes: AvatarSize[] = ['xxs', 'xs', 'sm', 'default', 'lg', 'xl'];
@@ -153,6 +189,9 @@ export const UserCard = meta.story({
     expect(screen.getByText('+2')).toBeVisible();
     expect(screen.getByText('MIF taryba')).toBeVisible();
     expect(screen.getByText('ieva.petrauskaite@mif.stud.vu.lt')).toBeVisible();
-    expect(screen.getByRole('link', { name: /Atidaryti narį/ })).toHaveAttribute('href', expect.stringMatching(/users\.show/));
+    expect(screen.getByRole('link', { name: /Atidaryti narį/ })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/users\.show/),
+    );
   },
 });

@@ -1,26 +1,35 @@
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect } from 'vite-plus/test';
 
-import { forceBrowserDocumentUrl, isShortcutDocument, getDocumentTargetUrl, type DocumentDisplayItem } from '../useDocumentDisplay';
+import {
+  forceBrowserDocumentUrl,
+  isShortcutDocument,
+  getDocumentTargetUrl,
+  type DocumentDisplayItem,
+} from '../useDocumentDisplay';
 
 describe('forceBrowserDocumentUrl', () => {
   test('appends web=1 to a plain URL', () => {
-    expect(forceBrowserDocumentUrl('https://tenant.sharepoint.com/doc/123'))
-      .toBe('https://tenant.sharepoint.com/doc/123?web=1');
+    expect(forceBrowserDocumentUrl('https://tenant.sharepoint.com/doc/123')).toBe(
+      'https://tenant.sharepoint.com/doc/123?web=1',
+    );
   });
 
   test('appends web=1 with & when URL already has a query string', () => {
-    expect(forceBrowserDocumentUrl('https://tenant.sharepoint.com/doc/123?e=abc'))
-      .toBe('https://tenant.sharepoint.com/doc/123?e=abc&web=1');
+    expect(forceBrowserDocumentUrl('https://tenant.sharepoint.com/doc/123?e=abc')).toBe(
+      'https://tenant.sharepoint.com/doc/123?e=abc&web=1',
+    );
   });
 
   test('is idempotent when URL already contains web=1', () => {
-    expect(forceBrowserDocumentUrl('https://tenant.sharepoint.com/doc/123?web=1'))
-      .toBe('https://tenant.sharepoint.com/doc/123?web=1');
+    expect(forceBrowserDocumentUrl('https://tenant.sharepoint.com/doc/123?web=1')).toBe(
+      'https://tenant.sharepoint.com/doc/123?web=1',
+    );
   });
 
   test('does not modify URLs that already have download=1', () => {
-    expect(forceBrowserDocumentUrl('https://tenant.sharepoint.com/doc/123?download=1'))
-      .toBe('https://tenant.sharepoint.com/doc/123?download=1');
+    expect(forceBrowserDocumentUrl('https://tenant.sharepoint.com/doc/123?download=1')).toBe(
+      'https://tenant.sharepoint.com/doc/123?download=1',
+    );
   });
 
   test('returns undefined for null input', () => {
@@ -62,28 +71,39 @@ describe('getDocumentTargetUrl', () => {
   };
 
   test('prefers link_url over share_url and anonymous_url', () => {
-    expect(getDocumentTargetUrl({
-      ...baseDocument,
-      link_url: 'https://ataskaita2023.vusa.lt',
-      share_url: 'https://vusa.lt/d/abc123',
-    })).toBe('https://ataskaita2023.vusa.lt');
+    expect(
+      getDocumentTargetUrl({
+        ...baseDocument,
+        link_url: 'https://ataskaita2023.vusa.lt',
+        share_url: 'https://vusa.lt/d/abc123',
+      }),
+    ).toBe('https://ataskaita2023.vusa.lt');
   });
 
   test('prefers share_url over the raw anonymous_url when link_url is absent', () => {
-    expect(getDocumentTargetUrl({
-      ...baseDocument,
-      link_url: null,
-      share_url: 'https://vusa.lt/d/abc123',
-    })).toBe('https://vusa.lt/d/abc123');
+    expect(
+      getDocumentTargetUrl({
+        ...baseDocument,
+        link_url: null,
+        share_url: 'https://vusa.lt/d/abc123',
+      }),
+    ).toBe('https://vusa.lt/d/abc123');
   });
 
   test('falls back to anonymous_url with web=1 appended', () => {
-    expect(getDocumentTargetUrl({ ...baseDocument, link_url: null, share_url: undefined }))
-      .toBe('https://tenant.sharepoint.com/doc/123?web=1');
+    expect(getDocumentTargetUrl({ ...baseDocument, link_url: null, share_url: undefined })).toBe(
+      'https://tenant.sharepoint.com/doc/123?web=1',
+    );
   });
 
   test('returns undefined when nothing is available', () => {
-    expect(getDocumentTargetUrl({ ...baseDocument, anonymous_url: '', link_url: null, share_url: undefined }))
-      .toBeUndefined();
+    expect(
+      getDocumentTargetUrl({
+        ...baseDocument,
+        anonymous_url: '',
+        link_url: null,
+        share_url: undefined,
+      }),
+    ).toBeUndefined();
   });
 });

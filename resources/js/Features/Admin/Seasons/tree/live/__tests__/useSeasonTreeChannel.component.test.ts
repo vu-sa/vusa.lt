@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h } from 'vue';
 
 import type { CarriedOrnament } from '../types';
@@ -9,10 +9,17 @@ const echo = vi.hoisted(() => ({ join: vi.fn(), leave: vi.fn() }));
 vi.mock('@/echo', () => ({ initEcho: () => echo }));
 
 function subscription() {
-  let acknowledge: (data: { me: { id: string; info: TreeMember }; members: Record<string, TreeMember> }) => void;
+  let acknowledge: (data: {
+    me: { id: string; info: TreeMember };
+    members: Record<string, TreeMember>;
+  }) => void;
   return {
     subscription: { subscribed: false },
-    on: vi.fn().mockImplementation(function (this: unknown, _event: string, callback: typeof acknowledge) {
+    on: vi.fn().mockImplementation(function (
+      this: unknown,
+      _event: string,
+      callback: typeof acknowledge,
+    ) {
       acknowledge = callback;
       return this;
     }),
@@ -30,12 +37,14 @@ function subscription() {
 
 function setup() {
   let live!: ReturnType<typeof useSeasonTreeChannel>;
-  const wrapper = mount(defineComponent({
-    setup() {
-      live = useSeasonTreeChannel(2026);
-      return () => h('div');
-    },
-  }));
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        live = useSeasonTreeChannel(2026);
+        return () => h('div');
+      },
+    }),
+  );
   return { live, unmount: () => wrapper.unmount() };
 }
 
@@ -61,7 +70,12 @@ describe('season tree whispers', () => {
     await flushPromises();
     fresh.acknowledge(turtle.id, turtle);
     live.whisperPoke('ornament', 1, 'turtle-visit', true);
-    expect(fresh.whisper).toHaveBeenCalledWith('poke', { id: 'ornament', direction: 1, by: 'turtle-visit', alias: true });
+    expect(fresh.whisper).toHaveBeenCalledWith('poke', {
+      id: 'ornament',
+      direction: 1,
+      by: 'turtle-visit',
+      alias: true,
+    });
     fresh.subscription.subscribed = false;
     live.whisperPoke('ornament', 1, 'turtle-visit', true);
     expect(fresh.whisper).toHaveBeenCalledTimes(1);
@@ -93,7 +107,10 @@ describe('season tree whispers', () => {
     live.whisperDrop(carry.user.id);
     await vi.advanceTimersByTimeAsync(50);
 
-    expect(current.whisper.mock.calls).toEqual([['carry', carry], ['drop', { userId: carry.user.id }]]);
+    expect(current.whisper.mock.calls).toEqual([
+      ['carry', carry],
+      ['drop', { userId: carry.user.id }],
+    ]);
     unmount();
   });
 });

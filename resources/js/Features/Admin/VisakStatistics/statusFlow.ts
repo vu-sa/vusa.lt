@@ -16,7 +16,13 @@ export function statusFlowInterval(days: number, plotWidth = 600): number {
   return Math.max(1, Math.ceil(days / capacity));
 }
 
-export function groupStatusFlows(data: InstitutionStatusHistoryPoint[], from: string, until: string, days: number, plotWidth = 600): StatusFlowBucket[] {
+export function groupStatusFlows(
+  data: InstitutionStatusHistoryPoint[],
+  from: string,
+  until: string,
+  days: number,
+  plotWidth = 600,
+): StatusFlowBucket[] {
   const start = new Date(`${from}T00:00:00`);
   const end = new Date(`${until}T00:00:00`);
   const interval = statusFlowInterval(days, plotWidth);

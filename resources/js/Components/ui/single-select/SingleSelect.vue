@@ -10,12 +10,15 @@
     <ComboboxAnchor
       data-slot="select-trigger"
       :data-size="size"
-      :class="cn(
-        singleSelectTriggerVariants({ size }),
-        disabled && 'u-field-disabled',
-        (error || ariaInvalid === true || ariaInvalid === 'true') && 'border-destructive focus-within:border-destructive focus-within:ring-destructive/20',
-        props.class,
-      )"
+      :class="
+        cn(
+          singleSelectTriggerVariants({ size }),
+          disabled && 'u-field-disabled',
+          (error || ariaInvalid === true || ariaInvalid === 'true') &&
+            'border-destructive focus-within:border-destructive focus-within:ring-destructive/20',
+          props.class,
+        )
+      "
       @click.self="!disabled && (open = true)"
     >
       <slot name="prefix" :selected="selectedItem" />
@@ -26,7 +29,7 @@
         :aria-labelledby="id ? undefined : fieldLabelId"
         :aria-invalid="ariaInvalid ?? (error ? true : undefined)"
         :display-value="getDisplayValue"
-        class="flex-1 min-w-0 bg-transparent placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+        class="min-w-0 flex-1 bg-transparent placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         :placeholder="!selectedItem ? placeholder : ''"
         @update:model-value="onInputUpdate"
       />
@@ -44,15 +47,21 @@
       </span>
       <ComboboxTrigger
         v-if="!disabled"
-        class="ml-auto shrink-0 p-1 -mr-1 text-muted-foreground opacity-50 hover:text-foreground hover:opacity-100 focus:outline-none"
+        class="-mr-1 ml-auto shrink-0 p-1 text-muted-foreground opacity-50 hover:text-foreground hover:opacity-100 focus:outline-none"
       >
         <ChevronDownIcon class="h-4 w-4" />
       </ComboboxTrigger>
     </ComboboxAnchor>
 
-    <ComboboxList :aria-labelledby="fieldLabelId" :aria-label="fieldLabelId ? undefined : placeholder" :class="['min-w-[var(--reka-popper-anchor-width)] w-full', props.contentClass]">
-      <ComboboxViewport class="max-h-60 overflow-y-auto p-1 w-full">
-        <ComboboxEmpty class="flex flex-col items-center justify-center py-6 text-center text-sm text-muted-foreground">
+    <ComboboxList
+      :aria-labelledby="fieldLabelId"
+      :aria-label="fieldLabelId ? undefined : placeholder"
+      :class="['w-full min-w-[var(--reka-popper-anchor-width)]', props.contentClass]"
+    >
+      <ComboboxViewport class="max-h-60 w-full overflow-y-auto p-1">
+        <ComboboxEmpty
+          class="flex flex-col items-center justify-center py-6 text-center text-sm text-muted-foreground"
+        >
           <p>{{ emptyText }}</p>
         </ComboboxEmpty>
 
@@ -97,14 +106,12 @@
 </template>
 
 <script setup lang="ts" generic="T extends Record<string, any>">
+import { ChevronDownIcon } from '@lucide/vue';
+import { cva } from 'class-variance-authority';
+import { ComboboxInput, ComboboxVirtualizer } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { ref, watch, computed } from 'vue';
-import { cva } from 'class-variance-authority';
-import { ChevronDownIcon } from '@lucide/vue';
-import { ComboboxInput, ComboboxVirtualizer } from 'reka-ui';
 
-import { useFieldLabel } from '@/Composables/useFieldLabel';
-import { cn } from '@/Utils/Shadcn/utils';
 import {
   Combobox,
   ComboboxAnchor,
@@ -115,9 +122,11 @@ import {
   ComboboxViewport,
   measureRow,
 } from '@/Components/ui/combobox';
+import { useFieldLabel } from '@/Composables/useFieldLabel';
+import { cn } from '@/Utils/Shadcn/utils';
 
 const singleSelectTriggerVariants = cva(
-  'relative flex w-full items-center gap-2 rounded-md border border-border bg-field focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-[color,background-color,border-color,box-shadow] outline-none',
+  'relative flex w-full items-center gap-2 rounded-md border border-border bg-field transition-[color,background-color,border-color,box-shadow] outline-none focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
   {
     variants: {
       size: {
@@ -134,52 +143,55 @@ const singleSelectTriggerVariants = cva(
 
 const fieldLabelId = useFieldLabel();
 
-const props = withDefaults(defineProps<{
-  /** The v-model value - single selected item or null */
-  modelValue: T | null;
-  id?: string;
-  error?: boolean | string;
-  ariaDescribedby?: string;
-  ariaInvalid?: HTMLAttributes['aria-invalid'];
-  /** Available options to select from */
-  options: T[];
-  /** Property to use as the display label */
-  labelField?: string;
-  /** Property to use as the unique value/key */
-  valueField?: string;
-  /** Placeholder text when nothing is selected */
-  placeholder?: string;
-  /** Text to show when no options match the filter */
-  emptyText?: string;
-  /** Whether the component is disabled */
-  disabled?: boolean;
-  /** Threshold for enabling virtualization (default: 50) */
-  virtualizationThreshold?: number;
-  /** Height assumed until a row is measured (default: 40) */
-  estimateSize?: number;
-  /** Additional classes for the dropdown content */
-  contentClass?: string;
-  /** Additional classes for each dropdown item (both virtualized and standard rendering) */
-  itemClass?: string;
-  /** Sizing of the trigger control */
-  size?: 'default' | 'sm' | 'xs';
-  class?: HTMLAttributes['class'];
-}>(), {
-  id: undefined,
-  error: undefined,
-  ariaDescribedby: undefined,
-  labelField: 'label',
-  valueField: 'id',
-  placeholder: 'Select an item...',
-  emptyText: 'No items found.',
-  virtualizationThreshold: 50,
-  estimateSize: 40,
-  contentClass: undefined,
-  itemClass: undefined,
-  size: 'default',
-  ariaInvalid: undefined,
-  class: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    /** The v-model value - single selected item or null */
+    modelValue: T | null;
+    id?: string;
+    error?: boolean | string;
+    ariaDescribedby?: string;
+    ariaInvalid?: HTMLAttributes['aria-invalid'];
+    /** Available options to select from */
+    options: T[];
+    /** Property to use as the display label */
+    labelField?: string;
+    /** Property to use as the unique value/key */
+    valueField?: string;
+    /** Placeholder text when nothing is selected */
+    placeholder?: string;
+    /** Text to show when no options match the filter */
+    emptyText?: string;
+    /** Whether the component is disabled */
+    disabled?: boolean;
+    /** Threshold for enabling virtualization (default: 50) */
+    virtualizationThreshold?: number;
+    /** Height assumed until a row is measured (default: 40) */
+    estimateSize?: number;
+    /** Additional classes for the dropdown content */
+    contentClass?: string;
+    /** Additional classes for each dropdown item (both virtualized and standard rendering) */
+    itemClass?: string;
+    /** Sizing of the trigger control */
+    size?: 'default' | 'sm' | 'xs';
+    class?: HTMLAttributes['class'];
+  }>(),
+  {
+    id: undefined,
+    error: undefined,
+    ariaDescribedby: undefined,
+    labelField: 'label',
+    valueField: 'id',
+    placeholder: 'Select an item...',
+    emptyText: 'No items found.',
+    virtualizationThreshold: 50,
+    estimateSize: 40,
+    contentClass: undefined,
+    itemClass: undefined,
+    size: 'default',
+    ariaInvalid: undefined,
+    class: undefined,
+  },
+);
 
 const emit = defineEmits<(e: 'update:modelValue', value: T | null) => void>();
 
@@ -219,8 +231,7 @@ const filteredOptions = computed(() => {
     return props.options;
   }
   const term = searchTerm.value.toLowerCase();
-  return props.options.filter(item =>
-    getItemLabel(item).toLowerCase().includes(term));
+  return props.options.filter((item) => getItemLabel(item).toLowerCase().includes(term));
 });
 
 const onInputUpdate = (value: string) => {
@@ -249,12 +260,21 @@ watch(selectedItem, (item) => {
 });
 
 // Sync parent value to internal state
-watch(() => props.modelValue, (newValue) => {
-  if (getItemValue(newValue as T) !== getItemValue(selectedItem.value as T)) {
-    selectedItem.value = newValue;
-  }
-});
+watch(
+  () => props.modelValue,
+  (newValue) => {
+    if (getItemValue(newValue as T) !== getItemValue(selectedItem.value as T)) {
+      selectedItem.value = newValue;
+    }
+  },
+);
 
 // Expose internal helpers for testing
-defineExpose({ reset, getItemLabel, getItemValue, displayValue: getDisplayValue, shouldVirtualize });
+defineExpose({
+  reset,
+  getItemLabel,
+  getItemValue,
+  displayValue: getDisplayValue,
+  shouldVirtualize,
+});
 </script>

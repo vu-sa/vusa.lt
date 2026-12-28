@@ -15,7 +15,6 @@
 import type { LinkList } from '@/Types/contentParts';
 
 import RCSectionOptions from '../Editor/RCSectionOptions.vue';
-
 import LinkListOptionsFields from './LinkListOptionsFields.vue';
 
 const content = defineModel<LinkList['json_content']>({ required: true });

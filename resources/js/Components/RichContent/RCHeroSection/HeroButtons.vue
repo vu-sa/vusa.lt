@@ -12,7 +12,13 @@
         <!-- No `mr-2` on the icon: Button's base already applies `gap-2`, and adding a margin
              on top is what made the icon-to-label spacing differ between controls. -->
         <Button
-          :variant="button.variant === 'outline' ? (resolvedOnDark ? 'brand-outline-on-dark' : 'outline') : 'brand'"
+          :variant="
+            button.variant === 'outline'
+              ? resolvedOnDark
+                ? 'brand-outline-on-dark'
+                : 'outline'
+              : 'brand'
+          "
           voice="brand"
           size="lg"
           class="w-full @xl/rc-block:w-auto"

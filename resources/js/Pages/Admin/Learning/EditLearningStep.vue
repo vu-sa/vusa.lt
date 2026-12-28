@@ -14,7 +14,11 @@
 <script setup lang="ts">
 import LearningStepForm from '@/Features/Admin/Learning/LearningStepForm.vue';
 import type { LearningAudienceType } from '@/Types/enums';
-import type { LearningStepEditData, LearningTenantOption, LearningTypeOption } from '@/Types/learning';
+import type {
+  LearningStepEditData,
+  LearningTenantOption,
+  LearningTypeOption,
+} from '@/Types/learning';
 
 defineProps<{
   step: LearningStepEditData;

@@ -5,11 +5,14 @@
       :href
       :target
       :rel
-      :class="cn(
-        'group flex items-center gap-5 py-5 text-left',
-        href && '-mx-4 px-4 transition-colors hover:bg-foreground/[0.05] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-        props.class,
-      )"
+      :class="
+        cn(
+          'group flex items-center gap-5 py-5 text-left',
+          href &&
+            '-mx-4 px-4 transition-colors hover:bg-foreground/[0.05] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+          props.class,
+        )
+      "
     >
       <div v-if="$slots.leading" class="shrink-0">
         <slot name="leading" />
@@ -51,25 +54,28 @@ import { cn } from '@/Utils/Shadcn/utils';
  * bringing a stray border with it. A linked row's hover fill reaches 1rem past the text on both
  * sides, so its host needs at least that much padding.
  */
-const props = withDefaults(defineProps<{
-  title?: string;
-  eyebrow?: string;
-  meta?: string;
-  /** Makes the whole row a link. A resolved URL — this tier never calls `route()`. */
-  href?: string;
-  /** Passed through to the rendered `<a>` — e.g. `_blank` for a link to an external file. */
-  target?: string;
-  rel?: string;
-  as?: string;
-  class?: HTMLAttributes['class'];
-}>(), {
-  title: undefined,
-  eyebrow: undefined,
-  meta: undefined,
-  href: undefined,
-  target: undefined,
-  rel: undefined,
-  as: 'div',
-  class: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    title?: string;
+    eyebrow?: string;
+    meta?: string;
+    /** Makes the whole row a link. A resolved URL — this tier never calls `route()`. */
+    href?: string;
+    /** Passed through to the rendered `<a>` — e.g. `_blank` for a link to an external file. */
+    target?: string;
+    rel?: string;
+    as?: string;
+    class?: HTMLAttributes['class'];
+  }>(),
+  {
+    title: undefined,
+    eyebrow: undefined,
+    meta: undefined,
+    href: undefined,
+    target: undefined,
+    rel: undefined,
+    as: 'div',
+    class: undefined,
+  },
+);
 </script>

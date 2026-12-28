@@ -1,6 +1,6 @@
-import { flushPromises, mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import MergeRecordsDialog from '@/Components/Merge/MergeRecordsDialog.vue';
 import UserMergeDetails from '@/Components/Merge/UserMergeDetails.vue';
@@ -9,14 +9,28 @@ import { commonStubs } from '@/tests/stubs';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const records = [
-  { id: 'kept', label: 'Jonas Jonaitis', context: 'jonas@stud.vu.lt', email: 'jonas@stud.vu.lt', can_update_identity: true },
-  { id: 'other', label: 'Jonas Jonaitis', context: 'jonas@gmail.com', email: 'jonas@gmail.com', can_update_identity: true },
+  {
+    id: 'kept',
+    label: 'Jonas Jonaitis',
+    context: 'jonas@stud.vu.lt',
+    email: 'jonas@stud.vu.lt',
+    can_update_identity: true,
+  },
+  {
+    id: 'other',
+    label: 'Jonas Jonaitis',
+    context: 'jonas@gmail.com',
+    email: 'jonas@gmail.com',
+    can_update_identity: true,
+  },
 ];
 
-const mountDialog = (props: Record<string, unknown> = {}) => mount({
-  components: { MergeRecordsDialog, UserMergeDetails },
-  data: () => ({ loginEmail: null as string | null, records, props }),
-  template: `
+const mountDialog = (props: Record<string, unknown> = {}) =>
+  mount(
+    {
+      components: { MergeRecordsDialog, UserMergeDetails },
+      data: () => ({ loginEmail: null as string | null, records, props }),
+      template: `
     <MergeRecordsDialog
       open
       type="users"
@@ -31,10 +45,12 @@ const mountDialog = (props: Record<string, unknown> = {}) => mount({
         <UserMergeDetails v-model="loginEmail" :records="records" :target-id="targetId" />
       </template>
     </MergeRecordsDialog>`,
-}, { global: { stubs: { ...commonStubs, UserMergeDutyEmails: true } } });
+    },
+    { global: { stubs: { ...commonStubs, UserMergeDutyEmails: true } } },
+  );
 
 const recordButton = (wrapper: ReturnType<typeof mount>, label: string) =>
-  wrapper.findAll('button').find(button => button.text().includes(label))!;
+  wrapper.findAll('button').find((button) => button.text().includes(label))!;
 
 describe('MergeRecordsDialog.vue', () => {
   beforeEach(() => vi.mocked(router.post).mockClear());
@@ -91,7 +107,11 @@ describe('MergeRecordsDialog.vue', () => {
 
     expect(router.post).toHaveBeenCalledWith(
       '/merge',
-      expect.objectContaining({ kept_user_id: 'kept', source_user_ids: ['other'], login_email: 'jonas@stud.vu.lt' }),
+      expect.objectContaining({
+        kept_user_id: 'kept',
+        source_user_ids: ['other'],
+        login_email: 'jonas@stud.vu.lt',
+      }),
       expect.any(Object),
     );
   });

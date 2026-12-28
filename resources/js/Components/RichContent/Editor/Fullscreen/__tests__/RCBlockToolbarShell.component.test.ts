@@ -1,11 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { commonStubs, stubPopover, stubPopoverAnchor, stubPopoverContent } from '@/tests/stubs';
 
+import type { ContentPart } from '../../../Types';
 import RCBlockToolbarShell from '../RCBlockToolbarShell.vue';
 import { ACTIVE_HOTSPOT_KEY, useActiveHotspot } from '../useActiveHotspot';
-import type { ContentPart } from '../../../Types';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
@@ -83,7 +83,11 @@ describe('RCBlockToolbarShell', () => {
   });
 
   it('disables move-up/move-down/delete per the corresponding can* prop', async () => {
-    const { wrapper, hotspots } = mountShell({ canMoveUp: false, canMoveDown: false, canDelete: false });
+    const { wrapper, hotspots } = mountShell({
+      canMoveUp: false,
+      canMoveDown: false,
+      canDelete: false,
+    });
     hotspots.openPopover('k1:toolbar');
     await wrapper.vm.$nextTick();
 
@@ -94,7 +98,10 @@ describe('RCBlockToolbarShell', () => {
   });
 
   it('renders the default slot inside the popover for type-specific controls', async () => {
-    const { wrapper, hotspots } = mountShell({}, { default: '<div class="type-specific">Width picker</div>' });
+    const { wrapper, hotspots } = mountShell(
+      {},
+      { default: '<div class="type-specific">Width picker</div>' },
+    );
     hotspots.openPopover('k1:toolbar');
     await wrapper.vm.$nextTick();
     expect(wrapper.find('.type-specific').exists()).toBe(true);
@@ -105,16 +112,22 @@ describe('RCBlockToolbarShell', () => {
     hotspots.openPopover('k1:toolbar');
     await wrapper.vm.$nextTick();
 
-    await wrapper.findAll('button').find(button => button.text().includes('rich-content.plain_padding_compact'))!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('rich-content.plain_padding_compact'))!
+      .trigger('click');
 
-    expect(wrapper.emitted('update:content')).toEqual([[
-      { ...content, options: { verticalSpacing: 'compact' } },
-    ]]);
+    expect(wrapper.emitted('update:content')).toEqual([
+      [{ ...content, options: { verticalSpacing: 'compact' } }],
+    ]);
   });
 
   it('takes focus before a dialog opens, so closing the dialog returns it there', async () => {
     const { wrapper } = mountShell();
-    const focus = vi.spyOn(wrapper.get('button[title="rich-content.block_settings"]').element as HTMLButtonElement, 'focus');
+    const focus = vi.spyOn(
+      wrapper.get('button[title="rich-content.block_settings"]').element as HTMLButtonElement,
+      'focus',
+    );
 
     await wrapper.setProps({ dialogOpen: true });
 
@@ -122,7 +135,10 @@ describe('RCBlockToolbarShell', () => {
   });
 
   it('does not render popover content until the toolbar hotspot is open', () => {
-    const { wrapper } = mountShell({}, { default: '<div class="type-specific">Width picker</div>' });
+    const { wrapper } = mountShell(
+      {},
+      { default: '<div class="type-specific">Width picker</div>' },
+    );
     expect(wrapper.find('.type-specific').exists()).toBe(false);
   });
 
@@ -132,7 +148,9 @@ describe('RCBlockToolbarShell', () => {
     hotspots.openPopover('k2:toolbar');
     await wrapper.vm.$nextTick();
 
-    const paddingButton = wrapper.findAll('button').find(button => button.text().includes('rich-content.plain_padding_compact'));
+    const paddingButton = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('rich-content.plain_padding_compact'));
     expect(paddingButton).toBeUndefined();
   });
 
@@ -141,7 +159,9 @@ describe('RCBlockToolbarShell', () => {
     hotspots.openPopover('k1:toolbar');
     await wrapper.vm.$nextTick();
 
-    const paddingButton = wrapper.findAll('button').find(button => button.text().includes('rich-content.plain_padding_compact'));
+    const paddingButton = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('rich-content.plain_padding_compact'));
     expect(paddingButton).toBeUndefined();
   });
 });

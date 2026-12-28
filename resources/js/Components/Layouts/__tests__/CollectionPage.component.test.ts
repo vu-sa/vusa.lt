@@ -1,13 +1,13 @@
-import { flushPromises, mount } from '@vue/test-utils';
-import { computed, ref } from 'vue';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { router } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { computed, ref } from 'vue';
 
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import CollectionResults from '@/Components/Collection/CollectionResults.vue';
 import type { CollectionSource } from '@/Composables/useCollectionSource';
-import { commonStubs } from '@/tests/stubs';
 import { defaultPageProps } from '@/mocks/defaultPageProps';
+import { commonStubs } from '@/tests/stubs';
 
 import CollectionPage from '../CollectionPage.vue';
 
@@ -19,7 +19,10 @@ vi.mock('@vueuse/core', async (importOriginal) => {
 
   return {
     ...actual,
-    useMediaQuery: (query: string) => vueComputed(() => (query === '(min-width: 48rem)' ? media.md : query === '(min-width: 80rem)' && media.xl)),
+    useMediaQuery: (query: string) =>
+      vueComputed(() =>
+        query === '(min-width: 48rem)' ? media.md : query === '(min-width: 80rem)' && media.xl,
+      ),
   };
 });
 
@@ -27,7 +30,8 @@ const trashAbilities = ref<Record<string, { restore: boolean; forceDelete: boole
 
 vi.mock('@/Composables/useBatchedAbilities', () => ({
   useBatchedAbilities: () => ({
-    can: (id: string, ability: 'restore' | 'forceDelete') => trashAbilities.value[id]?.[ability] === true,
+    can: (id: string, ability: 'restore' | 'forceDelete') =>
+      trashAbilities.value[id]?.[ability] === true,
     isResolved: (id: string) => Object.hasOwn(trashAbilities.value, id),
     invalidate: vi.fn(),
   }),
@@ -51,7 +55,10 @@ function makeSource(overrides: Partial<Record<keyof CollectionSource<Item>, unkn
   };
 
   const source = {
-    items: ref<Item[]>([{ id: 'a', name: 'Pirmas' }, { id: 'b', name: 'Antras' }]),
+    items: ref<Item[]>([
+      { id: 'a', name: 'Pirmas' },
+      { id: 'b', name: 'Antras' },
+    ]),
     total: ref(2),
     isLoading: ref(false),
     isLoadingMore: ref(false),
@@ -81,14 +88,17 @@ afterEach(() => {
   mounted.splice(0).forEach((wrapper) => {
     try {
       wrapper.unmount();
-    }
-    catch {
+    } catch {
       // Already unmounted by the test itself.
     }
   });
 });
 
-function mountPage(source: CollectionSource<Item>, extra: Record<string, unknown> = {}, slots: Record<string, string | undefined> = {}) {
+function mountPage(
+  source: CollectionSource<Item>,
+  extra: Record<string, unknown> = {},
+  slots: Record<string, string | undefined> = {},
+) {
   const wrapper = mount(CollectionPage as never, {
     props: {
       source,
@@ -100,12 +110,15 @@ function mountPage(source: CollectionSource<Item>, extra: Record<string, unknown
       columns: [{ key: 'name', label: 'Pavadinimas' }],
       ...extra,
     },
-    slots: Object.fromEntries(Object.entries({
-      row: '<template #row="{ item }"><a data-collection-open :href="`/x/${item.id}`" class="row">{{ item.name }}</a></template>',
-      cell: '<template #cell="{ item }"><span class="cell">{{ item.name }}</span></template>',
-      preview: '<template #preview="{ item }"><p class="preview">Peržiūra: {{ item.name }}</p></template>',
-      ...slots,
-    }).filter(([, slot]) => slot !== undefined)) as Record<string, string>,
+    slots: Object.fromEntries(
+      Object.entries({
+        row: '<template #row="{ item }"><a data-collection-open :href="`/x/${item.id}`" class="row">{{ item.name }}</a></template>',
+        cell: '<template #cell="{ item }"><span class="cell">{{ item.name }}</span></template>',
+        preview:
+          '<template #preview="{ item }"><p class="preview">Peržiūra: {{ item.name }}</p></template>',
+        ...slots,
+      }).filter(([, slot]) => slot !== undefined),
+    ) as Record<string, string>,
     global: { stubs: { ...commonStubs, Teleport: true } },
     attachTo: document.body,
   });
@@ -124,9 +137,13 @@ beforeEach(() => {
 
 it('renders a custom lead with a navigation link instead of the plain lead', () => {
   const { source } = makeSource();
-  const wrapper = mountPage(source, { lead: 'Plain lead' }, {
-    lead: '<p>Internal support: <a href="/support">Open support</a></p>',
-  });
+  const wrapper = mountPage(
+    source,
+    { lead: 'Plain lead' },
+    {
+      lead: '<p>Internal support: <a href="/support">Open support</a></p>',
+    },
+  );
 
   const titleBand = wrapper.get('[data-slot="collection-title-band"]');
   expect(titleBand.text()).not.toContain('Plain lead');
@@ -139,8 +156,14 @@ describe('CollectionPage', () => {
     const { source } = makeSource();
     const wrapper = mountPage(source, { defaultView: 'table', recordDates: true });
 
-    const { columns } = wrapper.findComponent(CollectionResults).props() as unknown as { columns: { key: string; defaultHidden?: boolean }[] };
-    expect(columns.map(column => [column.key, Boolean(column.defaultHidden)])).toEqual([['name', false], ['created_at', true], ['updated_at', true]]);
+    const { columns } = wrapper.findComponent(CollectionResults).props() as unknown as {
+      columns: { key: string; defaultHidden?: boolean }[];
+    };
+    expect(columns.map((column) => [column.key, Boolean(column.defaultHidden)])).toEqual([
+      ['name', false],
+      ['created_at', true],
+      ['updated_at', true],
+    ]);
   });
 
   it('leaves a compact list without a view toggle, record dates or columns to hide', () => {
@@ -150,7 +173,9 @@ describe('CollectionPage', () => {
 
     expect(wrapper.find('[data-slot="collection-view-toggle"]').exists()).toBe(false);
     expect(wrapper.find('table').exists()).toBe(true);
-    const { columns } = wrapper.findComponent(CollectionResults).props() as unknown as { columns: unknown[] };
+    const { columns } = wrapper.findComponent(CollectionResults).props() as unknown as {
+      columns: unknown[];
+    };
     expect(columns).toEqual([expect.objectContaining({ key: 'name', pinned: true })]);
   });
 
@@ -173,12 +198,16 @@ describe('CollectionPage', () => {
     const { source } = makeSource();
     const wrapper = mountPage(source);
 
-    expect(wrapper.findAll('.row').map(row => row.text())).toEqual(['Pirmas', 'Antras']);
+    expect(wrapper.findAll('.row').map((row) => row.text())).toEqual(['Pirmas', 'Antras']);
   });
 
   it('shows a skeleton until the first request has come back, not an empty state', () => {
     const { source } = makeSource({ items: ref([]), hasSearched: ref(false), total: ref(0) });
-    const wrapper = mountPage(source, {}, { empty: '<template #empty><p class="custom-empty" /></template>' });
+    const wrapper = mountPage(
+      source,
+      {},
+      { empty: '<template #empty><p class="custom-empty" /></template>' },
+    );
 
     expect(wrapper.find('.custom-empty').exists()).toBe(false);
     expect(wrapper.find('[data-slot="collection-skeleton"]').exists()).toBe(true);
@@ -187,14 +216,24 @@ describe('CollectionPage', () => {
 
   it('tells a truly empty collection apart from a filtered one that found nothing', async () => {
     const empty = makeSource({ items: ref([]), total: ref(0) });
-    const first = mountPage(empty.source, {}, { empty: '<template #empty><p class="custom-empty" /></template>' });
+    const first = mountPage(
+      empty.source,
+      {},
+      { empty: '<template #empty><p class="custom-empty" /></template>' },
+    );
     expect(first.find('.custom-empty').exists()).toBe(true);
 
     const filtered = makeSource({ items: ref([]), total: ref(0), query: ref('nėra tokio') });
-    const second = mountPage(filtered.source, {}, { empty: '<template #empty><p class="custom-empty" /></template>' });
+    const second = mountPage(
+      filtered.source,
+      {},
+      { empty: '<template #empty><p class="custom-empty" /></template>' },
+    );
     expect(second.find('.custom-empty').exists()).toBe(false);
 
-    const clear = second.findAll('button').find(button => button.text().includes('common.clear_filters'));
+    const clear = second
+      .findAll('button')
+      .find((button) => button.text().includes('common.clear_filters'));
     await clear?.trigger('click');
     expect(filtered.spies.clearFilters).toHaveBeenCalled();
     expect(filtered.spies.search).toHaveBeenCalledWith('', true);
@@ -204,30 +243,42 @@ describe('CollectionPage', () => {
     const { source, spies } = makeSource({ hasMore: ref(true) });
     const wrapper = mountPage(source);
 
-    const more = wrapper.findAll('button').find(button => button.text().includes('common.show_more'));
+    const more = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('common.show_more'));
     expect(more).toBeDefined();
 
     await more!.trigger('click');
     expect(spies.loadMore).toHaveBeenCalledTimes(1);
 
     const done = mountPage(makeSource({ hasMore: ref(false) }).source);
-    expect(done.findAll('button').some(button => button.text().includes('common.show_more'))).toBe(false);
+    expect(
+      done.findAll('button').some((button) => button.text().includes('common.show_more')),
+    ).toBe(false);
   });
 
   it('lists active filters as chips that can be removed one by one or all at once', async () => {
     const { source, spies } = makeSource({
       chips: computed(() => [
         { id: 'year:2026', label: 'Metai: 2026' },
-        { id: 'tenant:VU SA', label: 'Padalinys: VU SA', facet: { field: 'tenant', label: 'Padalinys', value: 'VU SA' } },
+        {
+          id: 'tenant:VU SA',
+          label: 'Padalinys: VU SA',
+          facet: { field: 'tenant', label: 'Padalinys', value: 'VU SA' },
+        },
       ]),
       activeFilterCount: ref(2),
     });
     const wrapper = mountPage(source);
 
     expect(wrapper.text()).toContain('Metai: 2026');
-    const tenantMark = wrapper.get('[data-slot="collection-active-chips"] [data-entity-type="tenant"]');
+    const tenantMark = wrapper.get(
+      '[data-slot="collection-active-chips"] [data-entity-type="tenant"]',
+    );
     expect(tenantMark.text()).toBe('');
-    expect(tenantMark.element.parentElement?.querySelector('.sr-only')?.textContent).toContain('Padalinys');
+    expect(tenantMark.element.parentElement?.querySelector('.sr-only')?.textContent).toContain(
+      'Padalinys',
+    );
     const removeTenant = wrapper.findAll('[data-slot="collection-active-chips"] button')[1]!;
     expect(removeTenant.attributes('aria-label')).toBe('Šalinti filtrą :name');
     await removeTenant.trigger('click');
@@ -237,17 +288,24 @@ describe('CollectionPage', () => {
     await wrapper.findAll('[data-slot="collection-active-chips"] button')[0].trigger('click');
     expect(spies.clearChip).toHaveBeenCalledWith('year:2026');
 
-    const clearAll = wrapper.findAll('[data-slot="collection-active-chips"] button').find(button => button.text().includes('Išvalyti visus'));
+    const clearAll = wrapper
+      .findAll('[data-slot="collection-active-chips"] button')
+      .find((button) => button.text().includes('Išvalyti visus'));
     await clearAll!.trigger('click');
     expect(spies.clearFilters).toHaveBeenCalled();
   });
 
   it('shows the filter count on the Filtrai button and toggles the inline filter row from md', async () => {
-    const facet = { field: 'year', label: 'Metai', type: 'year-pills', values: [{ value: '2026', label: '2026', count: 4, isSelected: false }] };
+    const facet = {
+      field: 'year',
+      label: 'Metai',
+      type: 'year-pills',
+      values: [{ value: '2026', label: '2026', count: 4, isSelected: false }],
+    };
     const { source } = makeSource({ facets: computed(() => [facet]), activeFilterCount: ref(3) });
     const wrapper = mountPage(source);
 
-    const filters = wrapper.findAll('button').find(button => button.text().includes('Filtrai'));
+    const filters = wrapper.findAll('button').find((button) => button.text().includes('Filtrai'));
     expect(filters!.text()).toContain('3');
     expect(wrapper.find('[data-slot="collection-filter-bar"]').exists()).toBe(false);
 
@@ -276,7 +334,7 @@ describe('CollectionPage', () => {
     });
 
     const buttons = wrapper.findAll('[data-slot="collection-quick-filters"] button');
-    expect(buttons.map(button => button.attributes('aria-pressed'))).toEqual(['true', 'false']);
+    expect(buttons.map((button) => button.attributes('aria-pressed'))).toEqual(['true', 'false']);
 
     await buttons[1].trigger('click');
     expect(wrapper.emitted('quickFilter')).toEqual([['this_year']]);
@@ -309,10 +367,18 @@ describe('CollectionPage', () => {
   describe('views', () => {
     it('offers rows and table at md, and adds the preview pane only from xl', () => {
       const { source } = makeSource();
-      expect(mountPage(source).findAll('[role="radio"]').map(radio => radio.attributes('aria-label'))).toEqual(['Eilutės', 'Lentelė']);
+      expect(
+        mountPage(source)
+          .findAll('[role="radio"]')
+          .map((radio) => radio.attributes('aria-label')),
+      ).toEqual(['Eilutės', 'Lentelė']);
 
       media.xl = true;
-      expect(mountPage(source).findAll('[role="radio"]').map(radio => radio.attributes('aria-label'))).toEqual(['Eilutės', 'Lentelė', 'Peržiūra']);
+      expect(
+        mountPage(source)
+          .findAll('[role="radio"]')
+          .map((radio) => radio.attributes('aria-label')),
+      ).toEqual(['Eilutės', 'Lentelė', 'Peržiūra']);
     });
 
     it('never offers the preview pane to a collection without a preview', () => {
@@ -320,7 +386,9 @@ describe('CollectionPage', () => {
       window.history.replaceState({}, '', '/mano/meetings?view=preview');
       const wrapper = mountPage(makeSource().source, {}, { preview: undefined });
 
-      expect(wrapper.findAll('[role="radio"]').map(radio => radio.attributes('aria-label'))).toEqual(['Eilutės', 'Lentelė']);
+      expect(
+        wrapper.findAll('[role="radio"]').map((radio) => radio.attributes('aria-label')),
+      ).toEqual(['Eilutės', 'Lentelė']);
       expect(wrapper.find('[data-slot="collection-preview"]').exists()).toBe(false);
     });
 
@@ -335,12 +403,20 @@ describe('CollectionPage', () => {
     it('switches to the table, remembers the choice and puts it in the URL', async () => {
       const wrapper = mountPage(makeSource().source);
 
-      await wrapper.findAll('[role="radio"]').find(radio => radio.attributes('aria-label') === 'Lentelė')!.trigger('click');
+      await wrapper
+        .findAll('[role="radio"]')
+        .find((radio) => radio.attributes('aria-label') === 'Lentelė')!
+        .trigger('click');
 
-      expect(wrapper.findAll('table td .cell').map(cell => cell.text())).toEqual(['Pirmas', 'Antras']);
+      expect(wrapper.findAll('table td .cell').map((cell) => cell.text())).toEqual([
+        'Pirmas',
+        'Antras',
+      ]);
       expect(wrapper.find('th').text()).toBe('Pavadinimas');
       expect(new URLSearchParams(window.location.search).get('view')).toBe('table');
-      expect(localStorage.getItem(`admin-collection-view:${defaultPageProps().auth?.user?.id}:test`)).toBe('table');
+      expect(
+        localStorage.getItem(`admin-collection-view:${defaultPageProps().auth?.user?.id}:test`),
+      ).toBe('table');
     });
 
     it('lets the URL win over the remembered view (U1)', () => {
@@ -354,7 +430,10 @@ describe('CollectionPage', () => {
       window.history.replaceState({}, '', '/mano/meetings?view=table');
       const wrapper = mountPage(makeSource().source);
 
-      await wrapper.findAll('[role="radio"]').find(radio => radio.attributes('aria-label') === 'Eilutės')!.trigger('click');
+      await wrapper
+        .findAll('[role="radio"]')
+        .find((radio) => radio.attributes('aria-label') === 'Eilutės')!
+        .trigger('click');
 
       expect(new URLSearchParams(window.location.search).has('view')).toBe(false);
     });
@@ -398,12 +477,16 @@ describe('CollectionPage', () => {
       const wrapper = mountPage(makeSource().source);
       await flushPromises();
 
-      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+      );
       await flushPromises();
       expect(wrapper.find('.preview').text()).toBe('Peržiūra: Antras');
       expect(new URLSearchParams(window.location.search).get('item')).toBe('b');
 
-      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+      );
       expect(router.visit).toHaveBeenCalledWith('/x/b');
     });
 
@@ -411,7 +494,12 @@ describe('CollectionPage', () => {
       const wrapper = mountPage(makeSource().source);
       await flushPromises();
 
-      const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ctrlKey: true });
+      const event = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        ctrlKey: true,
+      });
       wrapper.findAll('a.row')[1].element.dispatchEvent(event);
       await flushPromises();
 
@@ -423,17 +511,30 @@ describe('CollectionPage', () => {
   it('pins recently changed rows ahead of the results, once', () => {
     const { source } = makeSource();
     const wrapper = mountPage(source, {
-      pinnedItems: [{ id: 'z', name: 'Ką tik sukurtas' }, { id: 'a', name: 'Pirmas' }],
+      pinnedItems: [
+        { id: 'z', name: 'Ką tik sukurtas' },
+        { id: 'a', name: 'Pirmas' },
+      ],
     });
 
     // "a" is already in the results, so only the genuinely new one is pinned.
-    expect(wrapper.findAll('.row').map(row => row.text())).toEqual(['Ką tik sukurtas', 'Pirmas', 'Antras']);
+    expect(wrapper.findAll('.row').map((row) => row.text())).toEqual([
+      'Ką tik sukurtas',
+      'Pirmas',
+      'Antras',
+    ]);
   });
 
   it('does not claim "Rasta 0" next to an error — the count is unknown, not zero', () => {
-    const { source } = makeSource({ error: ref('Paieška nepavyko.'), items: ref([]), total: ref(0) });
+    const { source } = makeSource({
+      error: ref('Paieška nepavyko.'),
+      items: ref([]),
+      total: ref(0),
+    });
 
-    expect(mountPage(source).find('[data-slot="collection-results-toolbar"]').text()).not.toContain('Rasta');
+    expect(mountPage(source).find('[data-slot="collection-results-toolbar"]').text()).not.toContain(
+      'Rasta',
+    );
   });
 
   it('shows the source error with a way to retry', async () => {
@@ -454,7 +555,14 @@ describe('CollectionPage', () => {
 
     const { source } = makeSource({ hasSearched: ref(false) });
     const wrapper = mount(CollectionPage as never, {
-      props: { source, collection: 'test', eyebrow: 'e', title: 't', defaultView: 'rows', itemKey: (item: Item) => item.id },
+      props: {
+        source,
+        collection: 'test',
+        eyebrow: 'e',
+        title: 't',
+        defaultView: 'rows',
+        itemKey: (item: Item) => item.id,
+      },
       slots: { row: '<template #row="{ item }"><span>{{ item.name }}</span></template>' },
       global: { stubs: { ...commonStubs, Teleport: true } },
       attachTo: scroller,
@@ -473,55 +581,87 @@ describe('CollectionPage', () => {
 
     await wrapper.get('[data-slot="collection-filters-toggle"]').trigger('click');
 
-    const control = wrapper.findAll('[data-slot="collection-filter-bar"] button').find(button => button.text().includes('trash.title'));
+    const control = wrapper
+      .findAll('[data-slot="collection-filter-bar"] button')
+      .find((button) => button.text().includes('trash.title'));
     expect(control?.text()).toContain('3');
 
     await control?.trigger('click');
-    expect(vi.mocked(router.visit)).toHaveBeenLastCalledWith(`${window.location.origin}/mano/meetings?showDeleted=true`);
+    expect(vi.mocked(router.visit)).toHaveBeenLastCalledWith(
+      `${window.location.origin}/mano/meetings?showDeleted=true`,
+    );
   });
 
   it('keeps server-scope params, and only those, across the trash toggle', async () => {
     window.history.replaceState({}, '', '/mano/quickLinks?tenant=3&lang=en&search=stip');
     const { source } = makeSource();
-    const wrapper = mountPage(source, { trash: { resource: 'news', count: 1, active: false }, keepParams: ['tenant', 'lang'] });
+    const wrapper = mountPage(source, {
+      trash: { resource: 'news', count: 1, active: false },
+      keepParams: ['tenant', 'lang'],
+    });
 
     wrapper.findComponent({ name: 'CollectionFilterBar' }).vm.$emit('toggleTrash');
     await flushPromises();
 
-    expect(vi.mocked(router.visit)).toHaveBeenLastCalledWith(`${window.location.origin}/mano/quickLinks?tenant=3&lang=en&showDeleted=true`);
+    expect(vi.mocked(router.visit)).toHaveBeenLastCalledWith(
+      `${window.location.origin}/mano/quickLinks?tenant=3&lang=en&showDeleted=true`,
+    );
   });
 
-  it.each(['rows', 'table'])('reserves selection before trash abilities resolve in %s view', async (defaultView) => {
-    trashAbilities.value = {};
-    const wrapper = mountPage(makeSource().source, { defaultView, trash: { resource: 'news', count: 2, active: true } });
-    const rowCheckboxes = () => wrapper.findAll('[data-collection-key] [role="checkbox"], tbody [role="checkbox"]');
+  it.each(['rows', 'table'])(
+    'reserves selection before trash abilities resolve in %s view',
+    async (defaultView) => {
+      trashAbilities.value = {};
+      const wrapper = mountPage(makeSource().source, {
+        defaultView,
+        trash: { resource: 'news', count: 2, active: true },
+      });
+      const rowCheckboxes = () =>
+        wrapper.findAll('[data-collection-key] [role="checkbox"], tbody [role="checkbox"]');
 
-    const before = rowCheckboxes();
-    expect(before).toHaveLength(2);
-    expect(before.every(checkbox => checkbox.attributes('disabled') !== undefined)).toBe(true);
-    expect(wrapper.get('[aria-label="Pažymėti visus rodomus"]').attributes('disabled')).toBeDefined();
-    const cell = before[1]!.element.parentElement!;
+      const before = rowCheckboxes();
+      expect(before).toHaveLength(2);
+      expect(before.every((checkbox) => checkbox.attributes('disabled') !== undefined)).toBe(true);
+      expect(
+        wrapper.get('[aria-label="Pažymėti visus rodomus"]').attributes('disabled'),
+      ).toBeDefined();
+      const cell = before[1]!.element.parentElement!;
 
-    trashAbilities.value = {
-      a: { restore: true, forceDelete: false },
-      b: { restore: false, forceDelete: false },
-    };
-    await flushPromises();
+      trashAbilities.value = {
+        a: { restore: true, forceDelete: false },
+        b: { restore: false, forceDelete: false },
+      };
+      await flushPromises();
 
-    const after = rowCheckboxes();
-    expect(after).toHaveLength(1);
-    expect(after[0]!.element).toBe(before[0]!.element);
-    expect(after[0]!.attributes('disabled')).toBeUndefined();
-    expect(document.body.contains(cell)).toBe(true);
-    expect(cell.querySelector('[role="checkbox"]')).toBeNull();
-  });
+      const after = rowCheckboxes();
+      expect(after).toHaveLength(1);
+      expect(after[0]!.element).toBe(before[0]!.element);
+      expect(after[0]!.attributes('disabled')).toBeUndefined();
+      expect(document.body.contains(cell)).toBe(true);
+      expect(cell.querySelector('[role="checkbox"]')).toBeNull();
+    },
+  );
 
   it('offers restore and permanent delete on the trashed rows that allow them', async () => {
-    trashAbilities.value = { a: { restore: true, forceDelete: true }, b: { restore: true, forceDelete: false }, c: { restore: false, forceDelete: false } };
-    const { source, spies } = makeSource({ items: ref([{ id: 'a', name: 'Pirmas' }, { id: 'b', name: 'Antras' }, { id: 'c', name: 'Svetimas' }]) });
-    const wrapper = mountPage(source, { trash: { resource: 'news', count: 3, active: true } }, {
-      'bulk-actions': '<button class="merge">Sujungti</button>',
+    trashAbilities.value = {
+      a: { restore: true, forceDelete: true },
+      b: { restore: true, forceDelete: false },
+      c: { restore: false, forceDelete: false },
+    };
+    const { source, spies } = makeSource({
+      items: ref([
+        { id: 'a', name: 'Pirmas' },
+        { id: 'b', name: 'Antras' },
+        { id: 'c', name: 'Svetimas' },
+      ]),
     });
+    const wrapper = mountPage(
+      source,
+      { trash: { resource: 'news', count: 3, active: true } },
+      {
+        'bulk-actions': '<button class="merge">Sujungti</button>',
+      },
+    );
     await flushPromises();
 
     const boxes = wrapper.findAll('[data-collection-key] [role="checkbox"]');
@@ -535,10 +675,18 @@ describe('CollectionPage', () => {
     vi.mocked(router.delete).mockClear();
     await wrapper.get('[data-slot="collection-trash-delete"]').trigger('click');
     expect(router.delete).not.toHaveBeenCalled();
-    wrapper.findAllComponents(CollectionConfirmAction).forEach(dialog => dialog.vm.$emit('confirm'));
+    wrapper
+      .findAllComponents(CollectionConfirmAction)
+      .forEach((dialog) => dialog.vm.$emit('confirm'));
 
-    expect(router.delete).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ data: { ids: ['a'] } }));
-    const visit = vi.mocked(router.delete).mock.calls[0]?.[1] as unknown as { onSuccess: () => void; onFinish: () => void };
+    expect(router.delete).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ data: { ids: ['a'] } }),
+    );
+    const visit = vi.mocked(router.delete).mock.calls[0]?.[1] as unknown as {
+      onSuccess: () => void;
+      onFinish: () => void;
+    };
     visit.onSuccess();
     visit.onFinish();
     await flushPromises();
@@ -553,8 +701,12 @@ describe('CollectionPage', () => {
     const rows = mountPage(makeSource({ items }).source, { trash: active });
     expect(rows.get('[data-slot="collection-deleted-at"]').text()).toContain('2026');
 
-    const table = mountPage(makeSource({ items }).source, { trash: active, defaultView: 'table', collection: 'trash-table' });
-    expect(table.findAll('th').map(header => header.text())).toContain('Ištrinta');
+    const table = mountPage(makeSource({ items }).source, {
+      trash: active,
+      defaultView: 'table',
+      collection: 'trash-table',
+    });
+    expect(table.findAll('th').map((header) => header.text())).toContain('Ištrinta');
     expect(table.text()).toContain('2026');
 
     const live = mountPage(makeSource({ items }).source, { trash: { ...active, active: false } });
@@ -565,16 +717,25 @@ describe('CollectionPage', () => {
     const { source } = makeSource();
     const wrapper = mountPage(source, { trash: { resource: 'news', count: 0, active: false } });
 
-    expect(wrapper.find('[data-slot="collection-control-row"]').text()).not.toContain('trash.title');
+    expect(wrapper.find('[data-slot="collection-control-row"]').text()).not.toContain(
+      'trash.title',
+    );
   });
 
   it('hands the selected rows to the bulk actions and clears them when the result set changes', async () => {
     const { source } = makeSource();
-    const wrapper = mountPage(source, { selectable: true }, {
-      'bulk-actions': '<template #bulk-actions="{ selected }"><span class="bulk">{{ selected.map(item => item.name).join(",") }}</span></template>',
-    });
+    const wrapper = mountPage(
+      source,
+      { selectable: true },
+      {
+        'bulk-actions':
+          '<template #bulk-actions="{ selected }"><span class="bulk">{{ selected.map(item => item.name).join(",") }}</span></template>',
+      },
+    );
 
-    await wrapper.findAll('[data-slot="collection-rows"] button[role="checkbox"]')[1].trigger('click');
+    await wrapper
+      .findAll('[data-slot="collection-rows"] button[role="checkbox"]')[1]
+      .trigger('click');
     await flushPromises();
 
     expect(wrapper.find('.bulk').text()).toBe('Antras');

@@ -14,30 +14,33 @@
       @update:open="emit('update:open', $event)"
       @submit="submit"
     >
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8">
+      <div
+        class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8"
+      >
         <div class="min-w-0 space-y-6">
-          <div v-if="dutyContext" class="flex items-start gap-3 border border-border u-inset p-3">
-            <div class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground">
+          <div v-if="dutyContext" class="flex items-start gap-3 u-inset border border-border p-3">
+            <div
+              class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground"
+            >
               <Briefcase class="size-5" />
             </div>
             <div class="min-w-0 flex-1">
-              <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <p class="text-xs font-medium tracking-wider text-muted-foreground uppercase">
                 {{ $t('Pareigybė') }}
               </p>
               <p class="truncate text-sm font-semibold text-foreground">
                 <InflectedDutyName :name="getTranslatedValue(dutyContext.name)" />
               </p>
-              <p v-if="dutyContext.institution?.name" class="truncate text-xs text-muted-foreground">
+              <p
+                v-if="dutyContext.institution?.name"
+                class="truncate text-xs text-muted-foreground"
+              >
                 {{ dutyContext.institution.name }}
               </p>
             </div>
           </div>
 
-          <DutySearchField
-            v-if="pickDuty"
-            v-model="chosenDuty"
-            :error="form.errors.duty_id"
-          />
+          <DutySearchField v-if="pickDuty" v-model="chosenDuty" :error="form.errors.duty_id" />
 
           <!-- Searching all units lets a member join another unit through a new duty. -->
           <UserSearchField
@@ -47,15 +50,14 @@
             purpose="duty-member"
             :taken-ids="takenInRange"
             :allow-create="canCreateMember"
-            :error="form.errors.user_id || form.errors['new_user.name'] || form.errors['new_user.email']"
+            :error="
+              form.errors.user_id || form.errors['new_user.name'] || form.errors['new_user.email']
+            "
           />
-          <div
-            v-else-if="member"
-            class="flex items-center gap-3 border border-border u-inset p-3"
-          >
+          <div v-else-if="member" class="flex items-center gap-3 u-inset border border-border p-3">
             <UserAvatar :user="member" :size="40" class="shrink-0" />
             <div class="min-w-0 flex-1">
-              <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <p class="text-xs font-medium tracking-wider text-muted-foreground uppercase">
                 {{ $t('Narys') }}
               </p>
               <p class="truncate text-sm font-semibold text-foreground">
@@ -98,16 +100,34 @@
           </FormFieldWrapper>
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormFieldWrapper id="assign-start-date" :label="$t('Pradžios data')" required :error="form.errors.start_date">
+            <FormFieldWrapper
+              id="assign-start-date"
+              :label="$t('Pradžios data')"
+              required
+              :error="form.errors.start_date"
+            >
               <DatePicker id="assign-start-date" v-model="startDate" :disabled="isExOfficio" />
             </FormFieldWrapper>
 
-            <FormFieldWrapper id="assign-end-date" :label="$t('Pabaigos data')" :error="form.errors.end_date">
-              <DatePicker id="assign-end-date" v-model="endDate" :disabled="isExOfficio" clearable />
+            <FormFieldWrapper
+              id="assign-end-date"
+              :label="$t('Pabaigos data')"
+              :error="form.errors.end_date"
+            >
+              <DatePicker
+                id="assign-end-date"
+                v-model="endDate"
+                :disabled="isExOfficio"
+                clearable
+              />
             </FormFieldWrapper>
           </div>
 
-          <div v-if="baseTermMissing || form.errors.add_base_term" class="space-y-2" aria-live="polite">
+          <div
+            v-if="baseTermMissing || form.errors.add_base_term"
+            class="space-y-2"
+            aria-live="polite"
+          >
             <div v-if="baseTermMissing && canAddBaseTerm" class="flex items-start gap-2.5">
               <Checkbox
                 id="add_base_term"
@@ -151,7 +171,10 @@
             <AssignDutyPublicPreview v-bind="previewProps" />
           </div>
 
-          <section data-testid="assign-public-section" class="space-y-4 border-t border-border pt-5">
+          <section
+            data-testid="assign-public-section"
+            class="space-y-4 border-t border-border pt-5"
+          >
             <h3 class="text-sm font-semibold text-foreground">
               {{ $t('dutiables.assign.public_section') }}
             </h3>
@@ -180,7 +203,11 @@
               :error="form.errors.languages"
               data-testid="assign-languages"
             >
-              <StudyLanguageTags v-model="form.languages" :options="MENTORING_LANGUAGES" :label="$t('Kuravimo kalba')" />
+              <StudyLanguageTags
+                v-model="form.languages"
+                :options="MENTORING_LANGUAGES"
+                :label="$t('Kuravimo kalba')"
+              />
             </FormFieldWrapper>
 
             <FormFieldWrapper
@@ -300,7 +327,11 @@
               :error="form.errors.languages"
               data-testid="assign-languages"
             >
-              <StudyLanguageTags v-model="form.languages" :options="MENTORING_LANGUAGES" :label="$t('Kuravimo kalba')" />
+              <StudyLanguageTags
+                v-model="form.languages"
+                :options="MENTORING_LANGUAGES"
+                :label="$t('Kuravimo kalba')"
+              />
             </FormFieldWrapper>
 
             <FormFieldWrapper
@@ -323,7 +354,7 @@
           </section>
         </div>
 
-        <aside class="hidden lg:block lg:sticky lg:top-0">
+        <aside class="hidden lg:sticky lg:top-0 lg:block">
           <AssignDutyPublicPreview v-bind="previewProps" />
         </aside>
       </div>
@@ -339,7 +370,14 @@
                 {{ $t('dutiables.assign.last_day_notice') }}
               </p>
             </div>
-            <Button type="button" variant="outline" size="sm" class="u-touch shrink-0" :disabled="form.processing" @click="endTermOpen = true">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              class="shrink-0 u-touch"
+              :disabled="form.processing"
+              @click="endTermOpen = true"
+            >
               <CalendarCheck class="size-4" />
               {{ $t('Užbaigti pareigas') }}
             </Button>
@@ -351,14 +389,18 @@
                 {{ $t('Ištrinti priskyrimą') }}
               </p>
               <p class="text-xs text-muted-foreground">
-                {{ $t('Pareigybės laikotarpis bus pašalintas. Jei narys tik baigė eiti pareigas, verčiau jas užbaik.') }}
+                {{
+                  $t(
+                    'Pareigybės laikotarpis bus pašalintas. Jei narys tik baigė eiti pareigas, verčiau jas užbaik.',
+                  )
+                }}
               </p>
             </div>
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              class="u-touch shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/10"
+              class="shrink-0 text-destructive u-touch hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/10"
               :disabled="form.processing"
               @click="deleteOpen = true"
             >
@@ -398,38 +440,49 @@
 
 <script setup lang="ts">
 import { router, useForm, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Briefcase, CalendarCheck, Sparkles, Trash2 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import StudyLanguageTags from '@/Components/AdminForms/StudyLanguageTags.vue';
+import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
+import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
+import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearchField.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';
-import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
-import { imageFromCachedUrl } from '@/Types/media';
 import { Label } from '@/Components/ui/label';
-import StudyLanguageTags from '@/Components/AdminForms/StudyLanguageTags.vue';
-import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 import { NativeSelect, type NativeSelectOption } from '@/Components/ui/native-select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
-import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { useDutyCadences, type DutyCadence } from '@/Composables/useDutyCadences';
+import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
+import type {
+  AssignmentDuty,
+  AssignmentTerm,
+  AssignmentUser,
+  ExistingTerm,
+} from '@/Types/DutyAssignment';
+import { imageFromCachedUrl } from '@/Types/media';
 import { formatDate, todayIso } from '@/Utils/dateTime';
-import type { AssignmentDuty, AssignmentTerm, AssignmentUser, ExistingTerm } from '@/Types/DutyAssignment';
-import { isCuratorDuty, termStatus } from '@/Utils/occupancy';
-import { inheritedLanguages, MENTORING_LANGUAGES, offersMentoringLanguage, studyLanguagesLabel, type StudyLanguage } from '@/Utils/studyLanguages';
-import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearchField.vue';
 import { entityText } from '@/Utils/entityText';
+import { isCuratorDuty, termStatus } from '@/Utils/occupancy';
+import {
+  inheritedLanguages,
+  MENTORING_LANGUAGES,
+  offersMentoringLanguage,
+  studyLanguagesLabel,
+  type StudyLanguage,
+} from '@/Utils/studyLanguages';
 
 import AssignDutyPublicPreview from './AssignDutyPublicPreview.vue';
 import DutySearchField, { type DutyHit } from './DutySearchField.vue';
@@ -449,38 +502,53 @@ interface DescriptionText {
 
 const CUSTOM_DATES = 'custom';
 
-const props = withDefaults(defineProps<{
-  open: boolean;
-  /** Fixed duty. Omit (with no `dutiable`) and the sheet asks which duty — the user-record entry point. */
-  duty?: AssignmentDuty | null;
-  /** The term being edited; omit to assign a new member. */
-  dutiable?: AssignmentTerm | null;
-  /** Pre-selected member. Without a fixed duty it is the fixed side and the sheet asks for the duty. */
-  user?: AssignmentUser | MemberHit | null;
-  /** Offered programmes; narrowed to the chosen duty's tenant when the duty is picked in the sheet. */
-  studyPrograms?: { id: string; name: unknown; degree?: string | null; tenant_id?: number | null; languages?: string[] | null }[];
-  existingTerms?: ExistingTerm[];
-  delegatedSeatTenants?: Record<string, number> | null;
-  /** Padaliniai the seat may count toward; the picker shows only with `canAssignQuota`. */
-  quotaTenants?: QuotaTenant[];
-  canAssignQuota?: boolean;
-}>(), {
-  duty: null,
-  dutiable: null,
-  user: null,
-  studyPrograms: () => [],
-  existingTerms: () => [],
-  delegatedSeatTenants: null,
-  quotaTenants: () => [],
-  canAssignQuota: false,
-});
+const props = withDefaults(
+  defineProps<{
+    open: boolean;
+    /** Fixed duty. Omit (with no `dutiable`) and the sheet asks which duty — the user-record entry point. */
+    duty?: AssignmentDuty | null;
+    /** The term being edited; omit to assign a new member. */
+    dutiable?: AssignmentTerm | null;
+    /** Pre-selected member. Without a fixed duty it is the fixed side and the sheet asks for the duty. */
+    user?: AssignmentUser | MemberHit | null;
+    /** Offered programmes; narrowed to the chosen duty's tenant when the duty is picked in the sheet. */
+    studyPrograms?: {
+      id: string;
+      name: unknown;
+      degree?: string | null;
+      tenant_id?: number | null;
+      languages?: string[] | null;
+    }[];
+    existingTerms?: ExistingTerm[];
+    delegatedSeatTenants?: Record<string, number> | null;
+    /** Padaliniai the seat may count toward; the picker shows only with `canAssignQuota`. */
+    quotaTenants?: QuotaTenant[];
+    canAssignQuota?: boolean;
+  }>(),
+  {
+    duty: null,
+    dutiable: null,
+    user: null,
+    studyPrograms: () => [],
+    existingTerms: () => [],
+    delegatedSeatTenants: null,
+    quotaTenants: () => [],
+    canAssignQuota: false,
+  },
+);
 
 const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
   (e: 'success'): void;
 }>();
 
-const { report: accessWarningReport, open: accessWarningOpen, guardedSubmit, confirm: accessWarningConfirm, cancel: accessWarningCancel } = useAccessChangeGuard();
+const {
+  report: accessWarningReport,
+  open: accessWarningOpen,
+  guardedSubmit,
+  confirm: accessWarningConfirm,
+  cancel: accessWarningCancel,
+} = useAccessChangeGuard();
 
 const isEditing = computed(() => !!props.dutiable);
 const pickDuty = computed(() => !props.duty && !props.dutiable);
@@ -488,7 +556,9 @@ const pickMember = computed(() => !isEditing.value && !(pickDuty.value && props.
 const chosenDuty = ref<DutyHit | null>(null);
 const isExOfficio = computed(() => !!props.dutiable?.via_dutiable_id);
 const dutyContext = computed(() => props.duty ?? props.dutiable?.duty ?? null);
-const canEndTerm = computed(() => !!props.dutiable && termStatus(props.dutiable ?? {}) === 'current');
+const canEndTerm = computed(
+  () => !!props.dutiable && termStatus(props.dutiable ?? {}) === 'current',
+);
 
 const sheetTitle = computed(() => {
   if (isEditing.value) {
@@ -508,7 +578,11 @@ const sheetDescription = computed(() => {
 });
 
 const page = usePage();
-const canCreateMember = computed(() => Boolean((page.props.auth as { can?: { create?: { user?: boolean } } } | undefined)?.can?.create?.user));
+const canCreateMember = computed(() =>
+  Boolean(
+    (page.props.auth as { can?: { create?: { user?: boolean } } } | undefined)?.can?.create?.user,
+  ),
+);
 
 /** Duty types are known on the duty record and from search; elsewhere the old behaviour stays. */
 const dutyTypeIds = computed<number[] | null>(() => {
@@ -519,7 +593,7 @@ const dutyTypeIds = computed<number[] | null>(() => {
   const types = dutyContext.value?.types;
 
   return Array.isArray(types)
-    ? types.map(type => Number(type.id)).filter((id): id is number => Number.isInteger(id))
+    ? types.map((type) => Number(type.id)).filter((id): id is number => Number.isInteger(id))
     : null;
 });
 
@@ -530,30 +604,50 @@ const availableStudyPrograms = computed(() => {
     return props.studyPrograms;
   }
 
-  return props.studyPrograms.filter(program => program.tenant_id === tenantId);
+  return props.studyPrograms.filter((program) => program.tenant_id === tenantId);
 });
 // Hidden when the duty is picked in the sheet: its padaliniai are not known there.
-const showQuotaTenant = computed(() => props.canAssignQuota && !pickDuty.value && props.quotaTenants.length > 0);
-const quotaTenantOptions = computed<NativeSelectOption[]>(() => props.quotaTenants.map(tenant => ({
-  value: tenant.id,
-  label: tenant.quota === null ? tenant.shortname : `${tenant.shortname} · ${tenant.occupied}/${tenant.quota}`,
-})));
+const showQuotaTenant = computed(
+  () => props.canAssignQuota && !pickDuty.value && props.quotaTenants.length > 0,
+);
+const quotaTenantOptions = computed<NativeSelectOption[]>(() =>
+  props.quotaTenants.map((tenant) => ({
+    value: tenant.id,
+    label:
+      tenant.quota === null
+        ? tenant.shortname
+        : `${tenant.shortname} · ${tenant.occupied}/${tenant.quota}`,
+  })),
+);
 
 const saveLabel = computed(() => (isEditing.value ? $t('common.save') : $t('Priskirti')));
 
 // A programme only means something on a curator's term; one already set is never hidden.
-const mayBeCurator = computed(() => dutyTypeIds.value === null
-  || isCuratorDuty(dutyTypeIds.value, (page.props.curatorDutyTypeIds as number[] | undefined) ?? []));
-const languagePrograms = computed(() => availableStudyPrograms.value.filter(program => form.study_program_ids.includes(String(program.id))));
-const offersLanguage = computed(() => offersMentoringLanguage(languagePrograms.value, form.study_degrees));
+const mayBeCurator = computed(
+  () =>
+    dutyTypeIds.value === null ||
+    isCuratorDuty(dutyTypeIds.value, (page.props.curatorDutyTypeIds as number[] | undefined) ?? []),
+);
+const languagePrograms = computed(() =>
+  availableStudyPrograms.value.filter((program) =>
+    form.study_program_ids.includes(String(program.id)),
+  ),
+);
+const offersLanguage = computed(() =>
+  offersMentoringLanguage(languagePrograms.value, form.study_degrees),
+);
 /** A language saved earlier stays visible, so it can still be removed. */
-const showLanguages = computed(() => !!props.dutiable?.languages?.length || (mayBeCurator.value && offersLanguage.value));
-const showStudyProgram = computed(() => availableStudyPrograms.value.length > 0 && (
-  mayBeCurator.value
-  || !!props.dutiable?.study_programs?.length
-  || !!props.dutiable?.study_degrees?.length
-  || hasText(asNote(props.dutiable?.study_program_note))
-));
+const showLanguages = computed(
+  () => !!props.dutiable?.languages?.length || (mayBeCurator.value && offersLanguage.value),
+);
+const showStudyProgram = computed(
+  () =>
+    availableStudyPrograms.value.length > 0 &&
+    (mayBeCurator.value ||
+      !!props.dutiable?.study_programs?.length ||
+      !!props.dutiable?.study_degrees?.length ||
+      hasText(asNote(props.dutiable?.study_program_note))),
+);
 
 const asDescription = (value: unknown): DescriptionText => {
   // A localized string means the payload was not the full translation map; keep it rather than blanking it on save.
@@ -571,13 +665,20 @@ const asNote = (value: unknown): DescriptionText => asDescription(value);
 const initialValues = () => ({
   duty_id: String(dutyContext.value?.id ?? props.dutiable?.duty_id ?? ''),
   user_id: String(props.user?.id ?? props.dutiable?.dutiable_id ?? ''),
-  start_date: props.dutiable?.start_date ? String(props.dutiable.start_date).slice(0, 10) : todayIso(),
-  end_date: props.dutiable?.end_date ? String(props.dutiable.end_date).slice(0, 10) : null as string | null,
-  study_program_ids: (props.dutiable?.study_programs ?? []).map(program => String(program.id)),
+  start_date: props.dutiable?.start_date
+    ? String(props.dutiable.start_date).slice(0, 10)
+    : todayIso(),
+  end_date: props.dutiable?.end_date
+    ? String(props.dutiable.end_date).slice(0, 10)
+    : (null as string | null),
+  study_program_ids: (props.dutiable?.study_programs ?? []).map((program) => String(program.id)),
   study_degrees: [...(props.dutiable?.study_degrees ?? [])],
   languages: (props.dutiable?.languages ?? null) as StudyLanguage[] | null,
   additional_email: props.dutiable?.additional_email ?? '',
-  photo_media: imageFromCachedUrl(props.dutiable?.additional_photo, props.dutiable?.additional_photo_focal_point ?? null),
+  photo_media: imageFromCachedUrl(
+    props.dutiable?.additional_photo,
+    props.dutiable?.additional_photo_focal_point ?? null,
+  ),
   study_program_note: asNote(props.dutiable?.study_program_note),
   description: asDescription(props.dutiable?.description),
   use_original_duty_name: Boolean(props.dutiable?.use_original_duty_name),
@@ -589,9 +690,11 @@ const initialValues = () => ({
 
 const hasText = (text: DescriptionText) => text.lt.trim() !== '' || text.en.trim() !== '';
 
-const form = useForm(initialValues()).withPrecognition(() => (isEditing.value
-  ? { method: 'patch', url: route('dutiables.update', props.dutiable!.id) }
-  : { method: 'post', url: route('dutiables.store') }));
+const form = useForm(initialValues()).withPrecognition(() =>
+  isEditing.value
+    ? { method: 'patch', url: route('dutiables.update', props.dutiable!.id) }
+    : { method: 'post', url: route('dutiables.store') },
+);
 const { check } = useLiveValidation(form);
 
 type AssignmentOptions = {
@@ -693,12 +796,13 @@ const presetFor = (cadence: DutyCadence) => {
   };
 };
 
-const matchingCadence = () => cadences.value.find((cadence) => {
-  const preset = presetFor(cadence);
-  const exact = form.start_date === cadence.start_date && form.end_date === cadence.end_date;
+const matchingCadence = () =>
+  cadences.value.find((cadence) => {
+    const preset = presetFor(cadence);
+    const exact = form.start_date === cadence.start_date && form.end_date === cadence.end_date;
 
-  return exact || (form.start_date === preset.start && form.end_date === preset.end);
-});
+    return exact || (form.start_date === preset.start && form.end_date === preset.end);
+  });
 
 watch(cadences, (list) => {
   if (list.length === 0) {
@@ -707,7 +811,7 @@ watch(cadences, (list) => {
 
   if (awaitingDefaultCadence.value) {
     awaitingDefaultCadence.value = false;
-    const current = list.find(cadence => cadence.is_current);
+    const current = list.find((cadence) => cadence.is_current);
 
     if (current) {
       applyCadence(current);
@@ -727,25 +831,27 @@ function applyCadence(cadence: DutyCadence) {
 
 function selectCadence(value: string | number | null | undefined) {
   selectedCadence.value = String(value ?? CUSTOM_DATES);
-  const cadence = cadences.value.find(option => option.id === selectedCadence.value);
+  const cadence = cadences.value.find((option) => option.id === selectedCadence.value);
 
   if (cadence) {
     applyCadence(cadence);
   }
 }
 
-const cadenceOptions = computed<NativeSelectOption[]>(() => cadences.value.length === 0
-  ? []
-  : [
-      ...cadences.value.map(cadence => ({
-        value: cadence.id,
-        label: cadence.is_current ? `${cadence.label} (${$t('dabartinė')})` : cadence.label,
-      })),
-      { value: CUSTOM_DATES, label: $t('Kitos datos') },
-    ]);
+const cadenceOptions = computed<NativeSelectOption[]>(() =>
+  cadences.value.length === 0
+    ? []
+    : [
+        ...cadences.value.map((cadence) => ({
+          value: cadence.id,
+          label: cadence.is_current ? `${cadence.label} (${$t('dabartinė')})` : cadence.label,
+        })),
+        { value: CUSTOM_DATES, label: $t('Kitos datos') },
+      ],
+);
 
 const cadenceHint = computed(() => {
-  const cadence = cadences.value.find(option => option.id === selectedCadence.value);
+  const cadence = cadences.value.find((option) => option.id === selectedCadence.value);
 
   if (!cadence) {
     return $t('Nurodyk datas pats.');
@@ -763,18 +869,22 @@ const takenInRange = computed(() => {
 
   return props.existingTerms
     .filter((term) => {
-      const tenant = !showQuotaTenant.value && props.delegatedSeatTenants
-        ? props.delegatedSeatTenants[term.user_id]
-        : selectedTenant;
+      const tenant =
+        !showQuotaTenant.value && props.delegatedSeatTenants
+          ? props.delegatedSeatTenants[term.user_id]
+          : selectedTenant;
 
       const termStart = term.start_date?.slice(0, 10) ?? '';
       const termEnd = term.end_date?.slice(0, 10);
 
-      return !term.via_dutiable_id && (term.tenant_id ?? null) === tenant
-        && (!end || termStart <= end)
-        && (!termEnd || (termEnd >= termStart && termEnd >= start));
+      return (
+        !term.via_dutiable_id &&
+        (term.tenant_id ?? null) === tenant &&
+        (!end || termStart <= end) &&
+        (!termEnd || (termEnd >= termStart && termEnd >= start))
+      );
     })
-    .map(term => term.user_id);
+    .map((term) => term.user_id);
 });
 
 // The picker speaks UTC-noon Dates; the API and the form speak YYYY-MM-DD.
@@ -796,13 +906,17 @@ const endDate = computed({
   },
 });
 
-const programOptions = computed(() => availableStudyPrograms.value.map(program => ({
-  value: String(program.id),
-  name: getTranslatedValue(program.name),
-  degree: program.degree,
-})));
-const studyScopeError = computed(() => Object.entries(form.errors)
-  .find(([field]) => /^study_(program_ids|degrees)/.test(field))?.[1]);
+const programOptions = computed(() =>
+  availableStudyPrograms.value.map((program) => ({
+    value: String(program.id),
+    name: getTranslatedValue(program.name),
+    degree: program.degree,
+  })),
+);
+const studyScopeError = computed(
+  () =>
+    Object.entries(form.errors).find(([field]) => /^study_(program_ids|degrees)/.test(field))?.[1],
+);
 
 watch(showLanguages, (shown) => {
   if (!shown) form.languages = null;
@@ -817,8 +931,12 @@ const languageFallback = computed(() => {
 });
 
 const selectedPreviewPrograms = computed(() => {
-  const byId = new Map(availableStudyPrograms.value.map(program => [String(program.id), program]));
-  const savedById = new Map((props.dutiable?.study_programs ?? []).map(program => [String(program.id), program]));
+  const byId = new Map(
+    availableStudyPrograms.value.map((program) => [String(program.id), program]),
+  );
+  const savedById = new Map(
+    (props.dutiable?.study_programs ?? []).map((program) => [String(program.id), program]),
+  );
 
   return form.study_program_ids
     .map((id) => {
@@ -855,12 +973,23 @@ const previewProps = computed(() => ({
   locale: descriptionLocale.value,
 }));
 
-watch(() => [props.open, form.duty_id, form.user_id, form.new_user], () => {
-  addBaseTermByDefault.value = true;
-});
+watch(
+  () => [props.open, form.duty_id, form.user_id, form.new_user],
+  () => {
+    addBaseTermByDefault.value = true;
+  },
+);
 
 watch(
-  () => [props.open, form.duty_id, form.user_id, form.new_user, form.start_date, form.end_date, form.tenant_id],
+  () => [
+    props.open,
+    form.duty_id,
+    form.user_id,
+    form.new_user,
+    form.start_date,
+    form.end_date,
+    form.tenant_id,
+  ],
   () => {
     const version = ++previewVersion;
     baseTermMissing.value = null;
@@ -869,8 +998,14 @@ watch(
     checkingBaseTerm.value = false;
     form.clearErrors('add_base_term');
 
-    if (!props.open || form.processing || isExOfficio.value
-      || !form.duty_id || !(form.user_id || form.new_user) || !form.start_date) {
+    if (
+      !props.open ||
+      form.processing ||
+      isExOfficio.value ||
+      !form.duty_id ||
+      !(form.user_id || form.new_user) ||
+      !form.start_date
+    ) {
       return;
     }
 
@@ -910,7 +1045,8 @@ const deleteOpen = ref(false);
 
 /** A self-lockout warning comes back as a flash on a *successful* visit; nothing was saved. */
 const wasBlockedByAccessWarning = () =>
-  !!(usePage().props.flash as { access_change_warning?: unknown } | undefined)?.access_change_warning;
+  !!(usePage().props.flash as { access_change_warning?: unknown } | undefined)
+    ?.access_change_warning;
 
 const finish = () => {
   if (wasBlockedByAccessWarning()) {
@@ -933,8 +1069,7 @@ const submit = () => {
 
     if (isEditing.value) {
       form.patch(route('dutiables.update', props.dutiable!.id), options);
-    }
-    else {
+    } else {
       form.post(route('dutiables.store'), options);
     }
   });

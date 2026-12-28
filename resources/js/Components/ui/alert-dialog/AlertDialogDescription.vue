@@ -8,12 +8,10 @@
 </template>
 
 <script setup lang="ts">
-import type { AlertDialogDescriptionProps } from 'reka-ui';
-import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
-import {
-  AlertDialogDescription,
-} from 'reka-ui';
+import type { AlertDialogDescriptionProps } from 'reka-ui';
+import { AlertDialogDescription } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 

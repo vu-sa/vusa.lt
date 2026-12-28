@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
-import { useRowMembers } from '../useRowMembers';
 import type { AtstovavimasInstitution } from '../../types';
+import { useRowMembers } from '../useRowMembers';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -23,25 +23,37 @@ function respond(ids = rows): Response {
       success: true,
       data: {
         users: { u1: { name: 'Lina', profile_photo_path: null } },
-        institutions: Object.fromEntries(ids.map(id => [id, {
-          periods: id === 'inst-01' ? [] : [{ user_id: 'u1', duty_id: 'd1', start_date: '2025-09-01', end_date: null }],
-          activity: { u1: 'week' },
-        }])),
+        institutions: Object.fromEntries(
+          ids.map((id) => [
+            id,
+            {
+              periods:
+                id === 'inst-01'
+                  ? []
+                  : [{ user_id: 'u1', duty_id: 'd1', start_date: '2025-09-01', end_date: null }],
+              activity: { u1: 'week' },
+            },
+          ]),
+        ),
       },
     }),
   } as Response;
 }
 
-const idsOf = (url: string) => new URL(url, 'http://localhost').searchParams.getAll('institution_ids[]');
+const idsOf = (url: string) =>
+  new URL(url, 'http://localhost').searchParams.getAll('institution_ids[]');
 
 describe('useRowMembers', () => {
   beforeEach(() => {
     urls.splice(0);
     failNext = false;
-    stubGlobal('fetch', vi.fn(async (url: string) => {
-      urls.push(String(url));
-      return respond();
-    }));
+    stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        urls.push(String(url));
+        return respond();
+      }),
+    );
   });
 
   it('loads the selection in one request and preserves pending and empty history', async () => {
@@ -49,16 +61,26 @@ describe('useRowMembers', () => {
     await members.load(['1', '2']);
     expect(urls).toHaveLength(1);
     expect(idsOf(urls[0]!)).toEqual([]);
-    expect(new URL(urls[0]!, 'http://localhost').searchParams.getAll('tenant_ids[]')).toEqual(['1', '2']);
-    expect(members.pendingIds(rows.map(id => ({ id }) as AtstovavimasInstitution))).toEqual([]);
+    expect(new URL(urls[0]!, 'http://localhost').searchParams.getAll('tenant_ids[]')).toEqual([
+      '1',
+      '2',
+    ]);
+    expect(members.pendingIds(rows.map((id) => ({ id }) as AtstovavimasInstitution))).toEqual([]);
 
-    const rowsIn = ['inst-00', 'inst-01', 'other'].map(id => ({ id }) as AtstovavimasInstitution);
+    const rowsIn = ['inst-00', 'inst-01', 'other'].map((id) => ({ id }) as AtstovavimasInstitution);
     const withHistory = members.withHistory(rowsIn);
     expect(withHistory).toHaveLength(2);
     expect(withHistory[1]!.membership_periods).toEqual([]);
     expect(members.pendingIds(rowsIn)).toEqual(['other']);
     const [row] = withHistory;
-    expect(row!.membership_periods).toEqual([{ user: { id: 'u1', name: 'Lina', profile_photo_path: null }, duty_id: 'd1', start_date: '2025-09-01', end_date: null }]);
+    expect(row!.membership_periods).toEqual([
+      {
+        user: { id: 'u1', name: 'Lina', profile_photo_path: null },
+        duty_id: 'd1',
+        start_date: '2025-09-01',
+        end_date: null,
+      },
+    ]);
     expect(row!.member_activity_categories).toEqual({ u1: 'week' });
   });
 
@@ -77,9 +99,12 @@ describe('useRowMembers', () => {
   it('ignores a response completed after the selection changes', async () => {
     const members = useRowMembers();
     let resolveOld!: (response: Response) => void;
-    vi.mocked(fetch).mockImplementationOnce(() => new Promise((resolve) => {
-      resolveOld = resolve;
-    }));
+    vi.mocked(fetch).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveOld = resolve;
+        }),
+    );
     const obsolete = members.load(['1']);
     await members.load(['2']);
     resolveOld(respond([]));

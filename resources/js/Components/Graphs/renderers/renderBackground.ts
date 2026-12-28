@@ -60,7 +60,20 @@ export interface BackgroundRenderContext {
 const isHeader = (row: LayoutRow) => row.type === 'group' || row.type === 'tenant';
 
 export function renderBackground(ctx: BackgroundRenderContext): void {
-  const { g, x, layoutRows, innerWidth, innerHeight, colors, minTime, maxTime, rowTop, rowHeightFor, dayWidthPx, rowIndex } = ctx;
+  const {
+    g,
+    x,
+    layoutRows,
+    innerWidth,
+    innerHeight,
+    colors,
+    minTime,
+    maxTime,
+    rowTop,
+    rowHeightFor,
+    dayWidthPx,
+    rowIndex,
+  } = ctx;
 
   // Zebra row backgrounds with hover
   g.append('g')
@@ -70,9 +83,9 @@ export function renderBackground(ctx: BackgroundRenderContext): void {
     .enter()
     .append('rect')
     .attr('x', 0)
-    .attr('y', d => rowTop(d.r.key))
+    .attr('y', (d) => rowTop(d.r.key))
     .attr('width', innerWidth)
-    .attr('height', d => d.r.height)
+    .attr('height', (d) => d.r.height)
     .attr('fill', (d) => {
       if (isHeader(d.r)) {
         return colors.tenantRow;
@@ -94,18 +107,23 @@ export function renderBackground(ctx: BackgroundRenderContext): void {
   // Day marks (institution rows only): every Sunday when zoomed in enough to read weeks,
   // and the 1st of each month, except Jan 1 (year marker) and days inside a vacation period.
   const days = d3.timeDay.range(minTime, maxTime);
-  const institutionRows = layoutRows.filter(r => !isHeader(r));
+  const institutionRows = layoutRows.filter((r) => !isHeader(r));
   const showAllSundays = typeof dayWidthPx === 'number' && dayWidthPx >= 14;
   const vacationPeriods = ctx.vacationPeriods ?? [];
-  const isMonthStartMark = (day: Date) => ctx.markMonthStarts === true
-    && day.getDate() === 1
-    && day.getMonth() !== 0
-    && !vacationPeriods.some(period => period.start <= day && day <= period.end);
+  const isMonthStartMark = (day: Date) =>
+    ctx.markMonthStarts === true &&
+    day.getDate() === 1 &&
+    day.getMonth() !== 0 &&
+    !vacationPeriods.some((period) => period.start <= day && day <= period.end);
 
   // One path per kind: a rect per day and row would be half of the chart's elements, rebuilt on every scroll redraw.
-  const marks = { 'sunday': '', 'month-start': '' };
+  const marks = { sunday: '', 'month-start': '' };
   for (const day of days) {
-    const kind = isMonthStartMark(day) ? 'month-start' : (showAllSundays && day.getDay() === 0 ? 'sunday' : null);
+    const kind = isMonthStartMark(day)
+      ? 'month-start'
+      : showAllSundays && day.getDay() === 0
+        ? 'sunday'
+        : null;
     if (!kind) {
       continue;
     }
@@ -137,8 +155,8 @@ export function renderBackground(ctx: BackgroundRenderContext): void {
     .data(years)
     .enter()
     .append('line')
-    .attr('x1', d => x(d))
-    .attr('x2', d => x(d))
+    .attr('x1', (d) => x(d))
+    .attr('x2', (d) => x(d))
     .attr('y1', 0)
     .attr('y2', innerHeight)
     .attr('stroke', colors.yearMarker)
@@ -154,7 +172,7 @@ export function renderBackground(ctx: BackgroundRenderContext): void {
     .append('line')
     .attr('x1', 0)
     .attr('x2', innerWidth)
-    .attr('y1', d => rowTop(d.key) + d.height)
-    .attr('y2', d => rowTop(d.key) + d.height)
+    .attr('y1', (d) => rowTop(d.key) + d.height)
+    .attr('y2', (d) => rowTop(d.key) + d.height)
     .attr('stroke', colors.gridLine);
 }

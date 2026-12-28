@@ -22,19 +22,20 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   argTypes: { state: { control: 'inline-radio', options: ['populated', 'empty'] } },
   args: { state: 'populated' },
   render: renderPage<{ state: State }>(ShowKnowledgeBase, {
-    props: ({ state }) => state === 'empty'
-      ? {
-          reading: { done: 0, total: 0 },
-          index: [],
-          sections: [],
-          doneIds: [],
-        }
-      : {
-          reading: { done: 2, total: 5 },
-          index: wikiIndex,
-          sections: wikiSections,
-          doneIds: ['item-reglamentas', 'item-kvorumas'],
-        },
+    props: ({ state }) =>
+      state === 'empty'
+        ? {
+            reading: { done: 0, total: 0 },
+            index: [],
+            sections: [],
+            doneIds: [],
+          }
+        : {
+            reading: { done: 2, total: 5 },
+            index: wikiIndex,
+            sections: wikiSections,
+            doneIds: ['item-reglamentas', 'item-kvorumas'],
+          },
   }),
 });
 

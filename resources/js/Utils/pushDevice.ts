@@ -36,10 +36,12 @@ const pushService = (endpoint: string): string | null => {
       return null;
     }
 
-    return PUSH_SERVICES.find(([domain]) =>
-      url.hostname === domain || url.hostname.endsWith(`.${domain}`))?.[1] ?? null;
-  }
-  catch {
+    return (
+      PUSH_SERVICES.find(
+        ([domain]) => url.hostname === domain || url.hostname.endsWith(`.${domain}`),
+      )?.[1] ?? null
+    );
+  } catch {
     return null;
   }
 };

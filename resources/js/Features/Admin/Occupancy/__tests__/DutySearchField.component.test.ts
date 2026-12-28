@@ -1,9 +1,9 @@
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { ref } from 'vue';
 
-import DutySearchField from '@/Features/Admin/Occupancy/DutySearchField.vue';
 import SearchHitRow from '@/Components/Search/SearchHitRow.vue';
+import DutySearchField from '@/Features/Admin/Occupancy/DutySearchField.vue';
 import { documentWithMatch } from '@/Search/core/matches';
 import { commonStubs } from '@/tests/stubs';
 
@@ -43,10 +43,11 @@ const document = {
   current_user_names: ['Ona Onaitė'],
 };
 
-const mountField = () => mount(DutySearchField, {
-  props: { modelValue: null },
-  global: { stubs: { ...commonStubs, EntityTypeMark: true } },
-});
+const mountField = () =>
+  mount(DutySearchField, {
+    props: { modelValue: null },
+    global: { stubs: { ...commonStubs, EntityTypeMark: true } },
+  });
 
 describe('DutySearchField.vue', () => {
   beforeEach(() => {
@@ -95,23 +96,30 @@ describe('DutySearchField.vue', () => {
     await wrapper.get('input').setValue('at');
     await wrapper.get('[role="option"]').trigger('click');
 
-    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([{
-      id: 'duty-1',
-      name: 'Atstovas',
-      email: null,
-      institutionName: 'Matematikos fakultetas',
-      tenantShortname: 'MIF',
-      homeTenantId: 5,
-      typeIds: [3, 8],
-      isActive: true,
-    }]);
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([
+      {
+        id: 'duty-1',
+        name: 'Atstovas',
+        email: null,
+        institutionName: 'Matematikos fakultetas',
+        tenantShortname: 'MIF',
+        homeTenantId: 5,
+        typeIds: [3, 8],
+        isActive: true,
+      },
+    ]);
   });
 
   it('shows current holders and forwards raw highlights to the shared row without a chevron', async () => {
-    results.value = [documentWithMatch({ document, highlights: [
-      { field: 'name_lt', snippet: '⟦Atstovas⟧' },
-      { field: 'institution_name_lt', snippet: '⟦Matematikos⟧ fakultetas' },
-    ] })];
+    results.value = [
+      documentWithMatch({
+        document,
+        highlights: [
+          { field: 'name_lt', snippet: '⟦Atstovas⟧' },
+          { field: 'institution_name_lt', snippet: '⟦Matematikos⟧ fakultetas' },
+        ],
+      }),
+    ];
     const wrapper = mountField();
     await wrapper.get('input').setValue('atstovas matematikos');
 
@@ -120,7 +128,7 @@ describe('DutySearchField.vue', () => {
     expect(row.props('trailing')).toBe('none');
     expect(row.text()).toContain('Ona Onaitė');
     expect(row.find('[data-field="institution_name_lt"] mark').text()).toBe('Matematikos');
-    expect(row.findAll('mark').some(mark => mark.text().includes('Atstov'))).toBe(true);
+    expect(row.findAll('mark').some((mark) => mark.text().includes('Atstov'))).toBe(true);
   });
 
   it('reaches show more with the arrows and loads it with Enter', async () => {

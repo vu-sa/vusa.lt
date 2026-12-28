@@ -1,5 +1,5 @@
-import { computed, ref, watch, type ComputedRef, type Ref, type WatchSource } from 'vue';
 import { useDebounceFn } from '@vueuse/core';
+import { computed, ref, watch, type ComputedRef, type Ref, type WatchSource } from 'vue';
 
 import { useApi } from '@/Composables/useApi';
 
@@ -29,7 +29,9 @@ export interface UseDebouncedQueryReturn<T> {
  * Encapsulates debouncing, gating execution on non-empty URL conditions, clearing stale results
  * when conditions are no longer met, and exposing reactive status.
  */
-export function useDebouncedQuery<T>(options: UseDebouncedQueryOptions<T>): UseDebouncedQueryReturn<T> {
+export function useDebouncedQuery<T>(
+  options: UseDebouncedQueryOptions<T>,
+): UseDebouncedQueryReturn<T> {
   const url = ref('');
 
   const { data, isFetching, execute } = useApi<T>(url, {
@@ -37,7 +39,9 @@ export function useDebouncedQuery<T>(options: UseDebouncedQueryOptions<T>): UseD
     showErrorToast: options.showErrorToast ?? false,
   });
 
-  const result = computed<T>(() => (url.value ? (data.value ?? options.initialValue) : options.initialValue));
+  const result = computed<T>(() =>
+    url.value ? (data.value ?? options.initialValue) : options.initialValue,
+  );
 
   const run = useDebounceFn(() => {
     const targetUrl = options.url();
@@ -47,7 +51,7 @@ export function useDebouncedQuery<T>(options: UseDebouncedQueryOptions<T>): UseD
     }
 
     url.value = targetUrl;
-    execute();
+    void execute();
   }, options.debounceMs ?? 500);
 
   if (options.watchSources && options.watchSources.length > 0) {

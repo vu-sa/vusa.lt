@@ -3,7 +3,9 @@
 
   <div class="mx-auto flex w-full max-w-xl flex-col gap-8 py-8 sm:py-12">
     <header class="flex flex-col gap-3">
-      <p class="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+      <p
+        class="flex items-center gap-2 text-xs font-medium tracking-wider text-muted-foreground uppercase"
+      >
         <Lock class="size-4" aria-hidden="true" />
         403
       </p>
@@ -15,31 +17,22 @@
       </p>
     </header>
 
-    <section
-      v-if="action && resource"
-      class="flex flex-col gap-1 border-t border-border pt-6"
-    >
-      <h2 class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+    <section v-if="action && resource" class="flex flex-col gap-1 border-t border-border pt-6">
+      <h2 class="text-xs font-medium tracking-wider text-muted-foreground uppercase">
         {{ $t('forbidden.missing') }}
       </h2>
       <p class="text-base text-foreground" data-testid="forbidden-missing">
         {{ action }} · {{ resource }}
       </p>
-      <code
-        v-if="permission"
-        class="text-sm text-muted-foreground"
-      >{{ permission }}</code>
+      <code v-if="permission" class="text-sm text-muted-foreground">{{ permission }}</code>
     </section>
 
-    <p
-      v-else-if="message"
-      class="border-t border-border pt-6 text-base text-foreground"
-    >
+    <p v-else-if="message" class="border-t border-border pt-6 text-base text-foreground">
       {{ message }}
     </p>
 
     <section class="flex flex-col gap-3 border-t border-border pt-6">
-      <h2 class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+      <h2 class="text-xs font-medium tracking-wider text-muted-foreground uppercase">
         {{ $t('forbidden.who_can_help') }}
       </h2>
 
@@ -51,7 +44,8 @@
         target="_blank"
         rel="noopener noreferrer"
         class="w-fit text-sm text-foreground underline underline-offset-4 pointer-coarse:py-3"
-      >{{ $t('forbidden.help_action') }}</a>
+        >{{ $t('forbidden.help_action') }}</a
+      >
 
       <p class="text-sm text-muted-foreground">
         {{ $t('forbidden.roles_hint') }}

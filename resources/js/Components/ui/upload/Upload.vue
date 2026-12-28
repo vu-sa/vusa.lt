@@ -1,8 +1,5 @@
 <template>
-  <div
-    :class="cn('relative', props.class)"
-    data-slot="upload"
-  >
+  <div :class="cn('relative', props.class)" data-slot="upload">
     <!-- Hidden file input -->
     <input
       ref="inputRef"
@@ -14,22 +11,16 @@
       :aria-labelledby="fieldLabelId"
       :aria-label="fieldLabelId ? undefined : $t('common.upload')"
       @change="handleInputChange"
-    >
-
-    <slot
-      :files
-      :is-dragging
-      :can-upload
-      :open-file-dialog
-      :remove-file
     />
+
+    <slot :files :is-dragging :can-upload :open-file-dialog :remove-file />
   </div>
 </template>
 
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
 import type { HTMLAttributes } from 'vue';
 import { computed, provide, ref, readonly, triggerRef, shallowRef } from 'vue';
-import { usePage } from '@inertiajs/vue3';
 
 import { useFieldLabel } from '@/Composables/useFieldLabel';
 import { cn } from '@/Utils/Shadcn/utils';
@@ -108,7 +99,7 @@ function validateFile(file: File): string | null {
 
   // Check file type
   if (props.accept !== '*') {
-    const acceptedTypes = props.accept.split(',').map(t => t.trim());
+    const acceptedTypes = props.accept.split(',').map((t) => t.trim());
     const fileType = file.type;
     const fileExtension = `.${file.name.split('.').pop()?.toLowerCase()}`;
 
@@ -168,12 +159,10 @@ async function doUpload(file: UploadFile) {
             triggerRef(files);
             emit('upload:success', file, response);
             resolve();
-          }
-          catch {
+          } catch {
             reject(new Error('Invalid server response'));
           }
-        }
-        else {
+        } else {
           reject(new Error(`Upload failed: ${xhr.status}`));
         }
       };
@@ -185,8 +174,7 @@ async function doUpload(file: UploadFile) {
       xhr.setRequestHeader('Accept', 'application/json');
       xhr.send(formData);
     });
-  }
-  catch (error) {
+  } catch (error) {
     file.status = 'error';
     file.error = error instanceof Error ? error.message : 'Upload failed';
     triggerRef(files);
@@ -208,8 +196,12 @@ function handleFiles(fileList: FileList | null) {
     // In deferred mode, files are marked as 'success' immediately (ready for form submit)
     // In immediate mode, files start as 'pending' and get uploaded
     const initialStatus = props.deferred
-      ? (error ? 'error' : 'success')
-      : (error ? 'error' : 'pending');
+      ? error
+        ? 'error'
+        : 'success'
+      : error
+        ? 'error'
+        : 'pending';
 
     const newUploadFile: UploadFile = {
       id: generateId(),
@@ -230,8 +222,7 @@ function handleFiles(fileList: FileList | null) {
         URL.revokeObjectURL(files.value[0].url);
       }
       files.value = [newUploadFile];
-    }
-    else {
+    } else {
       files.value.push(newUploadFile);
     }
 
@@ -251,7 +242,7 @@ function handleFiles(fileList: FileList | null) {
 }
 
 function removeFile(fileToRemove: UploadFile) {
-  const index = files.value.findIndex(f => f.id === fileToRemove.id);
+  const index = files.value.findIndex((f) => f.id === fileToRemove.id);
   if (index !== -1) {
     // Revoke object URL to prevent memory leaks
     if (fileToRemove.url?.startsWith('blob:')) {
@@ -307,14 +298,12 @@ function setFiles(newFiles: UploadFile[]) {
 
 // Get raw File objects for form submission (used in deferred mode)
 function getFilesForSubmit(): File[] {
-  return files.value
-    .filter(f => f.status === 'success' && f.file)
-    .map(f => f.file!);
+  return files.value.filter((f) => f.status === 'success' && f.file).map((f) => f.file!);
 }
 
 // Get single file for form submission (used in deferred mode with max=1)
 function getFileForSubmit(): File | null {
-  const file = files.value.find(f => f.status === 'success' && f.file);
+  const file = files.value.find((f) => f.status === 'success' && f.file);
   return file?.file ?? null;
 }
 

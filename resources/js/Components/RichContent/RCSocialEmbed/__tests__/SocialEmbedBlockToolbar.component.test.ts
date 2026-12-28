@@ -1,13 +1,16 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
-import SocialEmbedBlockToolbar from '../SocialEmbedBlockToolbar.vue';
 import type { ContentPart } from '../../Types';
+import SocialEmbedBlockToolbar from '../SocialEmbedBlockToolbar.vue';
 
 function makeContent(overrides: Partial<ContentPart> = {}): ContentPart {
   return {
     type: 'social-embed',
-    json_content: { url: 'https://www.facebook.com/vustudentusatstovybe/posts/123', platform: 'facebook' },
+    json_content: {
+      url: 'https://www.facebook.com/vustudentusatstovybe/posts/123',
+      platform: 'facebook',
+    },
     options: { showCaption: true },
     ...overrides,
   };
@@ -58,7 +61,9 @@ describe('SocialEmbedBlockToolbar', () => {
 
     expect(wrapper.emitted('update:content')).toBeTruthy();
     const emitted = wrapper.emitted('update:content')?.[0]?.[0] as ContentPart;
-    expect((emitted.json_content as Record<string, unknown>).url).toBe('https://www.instagram.com/p/abc123xyz/');
+    expect((emitted.json_content as Record<string, unknown>).url).toBe(
+      'https://www.instagram.com/p/abc123xyz/',
+    );
     expect((emitted.json_content as Record<string, unknown>).platform).toBe('instagram');
   });
 
@@ -84,7 +89,9 @@ describe('SocialEmbedBlockToolbar', () => {
 
     expect(wrapper.emitted('update:content')).toBeTruthy();
     const emitted = wrapper.emitted('update:content')?.[0]?.[0] as ContentPart;
-    expect((emitted.json_content as Record<string, unknown>).url).toBe('https://notfacebook.com/posts/123');
+    expect((emitted.json_content as Record<string, unknown>).url).toBe(
+      'https://notfacebook.com/posts/123',
+    );
     expect((emitted.json_content as Record<string, unknown>).platform).toBeNull();
 
     await wrapper.setProps({ content: emitted });

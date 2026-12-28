@@ -1,9 +1,37 @@
+import {
+  Bell,
+  BookA,
+  BookOpen,
+  ChartNoAxesCombined,
+  ChartNoAxesColumn,
+  FileStack,
+  Folder,
+  GraduationCap,
+  Inbox,
+  LayoutDashboard,
+  ListTree,
+  Mail,
+  MailOpen,
+  MailQuestion,
+  MessagesSquare,
+  PanelTop,
+  Route,
+  Settings2,
+  Shapes,
+  ShieldCheck,
+  Tags,
+  UserRoundPen,
+  Waypoints,
+} from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import type { Component } from 'vue';
-import { Bell, BookA, BookOpen, ChartNoAxesCombined, ChartNoAxesColumn, FileStack, Folder, GraduationCap, Inbox, LayoutDashboard, ListTree, Mail, MailOpen, MailQuestion, MessagesSquare, PanelTop, Route, Settings2, Shapes, ShieldCheck, Tags, UserRoundPen, Waypoints } from '@lucide/vue';
 
 import type { NavigationTileItem } from '@/Components/Patterns/NavigationTiles.vue';
-import { sectionHref, type AdminMenuItem, type AdminSection } from '@/Composables/useAdminNavigation';
+import {
+  sectionHref,
+  type AdminMenuItem,
+  type AdminSection,
+} from '@/Composables/useAdminNavigation';
 import { FAMILY, getEntityTypeDefinition, type EntityCategory } from '@/Constants/entityTypes';
 
 const sectionIcons: Record<string, Component> = {
@@ -35,7 +63,10 @@ const ownIcons: Record<string, Component> = {
 };
 
 export const sectionIcon = (section: AdminSection): Component =>
-  ownIcons[section.key] ?? getEntityTypeDefinition(section.entityType ?? '')?.icon ?? sectionIcons[section.key] ?? FileStack;
+  ownIcons[section.key] ??
+  getEntityTypeDefinition(section.entityType ?? '')?.icon ??
+  sectionIcons[section.key] ??
+  FileStack;
 
 /** Pages without a record type that still belong to a family; overviews, statistics and settings stay grey. */
 const sectionFamilies: Record<string, EntityCategory> = {
@@ -63,7 +94,8 @@ const menuIcons: Record<string, Component> = {
   meniu_ir_nuorodos: PanelTop,
 };
 
-export const menuItemIcon = (item: AdminMenuItem): Component => menuIcons[item.key] ?? sectionIcon(item.pages[0]!);
+export const menuItemIcon = (item: AdminMenuItem): Component =>
+  menuIcons[item.key] ?? sectionIcon(item.pages[0]!);
 
 export const sectionTile = (section: AdminSection): NavigationTileItem => ({
   key: section.key,

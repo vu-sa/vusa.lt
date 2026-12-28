@@ -23,7 +23,7 @@ const meta = preview.type<{ args: InfoPopoverArgs }>().meta({
     compact: false,
   },
   parameters: { controls: { include: ['compact'] } },
-  render: args => ({
+  render: (args) => ({
     components: { InfoPopover },
     setup: () => ({ args }),
     template: `

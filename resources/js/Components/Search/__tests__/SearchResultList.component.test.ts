@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 
@@ -36,7 +36,7 @@ describe('SearchResultList', () => {
     expect(wrapper.text()).toContain('Alpha');
     expect(wrapper.text()).toContain('Beta');
 
-    const betaButton = wrapper.findAll('button').find(b => b.text().includes('Beta'));
+    const betaButton = wrapper.findAll('button').find((b) => b.text().includes('Beta'));
     await betaButton!.trigger('click');
 
     expect(wrapper.emitted('select')?.[0]?.[0]).toMatchObject({ id: 'meetings-2' });
@@ -45,7 +45,7 @@ describe('SearchResultList', () => {
   it('emits loadMore when the load-more button is clicked', async () => {
     const wrapper = mount(SearchResultList, { props: { hits, hasMore: true } });
 
-    const loadMore = wrapper.findAll('button').find(b => b.text().includes('common.show_more'));
+    const loadMore = wrapper.findAll('button').find((b) => b.text().includes('common.show_more'));
     await loadMore!.trigger('click');
 
     expect(wrapper.emitted('loadMore')).toBeTruthy();

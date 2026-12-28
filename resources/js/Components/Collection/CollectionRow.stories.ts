@@ -19,10 +19,11 @@ const meta = preview.meta({
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },
   args: { actions },
-  render: args => ({
+  render: (args) => ({
     components: { CollectionRow },
     setup: () => ({ args }),
-    template: '<CollectionRow v-bind="args"><span>Vilniaus universiteto Senatas</span></CollectionRow>',
+    template:
+      '<CollectionRow v-bind="args"><span>Vilniaus universiteto Senatas</span></CollectionRow>',
   }),
 });
 

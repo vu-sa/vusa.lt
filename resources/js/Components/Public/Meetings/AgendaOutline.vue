@@ -4,9 +4,13 @@
   </p>
   <ol v-else class="space-y-2.5" data-slot="agenda-outline">
     <li v-for="(item, index) in items" :key="item.id" class="flex gap-3 leading-relaxed">
-      <span class="w-5 shrink-0 text-right tabular-nums text-muted-foreground">{{ index + 1 }}.</span>
+      <span class="w-5 shrink-0 text-right text-muted-foreground tabular-nums"
+        >{{ index + 1 }}.</span
+      >
       <span class="min-w-0 flex-1 text-pretty text-foreground">{{ item.title }}</span>
-      <time v-if="item.start_time" class="shrink-0 text-sm tabular-nums text-muted-foreground">{{ item.start_time.slice(0, 5) }}</time>
+      <time v-if="item.start_time" class="shrink-0 text-sm text-muted-foreground tabular-nums">{{
+        item.start_time.slice(0, 5)
+      }}</time>
     </li>
   </ol>
 </template>

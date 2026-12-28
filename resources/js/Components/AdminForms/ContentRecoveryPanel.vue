@@ -34,7 +34,10 @@
       >
         {{ $t('editor.discard') }}
       </Button>
-      <ul v-if="versions.length" class="w-full divide-y divide-status-attention-border border-t border-status-attention-border">
+      <ul
+        v-if="versions.length"
+        class="w-full divide-y divide-status-attention-border border-t border-status-attention-border"
+      >
         <li
           v-for="(version, index) in versions"
           :key="index"
@@ -53,7 +56,7 @@
             variant="outline"
             size="sm"
             voice="sentence"
-            @click="version.source === 'saved' ? discardOpen = true : editor.restore(index)"
+            @click="version.source === 'saved' ? (discardOpen = true) : editor.restore(index)"
           >
             {{ $t(version.source === 'saved' ? 'editor.keep_saved' : 'editor.continue_copy') }}
           </Button>
@@ -72,9 +75,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, type Component } from 'vue';
 import { CircleAlert, CloudOff, GitCompareArrows, History } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, type Component } from 'vue';
 
 import { ConfirmDialog, RecordAlert } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
@@ -112,18 +115,32 @@ const fieldLabels = computed<Record<string, string>>(() => ({
 
 /** „2026-12-24 14:16 · Pavadinimas, turinys“ */
 function describe(updatedAt: string, fields: string[]): string {
-  const names = [...new Set(fields.map(field => fieldLabels.value[field] ?? $t('Rodymo nustatymai')))];
-  const list = names.map((name, index) => index === 0 ? name : name.toLocaleLowerCase()).join(', ');
+  const names = [
+    ...new Set(fields.map((field) => fieldLabels.value[field] ?? $t('Rodymo nustatymai'))),
+  ];
+  const list = names
+    .map((name, index) => (index === 0 ? name : name.toLocaleLowerCase()))
+    .join(', ');
 
   return [updatedAt && formatDateTime(updatedAt), list].filter(Boolean).join(' · ');
 }
 
-const versions = computed(() => props.editor.copies.value.map(copy => ({
-  source: copy.source,
-  details: describe(copy.updated_at, copy.source === 'saved' ? [] : changedFields(copy.snapshot, props.editor.savedRecord.value)),
-})));
+const versions = computed(() =>
+  props.editor.copies.value.map((copy) => ({
+    source: copy.source,
+    details: describe(
+      copy.updated_at,
+      copy.source === 'saved' ? [] : changedFields(copy.snapshot, props.editor.savedRecord.value),
+    ),
+  })),
+);
 
-interface Notice { tone: 'neutral' | 'attention' | 'danger'; icon: Component; title: string; text?: string }
+interface Notice {
+  tone: 'neutral' | 'attention' | 'danger';
+  icon: Component;
+  title: string;
+  text?: string;
+}
 
 const notice = computed<Notice | null>(() => {
   const { saveError, copies, status, restored } = props.editor;
@@ -132,13 +149,23 @@ const notice = computed<Notice | null>(() => {
     return { tone: 'danger', icon: CircleAlert, title: saveError.value };
   }
   if (copies.value.length) {
-    return { tone: 'attention', icon: GitCompareArrows, title: $t('editor.recovery_choose'), text: $t('editor.recovery_choose_hint') };
+    return {
+      tone: 'attention',
+      icon: GitCompareArrows,
+      title: $t('editor.recovery_choose'),
+      text: $t('editor.recovery_choose_hint'),
+    };
   }
   if (status.value === 'offline' || status.value === 'unavailable') {
     return { tone: 'attention', icon: CloudOff, title: $t(`editor.recovery_${status.value}`) };
   }
   if (restored.value) {
-    return { tone: 'neutral', icon: History, title: $t('editor.recovery_restored'), text: describe(restored.value.updated_at, restored.value.fields) };
+    return {
+      tone: 'neutral',
+      icon: History,
+      title: $t('editor.recovery_restored'),
+      text: describe(restored.value.updated_at, restored.value.fields),
+    };
   }
 
   return null;
@@ -147,6 +174,8 @@ const notice = computed<Notice | null>(() => {
 const canDiscard = computed(() => {
   const { copies, restored } = props.editor;
 
-  return copies.value.length ? !copies.value.some(copy => copy.source === 'saved') : Boolean(restored.value);
+  return copies.value.length
+    ? !copies.value.some((copy) => copy.source === 'saved')
+    : Boolean(restored.value);
 });
 </script>

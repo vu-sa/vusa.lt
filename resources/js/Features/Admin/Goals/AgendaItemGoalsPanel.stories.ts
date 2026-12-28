@@ -15,8 +15,23 @@ const meta = preview.meta({
   args: {
     agendaItemId: 'item-1',
     goalLinks: {
-      goals: [{ id: 'goal-1', title: 'Daugiau vietų bibliotekoje', status: GoalStatus.InProgress, tenant: 'VU SA MIF', can_update: true }],
-      options: [{ id: 'goal-2', title: 'Aiškesnis vertinimas', status: GoalStatus.Planned, tenant: 'VU SA MIF' }],
+      goals: [
+        {
+          id: 'goal-1',
+          title: 'Daugiau vietų bibliotekoje',
+          status: GoalStatus.InProgress,
+          tenant: 'VU SA MIF',
+          can_update: true,
+        },
+      ],
+      options: [
+        {
+          id: 'goal-2',
+          title: 'Aiškesnis vertinimas',
+          status: GoalStatus.Planned,
+          tenant: 'VU SA MIF',
+        },
+      ],
     },
   },
 });

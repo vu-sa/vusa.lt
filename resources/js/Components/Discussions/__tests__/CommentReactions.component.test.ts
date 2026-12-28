@@ -1,15 +1,23 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
-import { commonStubs } from '@/tests/stubs';
 import CommentReactions from '@/Components/Discussions/CommentReactions.vue';
+import { commonStubs } from '@/tests/stubs';
 
 describe('CommentReactions', () => {
-  it('draws each reaction as an icon chip with its count and the viewer\'s choice', async () => {
+  it("draws each reaction as an icon chip with its count and the viewer's choice", async () => {
     const wrapper = mount(CommentReactions, {
       props: {
         reactions: [
-          { emoji: '👍', count: 2, reacted_by_me: true, users: [{ id: 'u1', name: 'Ona' }, { id: 'u2', name: 'Jonas' }] },
+          {
+            emoji: '👍',
+            count: 2,
+            reacted_by_me: true,
+            users: [
+              { id: 'u1', name: 'Ona' },
+              { id: 'u2', name: 'Jonas' },
+            ],
+          },
           { emoji: '🎉', count: 1, reacted_by_me: false, users: [{ id: 'u3', name: 'Rūta' }] },
         ],
       },

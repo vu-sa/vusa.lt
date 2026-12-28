@@ -1,21 +1,25 @@
-import { defineConfig } from 'vitest/config';
-import { VueUseComponentsResolver } from 'unplugin-vue-components/resolvers';
-import Components from 'unplugin-vue-components/vite';
-import Icons from 'unplugin-icons/vite';
-import IconsResolver from 'unplugin-icons/resolver';
-import i18nSplit from './vite-plugins/i18n-split.ts';
-import fluentIcons from './vite-plugins/fluent-icons.ts';
-import laravel from 'laravel-vite-plugin';
-import vue from '@vitejs/plugin-vue';
-import vueDevTools from 'vite-plugin-vue-devtools';
-import vueJsx from '@vitejs/plugin-vue-jsx';
-import tailwindcss from '@tailwindcss/vite';
-import ziggy from 'vite-plugin-ziggy';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { VitePWA } from 'vite-plugin-pwa';
 
 import { codecovVitePlugin } from '@codecov/vite-plugin';
+import tailwindcss from '@tailwindcss/vite';
+import vue from '@vitejs/plugin-vue';
+import vueJsx from '@vitejs/plugin-vue-jsx';
+import laravel from 'laravel-vite-plugin';
+import IconsResolver from 'unplugin-icons/resolver';
+import Icons from 'unplugin-icons/vite';
+import { VueUseComponentsResolver } from 'unplugin-vue-components/resolvers';
+import Components from 'unplugin-vue-components/vite';
+import { VitePWA } from 'vite-plugin-pwa';
+import vueDevTools from 'vite-plugin-vue-devtools';
+import ziggy from 'vite-plugin-ziggy';
+import { defineConfig } from 'vite-plus';
+
+import { fmt } from './fmt.config.ts';
+import { lint } from './lint.config.ts';
+import { run } from './tasks.config.ts';
+import fluentIcons from './vite-plugins/fluent-icons.ts';
+import i18nSplit from './vite-plugins/i18n-split.ts';
 
 export default defineConfig(({ command, isSsrBuild }) => {
   // Define common plugins that will be used in both build and test
@@ -27,7 +31,7 @@ export default defineConfig(({ command, isSsrBuild }) => {
           includeAbsolute: false,
         },
         compilerOptions: {
-          isCustomElement: tag => tag.includes('cropper-'),
+          isCustomElement: (tag) => tag.includes('cropper-'),
         },
       },
       script: {
@@ -38,13 +42,12 @@ export default defineConfig(({ command, isSsrBuild }) => {
       // options are passed on to @vue/babel-plugin-jsx
     }),
     Components({
-      resolvers: [
-        IconsResolver(),
-        VueUseComponentsResolver(),
-      ],
+      resolvers: [IconsResolver(), VueUseComponentsResolver()],
       // For fixing imports: https://github.com/unplugin/unplugin-icons/issues/317#issuecomment-1789146323
       importPathTransform(path) {
-        return path === '~icons/fluent/speaker224-regular' ? '~icons/fluent/speaker2-24-regular' : path;
+        return path === '~icons/fluent/speaker224-regular'
+          ? '~icons/fluent/speaker2-24-regular'
+          : path;
       },
       dts: 'resources/js/Types/components.d.ts',
     }),
@@ -64,34 +67,38 @@ export default defineConfig(({ command, isSsrBuild }) => {
       sail: true,
     }),
     ...(command === 'serve'
-      ? [ziggy({
-          sail: true,
-          path: 'resources/js/ziggy.js',
-          types: false,
-          typesOnly: false,
-        })]
+      ? [
+          ziggy({
+            sail: true,
+            path: 'resources/js/ziggy.js',
+            types: false,
+            typesOnly: false,
+          }),
+        ]
       : []),
   ];
 
   // Dev-only plugins - disabled for Storybook and builds
-  const devPlugins = command === 'serve' && !process.env.STORYBOOK
-    ? [
-        vueDevTools({
-          appendTo: 'resources/js/app.ts',
-        }),
-      ]
-    : [];
+  const devPlugins =
+    command === 'serve' && !process.env.STORYBOOK
+      ? [
+          vueDevTools({
+            appendTo: 'resources/js/app.ts',
+          }),
+        ]
+      : [];
 
   // Codecov bundle analysis - only during CI builds with token
-  const codecovPlugins = command === 'build' && process.env.CODECOV_TOKEN
-    ? [
-        codecovVitePlugin({
-          enableBundleAnalysis: true,
-          bundleName: 'vusa-frontend',
-          uploadToken: process.env.CODECOV_TOKEN,
-        }),
-      ]
-    : [];
+  const codecovPlugins =
+    command === 'build' && process.env.CODECOV_TOKEN
+      ? [
+          codecovVitePlugin({
+            enableBundleAnalysis: true,
+            bundleName: 'vusa-frontend',
+            uploadToken: process.env.CODECOV_TOKEN,
+          }),
+        ]
+      : [];
 
   // The worker is built into public/build but served from /sw.js (ServiceWorkerController):
   // a worker at /build/sw.js could only ever control /build/, never the /mano pages.
@@ -100,7 +107,9 @@ export default defineConfig(({ command, isSsrBuild }) => {
     const width = png.readUInt32BE(16);
     const height = png.readUInt32BE(20);
     if (Math.max(width, height) / Math.min(width, height) > 2.3) {
-      throw new Error(`PWA screenshot ${name}.png (${width}x${height}) exceeds Chrome's 2.3:1 aspect ratio limit.`);
+      throw new Error(
+        `PWA screenshot ${name}.png (${width}x${height}) exceeds Chrome's 2.3:1 aspect ratio limit.`,
+      );
     }
     return `${width}x${height}`;
   };
@@ -112,10 +121,12 @@ export default defineConfig(({ command, isSsrBuild }) => {
     integration: {
       // The plugin adds the web manifest after `modifyURLPrefix` runs; from /sw.js it would 404 and fail the install.
       beforeBuildServiceWorker(options) {
-        options.workbox.additionalManifestEntries = options.workbox.additionalManifestEntries?.map(entry =>
-          typeof entry !== 'string' && entry.url === options.manifestFilename
-            ? { ...entry, url: `/build/${entry.url}` }
-            : entry);
+        options.workbox.additionalManifestEntries = options.workbox.additionalManifestEntries?.map(
+          (entry) =>
+            typeof entry !== 'string' && entry.url === options.manifestFilename
+              ? { ...entry, url: `/build/${entry.url}` }
+              : entry,
+        );
       },
     },
     includeAssets: ['images/icons/favicons/favicon.ico', 'logos/vusa.lin.hor.svg'],
@@ -173,14 +184,20 @@ export default defineConfig(({ command, isSsrBuild }) => {
     workbox: {
       // Import custom push notification handler
       importScripts: ['/sw-push.js'],
-      additionalManifestEntries: [{
-        url: '/mano-offline.html',
-        revision: createHash('sha256').update(readFileSync(new URL('./public/mano-offline.html', import.meta.url))).digest('hex'),
-      }],
+      additionalManifestEntries: [
+        {
+          url: '/mano-offline.html',
+          revision: createHash('sha256')
+            .update(readFileSync(new URL('./public/mano-offline.html', import.meta.url)))
+            .digest('hex'),
+        },
+      ],
       runtimeCaching: [
         {
-          urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === 'navigate'
-            && (url.pathname === '/mano' || url.pathname.startsWith('/mano/')),
+          urlPattern: ({ request, url, sameOrigin }) =>
+            sameOrigin &&
+            request.mode === 'navigate' &&
+            (url.pathname === '/mano' || url.pathname.startsWith('/mano/')),
           handler: 'NetworkOnly',
           options: { precacheFallback: { fallbackURL: '/mano-offline.html' } },
         },
@@ -219,7 +236,6 @@ export default defineConfig(({ command, isSsrBuild }) => {
         'assets/ShowAdminHome-*.js',
         'assets/AdminLayout*.js',
         'assets/Separator*.js',
-        'assets/format-*.js',
         // Translation bundles
         'assets/php_admin_lt-*.js',
         'assets/php_admin_en-*.js',
@@ -235,13 +251,16 @@ export default defineConfig(({ command, isSsrBuild }) => {
     // - Vite serves HMR assets at http://localhost:5173
     // - Service workers require same-origin, so dev-sw.js gets redirected → error
     //
-    // To test PWA features: run `npm run build` and access the site normally
+    // To test PWA features: run `npx vp run build` and access the site normally
     devOptions: {
       enabled: false,
     },
   });
 
   return {
+    fmt,
+    lint,
+    run,
     // Laravel's plugin already defaults to this; Storybook reads it here and would copy all of public/, uploads included.
     publicDir: false,
     plugins: [
@@ -271,11 +290,7 @@ export default defineConfig(({ command, isSsrBuild }) => {
     },
     // NOTE: if not included, causes the error: "Cannot read properties of null (reading 'ce')"
     optimizeDeps: {
-      include: [
-        '@inertiajs/vue3',
-        'laravel-vue-i18n',
-        'vue',
-      ],
+      include: ['@inertiajs/vue3', 'laravel-vue-i18n', 'vue'],
     },
     css: {
       transformer: 'lightningcss',

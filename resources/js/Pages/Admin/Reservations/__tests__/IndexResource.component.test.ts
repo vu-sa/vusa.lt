@@ -1,16 +1,19 @@
-import { mount } from '@vue/test-utils';
-import { ref } from 'vue';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { ref } from 'vue';
 
-import { commonStubs } from '@/tests/stubs';
 import { createMockPage } from '@/tests/helpers/createMockPage';
+import { commonStubs } from '@/tests/stubs';
 
 import IndexResource from '../IndexResource.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-const state = vi.hoisted(() => ({ initialFilters: {} as Record<string, unknown>, setFilter: vi.fn() }));
+const state = vi.hoisted(() => ({
+  initialFilters: {} as Record<string, unknown>,
+  setFilter: vi.fn(),
+}));
 
 vi.mock('@/Composables/useCollectionSource', () => ({
   useTypesenseCollectionSource: () => {
@@ -34,7 +37,9 @@ vi.mock('@/Composables/useRowAbilities', () => ({
 const CollectionPage = {
   props: ['quickFilters', 'rowActions', 'columns', 'canShowTableAction'],
   emits: ['quickFilter'],
-  setup: () => ({ resource: { id: 'r1', name_lt: 'Projektorius', is_reservable: true, capacity: 3 } }),
+  setup: () => ({
+    resource: { id: 'r1', name_lt: 'Projektorius', is_reservable: true, capacity: 3 },
+  }),
   template: `
     <div>
       <slot name="card" :item="resource" :actions="rowActions(resource)" />
@@ -48,10 +53,19 @@ const CollectionPage = {
   `,
 };
 
-const render = (managedTenantIds: number[]) => mount(IndexResource, {
-  props: { reservationCart: null, mainTenantId: 7, managedTenantIds },
-  global: { stubs: { ...commonStubs, CollectionPage, ReservationCartBar: true, ReservationCartSheet: true, CollectionConfirmAction: true } },
-});
+const render = (managedTenantIds: number[]) =>
+  mount(IndexResource, {
+    props: { reservationCart: null, mainTenantId: 7, managedTenantIds },
+    global: {
+      stubs: {
+        ...commonStubs,
+        CollectionPage,
+        ReservationCartBar: true,
+        ReservationCartSheet: true,
+        CollectionConfirmAction: true,
+      },
+    },
+  });
 
 describe('resource managed quick filter', () => {
   beforeEach(() => {
@@ -73,7 +87,9 @@ describe('resource managed quick filter', () => {
     const wrapper = render([2, 7]);
     const collection = wrapper.findComponent(CollectionPage);
 
-    expect(collection.props('quickFilters')).toEqual([expect.objectContaining({ id: 'managed', label: 'Mano administruojami', active: false })]);
+    expect(collection.props('quickFilters')).toEqual([
+      expect.objectContaining({ id: 'managed', label: 'Mano administruojami', active: false }),
+    ]);
     collection.vm.$emit('quickFilter', 'managed');
     await wrapper.vm.$nextTick();
 
@@ -97,31 +113,45 @@ describe('resource managed quick filter', () => {
     { hasDraft: false, canReserve: true, expected: 0 },
     { hasDraft: true, canReserve: false, expected: 0 },
     { hasDraft: true, canReserve: true, expected: 1 },
-  ])('gates cart actions in cards, rows and tables (draft: $hasDraft, permission: $canReserve)', ({ hasDraft, canReserve, expected }) => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      auth: { can: { create: { reservation: canReserve } } },
-      reservationCart: hasDraft ? { items: [] } : null,
-    }));
+  ])(
+    'gates cart actions in cards, rows and tables (draft: $hasDraft, permission: $canReserve)',
+    ({ hasDraft, canReserve, expected }) => {
+      vi.mocked(usePage).mockReturnValue(
+        createMockPage({
+          auth: { can: { create: { reservation: canReserve } } },
+          reservationCart: hasDraft ? { items: [] } : null,
+        }),
+      );
 
-    const wrapper = render([]);
-    const selectors = ['[data-slot="resource-collection-card"]', '[data-slot="resource-collection-row"]', '[data-testid="resource-table-row"]'];
+      const wrapper = render([]);
+      const selectors = [
+        '[data-slot="resource-collection-card"]',
+        '[data-slot="resource-collection-row"]',
+        '[data-testid="resource-table-row"]',
+      ];
 
-    for (const selector of selectors) {
-      const row = wrapper.get(selector);
-      expect(row.findAll('a')).toHaveLength(1);
-      expect(row.get('a').attributes('href')).toContain('/resources.show');
-      expect(row.findAll('[data-testid="add-to-reservation"]')).toHaveLength(expected);
-    }
+      for (const selector of selectors) {
+        const row = wrapper.get(selector);
+        expect(row.findAll('a')).toHaveLength(1);
+        expect(row.get('a').attributes('href')).toContain('/resources.show');
+        expect(row.findAll('[data-testid="add-to-reservation"]')).toHaveLength(expected);
+      }
 
-    wrapper.unmount();
-  });
+      wrapper.unmount();
+    },
+  );
 
   it('has title links for opening records and asks for the record dates', () => {
     const wrapper = render([]);
     const collection = wrapper.findComponent(CollectionPage);
     const actions = collection.props('rowActions')({ id: 'r1', name_lt: 'Išteklius' });
 
-    expect(actions).toEqual([expect.objectContaining({ key: 'copy-link', clipboard: { text: route('resources.show', 'r1') } })]);
+    expect(actions).toEqual([
+      expect.objectContaining({
+        key: 'copy-link',
+        clipboard: { text: route('resources.show', 'r1') },
+      }),
+    ]);
     expect(collection.attributes()).toHaveProperty('record-dates');
     wrapper.unmount();
   });

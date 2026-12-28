@@ -1,6 +1,6 @@
-import { flushPromises, mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import type { CommentDraft } from '@/Types/discussions';
@@ -9,7 +9,10 @@ import CommentComposer from '../CommentComposer.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-const mentionables = [{ id: 'u1', name: 'Ona Onaitė', profile_photo_path: null }, { id: 'me', name: 'Aš Pats', profile_photo_path: null }];
+const mentionables = [
+  { id: 'u1', name: 'Ona Onaitė', profile_photo_path: null },
+  { id: 'me', name: 'Aš Pats', profile_photo_path: null },
+];
 
 let wrapper: ReturnType<typeof mount>;
 
@@ -18,21 +21,32 @@ const mountComposer = async (props: Record<string, unknown> = {}) => {
   await flushPromises();
 };
 
-const mention = (id: string, label: string) => `<span data-type="mention" data-id="${id}" data-label="${label}">@${label}</span>`;
+const mention = (id: string, label: string) =>
+  `<span data-type="mention" data-id="${id}" data-label="${label}">@${label}</span>`;
 
 const mentionButton = () => wrapper.find('[data-testid="comment-mention"]');
 const submitButton = () => wrapper.find('[data-testid="comment-submit"]');
 const submitted = () => wrapper.emitted('submit')?.[0]?.[0] as CommentDraft | undefined;
 
 async function type(html: string) {
-  const { editor } = (wrapper.vm as unknown as { $: { setupState: { editor: { commands: { setContent: (value: string, options?: unknown) => void } } } } }).$.setupState;
+  const { editor } = (
+    wrapper.vm as unknown as {
+      $: {
+        setupState: {
+          editor: { commands: { setContent: (value: string, options?: unknown) => void } };
+        };
+      };
+    }
+  ).$.setupState;
   editor.commands.setContent(html, { emitUpdate: true });
   await flushPromises();
 }
 
 describe('CommentComposer', () => {
   beforeEach(() => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { user: { id: 'me', name: 'Aš Pats' } } }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({ auth: { user: { id: 'me', name: 'Aš Pats' } } }),
+    );
   });
 
   afterEach(() => {
@@ -62,7 +76,9 @@ describe('CommentComposer', () => {
 
     const toolbar = wrapper.get('[data-testid="comment-toolbar"]');
     expect(toolbar.find('[data-testid="comment-image"]').exists()).toBe(true);
-    expect(toolbar.element.compareDocumentPosition(wrapper.get('.ProseMirror').element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(toolbar.element.compareDocumentPosition(wrapper.get('.ProseMirror').element)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
   });
 
   it('starts a mention from the button, as typing @ would', async () => {
@@ -82,7 +98,7 @@ describe('CommentComposer', () => {
       await mentionButton().trigger('click');
       await flushPromises();
       [...document.querySelectorAll<HTMLButtonElement>('[data-comment-mention-menu] button')]
-        .find(button => button.textContent?.includes(name))!
+        .find((button) => button.textContent?.includes(name))!
         .click();
       await flushPromises();
     };
@@ -104,7 +120,14 @@ describe('CommentComposer', () => {
   it('submits formatted HTML as a comment draft with the chosen duty', async () => {
     await mountComposer({
       content: '<ul><li><p>First</p></li></ul>',
-      duties: [{ dutiable_id: 'd1', name: 'Koordinatorius', institution: 'MIF SA', use_original_duty_name: false }],
+      duties: [
+        {
+          dutiable_id: 'd1',
+          name: 'Koordinatorius',
+          institution: 'MIF SA',
+          use_original_duty_name: false,
+        },
+      ],
       defaultDutiableId: 'd1',
     });
 
@@ -117,19 +140,45 @@ describe('CommentComposer', () => {
 
   it('offers a choice instead of a preselected duty when only former duties remain', async () => {
     await mountComposer({
-      duties: [{ dutiable_id: 'old', name: 'Koordinatorius', institution: 'MIF SA', use_original_duty_name: false, start_date: '2023-09-01', end_date: '2024-06-30', is_current: false }],
+      duties: [
+        {
+          dutiable_id: 'old',
+          name: 'Koordinatorius',
+          institution: 'MIF SA',
+          use_original_duty_name: false,
+          start_date: '2023-09-01',
+          end_date: '2024-06-30',
+          is_current: false,
+        },
+      ],
       defaultDutiableId: null,
     });
 
     expect(wrapper.find('[data-testid="author-duty-label"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="author-duty-picker"]').text()).toContain('discussions.author_duty.none');
+    expect(wrapper.find('[data-testid="author-duty-picker"]').text()).toContain(
+      'discussions.author_duty.none',
+    );
   });
 
   it('renders a duty that arrives without a name', async () => {
     await mountComposer({
       duties: [
-        { dutiable_id: 'a', name: null, institution: 'Senatas', tenant: 'VU SA', use_original_duty_name: false, is_current: true },
-        { dutiable_id: 'b', name: 'Koordinatorius', institution: 'MIF SA', tenant: 'VU SA MIF', use_original_duty_name: false, is_current: true },
+        {
+          dutiable_id: 'a',
+          name: null,
+          institution: 'Senatas',
+          tenant: 'VU SA',
+          use_original_duty_name: false,
+          is_current: true,
+        },
+        {
+          dutiable_id: 'b',
+          name: 'Koordinatorius',
+          institution: 'MIF SA',
+          tenant: 'VU SA MIF',
+          use_original_duty_name: false,
+          is_current: true,
+        },
       ],
       defaultDutiableId: 'a',
     });
@@ -168,7 +217,14 @@ describe('CommentComposer', () => {
     await wrapper.find('[data-testid="poll-yes-no"]').trigger('click');
     await submitButton().trigger('click');
 
-    expect(submitted()).toMatchObject({ mode: 'poll', poll: { options: [{ label: 'common.yes' }, { label: 'common.no' }], allow_multiple: false, closes_at: null } });
+    expect(submitted()).toMatchObject({
+      mode: 'poll',
+      poll: {
+        options: [{ label: 'common.yes' }, { label: 'common.no' }],
+        allow_multiple: false,
+        closes_at: null,
+      },
+    });
   });
 
   it('keeps poll options when switching to another tab and back', async () => {
@@ -178,25 +234,46 @@ describe('CommentComposer', () => {
     await wrapper.find('[data-testid="composer-mode-comment"]').trigger('click');
     await wrapper.find('[data-testid="composer-mode-poll"]').trigger('click');
 
-    expect(wrapper.findAll<HTMLInputElement>('[data-testid="poll-option"]').map(input => input.element.value)).toEqual(['common.yes', 'common.no']);
+    expect(
+      wrapper
+        .findAll<HTMLInputElement>('[data-testid="poll-option"]')
+        .map((input) => input.element.value),
+    ).toEqual(['common.yes', 'common.no']);
   });
 
   it('returns to the suggested duty after posting, so a one-off former duty does not stick', async () => {
     await mountComposer({
       duties: [
-        { dutiable_id: 'now', name: 'Koordinatorius', institution: 'MIF SA', use_original_duty_name: false, is_current: true },
-        { dutiable_id: 'old', name: 'Atstovas', institution: 'MIF taryba', use_original_duty_name: false, is_current: false },
+        {
+          dutiable_id: 'now',
+          name: 'Koordinatorius',
+          institution: 'MIF SA',
+          use_original_duty_name: false,
+          is_current: true,
+        },
+        {
+          dutiable_id: 'old',
+          name: 'Atstovas',
+          institution: 'MIF taryba',
+          use_original_duty_name: false,
+          is_current: false,
+        },
       ],
       defaultDutiableId: 'now',
     });
-    (wrapper.vm as unknown as { $: { setupState: { dutiableId: string } } }).$.setupState.dutiableId = 'old';
+    (
+      wrapper.vm as unknown as { $: { setupState: { dutiableId: string } } }
+    ).$.setupState.dutiableId = 'old';
     await type('<p>Iš patirties</p>');
     await submitButton().trigger('click');
     expect(submitted()).toMatchObject({ dutiableId: 'old' });
 
     (wrapper.vm as unknown as { reset: () => void }).reset();
     await flushPromises();
-    expect((wrapper.vm as unknown as { $: { setupState: { dutiableId: string } } }).$.setupState.dutiableId).toBe('now');
+    expect(
+      (wrapper.vm as unknown as { $: { setupState: { dutiableId: string } } }).$.setupState
+        .dutiableId,
+    ).toBe('now');
   });
 
   it('dismisses suggestions with Escape and removes a popup when the editor unmounts', async () => {

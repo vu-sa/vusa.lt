@@ -1,10 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-import CarouselSlideDeckBlockToolbar from '../CarouselSlideDeckBlockToolbar.vue';
 import type { ContentPart } from '../../Types';
+import CarouselSlideDeckBlockToolbar from '../CarouselSlideDeckBlockToolbar.vue';
 
 const stubs = {
   RCBlockToolbarShell: {
@@ -92,7 +92,10 @@ describe('CarouselSlideDeckBlockToolbar', () => {
     const emitted = wrapper.emitted('update:content');
     expect(emitted).toBeTruthy();
     const updatedContent = emitted!.at(-1)![0] as ContentPart;
-    expect(updatedContent.json_content.map((slide: { title?: string }) => slide.title)).toEqual(['Slide 2', 'Slide 1']);
+    expect(updatedContent.json_content.map((slide: { title?: string }) => slide.title)).toEqual([
+      'Slide 2',
+      'Slide 1',
+    ]);
   });
 
   it('removes a slide when slides > 1', async () => {

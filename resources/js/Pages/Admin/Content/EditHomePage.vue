@@ -19,9 +19,7 @@
     @update:locale="switchLocale"
     @submit="handleFormSubmit"
   >
-    <FormSection
-      :title="$t('Turinys')"
-    >
+    <FormSection :title="$t('Turinys')">
       <RichContentFormElement
         v-model="form.parts"
         :tenant-id="tenant.id"
@@ -34,15 +32,21 @@
         <div class="space-y-3 text-sm">
           <div class="flex items-start justify-between gap-3 border-b border-border/60 pb-2">
             <span class="text-muted-foreground">{{ $t('Pavadinimas') }}</span>
-            <span class="min-w-0 text-right font-medium text-foreground wrap-anywhere">{{ tenant.fullname }}</span>
+            <span class="min-w-0 text-right font-medium wrap-anywhere text-foreground">{{
+              tenant.fullname
+            }}</span>
           </div>
           <div class="flex items-start justify-between gap-3 border-b border-border/60 pb-2">
             <span class="text-muted-foreground">{{ $t('Trumpinys') }}</span>
-            <span class="min-w-0 text-right font-medium text-foreground wrap-anywhere">{{ tenant.shortname }}</span>
+            <span class="min-w-0 text-right font-medium wrap-anywhere text-foreground">{{
+              tenant.shortname
+            }}</span>
           </div>
           <div v-if="tenant.alias" class="flex items-start justify-between gap-3">
             <span class="text-muted-foreground">{{ $t('Svetainės adresas') }}</span>
-            <span class="min-w-0 text-right font-mono text-xs text-foreground wrap-anywhere">{{ subdomain }}.vusa.lt</span>
+            <span class="min-w-0 text-right font-mono text-xs wrap-anywhere text-foreground"
+              >{{ subdomain }}.vusa.lt</span
+            >
           </div>
         </div>
       </FormPanel>
@@ -63,8 +67,8 @@
 
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Building2 } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
@@ -83,8 +87,7 @@ const subdomain = computed(() => (props.tenant.alias === 'vusa' ? 'www' : props.
 const publicUrl = computed(() => {
   try {
     return route('home', { subdomain: subdomain.value, lang: props.locale });
-  }
-  catch {
+  } catch {
     return undefined;
   }
 });
@@ -97,7 +100,11 @@ const form = useForm({
 const pendingLocale = ref<string | null>(null);
 
 function visitLocale(nextLocale: string): void {
-  router.get(route('tenants.editMainPage', props.tenant.id), { locale: nextLocale }, { preserveScroll: true });
+  router.get(
+    route('tenants.editMainPage', props.tenant.id),
+    { locale: nextLocale },
+    { preserveScroll: true },
+  );
 }
 
 function switchLocale(nextLocale: string): void {

@@ -11,6 +11,8 @@
 </template>
 
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * The "last updated" line used to sit right under the page `<h1>`, showed a relative
  * "3 days ago" for the first week, and needed no `<time>` element or explanatory
@@ -20,13 +22,10 @@
  * title, and it would otherwise silently go stale between renders).
  */
 import { computed } from 'vue';
-import { usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
-
-import { formatDate, parseDate } from '@/Utils/dateTime';
-import { LocaleEnum } from '@/Types/enums';
-
 import IFluentClock24Regular from '~icons/fluent/clock-24-regular';
+
+import { LocaleEnum } from '@/Types/enums';
+import { formatDate, parseDate } from '@/Utils/dateTime';
 
 const props = defineProps<{
   /** Raw ISO-ish date string (`last_edited_at` or `updated_at`) — `null` hides the footer entirely. */
@@ -34,7 +33,9 @@ const props = defineProps<{
 }>();
 
 const inertiaPage = usePage();
-const locale = computed(() => (inertiaPage.props.app?.locale === 'en' ? LocaleEnum.EN : LocaleEnum.LT));
+const locale = computed(() =>
+  inertiaPage.props.app?.locale === 'en' ? LocaleEnum.EN : LocaleEnum.LT,
+);
 
 const isoDate = computed(() => parseDate(props.date)?.toISOString() ?? null);
 

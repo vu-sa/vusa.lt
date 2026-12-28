@@ -1,3 +1,5 @@
+import { usePage, router } from '@inertiajs/vue3';
+import type Echo from 'laravel-echo';
 /**
  * Real-time Notifications Composable
  *
@@ -16,9 +18,7 @@
  * @see https://laravel.com/docs/notifications#broadcast-notifications
  */
 import { ref, computed, onUnmounted, watch, markRaw, h } from 'vue';
-import { usePage, router } from '@inertiajs/vue3';
 import { toast } from 'vue-sonner';
-import type Echo from 'laravel-echo';
 
 import type { Notification } from '@/Composables/useNotificationFormatting';
 
@@ -27,7 +27,7 @@ import type { Notification } from '@/Composables/useNotificationFormatting';
 interface NotificationEvent {
   id: string;
   type: string;
-  data?: Record<string, any>;
+  data?: Record<string, unknown>;
   // Flat fields (when not nested under 'data')
   category?: string;
   title?: string;
@@ -50,13 +50,13 @@ let animationTimeout: ReturnType<typeof setTimeout> | null = null;
 
 // Echo instance reference
 let echo: Echo<'reverb'> | null = null;
-let userChannel: any = null;
+let userChannel: ReturnType<Echo<'reverb'>['private']> | null = null;
 
 /**
  * Extract notification data from broadcast event
  * Laravel may broadcast fields flat (at root) or nested under 'data'
  */
-function extractNotificationData(event: NotificationEvent): Record<string, any> {
+function extractNotificationData(event: NotificationEvent): Record<string, unknown> {
   // If 'data' property exists and is an object, use it
   if (event.data && typeof event.data === 'object' && Object.keys(event.data).length > 0) {
     return event.data;
@@ -101,11 +101,12 @@ export function useRealtimeNotifications() {
       // Laravel broadcasts notifications to: App.Models.User.{id}
       const channelName = `App.Models.User.${userId.value}`;
 
-      userChannel = echo.private(channelName)
+      userChannel = echo
+        .private(channelName)
         .notification((notification: NotificationEvent) => {
           handleNotification(notification);
         })
-        .error((error: any) => {
+        .error((error: unknown) => {
           console.error('[Reverb] Channel subscription error:', error);
           connectionError.value = 'Failed to subscribe to notifications';
         });
@@ -114,12 +115,10 @@ export function useRealtimeNotifications() {
       // Note: Echo doesn't have a direct "connected" callback for channels,
       // but if we get here without error, subscription was initiated
       isConnected.value = true;
-    }
-    catch (error) {
+    } catch (error) {
       console.error('[Reverb] Failed to initialize:', error);
       connectionError.value = 'Failed to connect to real-time server';
-    }
-    finally {
+    } finally {
       isConnecting.value = false;
     }
   }
@@ -149,7 +148,7 @@ export function useRealtimeNotifications() {
     triggerNewNotificationAnimation();
 
     // Show toast notification
-    showNotificationToast(notification);
+    void showNotificationToast(notification);
 
     // Soft-refresh Inertia shared props to update notification count
     // This updates the bell icon badge without full page reload
@@ -190,21 +189,21 @@ export function useRealtimeNotifications() {
 
     try {
       // Dynamically import the toast component to avoid circular dependencies
-      const { default: NotificationToast } = await import('@/Components/Notifications/NotificationToast.vue');
+      const { default: NotificationToast } =
+        await import('@/Components/Notifications/NotificationToast.vue');
 
       // Use markRaw to prevent Vue from making the component reactive
       toast(markRaw(h(NotificationToast, { notification: notificationData })), {
         duration: 6000,
         position: 'bottom-right',
       });
-    }
-    catch (error) {
+    } catch (error) {
       // Fallback to simple toast if custom component fails
       console.error('[Reverb] Failed to show custom toast:', error);
       const fallbackData = extractNotificationData(notification);
-      const title = fallbackData.title || 'Naujas pranešimas';
+      const title = String(fallbackData.title || 'Naujas pranešimas');
       toast.info(title, {
-        description: fallbackData.body,
+        description: fallbackData.body ? String(fallbackData.body) : undefined,
         duration: 6000,
         position: 'bottom-right',
       });
@@ -225,21 +224,23 @@ export function useRealtimeNotifications() {
   }
 
   // Auto-connect when user is available
-  watch(userId, (newId, oldId) => {
-    if (newId && !oldId) {
-      // User just logged in
-      connect();
-    }
-    else if (!newId && oldId) {
-      // User just logged out
-      disconnect();
-    }
-    else if (newId !== oldId && newId) {
-      // User changed (e.g., impersonation)
-      disconnect();
-      connect();
-    }
-  }, { immediate: true });
+  watch(
+    userId,
+    (newId, oldId) => {
+      if (newId && !oldId) {
+        // User just logged in
+        void connect();
+      } else if (!newId && oldId) {
+        // User just logged out
+        disconnect();
+      } else if (newId !== oldId && newId) {
+        // User changed (e.g., impersonation)
+        disconnect();
+        void connect();
+      }
+    },
+    { immediate: true },
+  );
 
   // Cleanup on unmount
   onUnmounted(() => {

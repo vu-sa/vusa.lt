@@ -31,11 +31,15 @@ export function useGanttChartData(
   // Meetings come from the windowed meetings store (loaded by visible date range)
   const tenantMeetings = tenantMeetingsRef;
 
-  const tenantGaps = computed<AtstovavimasGap[]>(() => extractCheckInGaps(tenantInstitutions.value ?? []));
+  const tenantGaps = computed<AtstovavimasGap[]>(() =>
+    extractCheckInGaps(tenantInstitutions.value ?? []),
+  );
 
   // Institutions keyed by id for quick lookup (tenant names etc.)
   const cachedTenantNames = computed(() => {
-    const names = Object.fromEntries((availableTenants ?? []).map(t => [String(t.id), t.shortname]));
+    const names = Object.fromEntries(
+      (availableTenants ?? []).map((t) => [String(t.id), t.shortname]),
+    );
 
     tenantInstitutions.value.forEach((institution) => {
       if (institution.tenant?.id && institution.tenant.shortname) {
@@ -57,7 +61,7 @@ export function useGanttChartData(
 
   // Format tenant institutions for Gantt
   const formattedTenantInstitutions = computed<GanttInstitution[]>(() => {
-    return tenantInstitutions.value.map(i => ({
+    return tenantInstitutions.value.map((i) => ({
       id: i.id,
       name: String(i.name ?? ''),
       tenant_id: String(i.tenant_id ?? i.tenant?.id ?? ''),
@@ -78,10 +82,10 @@ export function useGanttChartData(
     const result: Record<string, boolean> = {};
     for (const institution of tenantInstitutions.value) {
       result[String(institution.id)] = Boolean(
-        institution.last_meeting_date
-        || (institution.upcoming_meetings_count ?? 0) > 0
-        || institution.active_check_in
-        || (institution.check_ins?.length ?? 0) > 0,
+        institution.last_meeting_date ||
+        (institution.upcoming_meetings_count ?? 0) > 0 ||
+        institution.active_check_in ||
+        (institution.check_ins?.length ?? 0) > 0,
       );
     }
     return result;
@@ -89,7 +93,9 @@ export function useGanttChartData(
 
   // Extract duty members from tenant institutions for Gantt display - use shared helper
   const tenantDutyMembers = computed<GanttDutyMember[]>(() => {
-    return extractDutyMembers((memberRowsRef ?? tenantInstitutions).value as unknown as AtstovavimasInstitution[]);
+    return extractDutyMembers(
+      (memberRowsRef ?? tenantInstitutions).value as unknown as AtstovavimasInstitution[],
+    );
   });
 
   // Calculate inactive periods for tenant institutions - use shared helper

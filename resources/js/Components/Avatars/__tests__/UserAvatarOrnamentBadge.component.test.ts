@@ -1,36 +1,48 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h } from 'vue';
-import { flushPromises, mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { defineComponent, h } from 'vue';
 
-import { createMockPage } from '@/tests/helpers/createMockPage';
 import { resetOrnamentBadges } from '@/Features/Admin/Seasons/avatar/useOrnamentBadges';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 
-import UserAvatar from '../UserAvatar.vue';
 import { provideAvatarStack } from '../avatarStack';
+import UserAvatar from '../UserAvatar.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-const inSeason = (season: unknown) => vi.mocked(usePage).mockReturnValue(createMockPage({ season }) as ReturnType<typeof usePage>);
-const badges = { 7: { kind: 'bulb-vusa', color: '#bb061e', second_color: null, finish: 'plywood' } };
-const respond = () => vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ success: true, data: badges }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+const inSeason = (season: unknown) =>
+  vi.mocked(usePage).mockReturnValue(createMockPage({ season }) as ReturnType<typeof usePage>);
+const badges = {
+  7: { kind: 'bulb-vusa', color: '#bb061e', second_color: null, finish: 'plywood' },
+};
+const respond = () =>
+  vi.mocked(fetch).mockResolvedValue(
+    new Response(JSON.stringify({ success: true, data: badges }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    }),
+  );
 
 async function render(props: Record<string, unknown>, stacked = false) {
-  const wrapper = mount(stacked
-    ? defineComponent({
-        setup: () => {
-          provideAvatarStack();
-          return () => h(UserAvatar, props);
-        },
-      })
-    : defineComponent({ setup: () => () => h(UserAvatar, props) }));
+  const wrapper = mount(
+    stacked
+      ? defineComponent({
+          setup: () => {
+            provideAvatarStack();
+            return () => h(UserAvatar, props);
+          },
+        })
+      : defineComponent({ setup: () => () => h(UserAvatar, props) }),
+  );
   await flushPromises();
   await vi.dynamicImportSettled();
   await flushPromises();
   return wrapper;
 }
 
-const hasBadge = (wrapper: ReturnType<typeof mount>) => wrapper.find('[data-slot="avatar-ornament-badge"]').exists();
+const hasBadge = (wrapper: ReturnType<typeof mount>) =>
+  wrapper.find('[data-slot="avatar-ornament-badge"]').exists();
 
 describe('UserAvatar ornament badge', () => {
   beforeEach(() => {
@@ -44,7 +56,9 @@ describe('UserAvatar ornament badge', () => {
     const wrapper = await render({ user: { id: 7, name: 'Ieva' }, size: 40 });
 
     expect(hasBadge(wrapper)).toBe(true);
-    expect(wrapper.get('[data-slot="avatar-ornament-badge"]').attributes('data-kind')).toBe('bulb-vusa');
+    expect(wrapper.get('[data-slot="avatar-ornament-badge"]').attributes('data-kind')).toBe(
+      'bulb-vusa',
+    );
   });
 
   it.each([

@@ -26,7 +26,7 @@ const props = defineProps<{
 
 function handleUpdateProblem(form: unknown) {
   (form as InertiaForm<Record<string, unknown>>)
-    .transform(data => ({
+    .transform((data) => ({
       ...data,
       _method: 'patch',
     }))

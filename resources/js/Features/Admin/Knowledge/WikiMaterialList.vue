@@ -8,7 +8,12 @@
     data-slot="wiki-materials"
     @scroll.passive="measure"
   >
-    <li v-for="material in materials" :key="material.id" class="w-28 shrink-0 snap-start sm:w-32" :data-mine="material.mine || undefined">
+    <li
+      v-for="material in materials"
+      :key="material.id"
+      class="w-28 shrink-0 snap-start sm:w-32"
+      :data-mine="material.mine || undefined"
+    >
       <Link :href="material.url" class="group block outline-none" data-slot="wiki-material">
         <span
           :class="[
@@ -24,24 +29,33 @@
             loading="lazy"
             class="size-full object-cover object-top"
             @error="failed.add(material.id)"
-          >
+          />
           <FileText v-else class="size-8 text-muted-foreground" aria-hidden="true" />
         </span>
-        <span class="mt-2 flex items-start gap-1 text-sm font-semibold leading-snug text-foreground group-hover:text-brand">
+        <span
+          class="mt-2 flex items-start gap-1 text-sm leading-snug font-semibold text-foreground group-hover:text-brand"
+        >
           <span class="line-clamp-2">{{ material.title }}</span>
-          <Check v-if="doneIds?.has(material.id)" class="mt-0.5 size-3.5 shrink-0 stroke-3 text-status-success" role="img" :aria-label="$t('learning.wiki.learned')" />
+          <Check
+            v-if="doneIds?.has(material.id)"
+            class="mt-0.5 size-3.5 shrink-0 stroke-3 text-status-success"
+            role="img"
+            :aria-label="$t('learning.wiki.learned')"
+          />
         </span>
-        <span v-if="material.tenant" class="mt-0.5 block text-xs text-muted-foreground">{{ material.tenant }}</span>
+        <span v-if="material.tenant" class="mt-0.5 block text-xs text-muted-foreground">{{
+          material.tenant
+        }}</span>
       </Link>
     </li>
   </ul>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
-import { useResizeObserver } from '@vueuse/core';
 import { Link } from '@inertiajs/vue3';
 import { Check, FileText } from '@lucide/vue';
+import { useResizeObserver } from '@vueuse/core';
+import { computed, onMounted, reactive, ref } from 'vue';
 
 import type { WikiMaterial } from '@/Types/learning';
 
@@ -62,7 +76,9 @@ function measure(): void {
 onMounted(measure);
 useResizeObserver(strip, measure);
 const fade = '2.5rem';
-const maskImage = computed(() => (more.left || more.right)
-  ? `linear-gradient(to right, ${more.left ? 'transparent' : 'black'} 0, black ${more.left ? fade : '0'}, black calc(100% - ${more.right ? fade : '0px'}), ${more.right ? 'transparent' : 'black'} 100%)`
-  : undefined);
+const maskImage = computed(() =>
+  more.left || more.right
+    ? `linear-gradient(to right, ${more.left ? 'transparent' : 'black'} 0, black ${more.left ? fade : '0'}, black calc(100% - ${more.right ? fade : '0px'}), ${more.right ? 'transparent' : 'black'} 100%)`
+    : undefined,
+);
 </script>

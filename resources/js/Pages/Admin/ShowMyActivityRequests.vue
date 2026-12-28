@@ -11,8 +11,10 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 
+import UserActivityRequestHistory, {
+  type UserActivityRequestHistory as History,
+} from '@/Components/Institutions/UserActivityRequestHistory.vue';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
-import UserActivityRequestHistory, { type UserActivityRequestHistory as History } from '@/Components/Institutions/UserActivityRequestHistory.vue';
 
 defineProps<{ activityRequests: History }>();
 </script>

@@ -1,8 +1,5 @@
 <template>
-  <OverviewPage
-    :eyebrow="$t('shell.workspaces.sistema.title')"
-    :title="$t('settings.title')"
-  >
+  <OverviewPage :eyebrow="$t('shell.workspaces.sistema.title')" :title="$t('settings.title')">
     <OverviewSection :title="$t('settings.categories.general')">
       <NavigationTiles :items="generalItems" :columns="3" data-category="general" />
     </OverviewSection>
@@ -10,9 +7,19 @@
 </template>
 
 <script setup lang="ts">
+import {
+  Building2,
+  CalendarRange,
+  Compass,
+  FileText,
+  Globe,
+  KeyRound,
+  ListChecks,
+  TreePine,
+  Users,
+} from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
-import { Building2, CalendarRange, Compass, FileText, Globe, KeyRound, ListChecks, TreePine, Users } from '@lucide/vue';
 
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import { NavigationTiles, OverviewSection, type NavigationTileItem } from '@/Components/Patterns';
@@ -77,13 +84,15 @@ const generalItems = computed<NavigationTileItem[]>(() => [
     href: route('settings.season.edit'),
   },
   ...(props.canManageKeys
-    ? [{
-        key: 'keys',
-        label: $t('settings.pages.keys.title'),
-        description: $t('settings.pages.keys.description'),
-        icon: KeyRound,
-        href: route('settings.keys.edit'),
-      }]
+    ? [
+        {
+          key: 'keys',
+          label: $t('settings.pages.keys.title'),
+          description: $t('settings.pages.keys.description'),
+          icon: KeyRound,
+          href: route('settings.keys.edit'),
+        },
+      ]
     : []),
 ]);
 </script>

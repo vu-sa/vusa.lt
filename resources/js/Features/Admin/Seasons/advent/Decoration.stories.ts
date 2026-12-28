@@ -3,12 +3,12 @@ import { onBeforeUnmount } from 'vue';
 
 import preview from '#storybook/preview';
 import HomeHero from '@/Components/Home/HomeHero.vue';
+import { pradzia } from '@/Components/Layouts/Shell/__tests__/fixtures';
 import MobileContextBar from '@/Components/Layouts/Shell/MobileContextBar.vue';
 import SectionTabs from '@/Components/Layouts/Shell/SectionTabs.vue';
-import { pradzia } from '@/Components/Layouts/Shell/__tests__/fixtures';
 import WinterScene from '@/Features/Admin/Appearance/scenes/WinterScene.vue';
-import { phoneStory } from '@/mocks/phoneStory';
 import { usePage } from '@/mocks/inertia.storybook';
+import { phoneStory } from '@/mocks/phoneStory';
 import { withPageProps } from '@/mocks/withPageProps';
 
 import { sampleOrnaments } from '../sampleOrnaments';
@@ -26,7 +26,9 @@ const meta = preview.meta({
   tags: ['seasonal'],
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },
-  decorators: [withPageProps({ ...defaults, season: { key: 'advent', year: 2026, treeLocked: false } })],
+  decorators: [
+    withPageProps({ ...defaults, season: { key: 'advent', year: 2026, treeLocked: false } }),
+  ],
 });
 
 export default meta;
@@ -62,7 +64,17 @@ export const ContextBarPhone = meta.story({
 export const HeroTree = meta.story({
   render: () => ({
     components: { HomeHero, SeasonTreeHero },
-    setup: () => ({ tree: { year: 2026, count: 36, mineHung: false, locked: false, snowCover: 0.4, ornaments: sampleOrnaments, unopenedDoors: true } }),
+    setup: () => ({
+      tree: {
+        year: 2026,
+        count: 36,
+        mineHung: false,
+        locked: false,
+        snowCover: 0.4,
+        ornaments: sampleOrnaments,
+        unopenedDoors: true,
+      },
+    }),
     template: `
       <div class="@container/shell bg-background text-foreground">
         <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 md:pt-6 lg:px-8">
@@ -103,6 +115,10 @@ export const SnowEasterEgg = meta.story({
     await expect(egg).toHaveAttribute('aria-pressed', 'false');
     await userEvent.click(egg);
     await waitFor(() => expect(egg).toHaveAttribute('aria-pressed', 'true'));
-    await waitFor(() => expect(canvasElement.querySelector('[data-slot="season-snow-gust"] [data-slot="snow-fall"]')).toBeVisible());
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelector('[data-slot="season-snow-gust"] [data-slot="snow-fall"]'),
+      ).toBeVisible(),
+    );
   },
 });

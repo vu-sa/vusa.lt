@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { defineComponent, h } from 'vue';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
+import { defineComponent, h } from 'vue';
 
 import TimelineGanttChart from '../TimelineGanttChart.vue';
 

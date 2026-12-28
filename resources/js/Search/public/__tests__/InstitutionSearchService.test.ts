@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 
 import type { TypesenseClient } from '@/Search/core/services/SearchClientFactory';
 import type { InstitutionSearchFilters } from '@/Types/InstitutionSearchTypes';
@@ -66,13 +66,15 @@ describe('InstitutionSearchService', () => {
     );
 
     const callArgs = mockClient.search.mock.calls[0][1];
-    expect(callArgs.query_by).toBe('name_lt,name_en,short_name_lt,short_name_en,alias,current_user_names');
+    expect(callArgs.query_by).toBe(
+      'name_lt,name_en,short_name_lt,short_name_en,alias,current_user_names',
+    );
     expect(callArgs.query_by_weights).toBe('10,8,6,4,3,5');
 
     expect(result.hits).toHaveLength(1);
     expect(result.hits[0].name).toBe('Centrinis biuras');
     expect(result.hits[0].contacts).toHaveLength(1);
-    expect(result.hits[0].contacts[0].name).toBe('Mykolas Liaudanskas');
+    expect(result.hits[0].contacts?.[0]?.name).toBe('Mykolas Liaudanskas');
     expect(result.hits[0].is_student_representation).toBe(true);
   });
 
@@ -87,7 +89,9 @@ describe('InstitutionSearchService', () => {
     await service.performSearch(filters, 24, false, 1, 'en');
 
     const callArgs = mockClient.search.mock.calls[0][1];
-    expect(callArgs.query_by).toBe('name_en,name_lt,short_name_en,short_name_lt,alias,current_user_names');
+    expect(callArgs.query_by).toBe(
+      'name_en,name_lt,short_name_en,short_name_lt,alias,current_user_names',
+    );
     expect(callArgs.query_by_weights).toBe('10,8,6,4,3,5');
   });
 
@@ -96,20 +100,35 @@ describe('InstitutionSearchService', () => {
       'studentu-atstovu-organas': ['spk', 'gnk'],
     });
 
-    await service.performSearch({ query: '', tenants: [], types: ['studentu-atstovu-organas', 'pkp'], hasContacts: null }, 24, false, 1, 'lt');
+    await service.performSearch(
+      { query: '', tenants: [], types: ['studentu-atstovu-organas', 'pkp'], hasContacts: null },
+      24,
+      false,
+      1,
+      'lt',
+    );
 
-    expect(mockClient.search.mock.calls[0][1].filter_by)
-      .toBe('(type_slugs:="studentu-atstovu-organas" || type_slugs:="spk" || type_slugs:="gnk" || type_slugs:="pkp")');
+    expect(mockClient.search.mock.calls[0][1].filter_by).toBe(
+      '(type_slugs:="studentu-atstovu-organas" || type_slugs:="spk" || type_slugs:="gnk" || type_slugs:="pkp")',
+    );
   });
 
   it('picks the description for the current locale, falling back to the other one', async () => {
     mockClient.search.mockResolvedValue({
-      hits: [{ document: { id: '1', name_lt: 'A', description_lt: 'Aprašymas', description_en: null } }],
+      hits: [
+        { document: { id: '1', name_lt: 'A', description_lt: 'Aprašymas', description_en: null } },
+      ],
       found: 1,
       facet_counts: [],
     });
 
-    const result = await service.performSearch({ query: '', tenants: [], types: [], hasContacts: null }, 24, false, 1, 'en');
+    const result = await service.performSearch(
+      { query: '', tenants: [], types: [], hasContacts: null },
+      24,
+      false,
+      1,
+      'en',
+    );
 
     expect(result.hits[0].description).toBe('Aprašymas');
   });

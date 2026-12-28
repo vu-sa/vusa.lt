@@ -11,13 +11,11 @@ import {
   getActivityRingColor,
   getActivityLabel,
   isDutyCurrentlyActive,
-  type ActivityLevel,
 } from '@/Components/Graphs/composables/useActivityStatus';
 import type { RepresentativeActivityCategory } from '@/Components/Graphs/types';
 import { initials } from '@/Utils/String';
 
 import type { GanttColors } from '../ganttColors';
-
 import type { GanttTooltipManager } from './GanttTooltip';
 import { buildMemberTooltipContent } from './GanttTooltip';
 
@@ -61,7 +59,18 @@ export interface DutyMemberRenderContext {
  * Render duty member avatar markers
  */
 export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
-  const { g, defs, x, groupedDutyMembers, innerWidth, colors, rowTop, rowHeightFor, tooltipManager, showActivityStatus } = ctx;
+  const {
+    g,
+    defs,
+    x,
+    groupedDutyMembers,
+    innerWidth,
+    colors,
+    rowTop,
+    rowHeightFor,
+    tooltipManager,
+    showActivityStatus,
+  } = ctx;
 
   if (groupedDutyMembers.length === 0) return;
 
@@ -70,14 +79,15 @@ export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
 
   // One shared clipPath, so an avatar's image is not refetched with a fresh def on every scroll tick.
   const avatarClipId = 'gantt-avatar-clip';
-  defs.append('clipPath')
+  defs
+    .append('clipPath')
     .attr('id', avatarClipId)
     .append('circle')
     .attr('cx', avatarSize / 2)
     .attr('cy', avatarSize / 2)
     .attr('r', avatarSize / 2 - 1);
 
-  const memberGroups = groupedDutyMembers.map(group => ({
+  const memberGroups = groupedDutyMembers.map((group) => ({
     ...group,
     members: group.members.slice(0, 3),
     overflow: Math.max(0, group.members.length - 3),
@@ -92,20 +102,23 @@ export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
     // Skip if outside visible range
     if (xPos < 0 || xPos > innerWidth) continue;
 
-    const groupG = memberGroup.append('g')
+    const groupG = memberGroup
+      .append('g')
       .attr('transform', `translate(${xPos - avatarOffset}, ${yPos})`);
 
     // Render stacked avatars
     group.members.forEach((member, idx) => {
       const offsetX = idx * (avatarSize * 0.6);
-      const memberG = groupG.append('g')
+      const memberG = groupG
+        .append('g')
         .attr('transform', `translate(${offsetX}, 0)`)
         .style('cursor', 'pointer');
 
       // Determine stroke color - use activity status ring only for CURRENT duties
       // A duty is current if endDate >= today OR endDate is null (ongoing)
       const isCurrentDuty = isDutyCurrentlyActive(member.startDate, member.endDate);
-      const shouldShowActivityRing = showActivityStatus && isCurrentDuty && member.user.activityCategory;
+      const shouldShowActivityRing =
+        showActivityStatus && isCurrentDuty && member.user.activityCategory;
       const activityRingColor = shouldShowActivityRing
         ? getActivityRingColor(member.user.activityCategory as RepresentativeActivityCategory)
         : null;
@@ -113,7 +126,8 @@ export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
       const strokeWidth = activityRingColor ? 2 : 1;
 
       // Circle background
-      memberG.append('circle')
+      memberG
+        .append('circle')
         .attr('cx', avatarSize / 2)
         .attr('cy', avatarSize / 2)
         .attr('r', avatarSize / 2)
@@ -122,7 +136,8 @@ export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
         .attr('stroke-width', strokeWidth);
 
       if (member.user.profile_photo_path) {
-        memberG.append('image')
+        memberG
+          .append('image')
           .attr('href', member.user.profile_photo_path)
           .attr('x', 0)
           .attr('y', 0)
@@ -131,9 +146,9 @@ export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
           .attr('clip-path', `url(#${avatarClipId})`)
           .attr('preserveAspectRatio', 'xMidYMid slice')
           .attr('decoding', 'async');
-      }
-      else {
-        memberG.append('text')
+      } else {
+        memberG
+          .append('text')
           .attr('x', avatarSize / 2)
           .attr('y', avatarSize / 2)
           .attr('text-anchor', 'middle')
@@ -161,12 +176,13 @@ export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
           .on('mouseleave', () => {
             tooltipManager.hide();
           });
-      }
-      else {
+      } else {
         // Fallback: add native title tooltip
         memberG.append('title').text(() => {
           const startStr = member.startDate.toLocaleDateString();
-          const endStr = member.endDate ? member.endDate.toLocaleDateString() : $t('visak.gantt.present');
+          const endStr = member.endDate
+            ? member.endDate.toLocaleDateString()
+            : $t('visak.gantt.present');
           const activityLabel = shouldShowActivityRing
             ? getActivityLabel(member.user.activityCategory as RepresentativeActivityCategory)
             : '';
@@ -178,7 +194,8 @@ export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
     // Show +N indicator if there are more members
     if (group.overflow > 0) {
       const overflowX = group.members.length * (avatarSize * 0.6);
-      groupG.append('circle')
+      groupG
+        .append('circle')
         .attr('cx', overflowX + avatarSize / 2)
         .attr('cy', avatarSize / 2)
         .attr('r', avatarSize / 2)
@@ -186,7 +203,8 @@ export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
         .attr('stroke', colors.memberStroke)
         .attr('stroke-width', 1);
 
-      groupG.append('text')
+      groupG
+        .append('text')
         .attr('x', overflowX + avatarSize / 2)
         .attr('y', avatarSize / 2)
         .attr('text-anchor', 'middle')

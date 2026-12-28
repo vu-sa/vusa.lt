@@ -60,6 +60,7 @@ export interface ContentGrid {
       width: string; // e.g. "col-span-4", "col-span-6", etc.
       content: {
         type: string; // 'tiptap' | 'image' | 'card'
+        // oxlint-disable-next-line typescript/no-explicit-any -- editor JSON, its shape follows the block type
         value: any; // Content depends on the type — tiptap doc, image src, or card object
         /** `type: 'image'` only. */
         alt?: string;
@@ -103,6 +104,7 @@ export interface ImageGrid {
 export interface Tiptap {
   json_content: {
     type: 'doc';
+    // oxlint-disable-next-line typescript/no-explicit-any -- Tiptap nodes
     content: Record<string, any>[];
   };
   options: null;
@@ -308,7 +310,10 @@ export interface FormBlock {
 
 /** Mirrors `FormBlockResolver`; a closed form carries no fields. */
 export type FormBlockResolved = { type: 'form' } & (
-  | { status: 'open'; form: import('@/Components/Public/Registrations/types').RegistrationDefinition }
+  | {
+      status: 'open';
+      form: import('@/Components/Public/Registrations/types').RegistrationDefinition;
+    }
   | { status: 'closed'; form: { name: string; closed_message: string | null } }
   | { status: 'unavailable'; form: null }
 );

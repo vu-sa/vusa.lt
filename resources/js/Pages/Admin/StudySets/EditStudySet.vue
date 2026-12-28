@@ -3,7 +3,10 @@
     :study-set
     :tenants="assignableTenants"
     enable-delete
-    @submit:form="(form) => (form as InertiaForm<Record<string, unknown>>).patch(route('studySets.update', studySet.id))"
+    @submit:form="
+      (form) =>
+        (form as InertiaForm<Record<string, unknown>>).patch(route('studySets.update', studySet.id))
+    "
     @delete="() => router.delete(route('studySets.destroy', studySet.id))"
   />
 </template>
@@ -16,8 +19,7 @@ import StudySetForm from '@/Components/AdminForms/StudySetForm.vue';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 
 const props = defineProps<{
-  studySet: any;
+  studySet: InstanceType<typeof StudySetForm>['$props']['studySet'];
   assignableTenants: Array<{ id: number; shortname: string }>;
 }>();
-
 </script>

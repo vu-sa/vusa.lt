@@ -17,12 +17,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { TriangleAlert } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import { StatusBadge } from '@/Components/Patterns';
-import { reservationResourceStatuses, type ReservationResourceStatus } from '@/Constants/statusIcons';
+import {
+  reservationResourceStatuses,
+  type ReservationResourceStatus,
+} from '@/Constants/statusIcons';
 import type { ReservationResourceState } from '@/Utils/ReservationStatus';
 
 import InfoPopover from '../Shared/InfoPopover.vue';
@@ -33,7 +36,9 @@ const props = defineProps<{
   state_properties?: App.Entities.ReservationResource['state_properties'];
 }>();
 
-const status = computed(() =>
-  reservationResourceStatuses[(props.state ?? 'created') as ReservationResourceStatus]
-  ?? reservationResourceStatuses.created);
+const status = computed(
+  () =>
+    reservationResourceStatuses[(props.state ?? 'created') as ReservationResourceStatus] ??
+    reservationResourceStatuses.created,
+);
 </script>

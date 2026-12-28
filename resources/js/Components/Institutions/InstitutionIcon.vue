@@ -1,7 +1,13 @@
 <template>
   <component
     :is="definition.icon"
-    :class="cn('size-4 shrink-0', scope ? institutionScopeTextClass(scope) : 'text-muted-foreground', props.class)"
+    :class="
+      cn(
+        'size-4 shrink-0',
+        scope ? institutionScopeTextClass(scope) : 'text-muted-foreground',
+        props.class,
+      )
+    "
     aria-hidden="true"
     data-slot="institution-icon"
     :data-scope="scope ?? undefined"

@@ -38,11 +38,11 @@ tests:
 
 Wiki sudaro **įrašai**, ir jie būna dviejų rūšių:
 
-- **Sąvoka** – tai, ką verta suprasti: trumpa sąvoka (pvz., *Kvorumas*), institucija
-  (*Studijų kokybės vertinimo centras*, SKVC) ar dokumentas su paaiškinimu (*VU SA įstatai*,
-  *Padalinio nuostatai*). Sąvokos rodomos ir **Rodyklėje A–Ž**.
-- **Medžiaga** – konkretus dokumentas, kurį verta perskaityti: pavyzdys (*Studentų atstovo komitete
-  veiklos plano pavyzdys*) ar vieno padalinio nuostatai. Mokymų skaidrės ir įrašai laikomi atskirai,
+- **Sąvoka** – tai, ką verta suprasti: trumpa sąvoka (pvz., _Kvorumas_), institucija
+  (_Studijų kokybės vertinimo centras_, SKVC) ar dokumentas su paaiškinimu (_VU SA įstatai_,
+  _Padalinio nuostatai_). Sąvokos rodomos ir **Rodyklėje A–Ž**.
+- **Medžiaga** – konkretus dokumentas, kurį verta perskaityti: pavyzdys (_Studentų atstovo komitete
+  veiklos plano pavyzdys_) ar vieno padalinio nuostatai. Mokymų skaidrės ir įrašai laikomi atskirai,
   skiltyje [Mokymai](/wiki/mokymai).
 
 Abiejų rūšių įrašai turi pavadinimą, trumpą santrauką, jei reikia – santrumpą, išsamesnį tekstą ir
@@ -71,7 +71,7 @@ puslapyje matyti turinys ir kas jį paskutinis atnaujino.
   paryškintu pavadinimu: „**Kvorumas** – mažiausias narių skaičius…“. Santrauka rodoma paieškoje,
   sąrašuose ir užvedus ant nuorodos, todėl turi būti suprantama be viso įrašo. Visa kita – įrašo tekste.
 - **Viena sąvoka – vienas įrašas.** Jei to paties dokumento yra daug variantų (pvz., kiekvieno
-  padalinio nuostatai), sąvoka *Padalinio nuostatai* būna viena, o kiekvieno padalinio dokumentas –
+  padalinio nuostatai), sąvoka _Padalinio nuostatai_ būna viena, o kiekvieno padalinio dokumentas –
   atskira medžiaga apie ją.
 - **Nuoroda vietoj pakartojimo.** Jei tekste minima sąvoka ar institucija, turinti savo įrašą,
   ji susiejama nuoroda, o ne paaiškinama iš naujo.
@@ -99,10 +99,10 @@ pačios `[[` nuorodos veikia ir [Mokymosi kelio](/wiki/kelias) žingsnių apraš
 ### Apie ką įrašas {#apie}
 
 Įrašą galima susieti su institucija, institucijos tipu ar pareigybės tipu – pvz., įrašą
-*Studijų programos komitetas* su institucijos tipu „Studijų programos komitetas“.
+_Studijų programos komitetas_ su institucijos tipu „Studijų programos komitetas“.
 
 Medžiagą galima susieti ir su **sąvoka**: tada sąvokos puslapyje ji rodoma bloke **Susijusi
-medžiaga**, pirmiausia – tavo padalinių medžiaga (pvz., sąvokos *Padalinio nuostatai* puslapyje
+medžiaga**, pirmiausia – tavo padalinių medžiaga (pvz., sąvokos _Padalinio nuostatai_ puslapyje
 pirmiausia matysi savo padalinio nuostatus).
 
 „Apie ką“ nenulemia, kam įrašas rodomas Mokymosi kelyje – tam skirtos auditorijos.
@@ -197,10 +197,10 @@ Mokymosi kelio žingsniai tvarkomi greta: **Wiki → Turinio tvarkymas → Kelio
    gali pakeisti nuorodos tekstą ar įrašą, į kurį ji veda. Tekste galima formatuoti, pridėti
    paveikslėlių ir YouTube vaizdo įrašų.
 4. Po tekstu pridėk tik tai, ko reikia: **Trumpinys**, **Šaltinis** arba **Schemos**.
-   - *Šaltinis* – dokumentas iš Archyvo arba nuoroda (įklijavus adresą į dokumento paiešką, jis tampa
+   - _Šaltinis_ – dokumentas iš Archyvo arba nuoroda (įklijavus adresą į dokumento paiešką, jis tampa
      nuoroda). Jei šaltinis yra tik viena kalba, rodomas abiem. PDF nuoroda gauna pirmojo puslapio
      peržiūrą, tinklalapis – jo paties nurodytą paveikslėlį.
-   - *Schemos* – **Pridėti schemą**, tada pasirink schemą ir, jei reikia, elementą, kurį įrašas
+   - _Schemos_ – **Pridėti schemą**, tada pasirink schemą ir, jei reikia, elementą, kurį įrašas
      aprašo. Žr. [Schemos](#schemos).
 5. Dešinėje pasirink, **kas redaguoja** įrašą, ir skyrių. Padalinio įrašą redaguoja to padalinio Wiki
    redaktoriai, **Visa VU SA** – tik visos VU SA redaktoriai. Tai nelemia, kas įrašą mato: skaityti
@@ -226,10 +226,10 @@ Mokymosi kelio žingsniai tvarkomi greta: **Wiki → Turinio tvarkymas → Kelio
 
 ## Kas ką gali {#teises}
 
-| Kas | Ką gali |
-|---|---|
-| Kiekvienas narys | Skaityti visą Wiki, žymėti bet kurį įrašą išmoktu, praleisti sau skirtus rekomenduojamus, rašyti įžvalgas |
-| Superadministratorius | Atverti **Biblioteką**, rašyti ir redaguoti visus įrašus, skyrius ir auditorijas |
+| Kas                   | Ką gali                                                                                                   |
+| --------------------- | --------------------------------------------------------------------------------------------------------- |
+| Kiekvienas narys      | Skaityti visą Wiki, žymėti bet kurį įrašą išmoktu, praleisti sau skirtus rekomenduojamus, rašyti įžvalgas |
+| Superadministratorius | Atverti **Biblioteką**, rašyti ir redaguoti visus įrašus, skyrius ir auditorijas                          |
 
 Nė viena įprasta atsakomybė šiuo metu neturi Wiki įrašų, skyrių ar auditorijų redagavimo teisių –
 juos tvarko superadministratorius. Teisę rašyti Wiki galima suteikti ir kitoms atsakomybėms – tada

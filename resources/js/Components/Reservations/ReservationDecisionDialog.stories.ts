@@ -25,7 +25,18 @@ const meta = preview.meta({
   parameters: { controls: { include: ['decision'] } },
   args: { decision: 'approved', targets },
   argTypes: {
-    decision: { control: 'select', options: ['approved', 'rejected', 'resolved', 'backtracked', 'not_collected', 'cancelled', 'lent'] },
+    decision: {
+      control: 'select',
+      options: [
+        'approved',
+        'rejected',
+        'resolved',
+        'backtracked',
+        'not_collected',
+        'cancelled',
+        'lent',
+      ],
+    },
   },
 });
 
@@ -40,7 +51,9 @@ export const RejectPendingOnly = meta.story({
 
     await openOverlay(context);
     const dialog = within(await screen.findByRole('dialog'));
-    await expect(await dialog.findByText(trans('reservations.bulk.reject_only_pending'))).toBeVisible();
+    await expect(
+      await dialog.findByText(trans('reservations.bulk.reject_only_pending')),
+    ).toBeVisible();
     await expect(await dialog.findByText('· Skaityklos popietės įranga')).toBeVisible();
     await expect(dialog.queryByText('· Garso įranga užrašų mainams')).not.toBeInTheDocument();
   },

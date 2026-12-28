@@ -1,6 +1,10 @@
 <template>
   <ImageSelector v-model:show-modal="showImage" @submit="commands.insertImage" />
-  <ImageSelector v-model:show-modal="showVideo" selection-type="video" @submit="(video) => commands.insertVideo(video.src)" />
+  <ImageSelector
+    v-model:show-modal="showVideo"
+    selection-type="video"
+    @submit="(video) => commands.insertVideo(video.src)"
+  />
   <TiptapYoutubeButton v-model:open="showYoutube" @submit="commands.insertYoutube" />
 </template>
 
@@ -8,10 +12,10 @@
 import type { Editor } from '@tiptap/core';
 import { ref } from 'vue';
 
-import ImageSelector from './ImageSelector.vue';
-import TiptapYoutubeButton from './TiptapYoutubeButton.vue';
 import { useTiptapCommands } from './composables/useTiptapCommands';
+import ImageSelector from './ImageSelector.vue';
 import type { InsertDialog } from './slashMenu';
+import TiptapYoutubeButton from './TiptapYoutubeButton.vue';
 
 const props = defineProps<{ editor: Editor }>();
 

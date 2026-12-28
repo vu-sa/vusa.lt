@@ -10,16 +10,18 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import type { FlowGraph } from '@/Types/contentParts';
-import { Field, FieldLabel } from '@/Components/ui/field';
 import FlowGraphChoice from '@/Components/StructureGraph/FlowGraphChoice.vue';
 import { findGraph } from '@/Components/StructureGraph/registry';
+import { Field, FieldLabel } from '@/Components/ui/field';
+import type { FlowGraph } from '@/Types/contentParts';
 
 const modelValue = defineModel<FlowGraph['json_content']>({ required: true });
 
 const selected = computed({
   // Older blocks stored the preset name; show them as the graph they mean.
   get: () => findGraph(modelValue.value.preset)?.key ?? '',
-  set: (preset: string) => { modelValue.value = { ...modelValue.value, preset }; },
+  set: (preset: string) => {
+    modelValue.value = { ...modelValue.value, preset };
+  },
 });
 </script>

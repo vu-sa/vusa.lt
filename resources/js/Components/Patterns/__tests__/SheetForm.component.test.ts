@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import { commonStubs } from '@/tests/stubs';
@@ -15,7 +15,8 @@ describe('SheetForm.vue', () => {
     ConfirmDialog: {
       props: ['open'],
       emits: ['confirm', 'update:open'],
-      template: '<div v-if="open" data-testid="discard"><button type="button" data-testid="discard-yes" @click="$emit(\'confirm\')" /></div>',
+      template:
+        '<div v-if="open" data-testid="discard"><button type="button" data-testid="discard-yes" @click="$emit(\'confirm\')" /></div>',
     },
   };
 
@@ -72,13 +73,20 @@ describe('SheetForm.vue', () => {
 
   it('shows the saved record dates after the fields and updates them when the record changes', async () => {
     const wrapper = mount(SheetForm, {
-      props: { open: true, title: 'Žyma', createdAt: '2026-10-01T10:15:00Z', updatedAt: '2026-10-27T14:30:00Z' },
+      props: {
+        open: true,
+        title: 'Žyma',
+        createdAt: '2026-10-01T10:15:00Z',
+        updatedAt: '2026-10-27T14:30:00Z',
+      },
       slots: { default: '<input id="name" />' },
       global: { stubs },
     });
 
     expect(wrapper.get('[data-slot="model-timestamps"]').text()).toContain('2026-10-27 16:30');
-    expect(wrapper.get('[data-slot="model-timestamps"]').element.previousElementSibling?.id).toBe('name');
+    expect(wrapper.get('[data-slot="model-timestamps"]').element.previousElementSibling?.id).toBe(
+      'name',
+    );
 
     await wrapper.setProps({ createdAt: null, updatedAt: null });
     expect(wrapper.find('[data-slot="model-timestamps"]').exists()).toBe(false);
@@ -110,7 +118,7 @@ describe('SheetForm.vue', () => {
       global: { stubs },
     });
 
-    const cancelButton = wrapper.findAll('button').find(b => b.text().includes('common.cancel'));
+    const cancelButton = wrapper.findAll('button').find((b) => b.text().includes('common.cancel'));
     await cancelButton?.trigger('click');
 
     expect(wrapper.emitted('cancel')).toHaveLength(1);
@@ -118,10 +126,14 @@ describe('SheetForm.vue', () => {
   });
 
   describe('unsaved changes', () => {
-    const cancel = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('button').find(b => b.text().includes('common.cancel'))!;
+    const cancel = (wrapper: ReturnType<typeof mount>) =>
+      wrapper.findAll('button').find((b) => b.text().includes('common.cancel'))!;
 
     it('asks before throwing edits away, and only closes once confirmed', async () => {
-      const wrapper = mount(SheetForm, { props: { open: true, title: 'Forma', dirty: true }, global: { stubs } });
+      const wrapper = mount(SheetForm, {
+        props: { open: true, title: 'Forma', dirty: true },
+        global: { stubs },
+      });
 
       await cancel(wrapper).trigger('click');
 
@@ -134,7 +146,10 @@ describe('SheetForm.vue', () => {
     });
 
     it('closes straight away when nothing changed', async () => {
-      const wrapper = mount(SheetForm, { props: { open: true, title: 'Forma', dirty: false }, global: { stubs } });
+      const wrapper = mount(SheetForm, {
+        props: { open: true, title: 'Forma', dirty: false },
+        global: { stubs },
+      });
 
       await cancel(wrapper).trigger('click');
 
@@ -146,7 +161,10 @@ describe('SheetForm.vue', () => {
   it('puts destructive actions in the body, not the footer', () => {
     const wrapper = mount(SheetForm, {
       props: { open: true, title: 'Forma' },
-      slots: { 'default': '<p data-testid="body-field">Laukai</p>', 'danger-zone': '<button type="button" data-testid="delete">Ištrinti</button>' },
+      slots: {
+        default: '<p data-testid="body-field">Laukai</p>',
+        'danger-zone': '<button type="button" data-testid="delete">Ištrinti</button>',
+      },
       global: { stubs },
     });
 

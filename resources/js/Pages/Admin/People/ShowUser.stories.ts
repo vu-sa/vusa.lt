@@ -1,5 +1,10 @@
 import preview from '#storybook/preview';
-import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import {
+  isEditor,
+  recordPageMeta,
+  type RecordPageStoryMeta,
+  type RecordStoryArgs,
+} from '@/Pages/Admin/recordPageStory';
 
 import ShowUser from './ShowUser.vue';
 
@@ -7,7 +12,12 @@ const duty = (id: string, name: string, end: string | null) => ({
   id,
   name,
   places_to_occupy: 1,
-  institution: { id: 'institution-1', name: 'VU Diskriminacijos, priekabiavimo, smurto ir persekiojimo atvejų nagrinėjimo komisija', is_active: true, tenant: { shortname: 'VU SA' } },
+  institution: {
+    id: 'institution-1',
+    name: 'VU Diskriminacijos, priekabiavimo, smurto ir persekiojimo atvejų nagrinėjimo komisija',
+    is_active: true,
+    tenant: { shortname: 'VU SA' },
+  },
   pivot: { id: `term-${id}`, start_date: '2023-05-01', end_date: end },
 });
 
@@ -31,7 +41,13 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       },
       tasks: [],
       taskStats: { total: 16, completed: 4, pending: 12, overdue: 0, autoCompleting: 0 },
-      can: { update: isEditor(args), delete: isEditor(args), managePasswords: isEditor(args), updateSuperAdmin: false, viewActivityRequests: false },
+      can: {
+        update: isEditor(args),
+        delete: isEditor(args),
+        managePasswords: isEditor(args),
+        updateSuperAdmin: false,
+        viewActivityRequests: false,
+      },
     }),
   }),
   title: 'Admin/People/Member',

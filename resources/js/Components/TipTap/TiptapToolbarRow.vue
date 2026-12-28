@@ -1,13 +1,16 @@
 <template>
   <div
-    :class="['tiptap-toolbar flex items-start', !floating && 'rounded-t-md border-b border-border bg-(--inset)']"
+    :class="[
+      'tiptap-toolbar flex items-start',
+      !floating && 'rounded-t-md border-b border-border bg-(--inset)',
+    ]"
     role="toolbar"
     :aria-label="$t('rich-content.toolbar')"
   >
     <div
       ref="row"
       :class="[
-        'min-w-0 flex-1 overflow-x-auto p-1 u-scrollbar-thin',
+        'u-scrollbar-thin min-w-0 flex-1 overflow-x-auto p-1',
         hasMore && 'mask-r-from-[calc(100%-2rem)]',
       ]"
       data-testid="tiptap-toolbar-row"
@@ -24,9 +27,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
 import { useResizeObserver, useScroll } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, useTemplateRef } from 'vue';
 
 defineProps<{
   /** Inside a floating panel, which brings its own ground and frame. */

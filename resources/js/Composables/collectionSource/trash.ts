@@ -1,11 +1,13 @@
 import { trans as $t } from 'laravel-vue-i18n';
 
-import type { CollectionSource } from './types';
-import { PAGE_SIZE } from './shared';
 import { useDatabaseCollectionSource } from './database';
+import { PAGE_SIZE } from './shared';
+import type { CollectionSource } from './types';
 
 /** The trash of a Typesense-backed collection, read from `api.v1.admin.trash.index`. */
-export function useTrashCollectionSource<T>(collection: 'institutions' | 'meetings' | 'news' | 'pages'): CollectionSource<T> {
+export function useTrashCollectionSource<T>(
+  collection: 'institutions' | 'meetings' | 'news' | 'pages',
+): CollectionSource<T> {
   return useDatabaseCollectionSource<T>({
     endpoint: route('api.v1.admin.trash.index', { collection }),
     initial: { items: [], total: 0, perPage: PAGE_SIZE, currentPage: 0, lastPage: 1 },

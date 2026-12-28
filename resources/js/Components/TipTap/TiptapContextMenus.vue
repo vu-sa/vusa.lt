@@ -14,7 +14,12 @@
     <TiptapFormattingButtons :editor :show-bold />
     <template v-if="linksEnabled">
       <Separator orientation="vertical" class="mx-0.5 h-5" />
-      <TiptapToolButton toggle :active="editor.isActive('link')" :label="$t('rich-content.link')" @click="openLinkDialog">
+      <TiptapToolButton
+        toggle
+        :active="editor.isActive('link')"
+        :label="$t('rich-content.link')"
+        @click="openLinkDialog"
+      >
         <Link />
       </TiptapToolButton>
     </template>
@@ -39,14 +44,24 @@
       class="flex max-w-56 items-center gap-1 truncate px-2 text-xs text-brand underline-offset-2 hover:underline"
       :title="$t('rich-content.link_open')"
     >
-      <span class="truncate">{{ currentWikiTitle ? `${$t('rich-content.link_tab_wiki')}: ${currentWikiTitle}` : currentHref }}</span>
+      <span class="truncate">{{
+        currentWikiTitle ? `${$t('rich-content.link_tab_wiki')}: ${currentWikiTitle}` : currentHref
+      }}</span>
       <IFluentOpen16Regular class="size-3.5 shrink-0" />
     </a>
     <Separator orientation="vertical" class="mx-0.5 h-5" />
-    <TiptapToolButton :label="$t('rich-content.edit_link')" data-testid="tiptap-link-edit" @click="openLinkDialog">
+    <TiptapToolButton
+      :label="$t('rich-content.edit_link')"
+      data-testid="tiptap-link-edit"
+      @click="openLinkDialog"
+    >
       <IFluentEdit20Regular />
     </TiptapToolButton>
-    <TiptapToolButton :label="$t('rich-content.remove_link')" data-testid="tiptap-link-remove" @click="commands.unsetLink()">
+    <TiptapToolButton
+      :label="$t('rich-content.remove_link')"
+      data-testid="tiptap-link-remove"
+      @click="commands.unsetLink()"
+    >
       <IFluentLinkDismiss20Regular />
     </TiptapToolButton>
   </BubbleMenu>
@@ -76,26 +91,24 @@
     :wiki-only
     :button-links
     @submit="(url, text, options) => commands.insertLink(url, text, options)"
-    @document:submit="(url, text, options) => commands.insertLink(url, text, { ...options, document: true })"
+    @document:submit="
+      (url, text, options) => commands.insertLink(url, text, { ...options, document: true })
+    "
   />
 </template>
 
 <script setup lang="ts">
-import type { Editor } from '@tiptap/core';
-import { computed, ref, useTemplateRef, watch } from 'vue';
-import { BubbleMenu } from '@tiptap/vue-3/menus';
 import { Link } from '@lucide/vue';
+import type { Editor } from '@tiptap/core';
+import { BubbleMenu } from '@tiptap/vue-3/menus';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, useTemplateRef, watch } from 'vue';
+import IFluentEdit20Regular from '~icons/fluent/edit20-regular';
+import IFluentLinkDismiss20Regular from '~icons/fluent/link-dismiss20-regular';
+import IFluentOpen16Regular from '~icons/fluent/open16-regular';
 
 import { Separator } from '@/Components/ui/separator';
 
-import TiptapFormattingButtons from './TiptapFormattingButtons.vue';
-import TiptapImageMenu from './TiptapImageMenu.vue';
-import TiptapLinkButton from './TiptapLinkButton.vue';
-import TiptapTableTools from './TiptapTableTools.vue';
-import TiptapToolButton from './TiptapToolButton.vue';
-import { useTiptapCommands } from './composables/useTiptapCommands';
-import { linkTargetProvider } from './linkTargets';
 import {
   bubbleMenuParent,
   shouldShowLinkBubbleMenu,
@@ -104,35 +117,40 @@ import {
   textBubbleClass,
   textBubbleOffset,
 } from './bubbleMenuVisibility';
+import { useTiptapCommands } from './composables/useTiptapCommands';
+import { linkTargetProvider } from './linkTargets';
+import TiptapFormattingButtons from './TiptapFormattingButtons.vue';
+import TiptapImageMenu from './TiptapImageMenu.vue';
+import TiptapLinkButton from './TiptapLinkButton.vue';
+import TiptapTableTools from './TiptapTableTools.vue';
+import TiptapToolButton from './TiptapToolButton.vue';
 
-import IFluentEdit20Regular from '~icons/fluent/edit20-regular';
-import IFluentLinkDismiss20Regular from '~icons/fluent/link-dismiss20-regular';
-import IFluentOpen16Regular from '~icons/fluent/open16-regular';
+const props = withDefaults(
+  defineProps<{
+    editor: Editor;
+    /** Off wherever a toolbar already offers the same marks: one place for each tool. */
+    textBubble?: boolean;
+    imageMenu?: boolean;
+    /** Where the canvas toolbar shows the table tools itself, in the spot this menu would cover. */
+    hideTableMenu?: boolean;
+    showBold?: boolean;
+    disableLinks?: boolean;
+    /** Only wiki links: the dialog shows just its Wiki tab. */
+    wikiOnly?: boolean;
+    /** Offer showing a link as a button. */
+    buttonLinks?: boolean;
+  }>(),
+  {
+    textBubble: true,
+    imageMenu: false,
+    hideTableMenu: false,
 
-const props = withDefaults(defineProps<{
-  editor: Editor;
-  /** Off wherever a toolbar already offers the same marks: one place for each tool. */
-  textBubble?: boolean;
-  imageMenu?: boolean;
-  /** Where the canvas toolbar shows the table tools itself, in the spot this menu would cover. */
-  hideTableMenu?: boolean;
-  showBold?: boolean;
-  disableLinks?: boolean;
-  /** Only wiki links: the dialog shows just its Wiki tab. */
-  wikiOnly?: boolean;
-  /** Offer showing a link as a button. */
-  buttonLinks?: boolean;
-}>(), {
-  // eslint-disable-next-line vue/no-boolean-default -- most editors want the selection bubble.
-  textBubble: true,
-  imageMenu: false,
-  hideTableMenu: false,
-  // eslint-disable-next-line vue/no-boolean-default -- true for every caller but a bold-styled field.
-  showBold: true,
-  disableLinks: false,
-  wikiOnly: false,
-  buttonLinks: false,
-});
+    showBold: true,
+    disableLinks: false,
+    wikiOnly: false,
+    buttonLinks: false,
+  },
+);
 
 const menuParent = () => bubbleMenuParent(props.editor);
 
@@ -140,16 +158,24 @@ const commands = useTiptapCommands(() => props.editor);
 const linkDialog = useTemplateRef<InstanceType<typeof TiptapLinkButton>>('linkDialog');
 
 const linksEnabled = computed(() => !props.disableLinks && Boolean(props.editor.schema.marks.link));
-const currentHref = computed(() => (props.editor.getAttributes('link').href as string | undefined) ?? '');
-const currentKnowledgeId = computed(() => (props.editor.getAttributes('link').knowledgeId as string | null | undefined) ?? null);
+const currentHref = computed(
+  () => (props.editor.getAttributes('link').href as string | undefined) ?? '',
+);
+const currentKnowledgeId = computed(
+  () => (props.editor.getAttributes('link').knowledgeId as string | null | undefined) ?? null,
+);
 const currentWikiTitle = ref<string | null>(null);
-watch(currentKnowledgeId, async (id) => {
-  currentWikiTitle.value = null;
-  const provider = linkTargetProvider(props.editor);
-  if (!id || !provider) return;
-  const title = (await provider.load()).find(target => target.id === id)?.title ?? null;
-  if (currentKnowledgeId.value === id) currentWikiTitle.value = title;
-}, { immediate: true });
+watch(
+  currentKnowledgeId,
+  async (id) => {
+    currentWikiTitle.value = null;
+    const provider = linkTargetProvider(props.editor);
+    if (!id || !provider) return;
+    const title = (await provider.load()).find((target) => target.id === id)?.title ?? null;
+    if (currentKnowledgeId.value === id) currentWikiTitle.value = title;
+  },
+  { immediate: true },
+);
 
 function openLinkDialog(): void {
   linkDialog.value?.open();

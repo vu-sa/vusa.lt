@@ -31,9 +31,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowRight, Bell } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 
 import {
   getNotificationIcon,
@@ -52,10 +52,14 @@ const props = defineProps<{
 }>();
 
 const hasValidNotification = computed(() => {
-  return props.notification && props.notification.data && typeof props.notification.data === 'object';
+  return (
+    props.notification && props.notification.data && typeof props.notification.data === 'object'
+  );
 });
 
-const family = computed(() => hasValidNotification.value ? getNotificationFamily(props.notification!) : undefined);
+const family = computed(() =>
+  hasValidNotification.value ? getNotificationFamily(props.notification!) : undefined,
+);
 
 const IconComponent = computed(() => {
   if (!hasValidNotification.value) {
@@ -84,5 +88,4 @@ const url = computed(() => {
   }
   return getNotificationUrl(props.notification!);
 });
-
 </script>

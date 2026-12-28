@@ -1,5 +1,5 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { effectScope } from 'vue';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 
 import { useAgendaItemNotes } from '../useAgendaItemNotes';
@@ -21,11 +21,17 @@ function storedState(text: string): string {
   return toBase64(Y.encodeStateAsUpdate(doc));
 }
 
-const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-const saves = () => vi.mocked(fetch).mock.calls
-  .filter(([, init]) => init?.method === 'PUT')
-  .map(([, init]) => JSON.parse(String(init?.body)) as { base_version: number | null; yjs_state: string });
+const saves = () =>
+  vi
+    .mocked(fetch)
+    .mock.calls.filter(([, init]) => init?.method === 'PUT')
+    .map(
+      ([, init]) =>
+        JSON.parse(String(init?.body)) as { base_version: number | null; yjs_state: string },
+    );
 
 function setup() {
   const scope = effectScope();
@@ -59,9 +65,9 @@ describe('useAgendaItemNotes', () => {
   });
 
   it('reviews an unsaved draft before merging it into the reopened note', async () => {
-    vi.mocked(fetch).mockImplementation(async (_, init) => init?.method === 'PUT'
-      ? json(503, {})
-      : json(200, { success: true, data: { version: 1 } }));
+    vi.mocked(fetch).mockImplementation(async (_, init) =>
+      init?.method === 'PUT' ? json(503, {}) : json(200, { success: true, data: { version: 1 } }),
+    );
     const first = setup();
     await vi.advanceTimersByTimeAsync(1);
     first.notes.doc.getText('t').insert(0, 'Darbotvarkė');
@@ -84,7 +90,10 @@ describe('useAgendaItemNotes', () => {
         // Simulate tab teardown before the response clears localStorage.
         return new Promise<Response>(() => {});
       }
-      return json(200, { success: true, data: { yjs_state: savedState || null, version: savedState ? 2 : 1 } });
+      return json(200, {
+        success: true,
+        data: { yjs_state: savedState || null, version: savedState ? 2 : 1 },
+      });
     });
 
     const first = setup();
@@ -102,7 +111,9 @@ describe('useAgendaItemNotes', () => {
   });
 
   it('saves nothing once the notes hold content this build does not know, and offers the draft again', async () => {
-    vi.mocked(fetch).mockImplementation(async () => json(200, { success: true, data: { version: 1 } }));
+    vi.mocked(fetch).mockImplementation(async () =>
+      json(200, { success: true, data: { version: 1 } }),
+    );
     const first = setup();
     await vi.advanceTimersByTimeAsync(1);
     first.notes.doc.getText('t').insert(0, 'Dar neišsaugota');
@@ -122,9 +133,11 @@ describe('useAgendaItemNotes', () => {
   });
 
   it('does not save the merge after a conflict when the merged content is unknown', async () => {
-    vi.mocked(fetch).mockImplementation(async (_, init) => init?.method === 'PUT'
-      ? json(409, { data: { yjs_state: storedState('naujas blokas'), version: 5 } })
-      : json(200, { success: true, data: { version: 1 } }));
+    vi.mocked(fetch).mockImplementation(async (_, init) =>
+      init?.method === 'PUT'
+        ? json(409, { data: { yjs_state: storedState('naujas blokas'), version: 5 } })
+        : json(200, { success: true, data: { version: 1 } }),
+    );
     const { notes, scope } = setup();
     await vi.advanceTimersByTimeAsync(1);
     notes.doc.getText('mine').insert(0, 'mano');
@@ -150,10 +163,13 @@ describe('useAgendaItemNotes', () => {
     const p2 = new Y.XmlElement('paragraph');
     p2.insert(0, [new Y.XmlText('Antra eilutė')]);
     fragment.insert(0, [p1, p2]);
-    localStorage.setItem('agenda-note:u1:item-1', JSON.stringify({
-      time: 1700000000000,
-      state: toBase64(Y.encodeStateAsUpdate(previewDoc)),
-    }));
+    localStorage.setItem(
+      'agenda-note:u1:item-1',
+      JSON.stringify({
+        time: 1700000000000,
+        state: toBase64(Y.encodeStateAsUpdate(previewDoc)),
+      }),
+    );
     previewDoc.destroy();
 
     vi.mocked(fetch).mockResolvedValue(json(200, { success: true, data: { version: 1 } }));
@@ -174,25 +190,30 @@ describe('useAgendaItemNotes', () => {
   });
 
   it('persists synced HTML when the async editor mounts after restoring a draft', async () => {
-    vi.mocked(fetch).mockImplementation(async (_, init) => init?.method === 'PUT'
-      ? json(503, {})
-      : json(200, { success: true, data: { notes_html: '<p>Sena</p>', version: 1 } }));
+    vi.mocked(fetch).mockImplementation(async (_, init) =>
+      init?.method === 'PUT'
+        ? json(503, {})
+        : json(200, { success: true, data: { notes_html: '<p>Sena</p>', version: 1 } }),
+    );
     const first = setup();
     await vi.advanceTimersByTimeAsync(1);
     first.notes.doc.getText('t').insert(0, 'Nauja');
     first.scope.stop();
 
-    vi.mocked(fetch).mockImplementation(async (_, init) => init?.method === 'PUT'
-      ? json(200, { success: true, data: { version: 2 } })
-      : json(200, { success: true, data: { notes_html: '<p>Sena</p>', version: 1 } }));
+    vi.mocked(fetch).mockImplementation(async (_, init) =>
+      init?.method === 'PUT'
+        ? json(200, { success: true, data: { version: 2 } })
+        : json(200, { success: true, data: { notes_html: '<p>Sena</p>', version: 1 } }),
+    );
     const second = setup();
     await vi.advanceTimersByTimeAsync(1);
     await second.notes.resolveDraft(true);
     second.notes.setHtml('<p>Sena</p><p>Nauja</p>');
     await vi.advanceTimersByTimeAsync(2500);
 
-    const lastSave = vi.mocked(fetch).mock.calls
-      .filter(([, init]) => init?.method === 'PUT')
+    const lastSave = vi
+      .mocked(fetch)
+      .mock.calls.filter(([, init]) => init?.method === 'PUT')
       .map(([, init]) => JSON.parse(String(init?.body)) as { notes_html: string })
       .at(-1);
     expect(lastSave?.notes_html).toBe('<p>Sena</p><p>Nauja</p>');
@@ -201,8 +222,16 @@ describe('useAgendaItemNotes', () => {
 
   it('saves against the loaded version, and on a conflict merges the stored notes before saving again', async () => {
     vi.mocked(fetch)
-      .mockResolvedValueOnce(json(200, { success: true, data: { yjs_state: storedState('Mano'), version: 2 } }))
-      .mockResolvedValueOnce(json(409, { success: false, code: 'notes_conflict', data: { yjs_state: storedState('Kito'), version: 3 } }))
+      .mockResolvedValueOnce(
+        json(200, { success: true, data: { yjs_state: storedState('Mano'), version: 2 } }),
+      )
+      .mockResolvedValueOnce(
+        json(409, {
+          success: false,
+          code: 'notes_conflict',
+          data: { yjs_state: storedState('Kito'), version: 3 },
+        }),
+      )
       .mockResolvedValueOnce(json(200, { success: true, data: { version: 4 } }));
     const { notes, scope } = setup();
     await vi.advanceTimersByTimeAsync(2500);

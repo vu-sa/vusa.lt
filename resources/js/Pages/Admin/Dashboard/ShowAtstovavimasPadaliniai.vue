@@ -28,7 +28,11 @@
       </div>
     </template>
 
-    <div v-if="hasStats" class="grid gap-8 lg:grid-cols-2 lg:gap-10" data-slot="atstovavimas-tenant-primary-section">
+    <div
+      v-if="hasStats"
+      class="grid gap-8 lg:grid-cols-2 lg:gap-10"
+      data-slot="atstovavimas-tenant-primary-section"
+    >
       <div class="min-w-0">
         <InstitutionAttentionSkeleton v-if="!loadedStats" />
         <InstitutionsNeedingAttention
@@ -52,7 +56,11 @@
         :aria-busy="!loadedStats && !tenantTimelineData.error.value"
       >
         <RepresentativeShareBar v-if="loadedStats" :segments="activitySegments" />
-        <p v-else-if="tenantTimelineData.error.value" class="text-sm text-status-danger" role="alert">
+        <p
+          v-else-if="tenantTimelineData.error.value"
+          class="text-sm text-status-danger"
+          role="alert"
+        >
           {{ $t('metrics.history.error') }}
         </p>
         <Skeleton v-else class="h-20 w-full" />
@@ -88,8 +96,18 @@
           @create-check-in="actions.onGapCreateCheckIn"
           @range-changed="onTenantRangeChanged"
         />
-        <div v-if="rowMembers.failed.value || tenantMeetings.lastError.value" class="flex flex-wrap items-center gap-2 text-sm" role="alert">
-          <span>{{ $t(rowMembers.failed.value ? 'visak.gantt.members_load_failed' : 'visak.gantt.meetings_load_failed') }}</span>
+        <div
+          v-if="rowMembers.failed.value || tenantMeetings.lastError.value"
+          class="flex flex-wrap items-center gap-2 text-sm"
+          role="alert"
+        >
+          <span>{{
+            $t(
+              rowMembers.failed.value
+                ? 'visak.gantt.members_load_failed'
+                : 'visak.gantt.meetings_load_failed',
+            )
+          }}</span>
           <Button variant="outline" size="sm" voice="sentence" @click="retryGanttData">
             {{ $t('common.try_again') }}
           </Button>
@@ -103,12 +121,25 @@
       </Link>
     </p>
 
-    <section v-if="hasStats" ref="metricsAnchor" class="min-h-48 min-w-0" data-slot="representative-metrics">
+    <section
+      v-if="hasStats"
+      ref="metricsAnchor"
+      class="min-h-48 min-w-0"
+      data-slot="representative-metrics"
+    >
       <OverviewSection :title="$t('representatives.metrics.title')" :icon="ChartNoAxesCombined">
-        <p v-if="repMetrics.error.value && !repMetrics.isFetching.value" class="text-sm text-status-danger" role="alert">
+        <p
+          v-if="repMetrics.error.value && !repMetrics.isFetching.value"
+          class="text-sm text-status-danger"
+          role="alert"
+        >
           {{ $t('metrics.history.error') }}
         </p>
-        <TenantRepMetrics v-else :data="scopedRepMetrics" :loading="!metricsVisible || repMetrics.isFetching.value" />
+        <TenantRepMetrics
+          v-else
+          :data="scopedRepMetrics"
+          :loading="!metricsVisible || repMetrics.isFetching.value"
+        />
       </OverviewSection>
     </section>
 
@@ -133,21 +164,23 @@ import { useIntersectionObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
-import { useAtLeast } from '@/Composables/useAtLeast';
 import { provideGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
 import type { GanttTimelineBounds } from '@/Components/Graphs/types';
+import InstitutionsNeedingAttention from '@/Components/Home/InstitutionsNeedingAttention.vue';
+import type { InstitutionActivityInsight } from '@/Components/Home/types';
+import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import WorkspaceSectionTiles from '@/Components/Overview/WorkspaceSectionTiles.vue';
-import type { InstitutionActivityInsight } from '@/Components/Home/types';
-import InstitutionsNeedingAttention from '@/Components/Home/InstitutionsNeedingAttention.vue';
-import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
-import { useActionWindow } from '@/Composables/useActionWindow';
-import { InstitutionScope } from '@/Types/enums';
+import { OverviewSection } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { MultiSelect } from '@/Components/ui/multi-select';
 import { Skeleton } from '@/Components/ui/skeleton';
-import { OverviewSection } from '@/Components/Patterns';
-import RepresentativeShareBar, { type ShareSegment } from '@/Features/Admin/Representatives/RepresentativeShareBar.vue';
+import { useActionWindow } from '@/Composables/useActionWindow';
+import { useAtLeast } from '@/Composables/useAtLeast';
+import RepresentativeShareBar, {
+  type ShareSegment,
+} from '@/Features/Admin/Representatives/RepresentativeShareBar.vue';
+import { InstitutionScope } from '@/Types/enums';
 import { entityText } from '@/Utils/entityText';
 
 import InstitutionAttentionSkeleton from './Components/InstitutionAttentionSkeleton.vue';
@@ -157,11 +190,16 @@ import TenantTimelineSection from './Components/TenantTimelineSection.vue';
 import TimelineGanttSkeleton from './Components/TimelineGanttSkeleton.vue';
 import { useAtstovavimasActions } from './Composables/useAtstovavimasActions';
 import { useGanttChartData } from './Composables/useGanttChartData';
-import { provideTimelineFilters } from './Composables/useTimelineFilters';
-import { useTenantMeetings } from './Composables/useTenantMeetings';
 import { useRowMembers } from './Composables/useRowMembers';
+import { useTenantMeetings } from './Composables/useTenantMeetings';
 import { useTenantTimelineData } from './Composables/useTenantTimelineData';
-import type { AtstovavimasInstitution, AtstovavimasTenant, GanttActivityRequest, TenantRepMetrics as TenantRepMetricsData } from './types';
+import { provideTimelineFilters } from './Composables/useTimelineFilters';
+import type {
+  AtstovavimasInstitution,
+  AtstovavimasTenant,
+  GanttActivityRequest,
+  TenantRepMetrics as TenantRepMetricsData,
+} from './types';
 
 const props = defineProps<{
   /** The padaliniai the user manages: the statistics are theirs alone. Empty for a rep. */
@@ -189,26 +227,41 @@ const timelineFilters = provideTimelineFilters([], props.ganttTenants, {
   ganttFollowsStats: hasStats.value,
 });
 const page = usePage();
-const institutionTypes = computed(() => (page.props.institutionTypes ?? [])
-  .map(type => ({ id: String(type.id), label: type.title ?? String(type.id) }))
-  .sort((a, b) => a.label.localeCompare(b.label)));
+const institutionTypes = computed(() =>
+  (page.props.institutionTypes ?? [])
+    .map((type) => ({ id: String(type.id), label: type.title ?? String(type.id) }))
+    .sort((a, b) => a.label.localeCompare(b.label)),
+);
 const selectedTypes = ref<Array<{ id: string; label: string }>>([]);
-const typeIds = computed(() => props.canScopeByInstitutionType ? selectedTypes.value.map(type => type.id).sort() : []);
+const typeIds = computed(() =>
+  props.canScopeByInstitutionType ? selectedTypes.value.map((type) => type.id).sort() : [],
+);
 const statsTenantIds = timelineFilters.selectedStatsTenants;
 const statsTypeKey = computed(() => typeIds.value.join(','));
 
 function matchesType(institution: AtstovavimasInstitution): boolean {
-  return typeIds.value.length === 0 || (institution.types?.some(type => typeIds.value.includes(String(type.id))) ?? false);
+  return (
+    typeIds.value.length === 0 ||
+    (institution.types?.some((type) => typeIds.value.includes(String(type.id))) ?? false)
+  );
 }
 
 const actions = useAtstovavimasActions([]);
 const tenantTimelineData = useTenantTimelineData();
 const ganttRows = useTenantTimelineData<AtstovavimasInstitution[]>('api.v1.admin.visak.gantt');
-const ganttActivityRequests = useTenantTimelineData<GanttActivityRequest[]>('api.v1.admin.visak.activityRequests');
-const ganttTenantIds = computed(() => [...new Set(timelineFilters.selectedTenantForGantt.value.map(String))].sort());
+const ganttActivityRequests = useTenantTimelineData<GanttActivityRequest[]>(
+  'api.v1.admin.visak.activityRequests',
+);
+const ganttTenantIds = computed(() =>
+  [...new Set(timelineFilters.selectedTenantForGantt.value.map(String))].sort(),
+);
 const ganttTenantKey = computed(() => ganttTenantIds.value.join(','));
-const hasCurrentGanttRows = computed(() => ganttRows.loadedResult.value?.tenantKey === ganttTenantKey.value);
-const ganttInstitutionsData = computed(() => hasCurrentGanttRows.value ? (ganttRows.loadedResult.value?.data ?? []).filter(matchesType) : []);
+const hasCurrentGanttRows = computed(
+  () => ganttRows.loadedResult.value?.tenantKey === ganttTenantKey.value,
+);
+const ganttInstitutionsData = computed(() =>
+  hasCurrentGanttRows.value ? (ganttRows.loadedResult.value?.data ?? []).filter(matchesType) : [],
+);
 const activityRequests = computed(() => {
   const result = ganttActivityRequests.loadedResult.value;
   return result?.tenantKey === ganttTenantKey.value ? result.data : [];
@@ -219,7 +272,9 @@ const membersPending = computed(() => rowMembers.pendingIds(ganttInstitutionsDat
 const statsTenantKey = computed(() => [...new Set(statsTenantIds.value)].sort().join(','));
 const loadedStats = computed(() => {
   const result = tenantTimelineData.loadedResult.value;
-  return result?.tenantKey === statsTenantKey.value && result.typeKey === statsTypeKey.value ? result.data : null;
+  return result?.tenantKey === statsTenantKey.value && result.typeKey === statsTypeKey.value
+    ? result.data
+    : null;
 });
 
 const activitySegments = computed<ShareSegment[]>(() => {
@@ -227,10 +282,30 @@ const activitySegments = computed<ShareSegment[]>(() => {
   if (!stats) return [];
 
   return [
-    { key: 'week', label: $t('representatives.activity.week'), value: stats.activeLast7Days, tone: 'success' },
-    { key: 'month', label: $t('representatives.activity.month'), value: stats.activeLast30Days - stats.activeLast7Days, tone: 'info' },
-    { key: 'stale', label: $t('representatives.activity.stale'), value: stats.total - stats.activeLast30Days - stats.neverLoggedIn, tone: 'attention' },
-    { key: 'never', label: $t('representatives.activity.never'), value: stats.neverLoggedIn, tone: 'danger' },
+    {
+      key: 'week',
+      label: $t('representatives.activity.week'),
+      value: stats.activeLast7Days,
+      tone: 'success',
+    },
+    {
+      key: 'month',
+      label: $t('representatives.activity.month'),
+      value: stats.activeLast30Days - stats.activeLast7Days,
+      tone: 'info',
+    },
+    {
+      key: 'stale',
+      label: $t('representatives.activity.stale'),
+      value: stats.total - stats.activeLast30Days - stats.neverLoggedIn,
+      tone: 'attention',
+    },
+    {
+      key: 'never',
+      label: $t('representatives.activity.never'),
+      value: stats.neverLoggedIn,
+      tone: 'danger',
+    },
   ];
 });
 
@@ -239,12 +314,18 @@ const metricsAnchor = ref<HTMLElement | null>(null);
 const metricsVisible = ref(false);
 const scopedRepMetrics = computed(() => {
   const result = repMetrics.loadedResult.value;
-  return result?.tenantKey === statsTenantKey.value && result.typeKey === statsTypeKey.value ? result.data : null;
+  return result?.tenantKey === statsTenantKey.value && result.typeKey === statsTypeKey.value
+    ? result.data
+    : null;
 });
 
-useIntersectionObserver(metricsAnchor, ([entry]) => {
-  if (entry?.isIntersecting) metricsVisible.value = true;
-}, { rootMargin: '200px' });
+useIntersectionObserver(
+  metricsAnchor,
+  ([entry]) => {
+    if (entry?.isIntersecting) metricsVisible.value = true;
+  },
+  { rootMargin: '200px' },
+);
 
 watch([metricsVisible, statsTenantKey, statsTypeKey], ([visible]) => {
   if (visible) void repMetrics.load(statsTenantIds.value, false, typeIds.value);
@@ -259,27 +340,39 @@ const attention = computed<InstitutionActivityInsight[]>(() => {
   const showTenant = statsTenantIds.value.length > 1;
 
   return (loadedStats.value?.institutions ?? [])
-    .filter((institution: AtstovavimasInstitution) => institution.in_summary !== false && institution.activity_status?.requires_action && matchesType(institution))
+    .filter(
+      (institution: AtstovavimasInstitution) =>
+        institution.in_summary !== false &&
+        institution.activity_status?.requires_action &&
+        matchesType(institution),
+    )
     .sort((a, b) => (b.activity_status?.priority ?? 0) - (a.activity_status?.priority ?? 0))
-    .map(institution => ({
+    .map((institution) => ({
       id: String(institution.id),
       name: String(institution.name ?? ''),
       governance_scope: institution.governance_scope,
-      tenant_name: showTenant ? tenantNames.value[String(institution.tenant_id ?? institution.tenant?.id)] ?? null : null,
+      tenant_name: showTenant
+        ? (tenantNames.value[String(institution.tenant_id ?? institution.tenant?.id)] ?? null)
+        : null,
       ...institution.activity_status,
     }));
 });
 
-const attentionHref = computed(() => attention.value.length > ATTENTION_LIMIT
-  ? route('institutions.index', {
-      attention: 1,
-      attention_tenants: statsTenantIds.value.join(','),
-      ...(typeIds.value.length ? { attention_types: typeIds.value.join(',') } : {}),
-    })
-  : undefined);
+const attentionHref = computed(() =>
+  attention.value.length > ATTENTION_LIMIT
+    ? route('institutions.index', {
+        attention: 1,
+        attention_tenants: statsTenantIds.value.join(','),
+        ...(typeIds.value.length ? { attention_types: typeIds.value.join(',') } : {}),
+      })
+    : undefined,
+);
 
 function recordActivityFor(institution: InstitutionActivityInsight): void {
-  actionWindow.open({ flow: 'institution.report', institution: { id: institution.id, name: institution.name } });
+  actionWindow.open({
+    flow: 'institution.report',
+    institution: { id: institution.id, name: institution.name },
+  });
 }
 
 function askAboutActivity(institutions: InstitutionActivityInsight[]): void {
@@ -289,32 +382,54 @@ function askAboutActivity(institutions: InstitutionActivityInsight[]): void {
       tenantIds: [...statsTenantIds.value],
       governanceScope: InstitutionScope.University,
     },
-    institutions: institutions.map(institution => ({ id: institution.id, name: institution.name })),
+    institutions: institutions.map((institution) => ({
+      id: institution.id,
+      name: institution.name,
+    })),
   });
 }
 
 // Tenant institutions are rarely the viewer's own, so the window needs the name handed to it.
 function onCreateMeeting(payload: { institution_id: string | number; suggestedAt: Date }): void {
-  actions.onGapCreateMeeting({ ...payload, institutionName: tenantInstitutionNames.value[String(payload.institution_id)] });
+  actions.onGapCreateMeeting({
+    ...payload,
+    institutionName: tenantInstitutionNames.value[String(payload.institution_id)],
+  });
 }
 
 // --- The timeline workbench -------------------------------------------------------------------
 
 const timelineAnchor = ref<HTMLElement | null>(null);
 const timelineVisible = ref(false);
-useIntersectionObserver(timelineAnchor, ([entry]) => {
-  if (entry?.isIntersecting) {
-    timelineVisible.value = true;
-  }
-}, { rootMargin: '200px' });
+useIntersectionObserver(
+  timelineAnchor,
+  ([entry]) => {
+    if (entry?.isIntersecting) {
+      timelineVisible.value = true;
+    }
+  },
+  { rootMargin: '200px' },
+);
 
 const ganttActive = computed(() => isAtLeastMd.value && timelineVisible.value);
 const readyTenantKey = computed(() => {
   const key = ganttTenantKey.value;
-  return ganttActive.value && key === ganttRows.loadedResult.value?.tenantKey && ganttRows.loadedResult.value?.data.length ? key : '';
+  return ganttActive.value &&
+    key === ganttRows.loadedResult.value?.tenantKey &&
+    ganttRows.loadedResult.value?.data.length
+    ? key
+    : '';
 });
-const tenantMeetings = useTenantMeetings(() => readyTenantKey.value ? ganttTenantIds.value : [], () => props.timelineBounds);
-const ganttData = useGanttChartData(ganttInstitutionsData, props.ganttTenants, tenantMeetings.meetings, memberRows);
+const tenantMeetings = useTenantMeetings(
+  () => (readyTenantKey.value ? ganttTenantIds.value : []),
+  () => props.timelineBounds,
+);
+const ganttData = useGanttChartData(
+  ganttInstitutionsData,
+  props.ganttTenants,
+  tenantMeetings.meetings,
+  memberRows,
+);
 
 function retryGanttData(): void {
   if (!readyTenantKey.value) return;
@@ -334,8 +449,7 @@ watch(tenantMeetings.isFetching, (loading) => {
     meetingsLoadingTimeout = setTimeout(() => {
       meetingsLoadingVisible.value = true;
     }, 300);
-  }
-  else {
+  } else {
     meetingsLoadingVisible.value = false;
   }
 });
@@ -344,13 +458,21 @@ onUnmounted(() => {
   if (meetingsLoadingTimeout) clearTimeout(meetingsLoadingTimeout);
 });
 
-watch(ganttRows.isFetching, (loading) => {
-  timelineFilters.tenantInstitutionsLoading.value = loading;
-}, { immediate: true });
+watch(
+  ganttRows.isFetching,
+  (loading) => {
+    timelineFilters.tenantInstitutionsLoading.value = loading;
+  },
+  { immediate: true },
+);
 
-watch(ganttRows.loadedResult, (result) => {
-  timelineFilters.tenantInstitutionsLoaded.value = result !== null;
-}, { immediate: true });
+watch(
+  ganttRows.loadedResult,
+  (result) => {
+    timelineFilters.tenantInstitutionsLoaded.value = result !== null;
+  },
+  { immediate: true },
+);
 
 function onTenantRangeChanged(min: Date, max: Date): void {
   tenantMeetings.ensureRange(min, max);
@@ -360,11 +482,15 @@ onMounted(() => {
   tenantTimelineData.load(statsTenantIds.value, false, typeIds.value);
 });
 
-watch([ganttActive, ganttTenantKey], ([active, key]) => {
-  if (!active || !key) return;
-  ganttRows.load(ganttTenantIds.value);
-  ganttActivityRequests.load(ganttTenantIds.value);
-}, { immediate: true });
+watch(
+  [ganttActive, ganttTenantKey],
+  ([active, key]) => {
+    if (!active || !key) return;
+    ganttRows.load(ganttTenantIds.value);
+    ganttActivityRequests.load(ganttTenantIds.value);
+  },
+  { immediate: true },
+);
 
 watch(readyTenantKey, (key) => {
   tenantMeetings.reset({ reload: Boolean(key) });
@@ -395,7 +521,10 @@ const tenantInstitutionHasPublicMeetings = computed(() => {
 });
 
 const tenantInstitutionPeriodicity = computed(() =>
-  ganttData.getInstitutionPeriodicity(ganttData.tenantInstitutions.value as unknown as AtstovavimasInstitution[]));
+  ganttData.getInstitutionPeriodicity(
+    ganttData.tenantInstitutions.value as unknown as AtstovavimasInstitution[],
+  ),
+);
 
 const checkInInstitutionName = computed(() => {
   const institutionId = actions.showCreateCheckIn.value?.institutionId;

@@ -1,7 +1,11 @@
 <template>
   <RCBlockToolbarShell
-    :content :block-key :reference
-    :can-move-up :can-move-down :can-delete
+    :content
+    :block-key
+    :reference
+    :can-move-up
+    :can-move-down
+    :can-delete
     @update:content="$emit('update:content', $event)"
     @move-up="$emit('move-up')"
     @move-down="$emit('move-down')"
@@ -23,14 +27,14 @@
       <!-- Import from meeting -->
       <div class="flex items-center gap-2">
         <Button variant="outline" size="sm" class="w-full" @click="openImportDialog">
-          <IFluentArrowImport24Regular class="size-3.5 mr-1" />
+          <IFluentArrowImport24Regular class="mr-1 size-3.5" />
           {{ $t('rich-content.import_from_meeting') }}
         </Button>
       </div>
 
       <!-- Rows header and Add button -->
       <div class="flex items-center justify-between border-b border-border pb-2">
-        <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           {{ $t('rich-content.rows') }} ({{ rows.length }})
         </span>
         <Button variant="outline" size="sm" @click="addRow">
@@ -40,7 +44,7 @@
       </div>
 
       <!-- Rows list -->
-      <div v-if="rows.length > 0" class="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-0.5">
+      <div v-if="rows.length > 0" class="flex max-h-48 flex-col gap-1.5 overflow-y-auto pr-0.5">
         <div
           v-for="(row, index) in rows"
           :key="index"
@@ -55,7 +59,7 @@
             </p>
           </div>
 
-          <div class="flex items-center gap-0.5 shrink-0">
+          <div class="flex shrink-0 items-center gap-0.5">
             <Button
               type="button"
               variant="ghost"
@@ -108,7 +112,10 @@
           <div v-if="importPending" class="py-8 text-center text-sm text-muted-foreground">
             {{ $t('rich-content.loading_meetings') }}
           </div>
-          <div v-else-if="recentMeetings.length === 0" class="py-8 text-center text-sm text-muted-foreground">
+          <div
+            v-else-if="recentMeetings.length === 0"
+            class="py-8 text-center text-sm text-muted-foreground"
+          >
             {{ $t('rich-content.no_recent_meetings') }}
           </div>
           <ul v-else class="flex flex-col gap-1">
@@ -119,8 +126,12 @@
                 @click="selectMeeting(meeting.id)"
               >
                 <span class="min-w-0 flex-1">
-                  <span class="block truncate font-medium text-foreground">{{ meeting.title }}</span>
-                  <span class="block text-xs text-muted-foreground">{{ meeting.institution_name }}</span>
+                  <span class="block truncate font-medium text-foreground">{{
+                    meeting.title
+                  }}</span>
+                  <span class="block text-xs text-muted-foreground">{{
+                    meeting.institution_name
+                  }}</span>
                 </span>
                 <IFluentArrowImport24Regular class="size-4 shrink-0 text-muted-foreground" />
               </button>
@@ -133,26 +144,25 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, watch } from 'vue';
+import IFluentAdd12Regular from '~icons/fluent/add-12-regular';
+import IFluentArrowDown12Regular from '~icons/fluent/arrow-down-12-regular';
+import IFluentArrowImport24Regular from '~icons/fluent/arrow-import-24-regular';
+import IFluentArrowUp12Regular from '~icons/fluent/arrow-up-12-regular';
+import IFluentDelete12Regular from '~icons/fluent/delete-12-regular';
 
-import { useApi } from '@/Composables/useApi';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
+import { useApi } from '@/Composables/useApi';
 import type { Timetable } from '@/Types/contentParts';
 
-import { getContentType, type BlockWidth, type ContentPart } from '../Types';
 import { withWidth } from '../Editor/blockWidth';
-import RCWidthPicker from '../Editor/RCWidthPicker.vue';
 import RCBlockToolbarShell from '../Editor/Fullscreen/RCBlockToolbarShell.vue';
-
-import IFluentArrowImport24Regular from '~icons/fluent/arrow-import-24-regular';
-import IFluentAdd12Regular from '~icons/fluent/add-12-regular';
-import IFluentArrowUp12Regular from '~icons/fluent/arrow-up-12-regular';
-import IFluentArrowDown12Regular from '~icons/fluent/arrow-down-12-regular';
-import IFluentDelete12Regular from '~icons/fluent/delete-12-regular';
+import RCWidthPicker from '../Editor/RCWidthPicker.vue';
+import { getContentType, type BlockWidth, type ContentPart } from '../Types';
 
 const props = defineProps<{
   content: ContentPart;
@@ -180,8 +190,12 @@ const rows = computed<Timetable['json_content']>(
 );
 
 const contentType = computed(() => getContentType('timetable'));
-const allowedWidths = computed<BlockWidth[]>(() => contentType.value.allowedWidths ?? [contentType.value.defaultWidth]);
-const currentWidth = computed<BlockWidth>(() => (options.value.width as BlockWidth | undefined) ?? contentType.value.defaultWidth);
+const allowedWidths = computed<BlockWidth[]>(
+  () => contentType.value.allowedWidths ?? [contentType.value.defaultWidth],
+);
+const currentWidth = computed<BlockWidth>(
+  () => (options.value.width as BlockWidth | undefined) ?? contentType.value.defaultWidth,
+);
 
 function updateTitle(title: string): void {
   emit('update:content', {
@@ -196,10 +210,7 @@ function updateTitle(title: string): void {
 function addRow(): void {
   emit('update:content', {
     ...props.content,
-    json_content: [
-      ...rows.value,
-      { startTime: '09:00', endTime: '10:00', title: '' },
-    ],
+    json_content: [...rows.value, { startTime: '09:00', endTime: '10:00', title: '' }],
   });
 }
 
@@ -236,15 +247,17 @@ const recentMeetings = ref<RecentMeeting[]>([]);
 const importPending = ref(false);
 const selectedMeetingId = ref<string | null>(null);
 
-const { data: recentMeetingsData, execute: fetchRecent, isFetching: recentFetching } = useApi<RecentMeeting[]>(
-  route('api.v1.admin.meetings.recent'),
-  { immediate: false },
-);
+const {
+  data: recentMeetingsData,
+  execute: fetchRecent,
+  isFetching: recentFetching,
+} = useApi<RecentMeeting[]>(route('api.v1.admin.meetings.recent'), { immediate: false });
 
 const { data: agendaData, execute: executeAgenda } = useApi<Timetable['json_content']>(
-  () => (selectedMeetingId.value
-    ? route('api.v1.admin.meetings.agendaItems', { meeting: selectedMeetingId.value })
-    : ''),
+  () =>
+    selectedMeetingId.value
+      ? route('api.v1.admin.meetings.agendaItems', { meeting: selectedMeetingId.value })
+      : '',
   { immediate: false },
 );
 
@@ -254,7 +267,7 @@ watch(recentMeetingsData, (value) => {
 
 watch(agendaData, (value) => {
   if (!value) return;
-  const importedRows = value.map(item => ({
+  const importedRows = value.map((item) => ({
     startTime: item.startTime ?? '',
     endTime: item.endTime ?? '',
     title: item.title,

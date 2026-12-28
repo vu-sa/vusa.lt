@@ -138,9 +138,9 @@ spausk **Išsaugoti tvarką**. Mygtukas rodomas tam, kas gali redaguoti visus ž
 
 ## Kas ką gali {#teises}
 
-| Kas | Ką gali |
-|---|---|
-| Kiekvienas narys | Matyti savo kelią, žymėti pažangą. Kitų narių pažangos platforma nerodo |
+| Kas                   | Ką gali                                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------------------------- |
+| Kiekvienas narys      | Matyti savo kelią, žymėti pažangą. Kitų narių pažangos platforma nerodo                              |
 | Superadministratorius | Atverti **Wiki → Turinio tvarkymas → Kelio žingsniai**, kurti ir redaguoti visų auditorijų žingsnius |
 
 Nė viena įprasta atsakomybė šiuo metu neturi kelio žingsnių kūrimo ar redagavimo teisės – juos

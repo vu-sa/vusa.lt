@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { ContentPart } from '@/Components/RichContent/Types';
 
@@ -29,7 +29,8 @@ const stubs = {
   RCBlockToolbarShell: { template: '<div class="block-toolbar"><slot /></div>' },
   RCSectionToolbarOptions: {
     props: ['presentationDisabled'],
-    template: '<div class="section-toolbar-options"><div class="presentation-picker" :data-disabled="presentationDisabled" /></div>',
+    template:
+      '<div class="section-toolbar-options"><div class="presentation-picker" :data-disabled="presentationDisabled" /></div>',
   },
   RCWidthPicker: { template: '<div />' },
   RCPresentationPicker: {

@@ -1,6 +1,10 @@
 import type { ImageGrid, PhotoGalleryGrid } from '@/Types/contentParts';
 
-export interface PickedImage { src: string; alt: string; title: string }
+export interface PickedImage {
+  src: string;
+  alt: string;
+  title: string;
+}
 
 export type GridImage = ImageGrid['json_content'][number];
 export type GalleryImage = PhotoGalleryGrid['json_content'][number];
@@ -22,15 +26,29 @@ function imageFields(srcKey: string, image: PickedImage) {
   return { [srcKey]: image.src, alt: image.alt, title: image.title };
 }
 
-export function patchItem<T extends object>(items: readonly T[], index: number, patch: object): T[] {
+export function patchItem<T extends object>(
+  items: readonly T[],
+  index: number,
+  patch: object,
+): T[] {
   return items.map((item, current) => (current === index ? { ...item, ...patch } : item));
 }
 
-export function addImage<T extends object>(items: readonly T[], srcKey: string, createItem: () => T, image: PickedImage): T[] {
+export function addImage<T extends object>(
+  items: readonly T[],
+  srcKey: string,
+  createItem: () => T,
+  image: PickedImage,
+): T[] {
   return [...items, { ...createItem(), ...imageFields(srcKey, image) }];
 }
 
-export function replaceImage<T extends object>(items: readonly T[], index: number, srcKey: string, image: PickedImage): T[] {
+export function replaceImage<T extends object>(
+  items: readonly T[],
+  index: number,
+  srcKey: string,
+  image: PickedImage,
+): T[] {
   return patchItem(items, index, imageFields(srcKey, image));
 }
 

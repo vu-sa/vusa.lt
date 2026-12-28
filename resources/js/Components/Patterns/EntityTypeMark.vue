@@ -30,21 +30,24 @@ import { familyColor, familySurface, getEntityTypeDefinition } from '@/Constants
 import type { ModelEnum } from '@/Types/enums';
 import { cn } from '@/Utils/Shadcn/utils';
 
-const props = withDefaults(defineProps<{
-  type: ModelEnum | keyof typeof ModelEnum | string;
-  label?: string;
-  /** `lg` and `xl` are picture placeholders (a row thumbnail, a card image). */
-  size?: 'sm' | 'md' | 'lg' | 'xl';
-  /** A stand-in for a missing picture next to the record's own name: the label would only repeat the type. */
-  iconOnly?: boolean;
-  /** The coloured icon alone, without its tinted box, for rows among plain icons. */
-  plain?: boolean;
-  class?: HTMLAttributes['class'];
-}>(), {
-  label: undefined,
-  size: 'sm',
-  class: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    type: ModelEnum | keyof typeof ModelEnum | string;
+    label?: string;
+    /** `lg` and `xl` are picture placeholders (a row thumbnail, a card image). */
+    size?: 'sm' | 'md' | 'lg' | 'xl';
+    /** A stand-in for a missing picture next to the record's own name: the label would only repeat the type. */
+    iconOnly?: boolean;
+    /** The coloured icon alone, without its tinted box, for rows among plain icons. */
+    plain?: boolean;
+    class?: HTMLAttributes['class'];
+  }>(),
+  {
+    label: undefined,
+    size: 'sm',
+    class: undefined,
+  },
+);
 
 const definition = computed(() => getEntityTypeDefinition(props.type));
 

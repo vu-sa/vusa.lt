@@ -11,12 +11,17 @@
       :class="[
         PANEL_CLASS,
         'grid grid-cols-1 divide-y divide-border/60',
-        'sm:grid-cols-2 sm:divide-y-0 [&>li:nth-child(n+3)]:sm:border-t [&>li:nth-child(even)]:sm:border-l [&>li]:border-border/60',
+        'sm:grid-cols-2 sm:divide-y-0 [&>li]:border-border/60 [&>li:nth-child(even)]:sm:border-l [&>li:nth-child(n+3)]:sm:border-t',
       ]"
     >
       <li v-for="category in categories" :key="category.id">
         <Link
-          :href="route('resources.index', { category_name: category.filter_value, is_reservable: 'true' })"
+          :href="
+            route('resources.index', {
+              category_name: category.filter_value,
+              is_reservable: 'true',
+            })
+          "
           prefetch
           :class="[
             'group flex min-h-11 items-center justify-between gap-3 px-4 py-3 transition-colors',
@@ -28,10 +33,17 @@
               {{ category.name }}
             </span>
             <span class="block text-xs text-muted-foreground tabular-nums">
-              {{ $tChoice('reservations.cart.items', category.count, { count: String(category.count) }) }}
+              {{
+                $tChoice('reservations.cart.items', category.count, {
+                  count: String(category.count),
+                })
+              }}
             </span>
           </span>
-          <ArrowRight class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          <ArrowRight
+            class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
         </Link>
       </li>
     </ul>
@@ -40,8 +52,8 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { ArrowRight, PackageSearch } from '@lucide/vue';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 
 import { ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
 import { OverviewSection } from '@/Components/Patterns';

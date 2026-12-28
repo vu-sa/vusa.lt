@@ -17,7 +17,16 @@ const field = {
   option_source: null,
 };
 
-const choices = { ...field, id: 'field-2', type: 'enum', label: text('Kursas', 'Year'), options: [{ value: '1', label: text('Pirmas', 'First') }, { value: '2', label: text('Antras', 'Second') }] };
+const choices = {
+  ...field,
+  id: 'field-2',
+  type: 'enum',
+  label: text('Kursas', 'Year'),
+  options: [
+    { value: '1', label: text('Pirmas', 'First') },
+    { value: '2', label: text('Antras', 'Second') },
+  ],
+};
 
 /** One field of a public form. */
 const meta = preview.meta({
@@ -29,7 +38,10 @@ const meta = preview.meta({
   args: {
     open: false,
     formField: { ...field, id: 'field-1', label: text('Vardas ir pavardė', 'Full name') },
-    fieldModels: [{ value: 'tenant', label: 'Padaliniai' }, { value: 'institution', label: 'Institucijos' }],
+    fieldModels: [
+      { value: 'tenant', label: 'Padaliniai' },
+      { value: 'institution', label: 'Institucijos' },
+    ],
   },
 });
 
@@ -40,4 +52,6 @@ export const TextField = meta.story();
 export const Choices = meta.story({ args: { formField: choices } });
 
 /** Answers were already collected, so saved choices are locked. */
-export const WithRegistrations = meta.story({ args: { formField: choices, savedField: choices, hasRegistrations: true } });
+export const WithRegistrations = meta.story({
+  args: { formField: choices, savedField: choices, hasRegistrations: true },
+});

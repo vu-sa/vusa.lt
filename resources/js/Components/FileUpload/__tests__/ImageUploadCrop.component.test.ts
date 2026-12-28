@@ -1,12 +1,12 @@
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, nextTick } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
 
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
-import { commonStubs } from '@/tests/stubs';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
+import { commonStubs } from '@/tests/stubs';
 
-const { stubGlobal, stubProperty, restoreGlobals } = scopedGlobals();
+const { stubProperty, restoreGlobals } = scopedGlobals();
 
 const compression = vi.hoisted(() => ({
   compressImage: vi.fn(async (file: File) => ({
@@ -32,7 +32,11 @@ const CropperStub = defineComponent({
 
 describe('ImageUpload crop flow', () => {
   it('uses higher quality before cropping and saves the crop without default recompression', async () => {
-    stubProperty(URL, 'createObjectURL', vi.fn(() => 'blob:original'));
+    stubProperty(
+      URL,
+      'createObjectURL',
+      vi.fn(() => 'blob:original'),
+    );
     stubProperty(URL, 'revokeObjectURL', vi.fn());
 
     const wrapper = mount(ImageUpload, {
@@ -49,13 +53,19 @@ describe('ImageUpload crop flow', () => {
     Object.defineProperty(input.element, 'files', { configurable: true, value: [file] });
     await input.trigger('change');
     await vi.waitFor(() => expect(compression.compressImage).toHaveBeenCalledTimes(1));
-    expect(compression.compressImage).toHaveBeenCalledWith(file, expect.objectContaining({
-      maxSizeMB: 8,
-      maxWidthOrHeight: 3840,
-      quality: 0.9,
-    }));
+    expect(compression.compressImage).toHaveBeenCalledWith(
+      file,
+      expect.objectContaining({
+        maxSizeMB: 8,
+        maxWidthOrHeight: 3840,
+        quality: 0.9,
+      }),
+    );
 
-    await wrapper.findAll('button').find(button => button.text() === 'Apkirpti')!.trigger('click');
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'Apkirpti')!
+      .trigger('click');
     await nextTick();
     wrapper.findComponent(CropperStub).vm.$emit('crop', {
       dataUrl: 'data:image/webp;base64,Y3JvcA==',

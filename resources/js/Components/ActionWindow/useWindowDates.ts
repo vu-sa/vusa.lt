@@ -6,7 +6,7 @@
  * which is also what the rest of the app already does ({@link useDateLocale}).
  */
 
-// eslint-disable-next-line no-restricted-imports -- formats the picker's own wall-clock dates, which dateTime would shift to Vilnius
+// oxlint-disable-next-line no-restricted-imports -- formats the picker's own wall-clock dates, which dateTime would shift to Vilnius
 import { format } from 'date-fns';
 
 import { useDateLocale } from '@/Composables/useDateLocale';
@@ -21,7 +21,8 @@ export const toPickerDate = (date: Date): Date =>
 export function useWindowDates() {
   const locale = useDateLocale();
 
-  const toDate = (value: Date | string): Date => (typeof value === 'string' ? new Date(value) : value);
+  const toDate = (value: Date | string): Date =>
+    typeof value === 'string' ? new Date(value) : value;
 
   const at = (value: Date | string, pattern: string): string =>
     format(toDate(value), pattern, { locale: locale.value });

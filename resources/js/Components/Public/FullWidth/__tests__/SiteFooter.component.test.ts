@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
+import { mount } from '@vue/test-utils';
+import { describe, it, expect, vi } from 'vite-plus/test';
 
 import SiteFooter from '@/Components/Public/FullWidth/SiteFooter.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -24,7 +24,12 @@ describe('SiteFooter.vue', () => {
 
   it('underlines contact and navigation links only on hover', () => {
     const wrapper = mountFooter([
-      { id: 1, name: 'Apie mus', url: '/apie', links: [{ id: 11, name: 'Struktūra', url: '/struktura', new_tab: false }] },
+      {
+        id: 1,
+        name: 'Apie mus',
+        url: '/apie',
+        links: [{ id: 11, name: 'Struktūra', url: '/struktura', new_tab: false }],
+      },
     ]);
 
     for (const link of [
@@ -46,7 +51,12 @@ describe('SiteFooter.vue', () => {
 
   it('renders a footer column as a link when it has a real URL', () => {
     const wrapper = mountFooter([
-      { id: 1, name: 'Apie mus', url: '/apie', links: [{ id: 11, name: 'Struktūra', url: '/struktura', new_tab: false }] },
+      {
+        id: 1,
+        name: 'Apie mus',
+        url: '/apie',
+        links: [{ id: 11, name: 'Struktūra', url: '/struktura', new_tab: false }],
+      },
     ]);
 
     const heading = wrapper.find('a[href="/apie"]');
@@ -56,18 +66,21 @@ describe('SiteFooter.vue', () => {
   });
 
   it('renders a footer column heading as plain text when its URL is empty or "#"', () => {
-    const wrapper = mountFooter([
-      { id: 2, name: 'Tik tekstas', url: '#', links: [] },
-    ]);
+    const wrapper = mountFooter([{ id: 2, name: 'Tik tekstas', url: '#', links: [] }]);
 
-    expect(wrapper.findAll('a').some(a => a.text() === 'Tik tekstas')).toBe(false);
-    const heading = wrapper.findAll('span').find(s => s.text() === 'Tik tekstas');
+    expect(wrapper.findAll('a').some((a) => a.text() === 'Tik tekstas')).toBe(false);
+    const heading = wrapper.findAll('span').find((s) => s.text() === 'Tik tekstas');
     expect(heading).toBeDefined();
   });
 
   it('opens a new-tab footer link with target and rel set', () => {
     const wrapper = mountFooter([
-      { id: 3, name: 'Iniciatyvos', url: '/iniciatyvos', links: [{ id: 31, name: 'START FM', url: 'https://startfm.lt', new_tab: true }] },
+      {
+        id: 3,
+        name: 'Iniciatyvos',
+        url: '/iniciatyvos',
+        links: [{ id: 31, name: 'START FM', url: 'https://startfm.lt', new_tab: true }],
+      },
     ]);
 
     const link = wrapper.find('a[href="https://startfm.lt"]');
@@ -78,7 +91,12 @@ describe('SiteFooter.vue', () => {
 
 it('keeps footer labels visible without binding unsupported URLs', () => {
   const wrapper = mountFooter([
-    { id: 1, name: 'Apie mus', url: 'javascript:void(0)', links: [{ id: 11, name: 'Struktūra', url: 'data:text/plain,hello', new_tab: false }] },
+    {
+      id: 1,
+      name: 'Apie mus',
+      url: 'javascript:void(0)',
+      links: [{ id: 11, name: 'Struktūra', url: 'data:text/plain,hello', new_tab: false }],
+    },
   ]);
 
   expect(wrapper.text()).toContain('Apie mus');

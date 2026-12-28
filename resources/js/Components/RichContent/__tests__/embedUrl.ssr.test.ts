@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { isMixcloudUrl, toSpotifyEmbedUrl } from '../embedUrl';
 
@@ -11,7 +11,8 @@ describe('embed URLs without a window', () => {
   });
 
   it('sets the Spotify theme param the same way as in the browser', () => {
-    expect(toSpotifyEmbedUrl('https://open.spotify.com/embed/show/abc?theme=1', true))
-      .toBe('https://open.spotify.com/embed/show/abc?theme=0');
+    expect(toSpotifyEmbedUrl('https://open.spotify.com/embed/show/abc?theme=1', true)).toBe(
+      'https://open.spotify.com/embed/show/abc?theme=0',
+    );
   });
 });

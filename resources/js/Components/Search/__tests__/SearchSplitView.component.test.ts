@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { h } from 'vue';
 
 import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
@@ -27,7 +27,8 @@ function mountWithRows() {
     props: { hits: [hit, secondHit], selectedHit: hit, selectable: true },
     slots: {
       toolbar: '<input aria-label="Filtras">',
-      detail: () => h(PreviewLink, { action: true, href: '/mano/resources/1' }, () => 'Atidaryti išteklių'),
+      detail: () =>
+        h(PreviewLink, { action: true, href: '/mano/resources/1' }, () => 'Atidaryti išteklių'),
     },
   });
 }

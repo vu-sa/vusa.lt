@@ -21,11 +21,16 @@ interface DeleteDialogOptions {
 }
 
 /** The words of every delete confirmation; spread it onto a `ConfirmDialog` with `v-bind`. */
-export function deleteDialog(name: string | null | undefined, options: DeleteDialogOptions = {}): DeleteDialog {
+export function deleteDialog(
+  name: string | null | undefined,
+  options: DeleteDialogOptions = {},
+): DeleteDialog {
   const { entity, irreversible = false, forever = false, note } = options;
   const consequence = $t(irreversible || forever ? 'trash.irreversible' : 'trash.moves_to_trash');
 
-  let title = forever ? `${$t('trash.delete_forever')}?` : `${entity ? entityText('delete', entity) : $t('common.delete')}?`;
+  let title = forever
+    ? `${$t('trash.delete_forever')}?`
+    : `${entity ? entityText('delete', entity) : $t('common.delete')}?`;
   if (name) {
     title = $t(forever ? 'trash.delete_named_forever' : 'trash.delete_named', { name });
   }

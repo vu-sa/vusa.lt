@@ -1,10 +1,10 @@
 import { router } from '@inertiajs/vue3';
 import { flushPromises, mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { ref } from 'vue';
 
-import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import MeetingAgendaPanel from '@/Components/Meetings/MeetingAgendaPanel.vue';
+import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import { commonStubs } from '@/tests/stubs';
 import { AgendaItemType, MeetingKind, MeetingType } from '@/Types/enums';
 import type { MeetingRecord } from '@/Types/MeetingPage';
@@ -109,7 +109,9 @@ describe('MeetingAgendaPanel.vue', () => {
     dialog.vm.$emit('confirm');
     expect(router.delete).toHaveBeenCalledTimes(1);
 
-    const options = vi.mocked(router.delete).mock.calls[0]?.[1] as { onFinish?: () => void } | undefined;
+    const options = vi.mocked(router.delete).mock.calls[0]?.[1] as
+      | { onFinish?: () => void }
+      | undefined;
     options?.onFinish?.();
 
     // Re-opening delete after the previous request settles allows a new request.

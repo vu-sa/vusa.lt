@@ -2,7 +2,10 @@
   <!-- TooltipProvider renders no element, so as the root it would drop the parent's class. -->
   <div class="flex min-h-0 flex-col gap-3" data-slot="ornament-chooser">
     <TooltipProvider :delay-duration="150">
-      <div class="-mr-2 flex min-h-0 flex-col gap-8 pr-2 md:flex-1 md:u-scrollbar-thin md:overflow-y-scroll" data-slot="ornament-collection">
+      <div
+        class="-mr-2 flex min-h-0 flex-col gap-8 pr-2 md:u-scrollbar-thin md:flex-1 md:overflow-y-scroll"
+        data-slot="ornament-collection"
+      >
         <section v-for="category in categories" :key="category.key" :data-category="category.key">
           <h3 class="mb-3 text-xs font-semibold">
             {{ $t(`season.tree.category_${category.key}`) }}
@@ -10,7 +13,9 @@
 
           <div
             class="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-2"
-            :aria-label="category.hasChoices ? $t(`season.tree.category_${category.key}`) : undefined"
+            :aria-label="
+              category.hasChoices ? $t(`season.tree.category_${category.key}`) : undefined
+            "
           >
             <template v-for="tile in category.tiles" :key="tile.key">
               <Tooltip v-if="tile.kind !== null">
@@ -23,7 +28,9 @@
                     :class="[
                       'relative aspect-square border p-1.5 transition-colors',
                       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                      kind === tile.kind ? 'border-brand bg-brand/5' : 'border-border bg-background hover:border-foreground/40',
+                      kind === tile.kind
+                        ? 'border-brand bg-brand/5'
+                        : 'border-border bg-background hover:border-foreground/40',
                     ]"
                     @click="choose(tile.kind)"
                   >
@@ -42,11 +49,28 @@
                 data-slot="ornament-ready-door"
                 @click="emit('open-calendar')"
               >
-                <span class="sr-only">{{ formatDate(tile.opensAt, { format: 'short', locale: getActiveLanguage() }) }} — {{ $t('season.calendar.open') }}</span>
+                <span class="sr-only"
+                  >{{ formatDate(tile.opensAt, { format: 'short', locale: getActiveLanguage() }) }}
+                  — {{ $t('season.calendar.open') }}</span
+                >
                 <Gift class="absolute top-1 right-1 size-3 text-brand" aria-hidden="true" />
-                <time :datetime="tile.opensAt" class="flex flex-col items-center leading-none" aria-hidden="true">
-                  <span class="text-lg font-bold tabular-nums">{{ Number(formatDateWith(tile.opensAt, { day: 'numeric' }, { locale: getActiveLanguage() })) }}</span>
-                  <span class="mt-0.5 text-2xs text-muted-foreground">{{ formatDateWith(tile.opensAt, { month: 'long' }, { locale: getActiveLanguage() }) }}</span>
+                <time
+                  :datetime="tile.opensAt"
+                  class="flex flex-col items-center leading-none"
+                  aria-hidden="true"
+                >
+                  <span class="text-lg font-bold tabular-nums">{{
+                    Number(
+                      formatDateWith(
+                        tile.opensAt,
+                        { day: 'numeric' },
+                        { locale: getActiveLanguage() },
+                      ),
+                    )
+                  }}</span>
+                  <span class="mt-0.5 text-2xs text-muted-foreground">{{
+                    formatDateWith(tile.opensAt, { month: 'long' }, { locale: getActiveLanguage() })
+                  }}</span>
                 </time>
               </button>
               <!-- A future shut door is a calendar page: its day, and nothing about what is behind it. -->
@@ -56,9 +80,29 @@
               >
                 <template v-if="tile.opensAt">
                   <Lock class="absolute top-1 right-1 size-3" aria-hidden="true" />
-                  <time :datetime="tile.opensAt" :aria-label="formatDate(tile.opensAt, { format: 'short', locale: getActiveLanguage() })" class="flex flex-col items-center leading-none">
-                    <span class="text-lg font-bold text-foreground/70 tabular-nums">{{ Number(formatDateWith(tile.opensAt, { day: 'numeric' }, { locale: getActiveLanguage() })) }}</span>
-                    <span class="mt-0.5 text-xs">{{ formatDateWith(tile.opensAt, { month: 'long' }, { locale: getActiveLanguage() }) }}</span>
+                  <time
+                    :datetime="tile.opensAt"
+                    :aria-label="
+                      formatDate(tile.opensAt, { format: 'short', locale: getActiveLanguage() })
+                    "
+                    class="flex flex-col items-center leading-none"
+                  >
+                    <span class="text-lg font-bold text-foreground/70 tabular-nums">{{
+                      Number(
+                        formatDateWith(
+                          tile.opensAt,
+                          { day: 'numeric' },
+                          { locale: getActiveLanguage() },
+                        ),
+                      )
+                    }}</span>
+                    <span class="mt-0.5 text-xs">{{
+                      formatDateWith(
+                        tile.opensAt,
+                        { month: 'long' },
+                        { locale: getActiveLanguage() },
+                      )
+                    }}</span>
                   </time>
                 </template>
                 <span v-else class="text-xs">{{ $t('season.tree.coming_soon') }}</span>
@@ -82,7 +126,6 @@ import { formatDate, formatDateWith } from '@/Utils/dateTime';
 import type { AdventDoorData } from '../live/types';
 import { useOrnamentText } from '../ornament/ornamentText';
 import { ORNAMENT_CATEGORIES, type OrnamentKind } from '../ornament/types';
-
 import OrnamentPreview from './OrnamentPreview.vue';
 
 const props = defineProps<{
@@ -108,24 +151,32 @@ interface Tile {
 
 const categories = computed(() => {
   const nowMs = props.now ?? Date.now();
-  const groups: { key: string; tiles: Tile[] }[] = ORNAMENT_CATEGORIES.map(category => ({
+  const groups: { key: string; tiles: Tile[] }[] = ORNAMENT_CATEGORIES.map((category) => ({
     key: category.key,
-    tiles: category.kinds.filter(isAllowed).map(option => ({ key: option, kind: option, opensAt: null, ready: false })),
+    tiles: category.kinds
+      .filter(isAllowed)
+      .map((option) => ({ key: option, kind: option, opensAt: null, ready: false })),
   }));
 
   const tiles = (props.doors ?? []).flatMap((door): Tile[] => {
     if (door.empty || !door.opened) {
-      return [{
-        key: door.day,
-        kind: null,
-        opensAt: door.empty ? null : door.opensAt,
-        ready: !door.empty && Date.parse(door.opensAt) <= nowMs,
-      }];
+      return [
+        {
+          key: door.day,
+          kind: null,
+          opensAt: door.empty ? null : door.opensAt,
+          ready: !door.empty && Date.parse(door.opensAt) <= nowMs,
+        },
+      ];
     }
 
-    return door.kind && isAllowed(door.kind) ? [{ key: door.day, kind: door.kind, opensAt: null, ready: false }] : [];
+    return door.kind && isAllowed(door.kind)
+      ? [{ key: door.day, kind: door.kind, opensAt: null, ready: false }]
+      : [];
   });
-  const shownKinds = new Set([...groups.flatMap(group => group.tiles), ...tiles].map(tile => tile.kind));
+  const shownKinds = new Set(
+    [...groups.flatMap((group) => group.tiles), ...tiles].map((tile) => tile.kind),
+  );
   for (const option of props.allowedKinds) {
     if (!shownKinds.has(option)) {
       tiles.push({ key: option, kind: option, opensAt: null, ready: false });
@@ -135,7 +186,10 @@ const categories = computed(() => {
     groups.push({ key: 'historic', tiles });
   }
 
-  return groups.map(group => ({ ...group, hasChoices: group.tiles.some(tile => tile.kind !== null) }));
+  return groups.map((group) => ({
+    ...group,
+    hasChoices: group.tiles.some((tile) => tile.kind !== null),
+  }));
 });
 const choose = (option: OrnamentKind | null) => {
   if (option !== null) {

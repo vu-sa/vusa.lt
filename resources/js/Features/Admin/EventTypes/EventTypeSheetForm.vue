@@ -20,7 +20,11 @@
       required
       :error="form.errors[`name.${locale}`] ?? form.errors.name"
     >
-      <Input id="event-type-name" v-model="form.name[locale]" :placeholder="FIELD_EXAMPLES.eventType[locale]" />
+      <Input
+        id="event-type-name"
+        v-model="form.name[locale]"
+        :placeholder="FIELD_EXAMPLES.eventType[locale]"
+      />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -45,7 +49,7 @@
         <Checkbox
           id="event-type-is-active"
           :model-value="Boolean(form.is_active)"
-          @update:model-value="val => form.is_active = val === true ? 1 : 0"
+          @update:model-value="(val) => (form.is_active = val === true ? 1 : 0)"
         />
         <Label for="event-type-is-active" class="cursor-pointer font-medium">
           {{ $t('forms.fields.is_active') }}
@@ -95,12 +99,15 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean];
-  'saved': [];
+  saved: [];
 }>();
 
-const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudForm<EventTypeFormData, EventTypeInput>({
+const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudForm<
+  EventTypeFormData,
+  EventTypeInput
+>({
   open: () => props.open,
-  onUpdateOpen: value => emit('update:open', value),
+  onUpdateOpen: (value) => emit('update:open', value),
   onSaved: () => emit('saved'),
   record: () => props.eventType,
   blank: () => ({
@@ -109,15 +116,19 @@ const { open, form, reset, submit, locale, missingLocaleCounts } = useSheetCrudF
     description: { lt: '', en: '' },
     is_active: 1,
   }),
-  fromRecord: raw => ({
+  fromRecord: (raw) => ({
     id: raw.id,
-    name: typeof raw.name === 'object' && raw.name ? raw.name : { lt: String(raw.name ?? ''), en: '' },
+    name:
+      typeof raw.name === 'object' && raw.name ? raw.name : { lt: String(raw.name ?? ''), en: '' },
     slug: raw.slug ?? '',
-    description: typeof raw.description === 'object' && raw.description ? raw.description : { lt: String(raw.description ?? ''), en: '' },
+    description:
+      typeof raw.description === 'object' && raw.description
+        ? raw.description
+        : { lt: String(raw.description ?? ''), en: '' },
     is_active: raw.is_active ? 1 : 0,
   }),
   translatableFields: ['name', 'description'],
   storeUrl: () => route('eventTypes.store'),
-  updateUrl: id => route('eventTypes.update', id),
+  updateUrl: (id) => route('eventTypes.update', id),
 });
 </script>

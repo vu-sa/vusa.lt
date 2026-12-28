@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { EventList } from '@/Types/contentParts';
 
@@ -15,7 +15,9 @@ describe('EventListEditor', () => {
   it('mounts without throwing and shows the range date fields when mode=range', async () => {
     const item = makeItem();
     item.options.mode = 'range';
-    const wrapper = mount(EventListEditor, { props: { modelValue: item.json_content, options: item.options } });
+    const wrapper = mount(EventListEditor, {
+      props: { modelValue: item.json_content, options: item.options },
+    });
 
     expect(wrapper.findAll('[data-slot="picker-field"]')).toHaveLength(2);
   });
@@ -23,7 +25,9 @@ describe('EventListEditor', () => {
   it('shows the year field when mode=year', () => {
     const item = makeItem();
     item.options = { ...item.options, mode: 'year', year: 2026 };
-    const wrapper = mount(EventListEditor, { props: { modelValue: item.json_content, options: item.options } });
+    const wrapper = mount(EventListEditor, {
+      props: { modelValue: item.json_content, options: item.options },
+    });
 
     expect(wrapper.findAll('[data-slot="picker-field"]')).toHaveLength(0);
     expect(wrapper.get<HTMLInputElement>('input[type="number"]').element.value).toBe('2026');
@@ -31,9 +35,13 @@ describe('EventListEditor', () => {
 
   it('toggling groupBy to tenant reveals the tenant label prefix field', async () => {
     const item = makeItem();
-    const wrapper = mount(EventListEditor, { props: { modelValue: item.json_content, options: item.options } });
+    const wrapper = mount(EventListEditor, {
+      props: { modelValue: item.json_content, options: item.options },
+    });
 
-    const tenantGroupButton = wrapper.findAll('button').find(b => b.text().includes('group_by_tenant'));
+    const tenantGroupButton = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('group_by_tenant'));
     await tenantGroupButton!.trigger('click');
 
     const emitted = wrapper.emitted('update:options');

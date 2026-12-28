@@ -1,10 +1,10 @@
 import { mount, type VueWrapper } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { SpotifyEmbed } from '@/Types/contentParts';
 
-import SpotifyEmbedEditor from '../SpotifyEmbedEditor.vue';
 import { createContentItem } from '../index';
+import SpotifyEmbedEditor from '../SpotifyEmbedEditor.vue';
 
 const stubs = {
   TiptapEditor: { template: '<div class="tiptap-stub" />' },
@@ -15,7 +15,8 @@ const stubs = {
   Select: {
     props: ['modelValue'],
     emits: ['update:modelValue'],
-    template: '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
+    template:
+      '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
   },
   SelectTrigger: { template: '<div><slot /></div>' },
   SelectValue: { template: '<div />' },
@@ -23,7 +24,10 @@ const stubs = {
   SelectItem: { props: ['value'], template: '<option :value="value"><slot /></option>' },
 };
 
-function makeItem(): { json_content: SpotifyEmbed['json_content']; options: SpotifyEmbed['options'] } {
+function makeItem(): {
+  json_content: SpotifyEmbed['json_content'];
+  options: SpotifyEmbed['options'];
+} {
   const item = createContentItem('spotify-embed');
   return { json_content: item.json_content, options: item.options };
 }
@@ -36,13 +40,15 @@ function mountEditor(item = makeItem()) {
 }
 
 function findSelectByOptionText(wrapper: VueWrapper, optionText: string) {
-  const match = wrapper.findAll('select').find(s => s.findAll('option').some(o => o.text().includes(optionText)));
+  const match = wrapper
+    .findAll('select')
+    .find((s) => s.findAll('option').some((o) => o.text().includes(optionText)));
   if (!match) throw new Error(`No select found with an option containing text "${optionText}"`);
   return match;
 }
 
 function findButtonByText(wrapper: VueWrapper, text: string) {
-  const match = wrapper.findAll('button').find(b => b.text().includes(text));
+  const match = wrapper.findAll('button').find((b) => b.text().includes(text));
   if (!match) throw new Error(`No button found containing text "${text}"`);
   return match;
 }
@@ -60,7 +66,9 @@ describe('SpotifyEmbedEditor', () => {
     const urlInput = wrapper.find('input[type="url"]');
     await urlInput.setValue('https://open.spotify.com/show/abc');
 
-    const patched = wrapper.emitted('update:modelValue')!.at(-1)![0] as SpotifyEmbed['json_content'];
+    const patched = wrapper
+      .emitted('update:modelValue')!
+      .at(-1)![0] as SpotifyEmbed['json_content'];
     expect(patched.url).toBe('https://open.spotify.com/show/abc');
   });
 
@@ -84,7 +92,9 @@ describe('SpotifyEmbedEditor', () => {
     const titleInput = wrapper.findAll('input[type="text"]')[1]!; // eyebrow, then title
     await titleInput.setValue('Studentų garso banga');
 
-    const patched = wrapper.emitted('update:modelValue')!.at(-1)![0] as SpotifyEmbed['json_content'];
+    const patched = wrapper
+      .emitted('update:modelValue')!
+      .at(-1)![0] as SpotifyEmbed['json_content'];
     expect(patched.title).toBe('Studentų garso banga');
     expect(patched).toHaveProperty('url');
   });
@@ -96,7 +106,9 @@ describe('SpotifyEmbedEditor', () => {
 
     await findButtonByText(wrapper, 'add_first_button').trigger('click');
 
-    const patched = wrapper.emitted('update:modelValue')!.at(-1)![0] as SpotifyEmbed['json_content'];
+    const patched = wrapper
+      .emitted('update:modelValue')!
+      .at(-1)![0] as SpotifyEmbed['json_content'];
     expect(patched.buttons).toHaveLength(1);
   });
 

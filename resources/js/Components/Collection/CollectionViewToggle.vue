@@ -8,13 +8,13 @@
     :label="$t('Rodinys')"
     icon-only
     data-slot="collection-view-toggle"
-    @update:model-value="view => emit('update:modelValue', view)"
+    @update:model-value="(view) => emit('update:modelValue', view)"
   />
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { LayoutGrid, List, PanelRight, Table } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, type Component } from 'vue';
 
 import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
@@ -38,7 +38,10 @@ const ALL: { value: CollectionViewMode; label: string; icon: Component }[] = [
   { value: 'preview', label: 'Peržiūra', icon: PanelRight },
 ];
 
-const options = computed(() => ALL
-  .filter(option => props.views.includes(option.value))
-  .map(option => ({ ...option, label: $t(option.label) })));
+const options = computed(() =>
+  ALL.filter((option) => props.views.includes(option.value)).map((option) => ({
+    ...option,
+    label: $t(option.label),
+  })),
+);
 </script>

@@ -13,22 +13,19 @@ export const avatarSizeClasses = {
   xl: 'size-14', // 56px
 } as const;
 
-export const avatarVariants = cva(
-  'relative flex shrink-0 overflow-hidden rounded-full',
-  {
-    variants: {
-      size: avatarSizeClasses,
-      interactive: {
-        true: 'cursor-pointer transition-shadow hover:ring-1 hover:ring-brand/40',
-        false: '',
-      },
-    },
-    defaultVariants: {
-      size: 'default',
-      interactive: false,
+export const avatarVariants = cva('relative flex shrink-0 overflow-hidden rounded-full', {
+  variants: {
+    size: avatarSizeClasses,
+    interactive: {
+      true: 'cursor-pointer transition-shadow hover:ring-1 hover:ring-brand/40',
+      false: '',
     },
   },
-);
+  defaultVariants: {
+    size: 'default',
+    interactive: false,
+  },
+});
 
 export type AvatarSize = NonNullable<VariantProps<typeof avatarVariants>['size']>;
 

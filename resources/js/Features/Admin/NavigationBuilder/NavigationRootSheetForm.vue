@@ -10,11 +10,20 @@
     @cancel="reset"
     @submit="submit"
   >
-    <FormFieldWrapper id="navigation-root-name" :label="$t('navigation.form.name')" required :error="form.errors.name">
-      <Input id="navigation-root-name" v-model="form.name" :placeholder="$t('navigation.placeholders.name_root')" />
+    <FormFieldWrapper
+      id="navigation-root-name"
+      :label="$t('navigation.form.name')"
+      required
+      :error="form.errors.name"
+    >
+      <Input
+        id="navigation-root-name"
+        v-model="form.name"
+        :placeholder="$t('navigation.placeholders.name_root')"
+      />
     </FormFieldWrapper>
 
-    <div class="u-panel overflow-hidden">
+    <div class="overflow-hidden u-panel">
       <FormCheckboxRow v-model="form.is_active" :label="$t('navigation.form.is_active')" />
     </div>
   </SheetForm>
@@ -31,7 +40,10 @@ import { useSheetCrudForm } from '@/Composables/useSheetCrudForm';
 
 import type { AdminNavigationLink } from './types';
 
-export interface NavigationRootRecord extends Pick<AdminNavigationLink, 'id' | 'name' | 'url' | 'lang' | 'is_active' | 'extra_attributes'> {
+export interface NavigationRootRecord extends Pick<
+  AdminNavigationLink,
+  'id' | 'name' | 'url' | 'lang' | 'is_active' | 'extra_attributes'
+> {
   created_at?: string | null;
   updated_at?: string | null;
 }
@@ -54,16 +66,26 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean];
-  'saved': [];
+  saved: [];
 }>();
 
-const { open, form, reset, submit } = useSheetCrudForm<NavigationRootFormData, NavigationRootRecord>({
+const { open, form, reset, submit } = useSheetCrudForm<
+  NavigationRootFormData,
+  NavigationRootRecord
+>({
   open: () => props.open,
-  onUpdateOpen: value => emit('update:open', value),
+  onUpdateOpen: (value) => emit('update:open', value),
   onSaved: () => emit('saved'),
   record: () => props.root,
-  blank: () => ({ name: '', url: '#', parent_id: 0, lang: props.lang, is_active: true, extra_attributes: {} }),
-  fromRecord: raw => ({
+  blank: () => ({
+    name: '',
+    url: '#',
+    parent_id: 0,
+    lang: props.lang,
+    is_active: true,
+    extra_attributes: {},
+  }),
+  fromRecord: (raw) => ({
     name: raw.name ?? '',
     url: raw.url || '#',
     parent_id: 0,
@@ -72,6 +94,6 @@ const { open, form, reset, submit } = useSheetCrudForm<NavigationRootFormData, N
     extra_attributes: (raw.extra_attributes ?? {}) as Record<string, never>,
   }),
   storeUrl: () => route('navigation.store'),
-  updateUrl: id => route('navigation.update', id),
+  updateUrl: (id) => route('navigation.update', id),
 });
 </script>

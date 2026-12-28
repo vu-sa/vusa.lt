@@ -41,16 +41,28 @@ export function saulute(shape: TreeShape, rotation = 0): Saulute {
     if (long) {
       const tip = reach + RHOMBUS * 2;
       const side = Math.atan2(RHOMBUS, reach + RHOMBUS);
-      const corners = [at(angle, reach), at(angle + side, reach + RHOMBUS), at(angle, tip), at(angle - side, reach + RHOMBUS)];
-      corners.forEach((corner, i) => straws.push({ from: corner, to: corners[(i + 1) % corners.length] ?? corner }));
+      const corners = [
+        at(angle, reach),
+        at(angle + side, reach + RHOMBUS),
+        at(angle, tip),
+        at(angle - side, reach + RHOMBUS),
+      ];
+      corners.forEach((corner, i) =>
+        straws.push({ from: corner, to: corners[(i + 1) % corners.length] ?? corner }),
+      );
     }
   }
 
   const ring = Array.from({ length: RAYS / 2 }, (_, k) => at((2 * Math.PI * k * 2) / RAYS, RING));
-  ring.forEach((corner, i) => straws.push({ from: corner, to: ring[(i + 1) % ring.length] ?? corner }));
+  ring.forEach((corner, i) =>
+    straws.push({ from: corner, to: ring[(i + 1) % ring.length] ?? corner }),
+  );
 
   // The stem ties the sun to the tree's tip.
-  straws.push({ from: { x: center.x, y: center.y + LONG }, to: { x: center.x, y: shape.apex.y + 6 } });
+  straws.push({
+    from: { x: center.x, y: center.y + LONG },
+    to: { x: center.x, y: shape.apex.y + 6 },
+  });
 
   return { center, radius: LONG + RHOMBUS * 2, straws };
 }

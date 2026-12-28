@@ -1,6 +1,6 @@
-import { mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -25,13 +25,11 @@ function mountCard() {
 }
 
 function withPrivacyPageUrl(privacyPageUrl: string | null) {
-  vi.mocked(usePage).mockReturnValue(
-    createMockPage({ organization: { privacyPageUrl } }),
-  );
+  vi.mocked(usePage).mockReturnValue(createMockPage({ organization: { privacyPageUrl } }));
 }
 
 function findButtonByText(wrapper: ReturnType<typeof mount>, text: string) {
-  return wrapper.findAll('button').find(b => b.text().includes(text));
+  return wrapper.findAll('button').find((b) => b.text().includes(text));
 }
 
 describe('ConsentCard', () => {

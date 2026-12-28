@@ -3,16 +3,21 @@
   <component :is="isMobile ? Drawer : Dialog" :open @update:open="onOpenChange">
     <component
       :is="isMobile ? DrawerContent : DialogContent"
-      :class="isMobile
-        ? 'border-t border-border p-0 pb-[env(safe-area-inset-bottom)]'
-        : 'flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[560px]'"
+      :class="
+        isMobile
+          ? 'border-t border-border p-0 pb-[env(safe-area-inset-bottom)]'
+          : 'flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[560px]'
+      "
     >
       <VisuallyHidden>
         <component :is="isMobile ? DrawerTitle : DialogTitle">
           {{ $t('meetings.item.type') }}
         </component>
       </VisuallyHidden>
-      <ActionWindowScreen :title="$t('meetings.item.type')" :subtitle="agendaItemTypeQuestion(meeting)">
+      <ActionWindowScreen
+        :title="$t('meetings.item.type')"
+        :subtitle="agendaItemTypeQuestion(meeting)"
+      >
         <AgendaItemTypeChoices all-large :form :allowed-types @chosen="onChosen" />
       </ActionWindowScreen>
     </component>
@@ -32,7 +37,11 @@ import type { AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
 import { useIsMobile } from '@/Composables/useIsMobile';
 
 import AgendaItemTypeChoices from './AgendaItemTypeChoices.vue';
-import { agendaItemTypeQuestion, type AgendaItemType, type AgendaItemTypeMeeting } from './agendaItemTypes';
+import {
+  agendaItemTypeQuestion,
+  type AgendaItemType,
+  type AgendaItemTypeMeeting,
+} from './agendaItemTypes';
 
 defineProps<{
   open: boolean;
@@ -46,7 +55,7 @@ defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean];
-  'chosen': [];
+  chosen: [];
 }>();
 
 const onChosen = () => {

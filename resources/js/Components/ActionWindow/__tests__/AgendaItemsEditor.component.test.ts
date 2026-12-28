@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 import { defineComponent, h, ref } from 'vue';
 
 import AgendaItemsEditor from '@/Components/ActionWindow/AgendaItemsEditor.vue';
@@ -12,18 +12,21 @@ const mountEditor = (initial: string[] = [''], initialPrivate: boolean[] = []) =
   const items = ref(initial);
   const privateFlags = ref(initialPrivate);
 
-  const wrapper = mount(defineComponent({
-    setup: () => () => h(AgendaItemsEditor, {
-      'modelValue': items.value,
-      'onUpdate:modelValue': (value: string[]) => {
-        items.value = value;
-      },
-      'privateFlags': privateFlags.value,
-      'onUpdate:privateFlags': (value: boolean[]) => {
-        privateFlags.value = value;
-      },
+  const wrapper = mount(
+    defineComponent({
+      setup: () => () =>
+        h(AgendaItemsEditor, {
+          modelValue: items.value,
+          'onUpdate:modelValue': (value: string[]) => {
+            items.value = value;
+          },
+          privateFlags: privateFlags.value,
+          'onUpdate:privateFlags': (value: boolean[]) => {
+            privateFlags.value = value;
+          },
+        }),
     }),
-  }));
+  );
 
   return { wrapper, items, privateFlags };
 };

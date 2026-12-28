@@ -7,15 +7,18 @@ import { Extension } from '@tiptap/core';
 export const KnowledgeLinkAttribute = Extension.create({
   name: 'knowledgeLinkAttribute',
   addGlobalAttributes() {
-    return [{
-      types: ['link'],
-      attributes: {
-        knowledgeId: {
-          default: null,
-          parseHTML: element => element.getAttribute('data-knowledge-id'),
-          renderHTML: attributes => attributes.knowledgeId ? { 'data-knowledge-id': attributes.knowledgeId } : {},
+    return [
+      {
+        types: ['link'],
+        attributes: {
+          knowledgeId: {
+            default: null,
+            parseHTML: (element) => element.getAttribute('data-knowledge-id'),
+            renderHTML: (attributes) =>
+              attributes.knowledgeId ? { 'data-knowledge-id': attributes.knowledgeId } : {},
+          },
         },
       },
-    }];
+    ];
   },
 });

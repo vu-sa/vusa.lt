@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
 import { ModelEnum } from '@/Types/enums';

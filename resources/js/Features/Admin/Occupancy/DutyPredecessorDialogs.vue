@@ -9,7 +9,11 @@
   >
     <ChangeSummary
       :changes="[$t('dutiables.lineage.changes.members'), $t('dutiables.lineage.changes.shown')]"
-      :stays="[$t('dutiables.lineage.stays.periods'), $t('dutiables.lineage.stays.access'), $t('dutiables.lineage.stays.archive')]"
+      :stays="[
+        $t('dutiables.lineage.stays.periods'),
+        $t('dutiables.lineage.stays.access'),
+        $t('dutiables.lineage.stays.archive'),
+      ]"
       :docs-href="docsHref"
     />
     <DutySearchField v-model="choice" include-inactive :error="form.errors.predecessor_id" />
@@ -17,12 +21,16 @@
       id="predecessor-effective-on"
       :label="$t('Nuo')"
       required
-      :hint="$t('Diena, nuo kurios ši pareigybė perėmė darbą. Pasiūlyta pagal pirmąjį laikotarpį arba kadenciją.')"
+      :hint="
+        $t(
+          'Diena, nuo kurios ši pareigybė perėmė darbą. Pasiūlyta pagal pirmąjį laikotarpį arba kadenciją.',
+        )
+      "
       :error="form.errors.effective_on"
     >
       <DatePicker
         :model-value="form.effective_on"
-        @update:model-value="(value?: Date) => form.effective_on = value ? formatDate(value) : ''"
+        @update:model-value="(value?: Date) => (form.effective_on = value ? formatDate(value) : '')"
       />
     </FormFieldWrapper>
   </SheetForm>
@@ -30,7 +38,12 @@
   <ConfirmDialog
     :open="foldTarget !== null"
     :title="$t('Paversti pervadinimu?')"
-    :description="$t('„:name“ laikotarpiai bus perkelti į šią pareigybę, jos pavadinimas išsaugotas kaip ankstesnis, o pati pareigybė ištrinta.', { name: foldTarget?.name ?? '' })"
+    :description="
+      $t(
+        '„:name“ laikotarpiai bus perkelti į šią pareigybę, jos pavadinimas išsaugotas kaip ankstesnis, o pati pareigybė ištrinta.',
+        { name: foldTarget?.name ?? '' },
+      )
+    "
     :confirm-label="$t('Paversti pervadinimu')"
     destructive
     @update:open="!$event && (foldTarget = null)"
@@ -39,9 +52,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ref, watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import type { LineageLinkedDuty } from '@/Components/Duties/DutyLineageTimeline.vue';
@@ -88,7 +101,11 @@ const foldIntoRename = () => {
   foldTarget.value = null;
 
   if (linked) {
-    router.post(route('duties.predecessors.foldRename', [props.dutyId, linked.link_id]), {}, { preserveScroll: true });
+    router.post(
+      route('duties.predecessors.foldRename', [props.dutyId, linked.link_id]),
+      {},
+      { preserveScroll: true },
+    );
   }
 };
 </script>

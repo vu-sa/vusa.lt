@@ -21,7 +21,12 @@
           </Button>
         </template>
       </FilePicker>
-      <Button variant="outline" voice="sentence" :disabled="discoverLoading" @click="handleDiscover">
+      <Button
+        variant="outline"
+        voice="sentence"
+        :disabled="discoverLoading"
+        @click="handleDiscover"
+      >
         <RefreshCw :class="['size-4', discoverLoading && 'animate-spin']" aria-hidden="true" />
         {{ $t('Tikrinti SharePoint') }}
       </Button>
@@ -30,7 +35,7 @@
 
   <CollectionPage
     v-else
-    :row-actions="item => rowActions(item)"
+    :row-actions="(item) => rowActions(item)"
     :source="source!"
     collection="documents"
     :eyebrow
@@ -47,9 +52,16 @@
     @quick-filter="toggleQuickFilter"
   >
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" data-slot="document-collection-row" @select="key => selectRowAction(key, item)">
+      <CollectionRow
+        :actions="view === 'preview' ? [] : recordActions"
+        class="px-3 py-3 sm:px-4"
+        data-slot="document-collection-row"
+        @select="(key) => selectRowAction(key, item)"
+      >
         <div class="flex min-w-0 flex-1 items-center gap-3">
-          <div class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
+          <div
+            class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground"
+          >
             <DocumentIcon class="size-5" />
           </div>
           <div class="min-w-0 flex-1">
@@ -60,24 +72,51 @@
                 :data-collection-open="documentHref(item) ? '' : undefined"
                 class="inline-flex items-center gap-1.5 truncate font-medium hover:text-brand"
               >
-                <span class="truncate"><SearchMatch :match="matchTitle(item.title || $t('Be pavadinimo'), item._searchTitleMatches)" :title="item.title || $t('Be pavadinimo')" /></span>
+                <span class="truncate"
+                  ><SearchMatch
+                    :match="matchTitle(item.title || $t('Be pavadinimo'), item._searchTitleMatches)"
+                    :title="item.title || $t('Be pavadinimo')"
+                /></span>
               </component>
               <span
                 v-if="view !== 'preview' && item.language"
                 class="rounded-sm border border-border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
               >
-                {{ item.language === 'Lietuvių' ? 'LT' : item.language === 'Anglų' ? 'EN' : item.language }}
+                {{
+                  item.language === 'Lietuvių'
+                    ? 'LT'
+                    : item.language === 'Anglų'
+                      ? 'EN'
+                      : item.language
+                }}
               </span>
             </div>
             <div class="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span v-if="view !== 'preview' && item.content_type" class="rounded-sm border border-border bg-muted px-1 py-0.5">
-                <SearchMatch :match="item._searchFieldMatches?.content_type" :title="item.content_type" />
+              <span
+                v-if="view !== 'preview' && item.content_type"
+                class="rounded-sm border border-border bg-muted px-1 py-0.5"
+              >
+                <SearchMatch
+                  :match="item._searchFieldMatches?.content_type"
+                  :title="item.content_type"
+                />
               </span>
-              <span v-if="view !== 'preview' && item.content_type && institutionName(item)" aria-hidden="true">·</span>
+              <span
+                v-if="view !== 'preview' && item.content_type && institutionName(item)"
+                aria-hidden="true"
+                >·</span
+              >
               <span v-if="institutionName(item)">
                 <SearchMatch :match="institutionMatch(item)" :title="institutionName(item)" />
               </span>
-              <span v-if="item.document_date && (institutionName(item) || (view !== 'preview' && item.content_type))" aria-hidden="true">·</span>
+              <span
+                v-if="
+                  item.document_date &&
+                  (institutionName(item) || (view !== 'preview' && item.content_type))
+                "
+                aria-hidden="true"
+                >·</span
+              >
               <span v-if="item.document_date" class="tabular-nums">
                 {{ formatDocDate(item.document_date) }}
               </span>
@@ -88,7 +127,7 @@
     </template>
 
     <template #cell="{ item, column }">
-      <span v-if="column.key === 'date'" class="tabular-nums text-xs">
+      <span v-if="column.key === 'date'" class="text-xs tabular-nums">
         {{ formatDocDate(item.document_date) }}
       </span>
 
@@ -99,19 +138,30 @@
           :data-collection-open="documentHref(item) ? '' : undefined"
           class="inline-flex items-center gap-1.5 font-medium hover:text-brand"
         >
-          <span class="line-clamp-2"><SearchMatch :match="matchTitle(item.title || $t('Be pavadinimo'), item._searchTitleMatches)" :title="item.title || $t('Be pavadinimo')" /></span>
+          <span class="line-clamp-2"
+            ><SearchMatch
+              :match="matchTitle(item.title || $t('Be pavadinimo'), item._searchTitleMatches)"
+              :title="item.title || $t('Be pavadinimo')"
+          /></span>
         </component>
       </div>
 
       <span v-else-if="column.key === 'content_type'" class="truncate text-xs">
-        <span v-if="item.content_type" class="rounded-sm border border-border bg-muted px-1.5 py-0.5">
+        <span
+          v-if="item.content_type"
+          class="rounded-sm border border-border bg-muted px-1.5 py-0.5"
+        >
           <SearchMatch :match="item._searchFieldMatches?.content_type" :title="item.content_type" />
         </span>
         <span v-else class="text-muted-foreground">—</span>
       </span>
 
       <span v-else-if="column.key === 'institution'" class="truncate text-xs">
-        <SearchMatch v-if="institutionName(item)" :match="institutionMatch(item)" :title="institutionName(item)" />
+        <SearchMatch
+          v-if="institutionName(item)"
+          :match="institutionMatch(item)"
+          :title="institutionName(item)"
+        />
         <template v-else>—</template>
       </span>
 
@@ -120,7 +170,9 @@
           v-if="item.language"
           class="rounded-sm border border-border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
         >
-          {{ item.language === 'Lietuvių' ? 'LT' : item.language === 'Anglų' ? 'EN' : item.language }}
+          {{
+            item.language === 'Lietuvių' ? 'LT' : item.language === 'Anglų' ? 'EN' : item.language
+          }}
         </span>
         <span v-else class="text-muted-foreground">—</span>
       </span>
@@ -129,7 +181,12 @@
     <template #preview="{ item, actions: recordActions }">
       <DocumentPreview :key="item.id" :document="item">
         <template #actions>
-          <CollectionRowActions :actions="recordActions" layout="preview" full-labels @select="key => selectRowAction(key, item)" />
+          <CollectionRowActions
+            :actions="recordActions"
+            layout="preview"
+            full-labels
+            @select="(key) => selectRowAction(key, item)"
+          />
         </template>
       </DocumentPreview>
     </template>
@@ -156,42 +213,53 @@
 
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ExternalLink, EyeOff, FileUp, Globe, RefreshCw } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onScopeDispose, ref } from 'vue';
 
-import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
-import { highlightText, matchTitle } from '@/Search/core/matches';
-import SearchMatch from '@/Components/ui/SearchMatch.vue';
-import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
-import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
-import CollectionRowActions, { type CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
+import CollectionRowActions, {
+  type CollectionRowAction,
+} from '@/Components/Collection/CollectionRowActions.vue';
+import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
+import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
 import { DocumentFolderBrowser } from '@/Components/Files';
+import DocumentPreview from '@/Components/Files/DocumentPreview.vue';
+import FilePicker from '@/Components/Files/Sharepoint/FilePicker.vue';
+import {
+  isPickerAvailable,
+  pickedDocuments,
+  type Item,
+} from '@/Components/Files/Sharepoint/picker';
 import { DocumentIcon } from '@/Components/icons';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
-import DocumentPreview from '@/Components/Files/DocumentPreview.vue';
 import { Button } from '@/Components/ui/button';
+import SearchMatch from '@/Components/ui/SearchMatch.vue';
 import { Spinner } from '@/Components/ui/spinner';
-import { useLiveChanges } from '@/Composables/useLiveChanges';
-import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
-import FilePicker from '@/Components/Files/Sharepoint/FilePicker.vue';
-import { isPickerAvailable, pickedDocuments, type Item } from '@/Components/Files/Sharepoint/picker';
-import { onLiveUpdate } from '@/Plugins/inertiaLive';
-import type { DocumentSearchResult } from '@/Search/core/types';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { useLiveChanges } from '@/Composables/useLiveChanges';
+import { useRowAbilities } from '@/Composables/useRowAbilities';
+import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
+import { onLiveUpdate } from '@/Plugins/inertiaLive';
+import { highlightText, matchTitle } from '@/Search/core/matches';
+import type { DocumentSearchResult } from '@/Search/core/types';
 import { formatRecordDate, formatDate } from '@/Utils/dateTime';
-import { safeHref } from '@/Utils/safeHref';
 import { entityText } from '@/Utils/entityText';
+import { safeHref } from '@/Utils/safeHref';
 
 const { formatNearDate } = useDateFormatter();
 
 const props = defineProps<{
   importantContentTypes: string[];
-  abilities: { create: boolean; update: boolean; updateTenantShortnames: string[] | null; updateInstitutionIds: string[] };
+  abilities: {
+    create: boolean;
+    update: boolean;
+    updateTenantShortnames: string[] | null;
+    updateInstitutionIds: string[];
+  };
   /** The user's padaliniai plus VU SA: a first visit starts filtered to them. */
   defaultTenantShortnames: string[];
   /** Managers get every SharePoint file from the database; null for members who browse the published archive. */
@@ -203,7 +271,9 @@ const props = defineProps<{
 const { activeWorkspace } = useAdminNavigation();
 
 // Listed in both ViSAK and Svetainė; the eyebrow names whichever the user came through.
-const eyebrow = computed(() => $t(activeWorkspace.value?.label ?? 'shell.workspaces.svetaine.title'));
+const eyebrow = computed(() =>
+  $t(activeWorkspace.value?.label ?? 'shell.workspaces.svetaine.title'),
+);
 
 const lead = computed(() => {
   if (!props.discovery) {
@@ -219,19 +289,51 @@ const lead = computed(() => {
 
 const browser = ref<InstanceType<typeof DocumentFolderBrowser> | null>(null);
 
-const documentHref = (item: DocumentSearchResult) => rowAbilities.can(item.id, 'update')
-  ? route('documents.edit', item.id)
-  : item.anonymous_url || undefined;
+const documentHref = (item: DocumentSearchResult) =>
+  rowAbilities.can(item.id, 'update')
+    ? route('documents.edit', item.id)
+    : item.anonymous_url || undefined;
 
 const rowActions = (item: DocumentSearchResult): CollectionRowAction[] => {
   const canEdit = rowAbilities.can(item.id, 'update');
 
   return [
-    ...(canEdit ? [{ key: 'sharepoint', label: $t('Atidaryti SharePoint'), shortLabel: $t('SharePoint'), icon: ExternalLink, role: 'open' as const, primary: true, external: true, href: route('documents.edit', item.id) }] : []),
-    ...(item.anonymous_url ? [{ key: 'open', label: canEdit ? $t('Atidaryti vusa.lt nuorodą') : $t('common.open'), icon: canEdit ? Globe : ExternalLink, role: 'open' as const, primary: !canEdit, menuOnly: canEdit, external: true, href: item.anonymous_url }] : []),
     ...(canEdit
       ? [
-          { key: 'refresh', label: $t('Atnaujinti iš SharePoint'), icon: RefreshCw, loading: refreshingId.value === String(item.id) },
+          {
+            key: 'sharepoint',
+            label: $t('Atidaryti SharePoint'),
+            shortLabel: $t('SharePoint'),
+            icon: ExternalLink,
+            role: 'open' as const,
+            primary: true,
+            external: true,
+            href: route('documents.edit', item.id),
+          },
+        ]
+      : []),
+    ...(item.anonymous_url
+      ? [
+          {
+            key: 'open',
+            label: canEdit ? $t('Atidaryti vusa.lt nuorodą') : $t('common.open'),
+            icon: canEdit ? Globe : ExternalLink,
+            role: 'open' as const,
+            primary: !canEdit,
+            menuOnly: canEdit,
+            external: true,
+            href: item.anonymous_url,
+          },
+        ]
+      : []),
+    ...(canEdit
+      ? [
+          {
+            key: 'refresh',
+            label: $t('Atnaujinti iš SharePoint'),
+            icon: RefreshCw,
+            loading: refreshingId.value === String(item.id),
+          },
           { key: 'hide', label: $t('Slėpti'), icon: EyeOff },
         ]
       : []),
@@ -266,7 +368,8 @@ const columns = computed<CollectionColumn[]>(() => [
 function institutionMatch(item: DocumentSearchResult) {
   const name = institutionName(item);
   const fields = item._searchFieldMatches;
-  const match = name === item.institution_name_en ? fields?.institution_name_en : fields?.institution_name_lt;
+  const match =
+    name === item.institution_name_en ? fields?.institution_name_en : fields?.institution_name_lt;
   return name ? highlightText(name, match) : undefined;
 }
 
@@ -284,9 +387,14 @@ const asList = (value: unknown): string[] => (Array.isArray(value) ? value.map(S
 const quickFilters = computed<CollectionQuickFilter[]>(() => {
   const chosenCategories = asList(source?.filters.value.content_type);
 
-  return (props.importantContentTypes || []).map(type => ({
+  return (props.importantContentTypes || []).map((type) => ({
     id: `ct_${type}`,
-    label: quickFilterLabel(type, source?.facets?.value.find(facet => facet.field === 'content_type')?.values.find(value => value.value === type)?.count ?? 0),
+    label: quickFilterLabel(
+      type,
+      source?.facets?.value
+        .find((facet) => facet.field === 'content_type')
+        ?.values.find((value) => value.value === type)?.count ?? 0,
+    ),
     active: chosenCategories.includes(type),
   }));
 });
@@ -302,13 +410,17 @@ const refreshingId = ref<string | null>(null);
 
 function refreshDocument(item: DocumentSearchResult): void {
   refreshingId.value = item.id;
-  router.post(route('documents.refresh', item.id), {}, {
-    preserveScroll: true,
-    onSuccess: () => rowAbilities.invalidate([item.id]),
-    onFinish: () => {
-      refreshingId.value = null;
+  router.post(
+    route('documents.refresh', item.id),
+    {},
+    {
+      preserveScroll: true,
+      onSuccess: () => rowAbilities.invalidate([item.id]),
+      onFinish: () => {
+        refreshingId.value = null;
+      },
     },
-  });
+  );
 }
 
 const pickerAvailable = computed(() => isPickerAvailable(usePage().props.app?.url));
@@ -317,14 +429,18 @@ const picking = ref(false);
 /** Coordinators' habit from before discovery: pick the file in SharePoint, and it is shown on vusa.lt. */
 function handlePick(items: Item[]): void {
   picking.value = true;
-  router.post(route('documents.pick'), { documents: pickedDocuments(items) }, {
-    preserveScroll: true,
-    preserveState: true,
-    onSuccess: () => browser.value?.refresh(),
-    onFinish: () => {
-      picking.value = false;
+  router.post(
+    route('documents.pick'),
+    { documents: pickedDocuments(items) },
+    {
+      preserveScroll: true,
+      preserveState: true,
+      onSuccess: () => browser.value?.refresh(),
+      onFinish: () => {
+        picking.value = false;
+      },
     },
-  });
+  );
 }
 
 const DISCOVERY_CHANNEL = 'document-discovery';
@@ -340,10 +456,15 @@ function stopWaitingForDiscovery(): void {
 }
 
 // The event, not `lastRunAt`: a failed check leaves that unchanged.
-const { changedIds: changedCounts } = useLiveChanges(() => DISCOVERY_CHANNEL, () => Object.entries(props.discovery?.counts ?? {}).map(([id, count]) => ({ id, count })));
-onScopeDispose(onLiveUpdate(({ channel }) => {
-  if (channel === DISCOVERY_CHANNEL) stopWaitingForDiscovery();
-}));
+const { changedIds: changedCounts } = useLiveChanges(
+  () => DISCOVERY_CHANNEL,
+  () => Object.entries(props.discovery?.counts ?? {}).map(([id, count]) => ({ id, count })),
+);
+onScopeDispose(
+  onLiveUpdate(({ channel }) => {
+    if (channel === DISCOVERY_CHANNEL) stopWaitingForDiscovery();
+  }),
+);
 onScopeDispose(stopWaitingForDiscovery);
 
 function handleDiscover(): void {
@@ -352,32 +473,45 @@ function handleDiscover(): void {
     stopWaitingForDiscovery();
     router.reload({ only: ['discovery'] });
   }, DISCOVERY_TIMEOUT_MS);
-  router.post(route('documents.discover'), {}, {
-    preserveScroll: true,
-    // A fresh page instance would lose the spinner.
-    preserveState: true,
-    onError: stopWaitingForDiscovery,
-  });
+  router.post(
+    route('documents.discover'),
+    {},
+    {
+      preserveScroll: true,
+      // A fresh page instance would lose the spinner.
+      preserveState: true,
+      onError: stopWaitingForDiscovery,
+    },
+  );
 }
 
 const documentToHide = ref<DocumentSearchResult | null>(null);
 
-const hideDescription = computed(() => $t('„:title“ nebebus rodomas vusa.lt, o jo vieša SharePoint nuoroda bus atšaukta.', {
-  title: documentToHide.value?.title ?? '',
-}));
+const hideDescription = computed(() =>
+  $t('„:title“ nebebus rodomas vusa.lt, o jo vieša SharePoint nuoroda bus atšaukta.', {
+    title: documentToHide.value?.title ?? '',
+  }),
+);
 
 function handleHide(): void {
   if (!documentToHide.value) return;
   const { id } = documentToHide.value;
-  router.post(route('documents.status'), { document_ids: [Number(id)], status: 'hidden' }, {
-    preserveScroll: true,
-    onSuccess: () => {
-      rowAbilities.invalidate([id]);
-      documentToHide.value = null;
-      source?.refresh();
+  router.post(
+    route('documents.status'),
+    { document_ids: [Number(id)], status: 'hidden' },
+    {
+      preserveScroll: true,
+      onSuccess: () => {
+        rowAbilities.invalidate([id]);
+        documentToHide.value = null;
+        source?.refresh();
+      },
     },
-  });
+  );
 }
 
-const rowAbilities = useRowAbilities('documents', () => source?.items.value.map(item => item.id) ?? []);
+const rowAbilities = useRowAbilities(
+  'documents',
+  () => source?.items.value.map((item) => item.id) ?? [],
+);
 </script>

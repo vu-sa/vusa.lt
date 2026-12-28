@@ -87,13 +87,14 @@
 }
 
 /* Overlays are lighter than the dark page, so the fields on them step up too. */
-.dark:not(.a11y-contrast) :is(
-  [data-slot='sheet-form'],
-  [data-slot='sheet-content'],
-  [data-slot='dialog-content'],
-  [data-slot='alert-dialog-content'],
-  [data-slot='popover-content']
-) {
+.dark:not(.a11y-contrast)
+  :is(
+    [data-slot='sheet-form'],
+    [data-slot='sheet-content'],
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content'],
+    [data-slot='popover-content']
+  ) {
   --field: oklch(0.21 0.005 70 / 65%);
 }
 

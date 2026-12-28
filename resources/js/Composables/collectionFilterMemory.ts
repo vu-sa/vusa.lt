@@ -13,8 +13,7 @@ function currentUserId(): string {
     const id = (usePage().props as { auth?: { user?: { id?: unknown } } }).auth?.user?.id;
 
     return id === undefined || id === null ? 'guest' : String(id);
-  }
-  catch {
+  } catch {
     return 'guest';
   }
 }
@@ -36,14 +35,17 @@ export interface CollectionFilterMemory {
 }
 
 /** Call during setup: the key (user + page) is fixed then, not when a filter changes later. */
-export function useCollectionFilterMemory(filterKeys: string[], queryKeys: string[] = ['q', 'search']): CollectionFilterMemory {
+export function useCollectionFilterMemory(
+  filterKeys: string[],
+  queryKeys: string[] = ['q', 'search'],
+): CollectionFilterMemory {
   const storageKey = `${PREFIX}${currentUserId()}:${window.location.pathname}`;
   const memory = useStorage<string | null>(storageKey, null, undefined, { flush: 'sync' });
 
   function restore(): { decided: boolean; restored: boolean } {
     const params = new URLSearchParams(window.location.search);
 
-    if (isTrash(params) || [...filterKeys, ...queryKeys].some(key => params.has(key))) {
+    if (isTrash(params) || [...filterKeys, ...queryKeys].some((key) => params.has(key))) {
       return { decided: true, restored: false };
     }
 

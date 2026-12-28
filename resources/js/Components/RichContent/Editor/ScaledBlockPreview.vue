@@ -7,7 +7,11 @@
       data-testid="scaled-preview"
     >
       <!-- Blocks without spacing of their own would touch the frame. -->
-      <div class="rc-canvas" :class="!getDisplayType(element.type).selfSpaced && 'py-6'" :style="{ '--rc-measure': '40rem' }">
+      <div
+        class="rc-canvas"
+        :class="!getDisplayType(element.type).selfSpaced && 'py-6'"
+        :style="{ '--rc-measure': '40rem' }"
+      >
         <BlockPreviewRenderer :element :resolved />
       </div>
     </div>
@@ -19,7 +23,6 @@ import { useElementSize } from '@vueuse/core';
 import { computed, provide, useTemplateRef } from 'vue';
 
 import { getDisplayType } from '../Types/display';
-
 import BlockPreviewRenderer from './BlockPreviewRenderer.vue';
 import { STATIC_PREVIEW_KEY } from './staticPreview';
 
@@ -33,10 +36,14 @@ const props = defineProps<{
 const FALLBACK_SCALE = 0.5;
 
 const { width: frameWidth } = useElementSize(useTemplateRef<HTMLElement>('frame'));
-const scale = computed(() => (frameWidth.value ? frameWidth.value / props.canvasWidth : FALLBACK_SCALE));
+const scale = computed(() =>
+  frameWidth.value ? frameWidth.value / props.canvasWidth : FALLBACK_SCALE,
+);
 // A transform keeps the unscaled height in the layout, which would leave blank space under the preview.
 const { height } = useElementSize(useTemplateRef<HTMLElement>('canvas'));
-const scaledHeight = computed(() => (height.value ? `${height.value * scale.value + 2}px` : undefined));
+const scaledHeight = computed(() =>
+  height.value ? `${height.value * scale.value + 2}px` : undefined,
+);
 
 provide(STATIC_PREVIEW_KEY, true);
 </script>

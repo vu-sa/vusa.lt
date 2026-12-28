@@ -1,5 +1,5 @@
-import { onMounted, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { onMounted, watch } from 'vue';
 import { toast } from 'vue-sonner';
 
 import { publicToastAppearance } from './publicToastAppearance';

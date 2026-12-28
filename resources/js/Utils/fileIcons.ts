@@ -1,4 +1,3 @@
-import type { Component } from 'vue';
 import {
   File,
   FileArchive,
@@ -11,6 +10,7 @@ import {
   FileVideoCamera,
   Folder,
 } from '@lucide/vue';
+import type { Component } from 'vue';
 
 export type FileKind =
   | 'folder'
@@ -28,7 +28,18 @@ export type FileKind =
  * Extensions the file manager treats as images. Exported because callers also use it to
  * decide whether a tile can show a thumbnail, not only which icon to draw.
  */
-export const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg', 'bmp', 'tiff', 'ico'];
+export const IMAGE_EXTENSIONS = [
+  'jpg',
+  'jpeg',
+  'png',
+  'gif',
+  'webp',
+  'avif',
+  'svg',
+  'bmp',
+  'tiff',
+  'ico',
+];
 
 export const EXTENSIONS_BY_KIND: Record<Exclude<FileKind, 'folder' | 'other'>, string[]> = {
   image: IMAGE_EXTENSIONS,
@@ -38,7 +49,23 @@ export const EXTENSIONS_BY_KIND: Record<Exclude<FileKind, 'folder' | 'other'>, s
   video: ['mp4', 'avi', 'mkv', 'mov', 'webm', 'wmv', 'flv', 'm4v'],
   audio: ['mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a', 'wma'],
   archive: ['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz'],
-  code: ['js', 'ts', 'vue', 'html', 'css', 'php', 'py', 'java', 'cpp', 'c', 'h', 'json', 'xml', 'yml', 'yaml'],
+  code: [
+    'js',
+    'ts',
+    'vue',
+    'html',
+    'css',
+    'php',
+    'py',
+    'java',
+    'cpp',
+    'c',
+    'h',
+    'json',
+    'xml',
+    'yml',
+    'yaml',
+  ],
 };
 
 const ICONS_BY_KIND: Record<FileKind, Component> = {

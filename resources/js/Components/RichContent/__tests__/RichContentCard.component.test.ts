@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import RichContentCard from '../RichContentCard.vue';
 
@@ -20,11 +20,21 @@ describe('RichContentCard', () => {
     // Cast: these keys no longer exist on ShadcnCard['options'] — asserting the
     // component tolerates legacy rows saved before the cleanup migration ran.
     const wrapper = mount(RichContentCard, {
-      props: { element: makeElement({ variant: 'soft', color: 'red', title: 'T', isTitleColored: true, showIcon: true }) },
+      props: {
+        element: makeElement({
+          variant: 'soft',
+          color: 'red',
+          title: 'T',
+          isTitleColored: true,
+          showIcon: true,
+        }),
+      },
     });
     const rootClass = wrapper.get('[data-slot="card-surface"]').attributes('class') ?? '';
     expect(rootClass).toContain('bg-card');
-    expect(wrapper.find('[data-slot="card-title"]').classes().join(' ')).toContain('text-foreground');
+    expect(wrapper.find('[data-slot="card-title"]').classes().join(' ')).toContain(
+      'text-foreground',
+    );
     expect(wrapper.find('svg').exists()).toBe(false);
   });
 
@@ -42,7 +52,9 @@ describe('RichContentCard', () => {
   });
 
   it('renders a plain (non-editable) title with no contenteditable when editable is not set', () => {
-    const wrapper = mount(RichContentCard, { props: { element: makeElement({ title: 'Kortelė' }) } });
+    const wrapper = mount(RichContentCard, {
+      props: { element: makeElement({ title: 'Kortelė' }) },
+    });
     const title = wrapper.find('[data-slot="card-title"]');
     expect(title.text()).toBe('Kortelė');
     expect(title.attributes('contenteditable')).toBeUndefined();
@@ -51,7 +63,9 @@ describe('RichContentCard', () => {
   it('shows an editable, empty title header when editable and no title is set yet', () => {
     const wrapper = mount(RichContentCard, { props: { element: makeElement({}), editable: true } });
     expect(wrapper.find('[data-slot="card-header"]').exists()).toBe(true);
-    expect(wrapper.find('[data-slot="card-title"]').attributes('contenteditable')).toBe('plaintext-only');
+    expect(wrapper.find('[data-slot="card-title"]').attributes('contenteditable')).toBe(
+      'plaintext-only',
+    );
   });
 
   it('shows a visible content placeholder and claims the body field in the full-screen editor', async () => {

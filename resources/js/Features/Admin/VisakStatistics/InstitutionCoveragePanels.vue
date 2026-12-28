@@ -11,11 +11,16 @@
         <StatisticsModeSwitch
           :options="gridColorFilters"
           :label="$t('visak.statistics.toggle.color_label')"
-          @toggle="id => gridColorMode = id as GridColorMode"
+          @toggle="(id) => (gridColorMode = id as GridColorMode)"
         />
       </template>
       <UnitChartLegend :color-mode="gridColorMode" />
-      <InstitutionUnitChart :rows="typeRows" :label="$t('visak.statistics.panels.by_type')" :color-mode="gridColorMode" :label-width="isAtLeastMd ? 260 : 132" />
+      <InstitutionUnitChart
+        :rows="typeRows"
+        :label="$t('visak.statistics.panels.by_type')"
+        :color-mode="gridColorMode"
+        :label-width="isAtLeastMd ? 260 : 132"
+      />
     </StatisticsPanel>
 
     <StatisticsPanel
@@ -30,14 +35,14 @@
             :options="gridViewFilters"
             :label="$t('visak.statistics.toggle.view_label')"
             data-testid="grid-view-toggle"
-            @toggle="id => gridViewMode = id as GridViewMode"
+            @toggle="(id) => (gridViewMode = id as GridViewMode)"
           />
           <span class="hidden h-5 w-px bg-border sm:block" aria-hidden="true" />
           <StatisticsModeSwitch
             :options="gridColorFilters"
             :label="$t('visak.statistics.toggle.color_label')"
             data-testid="grid-color-toggle"
-            @toggle="id => gridColorMode = id as GridColorMode"
+            @toggle="(id) => (gridColorMode = id as GridColorMode)"
           />
         </div>
       </template>
@@ -57,7 +62,11 @@
 
       <template v-if="tenantsWithoutInstitutions.length" #footer>
         <p data-testid="tenants-without-institutions">
-          {{ $t('visak.statistics.tenants_without_institutions', { tenants: tenantsWithoutInstitutions.map(tenant => tenant.shortname).join(' · ') }) }}
+          {{
+            $t('visak.statistics.tenants_without_institutions', {
+              tenants: tenantsWithoutInstitutions.map((tenant) => tenant.shortname).join(' · '),
+            })
+          }}
         </p>
       </template>
     </StatisticsPanel>
@@ -72,9 +81,13 @@
       collapsible
       :open="!collapsedTypes[multiKey(column)]"
       :data-multi-type="multiKey(column)"
-      @update:open="value => setMultiOpen(multiKey(column), value)"
+      @update:open="(value) => setMultiOpen(multiKey(column), value)"
     >
-      <InstitutionUnitChart :rows="multiRows(column)" :label="column.title" :color-mode="gridColorMode" />
+      <InstitutionUnitChart
+        :rows="multiRows(column)"
+        :label="column.title"
+        :color-mode="gridColorMode"
+      />
     </StatisticsPanel>
   </div>
 </template>
@@ -84,13 +97,19 @@ import { Grid3x3 } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, nextTick, reactive, ref } from 'vue';
 
-import { useAtLeast } from '@/Composables/useAtLeast';
 import type { CollectionQuickFilter } from '@/Components/Collection/types';
 import StatisticsModeSwitch from '@/Components/Statistics/StatisticsModeSwitch.vue';
 import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
+import { useAtLeast } from '@/Composables/useAtLeast';
 
 import InstitutionUnitChart, { type UnitChartRow } from './InstitutionUnitChart.vue';
-import { columnHeading, institutionsOf, splitColumns, unrepresentedCount, type StatisticsColumn } from './statisticsLayout';
+import {
+  columnHeading,
+  institutionsOf,
+  splitColumns,
+  unrepresentedCount,
+  type StatisticsColumn,
+} from './statisticsLayout';
 import TenantTypeGrid from './TenantTypeGrid.vue';
 import type { GridColorMode, GridViewMode, StatisticsCoverage, StatisticsType } from './types';
 import UnitChartLegend from './UnitChartLegend.vue';
@@ -103,36 +122,66 @@ const visibleTypes = computed<StatisticsType[]>(() => {
   if (!statistics) {
     return [];
   }
-  const present = new Set(statistics.tenants.flatMap(tenant => tenant.cells.map(cell => cell.type_id)));
+  const present = new Set(
+    statistics.tenants.flatMap((tenant) => tenant.cells.map((cell) => cell.type_id)),
+  );
 
-  return statistics.types.filter(type => present.has(type.id));
+  return statistics.types.filter((type) => present.has(type.id));
 });
 
 const gridViewMode = ref<GridViewMode>('summed');
 const gridColorMode = ref<GridColorMode>('period');
 
 const gridViewFilters = computed<CollectionQuickFilter[]>(() => [
-  { id: 'summed', label: $t('visak.statistics.toggle.summed'), active: gridViewMode.value === 'summed' },
-  { id: 'expanded', label: $t('visak.statistics.toggle.expanded'), active: gridViewMode.value === 'expanded' },
+  {
+    id: 'summed',
+    label: $t('visak.statistics.toggle.summed'),
+    active: gridViewMode.value === 'summed',
+  },
+  {
+    id: 'expanded',
+    label: $t('visak.statistics.toggle.expanded'),
+    active: gridViewMode.value === 'expanded',
+  },
 ]);
 
 const gridColorFilters = computed<CollectionQuickFilter[]>(() => [
-  { id: 'period', label: $t('visak.statistics.toggle.color_period'), active: gridColorMode.value === 'period' },
-  { id: 'status', label: $t('visak.statistics.toggle.color_status'), active: gridColorMode.value === 'status' },
+  {
+    id: 'period',
+    label: $t('visak.statistics.toggle.color_period'),
+    active: gridColorMode.value === 'period',
+  },
+  {
+    id: 'status',
+    label: $t('visak.statistics.toggle.color_status'),
+    active: gridColorMode.value === 'status',
+  },
 ]);
 
-const columns = computed(() => splitColumns(visibleTypes.value, props.statistics?.tenants ?? [], $t('visak.statistics.other_type')));
-const gridTenants = computed(() => props.statistics?.tenants.filter(tenant => tenant.institutions.length > 0) ?? []);
-const tenantsWithoutInstitutions = computed(() => props.statistics?.tenants.filter(tenant => tenant.institutions.length === 0) ?? []);
+const columns = computed(() =>
+  splitColumns(
+    visibleTypes.value,
+    props.statistics?.tenants ?? [],
+    $t('visak.statistics.other_type'),
+  ),
+);
+const gridTenants = computed(
+  () => props.statistics?.tenants.filter((tenant) => tenant.institutions.length > 0) ?? [],
+);
+const tenantsWithoutInstitutions = computed(
+  () => props.statistics?.tenants.filter((tenant) => tenant.institutions.length === 0) ?? [],
+);
 
 /** One unit would be a grid of a single row, so its institutions stand by type, one square each. */
 const isAtLeastMd = useAtLeast('md');
 const single = computed(() => props.statistics.tenants.length === 1);
-const typeRows = computed<UnitChartRow[]>(() => columns.value.grid.map(column => ({
-  key: multiKey(column),
-  label: isAtLeastMd.value ? column.title : columnHeading(column),
-  institutions: props.statistics.tenants.flatMap(tenant => institutionsOf(tenant, column.id)),
-})));
+const typeRows = computed<UnitChartRow[]>(() =>
+  columns.value.grid.map((column) => ({
+    key: multiKey(column),
+    label: isAtLeastMd.value ? column.title : columnHeading(column),
+    institutions: props.statistics.tenants.flatMap((tenant) => institutionsOf(tenant, column.id)),
+  })),
+);
 
 const root = ref<HTMLElement>();
 const collapsedTypes = reactive<Record<string, boolean>>({});
@@ -145,7 +194,9 @@ function setMultiOpen(key: string, open: boolean): void {
 async function expandAndScrollMulti(typeKey: string): Promise<void> {
   collapsedTypes[typeKey] = false;
   await nextTick();
-  root.value?.querySelector(`[data-multi-type="${typeKey}"]`)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  root.value
+    ?.querySelector(`[data-multi-type="${typeKey}"]`)
+    ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
 }
 
 const matrixSummary = computed(() => {
@@ -164,7 +215,7 @@ const matrixSummary = computed(() => {
 });
 
 function multiRows(column: StatisticsColumn): UnitChartRow[] {
-  return gridTenants.value.map(tenant => ({
+  return gridTenants.value.map((tenant) => ({
     key: String(tenant.id),
     label: unitLabel(tenant.shortname),
     institutions: institutionsOf(tenant, column.id),
@@ -172,20 +223,23 @@ function multiRows(column: StatisticsColumn): UnitChartRow[] {
 }
 
 function multiHeadline(column: StatisticsColumn): string {
-  const institutions = gridTenants.value.flatMap(tenant => institutionsOf(tenant, column.id));
-  const met = institutions.filter(institution => institution.state === 'met').length;
+  const institutions = gridTenants.value.flatMap((tenant) => institutionsOf(tenant, column.id));
+  const met = institutions.filter((institution) => institution.state === 'met').length;
 
   return `${met} / ${institutions.length}`;
 }
 
 function multiSummary(column: StatisticsColumn): string {
-  const institutions = gridTenants.value.flatMap(tenant => institutionsOf(tenant, column.id));
-  const count = (state: string) => institutions.filter(institution => institution.state === state).length;
+  const institutions = gridTenants.value.flatMap((tenant) => institutionsOf(tenant, column.id));
+  const count = (state: string) =>
+    institutions.filter((institution) => institution.state === state).length;
 
   return $t('visak.statistics.multi_summary', {
     met: String(count('met')),
     total: String(institutions.length),
-    meetings: String(institutions.reduce((sum, institution) => sum + institution.meetings_count, 0)),
+    meetings: String(
+      institutions.reduce((sum, institution) => sum + institution.meetings_count, 0),
+    ),
     no_info: String(count('no_info')),
     unrepresented: String(unrepresentedCount(institutions)),
   });

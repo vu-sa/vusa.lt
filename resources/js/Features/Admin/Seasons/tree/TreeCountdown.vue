@@ -1,5 +1,9 @@
 <template>
-  <p v-if="left > 0" class="inline-flex items-baseline gap-1.5 text-xs text-muted-foreground" data-slot="tree-countdown">
+  <p
+    v-if="left > 0"
+    class="inline-flex items-baseline gap-1.5 text-xs text-muted-foreground"
+    data-slot="tree-countdown"
+  >
     <Clock class="size-3.5 shrink-0 self-center" aria-hidden="true" />
     <!-- Until the last week only the date; the ticking countdown is for the final days. -->
     <template v-if="parts.days >= COUNTDOWN_DAYS">
@@ -47,11 +51,15 @@ const parts = computed(() => {
 });
 
 /** "gruodžio 25 d." / "December 25". */
-const closesOn = computed(() => formatDateWith(props.locksAt, { month: 'long', day: 'numeric' }, { locale: getActiveLanguage() }));
+const closesOn = computed(() =>
+  formatDateWith(props.locksAt, { month: 'long', day: 'numeric' }, { locale: getActiveLanguage() }),
+);
 
 const pad = (value: number) => String(value).padStart(2, '0');
 const value = computed(() => {
   const clock = `${pad(parts.value.hours)}:${pad(parts.value.minutes)}:${pad(parts.value.seconds)}`;
-  return parts.value.days > 0 ? `${$t('season.tree.countdown_days', { days: String(parts.value.days) })} ${clock}` : clock;
+  return parts.value.days > 0
+    ? `${$t('season.tree.countdown_days', { days: String(parts.value.days) })} ${clock}`
+    : clock;
 });
 </script>

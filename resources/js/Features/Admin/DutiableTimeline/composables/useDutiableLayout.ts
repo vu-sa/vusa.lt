@@ -37,8 +37,7 @@ export function useDutiableLayout(
       const bucket = map.get(row.group_key);
       if (bucket) {
         bucket.push(row);
-      }
-      else {
+      } else {
         map.set(row.group_key, [row]);
       }
     }
@@ -84,14 +83,12 @@ export function useDutiableLayout(
     for (const [key, bucket] of rowsByGroup.value) {
       if (bucket.length === 0) continue;
 
-      const openEnded = bucket.some(row => row.endDate === null);
+      const openEnded = bucket.some((row) => row.endDate === null);
 
       map.set(key, {
         count: bucket.length,
-        start: new Date(Math.min(...bucket.map(row => row.startDate.getTime()))),
-        end: openEnded
-          ? null
-          : new Date(Math.max(...bucket.map(row => row.endDate!.getTime()))),
+        start: new Date(Math.min(...bucket.map((row) => row.startDate.getTime()))),
+        end: openEnded ? null : new Date(Math.max(...bucket.map((row) => row.endDate!.getTime()))),
       });
     }
 
@@ -115,22 +112,22 @@ export function useDutiableLayout(
   });
 
   const rowTop = (key: string | number): number => positionByKey.value.get(String(key))?.top ?? 0;
-  const rowHeightFor = (key: string | number): number => positionByKey.value.get(String(key))?.height ?? ROW_HEIGHT;
+  const rowHeightFor = (key: string | number): number =>
+    positionByKey.value.get(String(key))?.height ?? ROW_HEIGHT;
   const rowIndex = (key: string | number): number => indexByKey.value.get(String(key)) ?? 0;
 
   function toggleGroup(key: string): void {
     const next = new Set(collapsed.value);
     if (next.has(key)) {
       next.delete(key);
-    }
-    else {
+    } else {
       next.add(key);
     }
     collapsed.value = next;
   }
 
   function setAllCollapsed(value: boolean): void {
-    collapsed.value = value ? new Set(groups.value.map(g => g.key)) : new Set();
+    collapsed.value = value ? new Set(groups.value.map((g) => g.key)) : new Set();
   }
 
   return {

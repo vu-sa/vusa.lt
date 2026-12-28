@@ -100,15 +100,15 @@ Jei išsaugota žyma yra teminė, šalia varnelės **Teminė žyma** yra nuoroda
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Padalinio administratoriai | vusa.lt administratoriai |
-|---|---|---|
-| Priskirti žymą savo naujienai ar renginiui | ✓ | ✓ |
-| Matyti žymų administravimo sąrašą | – | ✓ |
-| Kurti naujas žymas ir temos puslapius | – | ✓ |
-| Redaguoti žymas | – | ✓ |
-| Sujungti besidubliuojančias žymas | – | ✓ |
-| Trinti į šiukšliadėžę / atkurti | – | ✓ |
-| Ištrinti visam laikui | – | ✓ |
+| Veiksmas                                   | Padalinio administratoriai | vusa.lt administratoriai |
+| ------------------------------------------ | -------------------------- | ------------------------ |
+| Priskirti žymą savo naujienai ar renginiui | ✓                          | ✓                        |
+| Matyti žymų administravimo sąrašą          | –                          | ✓                        |
+| Kurti naujas žymas ir temos puslapius      | –                          | ✓                        |
+| Redaguoti žymas                            | –                          | ✓                        |
+| Sujungti besidubliuojančias žymas          | –                          | ✓                        |
+| Trinti į šiukšliadėžę / atkurti            | –                          | ✓                        |
+| Ištrinti visam laikui                      | –                          | ✓                        |
 
 Šias atsakomybes turi:
 

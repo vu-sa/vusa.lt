@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vite-plus/test';
 
 import { FacetMerger, type SelectionMap } from '../services/FacetMerger';
 import type { BaseFacet, BaseSearchFilters } from '../types';
@@ -8,7 +8,7 @@ function createFacet(field: string, values: Array<{ value: string; count: number
   return {
     field,
     label: field,
-    values: values.map(v => ({ ...v, label: v.value })),
+    values: values.map((v) => ({ ...v, label: v.value })),
   };
 }
 
@@ -37,8 +37,8 @@ describe('FacetMerger', () => {
 
       const result = FacetMerger.mergeFacetsWithSelectionMap(initialFacets, currentFacets, {});
 
-      expect(result[0].values.find(v => v.value === 'VU SA')?.count).toBe(2);
-      expect(result[0].values.find(v => v.value === 'MIF')?.count).toBe(0);
+      expect(result[0].values.find((v) => v.value === 'VU SA')?.count).toBe(2);
+      expect(result[0].values.find((v) => v.value === 'MIF')?.count).toBe(0);
     });
 
     it('marks selected values correctly', () => {
@@ -54,14 +54,12 @@ describe('FacetMerger', () => {
 
       const result = FacetMerger.mergeFacetsWithSelectionMap(initialFacets, [], selectionMap);
 
-      expect(result[0].values.find(v => v.value === 'MIF')?.isSelected).toBe(true);
-      expect(result[0].values.find(v => v.value === 'VU SA')?.isSelected).toBe(false);
+      expect(result[0].values.find((v) => v.value === 'MIF')?.isSelected).toBe(true);
+      expect(result[0].values.find((v) => v.value === 'VU SA')?.isSelected).toBe(false);
     });
 
     it('adds new values from current facets that are not in initial', () => {
-      const initialFacets = [
-        createFacet('tenant', [{ value: 'VU SA', count: 10 }]),
-      ];
+      const initialFacets = [createFacet('tenant', [{ value: 'VU SA', count: 10 }])];
       const currentFacets = [
         createFacet('tenant', [
           { value: 'VU SA', count: 5 },
@@ -72,7 +70,7 @@ describe('FacetMerger', () => {
       const result = FacetMerger.mergeFacetsWithSelectionMap(initialFacets, currentFacets, {});
 
       expect(result[0].values).toHaveLength(2);
-      expect(result[0].values.find(v => v.value === 'NEW')).toBeTruthy();
+      expect(result[0].values.find((v) => v.value === 'NEW')).toBeTruthy();
     });
 
     it('sorts values: selected first, then by count, then alphabetically', () => {
@@ -88,9 +86,13 @@ describe('FacetMerger', () => {
         tenant: ['C'],
       };
 
-      const result = FacetMerger.mergeFacetsWithSelectionMap(initialFacets, initialFacets, selectionMap);
+      const result = FacetMerger.mergeFacetsWithSelectionMap(
+        initialFacets,
+        initialFacets,
+        selectionMap,
+      );
 
-      const values = result[0].values.map(v => v.value);
+      const values = result[0].values.map((v) => v.value);
       // C is selected so it comes first, then B (highest count), then D then A (both 5, alphabetical)
       expect(values).toEqual(['C', 'B', 'D', 'A']);
     });
@@ -108,7 +110,7 @@ describe('FacetMerger', () => {
 
       const result = FacetMerger.mergeFacetsWithSelectionMap(initialFacets, [], selectionMap);
 
-      expect(result[0].values.find(v => v.value === '2024')?.isSelected).toBe(true);
+      expect(result[0].values.find((v) => v.value === '2024')?.isSelected).toBe(true);
     });
   });
 
@@ -131,13 +133,15 @@ describe('FacetMerger', () => {
 
       const result = FacetMerger.mergeFacets(initialFacets, [], filters, mapper);
 
-      expect(result[0].values.find(v => v.value === 'MIF')?.isSelected).toBe(true);
+      expect(result[0].values.find((v) => v.value === 'MIF')?.isSelected).toBe(true);
     });
   });
 
   describe('createDefaultMapper', () => {
     it('maps common field names to filter keys', () => {
-      const mapper = FacetMerger.createDefaultMapper<BaseSearchFilters & { tenants: string[]; years: number[] }>();
+      const mapper = FacetMerger.createDefaultMapper<
+        BaseSearchFilters & { tenants: string[]; years: number[] }
+      >();
 
       const filters = {
         query: '',
@@ -153,9 +157,7 @@ describe('FacetMerger', () => {
 
   describe('mergeSimple', () => {
     it('works with default mapper for common cases', () => {
-      const initialFacets = [
-        createFacet('tenant_shortname', [{ value: 'VU SA', count: 10 }]),
-      ];
+      const initialFacets = [createFacet('tenant_shortname', [{ value: 'VU SA', count: 10 }])];
       const filters: BaseSearchFilters & { tenants: string[] } = {
         query: '',
         tenants: ['VU SA'],
@@ -163,7 +165,7 @@ describe('FacetMerger', () => {
 
       const result = FacetMerger.mergeSimple(initialFacets, [], filters);
 
-      expect(result[0].values.find(v => v.value === 'VU SA')?.isSelected).toBe(true);
+      expect(result[0].values.find((v) => v.value === 'VU SA')?.isSelected).toBe(true);
     });
   });
 });

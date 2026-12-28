@@ -1,11 +1,14 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { reactive } from 'vue';
 
 import RCSocialEmbed from '../../RCSocialEmbed.vue';
 import SocialEmbedEditor from '../SocialEmbedEditor.vue';
 
-interface EmbedContent { url: string; platform: 'facebook' | 'instagram' | null }
+interface EmbedContent {
+  url: string;
+  platform: 'facebook' | 'instagram' | null;
+}
 
 describe('SocialEmbedEditor', () => {
   it('labels its controls and identifies a supported URL', async () => {

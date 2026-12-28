@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, it, expect } from 'vite-plus/test';
 
 import EventActions from '@/Components/Public/Calendar/EventActions.vue';
 
@@ -53,8 +53,8 @@ describe('Calendar/EventActions.vue', () => {
     });
 
     const actions = wrapper.findAll('a, button');
-    expect(actions.some(action => action.text().includes('Facebook'))).toBe(true);
-    expect(actions.some(action => action.text().includes('Dalinkis'))).toBe(true);
+    expect(actions.some((action) => action.text().includes('Facebook'))).toBe(true);
+    expect(actions.some((action) => action.text().includes('Dalinkis'))).toBe(true);
   });
 });
 

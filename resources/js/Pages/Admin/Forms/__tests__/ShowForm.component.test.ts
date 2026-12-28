@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { FormRecord } from '@/Pages/Admin/Forms/formRecord';
 import ShowForm from '@/Pages/Admin/Forms/ShowForm.vue';
@@ -35,7 +35,9 @@ describe('ShowForm', () => {
       },
     });
 
-    expect(wrapper.find('[data-testid="dropdown-menu-content"] [data-action="delete"]').exists()).toBe(canDelete);
+    expect(
+      wrapper.find('[data-testid="dropdown-menu-content"] [data-action="delete"]').exists(),
+    ).toBe(canDelete);
     const link = wrapper.get('[data-fact="public"] a');
     expect(link.attributes('href')).toBe('https://www.vusa.lt/registracija/nariai');
     expect(link.attributes('data-testid')).toBeUndefined();
@@ -53,7 +55,13 @@ describe('ShowForm', () => {
           name: 'Atsiliepimai',
           form_fields: [],
           usages: [
-            { type: 'page', id: 1, title: 'Tvarumas', public_url: null, edit_url: '/mano/pages/1/edit' },
+            {
+              type: 'page',
+              id: 1,
+              title: 'Tvarumas',
+              public_url: null,
+              edit_url: '/mano/pages/1/edit',
+            },
             { type: 'news', id: 2, title: 'Naujiena', public_url: null, edit_url: null },
           ],
         } as unknown as FormRecord,
@@ -61,11 +69,20 @@ describe('ShowForm', () => {
         publicUrl: null,
         can: { update: false, export: false, delete: false },
       },
-      global: { stubs: { ...commonStubs, RecordActivity: true, RegistrationTable: true, RecordPage: { template: '<div><slot name="naudojama" /></div>' } } },
+      global: {
+        stubs: {
+          ...commonStubs,
+          RecordActivity: true,
+          RegistrationTable: true,
+          RecordPage: { template: '<div><slot name="naudojama" /></div>' },
+        },
+      },
     });
 
     expect(wrapper.text()).toContain('Naujiena');
-    expect(wrapper.findAll('a').map(link => link.attributes('href'))).toEqual(['/mano/pages/1/edit']);
+    expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual([
+      '/mano/pages/1/edit',
+    ]);
   });
 
   it('renders the institution name in registration cells for a legacy select field', () => {
@@ -77,7 +94,15 @@ describe('ShowForm', () => {
         form: {
           id: formId,
           name: 'Atstovų registracija',
-          form_fields: [{ id: 1, type: 'select', label: 'Institucija', option_source: 'institution', options: [] }],
+          form_fields: [
+            {
+              id: 1,
+              type: 'select',
+              label: 'Institucija',
+              option_source: 'institution',
+              options: [],
+            },
+          ],
         } as unknown as FormRecord,
         registrationPanel: {
           total: 1,

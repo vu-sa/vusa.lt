@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import SnowGust from '../snow/SnowGust.vue';
 import { useSeasonSnow } from '../useSeasonSnow';

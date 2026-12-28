@@ -14,7 +14,12 @@
  * The class is transport-agnostic (it depends only on {@link WhisperTransport}),
  * which keeps it unit-testable with a fake whisper bus.
  */
-import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate, removeAwarenessStates } from 'y-protocols/awareness';
+import {
+  Awareness,
+  applyAwarenessUpdate,
+  encodeAwarenessUpdate,
+  removeAwarenessStates,
+} from 'y-protocols/awareness';
 import * as Y from 'yjs';
 
 /** The subset of an Echo presence/private channel this provider relies on. */
@@ -92,7 +97,15 @@ export class ReverbYjsProvider {
     });
 
     // Awareness (cursors / presence within the document).
-    const onAwarenessUpdate = ({ added, updated, removed }: { added: number[]; updated: number[]; removed: number[] }) => {
+    const onAwarenessUpdate = ({
+      added,
+      updated,
+      removed,
+    }: {
+      added: number[];
+      updated: number[];
+      removed: number[];
+    }) => {
       const changed = [...added, ...updated, ...removed];
       this.transport.whisper(EVENTS.awareness, {
         a: bytesToBase64(encodeAwarenessUpdate(this.awareness, changed)),
@@ -138,9 +151,9 @@ export class ReverbYjsProvider {
     if (this.connected) {
       removeAwarenessStates(this.awareness, [this.doc.clientID], 'provider-destroy');
     }
-    this.teardown.forEach(off => off());
+    this.teardown.forEach((off) => off());
     this.teardown.length = 0;
-    Object.values(EVENTS).forEach(event => this.transport.stopListeningForWhisper?.(event));
+    Object.values(EVENTS).forEach((event) => this.transport.stopListeningForWhisper?.(event));
     this.awareness.destroy();
     this.connected = false;
   }

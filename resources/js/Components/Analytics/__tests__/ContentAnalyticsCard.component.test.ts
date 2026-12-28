@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach } from 'vite-plus/test';
 import { ref } from 'vue';
 
 import ViewsLine from '@/Components/Statistics/charts/ViewsLine.vue';
@@ -31,16 +31,23 @@ const withViews: ContentAnalyticsData = {
     { date: '2026-08-01 00:00:00', pageviews: 150, visitors: 90 },
     { date: '2026-08-02 00:00:00', pageviews: 190, visitors: 120 },
   ],
-  sources: { channels: [{ channel: 'organicSocial', visitors: 150 }, { channel: 'direct', visitors: 60 }], referrers: [] },
+  sources: {
+    channels: [
+      { channel: 'organicSocial', visitors: 150 },
+      { channel: 'direct', visitors: 60 },
+    ],
+    referrers: [],
+  },
   since: '2026-08-01',
   dataSince: '2026-07-26',
   partial: false,
 };
 
-const mountCard = (props: Record<string, unknown> = {}) => mount(ContentAnalyticsCard, {
-  props: { type: 'news', id: 1, ...props },
-  global: { stubs: commonStubs },
-});
+const mountCard = (props: Record<string, unknown> = {}) =>
+  mount(ContentAnalyticsCard, {
+    props: { type: 'news', id: 1, ...props },
+    global: { stubs: commonStubs },
+  });
 
 describe('ContentAnalyticsCard', () => {
   beforeEach(() => {
@@ -56,7 +63,9 @@ describe('ContentAnalyticsCard', () => {
     expect(wrapper.findAll('[data-figure]')).toHaveLength(1);
     expect(wrapper.get('[data-figure="pageviews"]').text()).toContain('340');
     expect(wrapper.getComponent(ViewsLine).props('series')).toHaveLength(2);
-    expect(wrapper.get('[data-testid="sources-summary"]').text()).toContain('analytics.sources.leading');
+    expect(wrapper.get('[data-testid="sources-summary"]').text()).toContain(
+      'analytics.sources.leading',
+    );
   });
 
   it('leaves out the line and the source when nobody has looked yet', () => {

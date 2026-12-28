@@ -1,6 +1,6 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, nextTick, reactive } from 'vue';
 
 import { useDutyUserWizard } from '@/Composables/useDutyUserWizard';
@@ -11,13 +11,14 @@ import { dropWizardDraft, useDutyWizardSteps, wizardDraft } from '../useDutyWiza
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const BASE = '/mano/duties-update-users';
-const institution = (id: string, tenant: number, duties: string[]) => ({
-  id,
-  name: id,
-  tenant_id: tenant,
-  tenant: { id: tenant, shortname: `VU SA ${id}` },
-  duties: duties.map(duty => ({ id: duty, name: duty })),
-}) as unknown as App.Entities.Institution;
+const institution = (id: string, tenant: number, duties: string[]) =>
+  ({
+    id,
+    name: id,
+    tenant_id: tenant,
+    tenant: { id: tenant, shortname: `VU SA ${id}` },
+    duties: duties.map((duty) => ({ id: duty, name: duty })),
+  }) as unknown as App.Entities.Institution;
 
 const IF = institution('IF', 1, ['if-kur', 'if-pirm']);
 const MF = institution('MF', 2, ['mf-kur', 'mf-mentor']);
@@ -26,17 +27,26 @@ let page: { url: string };
 let wrapper: ReturnType<typeof mount> | undefined;
 
 /** Mounts the wizard at an address, as a first visit or as Inertia's remount on Back. */
-const open = async (url: string, institutions = [IF, MF], curatorDutyIds = ['if-kur', 'mf-kur', 'mf-mentor']) => {
+const open = async (
+  url: string,
+  institutions = [IF, MF],
+  curatorDutyIds = ['if-kur', 'mf-kur', 'mf-mentor'],
+) => {
   wrapper?.unmount();
   page.url = url;
-  let result!: { wizard: ReturnType<typeof useDutyUserWizard>; steps: ReturnType<typeof useDutyWizardSteps> };
-  wrapper = mount(defineComponent({
-    setup() {
-      const wizard = useDutyUserWizard({ draft: wizardDraft() });
-      result = { wizard, steps: useDutyWizardSteps(wizard, { institutions, curatorDutyIds }) };
-      return () => null;
-    },
-  }));
+  let result!: {
+    wizard: ReturnType<typeof useDutyUserWizard>;
+    steps: ReturnType<typeof useDutyWizardSteps>;
+  };
+  wrapper = mount(
+    defineComponent({
+      setup() {
+        const wizard = useDutyUserWizard({ draft: wizardDraft() });
+        result = { wizard, steps: useDutyWizardSteps(wizard, { institutions, curatorDutyIds }) };
+        return () => null;
+      },
+    }),
+  );
   await nextTick();
 
   return result;
@@ -70,11 +80,11 @@ describe('useDutyWizardSteps', () => {
     const { wizard, steps } = await open(`${BASE}?mode=curators`);
     expect(wizard.state.currentStep).toBe(1);
 
-    steps.chooseTenant(steps.curatorGroups.value.find(group => group.tenantId === '1')!);
+    steps.chooseTenant(steps.curatorGroups.value.find((group) => group.tenantId === '1')!);
     expect(wizard.state.duty?.id).toBe('if-kur');
     expect(steps.visibleSteps.value).toEqual([1, 3, 4]);
 
-    steps.chooseTenant(steps.curatorGroups.value.find(group => group.tenantId === '2')!);
+    steps.chooseTenant(steps.curatorGroups.value.find((group) => group.tenantId === '2')!);
     expect(wizard.state.currentStep).toBe(2);
     expect(steps.visibleSteps.value).toEqual([1, 2, 3, 4]);
   });
@@ -89,14 +99,19 @@ describe('useDutyWizardSteps', () => {
     await nextTick();
     first.wizard.addUserToAdd({ id: 'new', name: 'Nauja' } as App.Entities.User);
 
-    const urls = vi.mocked(router.push).mock.calls.map(([options]) => (options as { url: string }).url);
-    expect(urls).toEqual([`${BASE}?institution=MF`, `${BASE}?duty=mf-kur&institution=MF&step=people`]);
+    const urls = vi
+      .mocked(router.push)
+      .mock.calls.map(([options]) => (options as { url: string }).url);
+    expect(urls).toEqual([
+      `${BASE}?institution=MF`,
+      `${BASE}?duty=mf-kur&institution=MF&step=people`,
+    ]);
 
     const back = await open(urls[0]!);
     expect(back.wizard.state.currentStep).toBe(2);
     const forward = await open(urls[1]!);
     expect(forward.wizard.state.currentStep).toBe(3);
-    expect(forward.wizard.state.userChanges.map(change => change.userId)).toEqual(['new']);
+    expect(forward.wizard.state.userChanges.map((change) => change.userId)).toEqual(['new']);
   });
 
   it('goes back through history when the previous step is there, and by itself after a deep link', async () => {
@@ -136,13 +151,14 @@ describe('useDutyWizardSteps', () => {
     await open(`${BASE}?institution=IF`);
     const { wizard } = await open(`${BASE}?duty=mf-kur&institution=MF&step=people`);
 
-    expect(wizard.state.userChanges.map(change => change.userId)).toEqual(['new']);
+    expect(wizard.state.userChanges.map((change) => change.userId)).toEqual(['new']);
   });
 
   it('keeps one login’s draft from the next', async () => {
     const first = await open(`${BASE}?duty=mf-kur&institution=MF&step=people`);
     enter(first.wizard, 'new');
-    (page as unknown as { props: { auth: { user: { id: string } } } }).props.auth.user.id = 'someone-else';
+    (page as unknown as { props: { auth: { user: { id: string } } } }).props.auth.user.id =
+      'someone-else';
     const { wizard } = await open(`${BASE}?duty=mf-kur&institution=MF&step=people`);
 
     expect(wizard.state.userChanges).toEqual([]);
@@ -168,7 +184,7 @@ describe('useDutyWizardSteps', () => {
     expect(steps.curatorGroup.value?.tenantId).toBe('1');
     expect(wizard.hasChanges.value).toBe(true);
 
-    steps.chooseTenant(steps.curatorGroups.value.find(group => group.tenantId === '2')!);
+    steps.chooseTenant(steps.curatorGroups.value.find((group) => group.tenantId === '2')!);
     expect(wizard.state.duty).toBeUndefined();
     wizard.goToStep(3);
     expect(wizard.state.currentStep).toBe(2);

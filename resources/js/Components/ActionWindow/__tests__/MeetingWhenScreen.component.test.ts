@@ -1,10 +1,13 @@
-import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { mount, flushPromises } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { mount, flushPromises } from '@vue/test-utils';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vite-plus/test';
+import { defineComponent, h } from 'vue';
 
 import MeetingWhenScreen from '@/Components/ActionWindow/screens/MeetingWhenScreen.vue';
-import { createActionWindowProvider, type ActionWindowContext } from '@/Composables/useActionWindow';
+import {
+  createActionWindowProvider,
+  type ActionWindowContext,
+} from '@/Composables/useActionWindow';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
@@ -14,7 +17,9 @@ const state = { pattern: null as { weekday: number; time: string } | null, loadi
 
 vi.mock('@/Composables/useActionWindowData', () => ({
   useActionWindowData: () => ({
-    institutions: { value: [{ id: '1', name: 'MIF SPK', is_internal: true, meeting_pattern: state.pattern }] },
+    institutions: {
+      value: [{ id: '1', name: 'MIF SPK', is_internal: true, meeting_pattern: state.pattern }],
+    },
     meetings: { value: [] },
     isLoading: { value: state.loading },
     error: { value: null },
@@ -34,23 +39,26 @@ const mountScreen = (type?: string) => {
 
   let window!: ActionWindowContext;
 
-  const wrapper = mount(defineComponent({
-    setup() {
-      window = createActionWindowProvider();
-      window.open({ flow: 'meeting.create', institution: { id: '1', name: 'MIF SPK' } });
-      if (type) {
-        window.updateMeeting({ type: type as never });
-      }
-      window.goTo('meeting.when');
-      return () => h(MeetingWhenScreen);
-    },
-  }), { global: { stubs: { ...commonStubs } } });
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        window = createActionWindowProvider();
+        window.open({ flow: 'meeting.create', institution: { id: '1', name: 'MIF SPK' } });
+        if (type) {
+          window.updateMeeting({ type: type as never });
+        }
+        window.goTo('meeting.when');
+        return () => h(MeetingWhenScreen);
+      },
+    }),
+    { global: { stubs: { ...commonStubs } } },
+  );
 
   return { wrapper, window };
 };
 
 const choices = (wrapper: ReturnType<typeof mount>) =>
-  wrapper.findAll('[data-slot="action-choice-button"]').map(button => button.text());
+  wrapper.findAll('[data-slot="action-choice-button"]').map((button) => button.text());
 
 describe('MeetingWhenScreen.vue', () => {
   beforeEach(() => {
@@ -177,7 +185,7 @@ describe('MeetingWhenScreen.vue', () => {
       return Math.round((picked.getTime() - today.getTime()) / 86_400_000);
     };
 
-    it('picks today at the body\'s usual hour and moves on to confirm the time', async () => {
+    it("picks today at the body's usual hour and moves on to confirm the time", async () => {
       state.pattern = { weekday: 2, time: '17:30' };
       const { wrapper, window } = mountScreen();
       await flushPromises();
@@ -261,7 +269,9 @@ describe('MeetingWhenScreen.vue', () => {
     window.goTo('meeting.when');
     await flushPromises();
 
-    const pressed = wrapper.findAll('[data-slot="action-choice-button"]').map(button => button.attributes('aria-pressed'));
+    const pressed = wrapper
+      .findAll('[data-slot="action-choice-button"]')
+      .map((button) => button.attributes('aria-pressed'));
     expect(pressed).toEqual(['false', 'true', undefined]);
   });
 
@@ -270,6 +280,8 @@ describe('MeetingWhenScreen.vue', () => {
     window.updateMeeting({ start_time: '2020-01-15T18:00:00' });
     await flushPromises();
 
-    expect(wrapper.findAll('[data-slot="action-choice-button"]').at(-1)!.attributes('aria-current')).toBe('true');
+    expect(
+      wrapper.findAll('[data-slot="action-choice-button"]').at(-1)!.attributes('aria-current'),
+    ).toBe('true');
   });
 });

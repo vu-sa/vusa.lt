@@ -7,7 +7,7 @@
   >
     <template v-if="news.image" #media>
       <div class="size-20 overflow-hidden rounded-md border border-border bg-muted">
-        <img :src="news.image" :alt="news.title" class="size-full object-cover">
+        <img :src="news.image" :alt="news.title" class="size-full object-cover" />
       </div>
     </template>
 
@@ -39,29 +39,37 @@
           </slot>
         </div>
       </PreviewFact>
-      <PreviewFact v-if="date ?? publishedAt" :label="publicationLabel" :value="date ?? publishedAt" tabular />
-      <PreviewFact :label="$t('forms.fields.tenant')" :value="news.tenant_shortname ?? news.tenant_name" />
+      <PreviewFact
+        v-if="date ?? publishedAt"
+        :label="publicationLabel"
+        :value="date ?? publishedAt"
+        tabular
+      />
+      <PreviewFact
+        :label="$t('forms.fields.tenant')"
+        :value="news.tenant_shortname ?? news.tenant_name"
+      />
       <PreviewFact :label="$t('Kalba')" :value="news.lang === 'en' ? 'English' : 'Lietuvių'" />
     </PreviewFacts>
   </PreviewPane>
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { ExternalLink } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { PreviewFact, PreviewFacts, PreviewPane, StatusBadge } from '@/Components/Patterns';
+import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { Button } from '@/Components/ui/button';
-import { contentStatuses } from '@/Constants/statusIcons';
 import { resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
+import { contentStatuses } from '@/Constants/statusIcons';
 import { stripHtml } from '@/Search/admin/Utils/html';
+import { newsStatus } from '@/Search/admin/Utils/newsStatus';
 import type { NewsSearchResult } from '@/Search/core/types';
 import { formatDateTime } from '@/Utils/dateTime';
-import { localizedRoute } from '@/Utils/LocalizedRoutes';
-import { newsStatus } from '@/Search/admin/Utils/newsStatus';
 import { entityText } from '@/Utils/entityText';
+import { localizedRoute } from '@/Utils/LocalizedRoutes';
 
 const props = defineProps<{
   news: NewsSearchResult;
@@ -73,19 +81,33 @@ const props = defineProps<{
 }>();
 
 const editHref = computed(() => route('news.edit', props.news.id));
-const publicationLabel = computed(() => props.dateLabel ?? $t(newsStatus(props.news) === contentStatuses.scheduled ? 'Suplanuota' : 'Paskelbta'));
+const publicationLabel = computed(
+  () =>
+    props.dateLabel ??
+    $t(newsStatus(props.news) === contentStatuses.scheduled ? 'Suplanuota' : 'Paskelbta'),
+);
 const summary = computed(() => stripHtml(props.news.short));
 // Search documents store Unix seconds.
-const publishedAt = computed(() => (props.news.publish_time ? formatDateTime(props.news.publish_time * 1000) : null));
+const publishedAt = computed(() =>
+  props.news.publish_time ? formatDateTime(props.news.publish_time * 1000) : null,
+);
 
 const publicUrl = computed(() => {
-  if (props.trashed || !props.news.permalink || newsStatus(props.news) !== contentStatuses.published) {
+  if (
+    props.trashed ||
+    !props.news.permalink ||
+    newsStatus(props.news) !== contentStatuses.published
+  ) {
     return undefined;
   }
 
-  return localizedRoute('news', {
-    subdomain: resolveTenantSubdomain(props.news.tenant_id),
-    news: props.news.permalink,
-  }, props.news.lang ?? 'lt');
+  return localizedRoute(
+    'news',
+    {
+      subdomain: resolveTenantSubdomain(props.news.tenant_id),
+      news: props.news.permalink,
+    },
+    props.news.lang ?? 'lt',
+  );
 });
 </script>

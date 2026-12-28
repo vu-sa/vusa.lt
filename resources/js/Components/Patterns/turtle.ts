@@ -5,7 +5,15 @@ export type TurtleMood = 'awake' | 'yawning' | 'drowsy' | 'asleep' | 'basking';
 export type TurtleErrand = 'walking' | 'eating' | 'pausing';
 
 /** Its lamp wins over the dark, and the dark over the hour. */
-export function turtleMood({ lampOn, dark, hour }: { lampOn: boolean; dark: boolean; hour: number }): TurtleMood {
+export function turtleMood({
+  lampOn,
+  dark,
+  hour,
+}: {
+  lampOn: boolean;
+  dark: boolean;
+  hour: number;
+}): TurtleMood {
   if (lampOn) return 'basking';
   if (dark) return 'asleep';
   if (hour >= 22 || hour < 6) return 'drowsy';

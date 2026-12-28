@@ -1,8 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
-import { defineComponent, h } from 'vue';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
+import { defineComponent, h } from 'vue';
 
-import { createActionWindowProvider, type ActionWindowContext } from '@/Composables/useActionWindow';
+import {
+  createActionWindowProvider,
+  type ActionWindowContext,
+} from '@/Composables/useActionWindow';
 import { useTaskActionDialogs } from '@/Composables/useTaskActionDialogs';
 import type { TaskDisplayData } from '@/Composables/useTaskPresentation';
 
@@ -29,12 +32,14 @@ const withComposable = () => {
     },
   });
 
-  mount(defineComponent({
-    setup() {
-      window = createActionWindowProvider();
-      return () => h(Child);
-    },
-  }));
+  mount(
+    defineComponent({
+      setup() {
+        window = createActionWindowProvider();
+        return () => h(Child);
+      },
+    }),
+  );
 
   return { dialogs: result, window };
 };
@@ -53,7 +58,7 @@ describe('useTaskActionDialogs', () => {
     expect(dialogs.selectedDetailTask.value).toBeNull();
   });
 
-  it('opens the action window on the report choice for the task\'s institution', () => {
+  it("opens the action window on the report choice for the task's institution", () => {
     const { dialogs, window } = withComposable();
 
     dialogs.openReportWindow(makeTask());

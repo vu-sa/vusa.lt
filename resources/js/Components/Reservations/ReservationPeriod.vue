@@ -3,7 +3,7 @@
     <Tooltip :delay-duration="200">
       <TooltipTrigger as-child>
         <div class="cursor-help leading-tight">
-          <div class="whitespace-nowrap text-sm">
+          <div class="text-sm whitespace-nowrap">
             {{ compact.primary }}
           </div>
           <div v-if="compact.secondary" class="text-xs text-muted-foreground">
@@ -19,8 +19,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { formatDateWith, isSameDay, parseDate } from '@/Utils/dateTime';
@@ -45,8 +45,9 @@ const format = (date: Date, fields: Intl.DateTimeFormatOptions) =>
  */
 const compact = computed<{ primary: string; secondary?: string }>(() => {
   const sameDay = isSameDay(start.value, end.value);
-  const sameMonth = format(start.value, { year: 'numeric', month: 'numeric' })
-    === format(end.value, { year: 'numeric', month: 'numeric' });
+  const sameMonth =
+    format(start.value, { year: 'numeric', month: 'numeric' }) ===
+    format(end.value, { year: 'numeric', month: 'numeric' });
 
   if (sameDay) {
     const day = format(start.value, { month: 'short', day: 'numeric' });

@@ -1,7 +1,11 @@
 <template>
   <RCBlockToolbarShell
-    :content :block-key :reference
-    :can-move-up :can-move-down :can-delete
+    :content
+    :block-key
+    :reference
+    :can-move-up
+    :can-move-down
+    :can-delete
     @update:content="$emit('update:content', $event)"
     @move-up="$emit('move-up')"
     @move-down="$emit('move-down')"
@@ -28,27 +32,36 @@
         <div class="flex items-center justify-between gap-2">
           <FieldLabel>{{ $t('rich-content.grid_mobile_stacking') }}</FieldLabel>
           <div class="flex items-center gap-2">
-            <span class="text-xs text-muted-foreground">{{ $t('rich-content.grid_mobile_stacking_on') }}</span>
+            <span class="text-xs text-muted-foreground">{{
+              $t('rich-content.grid_mobile_stacking_on')
+            }}</span>
             <Switch :model-value="mobileStacking" @update:model-value="setMobileStacking" />
           </div>
         </div>
         <div class="flex items-center justify-between gap-2">
           <FieldLabel>{{ $t('rich-content.grid_equal_height') }}</FieldLabel>
           <div class="flex items-center gap-2">
-            <span class="text-xs text-muted-foreground">{{ $t('rich-content.grid_equal_height_on') }}</span>
+            <span class="text-xs text-muted-foreground">{{
+              $t('rich-content.grid_equal_height_on')
+            }}</span>
             <Switch :model-value="equalHeight" @update:model-value="setEqualHeight" />
           </div>
         </div>
         <div class="flex items-center justify-between gap-2">
           <FieldLabel>{{ $t('rich-content.grid_dividers') }}</FieldLabel>
           <div class="flex items-center gap-2">
-            <span class="text-xs text-muted-foreground">{{ $t('rich-content.grid_dividers_on') }}</span>
+            <span class="text-xs text-muted-foreground">{{
+              $t('rich-content.grid_dividers_on')
+            }}</span>
             <Switch :model-value="dividers" @update:model-value="setDividers" />
           </div>
         </div>
         <div class="flex items-center justify-between gap-2">
           <FieldLabel>{{ $t('rich-content.grid_vertical_align') }}</FieldLabel>
-          <Select :model-value="verticalAlign" @update:model-value="setVerticalAlign($event as string)">
+          <Select
+            :model-value="verticalAlign"
+            @update:model-value="setVerticalAlign($event as string)"
+          >
             <SelectTrigger class="h-8 w-32 text-xs">
               <SelectValue />
             </SelectTrigger>
@@ -71,7 +84,10 @@
       </div>
 
       <!-- Width picker -->
-      <div v-if="allowedWidths.length > 1" class="flex items-center justify-between border-t border-border pt-3">
+      <div
+        v-if="allowedWidths.length > 1"
+        class="flex items-center justify-between border-t border-border pt-3"
+      >
         <FieldLabel>{{ $t('rich-content.width') }}</FieldLabel>
         <RCWidthPicker :model-value="currentWidth" :allowed-widths @update:model-value="setWidth" />
       </div>
@@ -82,6 +98,7 @@
 </template>
 
 <script setup lang="ts">
+import { trans as $t } from 'laravel-vue-i18n';
 /**
  * Block-wide content-grid settings only: layout options (gap, stacking, equal height,
  * dividers, vertical align), width, and section chrome. Row/column structure — add,
@@ -90,17 +107,22 @@
  * .ai/rules/rich-content.md.
  */
 import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
-import type { ContentGrid, SectionOptions } from '@/Types/contentParts';
 import { FieldLabel } from '@/Components/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/Components/ui/select';
 import { Switch } from '@/Components/ui/switch';
+import type { ContentGrid, SectionOptions } from '@/Types/contentParts';
 
+import { withWidth } from '../Editor/blockWidth';
 import RCBlockToolbarShell from '../Editor/Fullscreen/RCBlockToolbarShell.vue';
 import RCSectionToolbarOptions from '../Editor/RCSectionToolbarOptions.vue';
 import RCWidthPicker from '../Editor/RCWidthPicker.vue';
-import { withWidth } from '../Editor/blockWidth';
 import { getContentType, type BlockWidth, type ContentPart } from '../Types';
 
 const props = defineProps<{
@@ -128,7 +150,9 @@ const gapOptions = computed(() => [
   { label: $t('rich-content.grid_gap_xl'), value: 'gap-8' },
 ]);
 
-const options = computed<ContentGrid['options']>(() => (props.content.options ?? {}) as ContentGrid['options']);
+const options = computed<ContentGrid['options']>(
+  () => (props.content.options ?? {}) as ContentGrid['options'],
+);
 
 const gap = computed(() => options.value.gap ?? 'gap-4');
 const mobileStacking = computed(() => options.value.mobileStacking ?? true);
@@ -161,8 +185,12 @@ function setVerticalAlign(value: string): void {
 }
 
 const contentType = computed(() => getContentType('content-grid'));
-const allowedWidths = computed<BlockWidth[]>(() => contentType.value.allowedWidths ?? [contentType.value.defaultWidth]);
-const currentWidth = computed<BlockWidth>(() => (options.value.width as BlockWidth | undefined) ?? contentType.value.defaultWidth);
+const allowedWidths = computed<BlockWidth[]>(
+  () => contentType.value.allowedWidths ?? [contentType.value.defaultWidth],
+);
+const currentWidth = computed<BlockWidth>(
+  () => (options.value.width as BlockWidth | undefined) ?? contentType.value.defaultWidth,
+);
 
 function setWidth(width: BlockWidth): void {
   emit('update:content', withWidth(props.content, width));
@@ -170,6 +198,7 @@ function setWidth(width: BlockWidth): void {
 
 const sectionOptions = computed<SectionOptions>({
   get: () => options.value as SectionOptions,
-  set: value => emit('update:content', { ...props.content, options: { ...options.value, ...value } }),
+  set: (value) =>
+    emit('update:content', { ...props.content, options: { ...options.value, ...value } }),
 });
 </script>

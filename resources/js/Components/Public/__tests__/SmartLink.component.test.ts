@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 
@@ -10,9 +10,12 @@ import SmartLink from '../SmartLink.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-const serverRender = (href: string) => renderToString(createSSRApp({
-  render: () => h(SmartLink, { href }, () => 'Naujiena'),
-}));
+const serverRender = (href: string) =>
+  renderToString(
+    createSSRApp({
+      render: () => h(SmartLink, { href }, () => 'Naujiena'),
+    }),
+  );
 
 describe('SmartLink server render', () => {
   afterEach(() => {
@@ -22,7 +25,10 @@ describe('SmartLink server render', () => {
   it('keeps same-tenant absolute links in the Inertia router on a subdomain', async () => {
     vi.stubEnv('SSR', true);
     vi.mocked(usePage).mockReturnValue({
-      ...createMockPage({ app: { url: 'http://www.vusa.test' }, ziggy: { location: 'http://mif.vusa.test/lt' } }),
+      ...createMockPage({
+        app: { url: 'http://www.vusa.test' },
+        ziggy: { location: 'http://mif.vusa.test/lt' },
+      }),
       url: '/lt',
     });
 
@@ -47,7 +53,12 @@ describe('SmartLink server render', () => {
 });
 
 describe('SmartLink stored URLs', () => {
-  it.each(['javascript:void(0)', 'data:text/plain,hello', 'vbscript:MsgBox(1)', 'java\tscript:void(0)'])('renders unsupported URL %s as text', async (href) => {
+  it.each([
+    'javascript:void(0)',
+    'data:text/plain,hello',
+    'vbscript:MsgBox(1)',
+    'java\tscript:void(0)',
+  ])('renders unsupported URL %s as text', async (href) => {
     const html = await serverRender(href);
 
     expect(html).toContain('Naujiena');
@@ -55,12 +66,15 @@ describe('SmartLink stored URLs', () => {
     expect(html).not.toContain('href=');
   });
 
-  it.each(['mailto:info@example.com', 'tel:+37012345678'])('uses a native anchor for %s', async (href) => {
-    const html = await serverRender(href);
+  it.each(['mailto:info@example.com', 'tel:+37012345678'])(
+    'uses a native anchor for %s',
+    async (href) => {
+      const html = await serverRender(href);
 
-    expect(html).toContain(`href="${href}"`);
-    expect(html).not.toContain('data-testid="inertia-link"');
-  });
+      expect(html).toContain(`href="${href}"`);
+      expect(html).not.toContain('data-testid="inertia-link"');
+    },
+  );
 
   it.each(['/lt/kontaktai', '#anchor', 'kontaktai'])('preserves relative URL %s', async (href) => {
     const html = await serverRender(href);
@@ -77,7 +91,10 @@ describe('SmartLink stored URLs', () => {
 });
 
 it('removes the anchor when its destination changes to an unsupported URL', async () => {
-  const wrapper = mount(SmartLink, { props: { href: '/lt/kontaktai' }, slots: { default: 'Kontaktai' } });
+  const wrapper = mount(SmartLink, {
+    props: { href: '/lt/kontaktai' },
+    slots: { default: 'Kontaktai' },
+  });
   expect(wrapper.get('a').attributes('href')).toBe('/lt/kontaktai');
 
   await wrapper.setProps({ href: 'javascript:void(0)' });

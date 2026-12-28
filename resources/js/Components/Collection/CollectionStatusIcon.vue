@@ -6,7 +6,11 @@
     :aria-label="$t(status.label)"
     data-slot="collection-status-icon"
   >
-    <component :is="status.icon" :class="['size-4', statusRoleParts[status.role].text]" aria-hidden="true" />
+    <component
+      :is="status.icon"
+      :class="['size-4', statusRoleParts[status.role].text]"
+      aria-hidden="true"
+    />
   </span>
 </template>
 

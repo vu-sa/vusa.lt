@@ -14,15 +14,13 @@
           <img
             :src="imageData.src"
             :alt="formData.alt || $t('rich-content.image_preview')"
-            class="max-w-full max-h-32 rounded-md object-contain"
-          >
+            class="max-h-32 max-w-full rounded-md object-contain"
+          />
         </div>
 
         <!-- Alt text field -->
         <div class="space-y-2">
-          <Label for="alt-text">
-            {{ $t('rich-content.image_alt_text') }} *
-          </Label>
+          <Label for="alt-text"> {{ $t('rich-content.image_alt_text') }} * </Label>
           <Input
             id="alt-text"
             v-model="formData.alt"
@@ -38,15 +36,21 @@
               <CollapsibleTrigger as-child>
                 <!-- Explicit type: shadcn's Button sets none, so inside a form this
                      toggle would submit it. -->
-                <Button type="button" variant="ghost" size="sm"
-                  class="h-auto gap-2 p-0 text-xs font-normal has-[>svg]:p-0 text-muted-foreground hover:bg-transparent hover:text-foreground">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  class="h-auto gap-2 p-0 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground has-[>svg]:p-0"
+                >
                   <Info class="size-4" />
                   {{ $t('rich-content.examples') }}
-                  <ChevronDown class="size-3 transition-transform duration-200"
-                    :class="{ 'rotate-180': showGuidance }" />
+                  <ChevronDown
+                    class="size-3 transition-transform duration-200"
+                    :class="{ 'rotate-180': showGuidance }"
+                  />
                 </Button>
               </CollapsibleTrigger>
-              <span class="text-xs tabular-nums text-muted-foreground">
+              <span class="text-xs text-muted-foreground tabular-nums">
                 {{ formData.alt?.length || 0 }}/125
               </span>
             </div>
@@ -97,14 +101,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronDown, Info } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { Input } from '@/Components/ui/input';
-import { Label } from '@/Components/ui/label';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 import {
   Dialog,
@@ -114,6 +116,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/Components/ui/dialog';
+import { Input } from '@/Components/ui/input';
+import { Label } from '@/Components/ui/label';
 
 interface ImageData {
   src: string;
@@ -128,7 +132,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean];
-  'submit': [data: { alt: string; title: string }];
+  submit: [data: { alt: string; title: string }];
 }>();
 
 const formData = ref({
@@ -139,18 +143,21 @@ const isDecorative = ref(false);
 const showGuidance = ref(false);
 
 // Reset form when dialog opens
-watch(() => props.open, (isOpen) => {
-  if (isOpen) {
-    formData.value = {
-      alt: props.imageData.alt || '',
-      title: props.imageData.title || '',
-    };
-    // An empty alt on an already-saved image most often means someone deliberately
-    // marked it decorative before this checkbox existed — carry that intent forward
-    // instead of forcing them to re-declare it.
-    isDecorative.value = !props.imageData.alt;
-  }
-});
+watch(
+  () => props.open,
+  (isOpen) => {
+    if (isOpen) {
+      formData.value = {
+        alt: props.imageData.alt || '',
+        title: props.imageData.title || '',
+      };
+      // An empty alt on an already-saved image most often means someone deliberately
+      // marked it decorative before this checkbox existed — carry that intent forward
+      // instead of forcing them to re-declare it.
+      isDecorative.value = !props.imageData.alt;
+    }
+  },
+);
 
 // Aligned with ImageSelector.vue (initial insert): alt is required, with an explicit
 // "decorative" escape hatch instead of silently allowing an empty value through.

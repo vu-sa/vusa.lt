@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { nextTick, ref } from 'vue';
 
 import { useDutiableStaging } from '../composables/useDutiableStaging';
@@ -85,7 +85,7 @@ describe('useDutiableStaging', () => {
 
     expect(staging.staged.value.has('row-2')).toBe(false);
     expect(staging.dirtyCount.value).toBe(1);
-    expect(staging.operations.value.map(operation => operation.row_ids)).toEqual([['row-1']]);
+    expect(staging.operations.value.map((operation) => operation.row_ids)).toEqual([['row-1']]);
   });
 
   it('drops the staged source when its edit is reverted', () => {
@@ -109,7 +109,9 @@ describe('useDutiableStaging', () => {
     ]);
 
     expect(staging.operations.value).toHaveLength(2);
-    expect(staging.operations.value.every(operation => operation.type === 'set_dates')).toBe(true);
+    expect(staging.operations.value.every((operation) => operation.type === 'set_dates')).toBe(
+      true,
+    );
   });
 
   it('clears local edits after a synchronous commit and uses the fetched seat dates', async () => {
@@ -140,7 +142,9 @@ describe('useDutiableStaging', () => {
   });
 
   it('revertAll clears all staged edits', () => {
-    const staging = useDutiableStaging(ref([makeRow({ derived_ids: ['row-2'] }), makeRow({ id: 'row-2' })]));
+    const staging = useDutiableStaging(
+      ref([makeRow({ derived_ids: ['row-2'] }), makeRow({ id: 'row-2' })]),
+    );
 
     staging.stage('row-1', { start_date: '2024-07-18', end_date: '2025-07-17' });
     staging.revertAll();

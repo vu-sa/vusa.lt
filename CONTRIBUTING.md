@@ -5,7 +5,7 @@ opens a pull request from the fork. Either way, pull requests go into `dev`, nev
 
 1. **Set up** the project with [README.md](README.md#set-up-locally).
 2. **Learn how it fits together** in [`docs/kurejams/`](docs/kurejams/index.md) (in Lithuanian; English in
-   [`docs/en/developers/`](docs/en/developers/index.md)). Start with *Pirmas pakeitimas* / *Your first change*, which
+   [`docs/en/developers/`](docs/en/developers/index.md)). Start with _Pirmas pakeitimas_ / _Your first change_, which
    walks through one change from branch to pull request.
 3. **Follow the conventions** in [`AGENTS.md`](AGENTS.md). Before editing a file, open
    [`.ai/rules/index.md`](.ai/rules/index.md) and read the rules whose globs cover it. The same files guide AI coding

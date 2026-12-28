@@ -41,13 +41,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ref, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 
 const emit = defineEmits<(e: 'submit', youtubeUrl: string) => void>();
 

@@ -2,7 +2,7 @@
   <div class="relative">
     <!-- v-html: sanitized on render (ContentPart::renderTiptapHtml) -->
     <div v-if="typeof element.html === 'string'" class="rc-prose" v-html="element.html" />
-    <div v-else-if="element.html === null" class="text-sm italic text-muted-foreground">
+    <div v-else-if="element.html === null" class="text-sm text-muted-foreground italic">
       {{ $t('Turinio nepavyko atvaizduoti') }}
     </div>
     <RichContentTiptapHTML v-else-if="element.json_content" :json_content="element.json_content" />

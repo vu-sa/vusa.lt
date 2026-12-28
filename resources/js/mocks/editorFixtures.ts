@@ -10,13 +10,16 @@ import type { LinkTargetProvider } from '@/Components/TipTap/linkTargets';
  */
 
 /** The `marks` schema with links off. */
-export const marksHtml = '<p>Tekstas <strong>paryškintas</strong>, <em>pasviras</em>, <u>pabrauktas</u> ir <strong><em>abu kartu</em></strong>.</p>';
+export const marksHtml =
+  '<p>Tekstas <strong>paryškintas</strong>, <em>pasviras</em>, <u>pabrauktas</u> ir <strong><em>abu kartu</em></strong>.</p>';
 
 /** The `marks` schema with an ordinary link. */
-export const marksLinkHtml = '<p>Tekstas <strong>paryškintas</strong>, <em>pasviras</em>, <u>pabrauktas</u> ir <a href="https://www.vusa.lt">su nuoroda</a>.</p>';
+export const marksLinkHtml =
+  '<p>Tekstas <strong>paryškintas</strong>, <em>pasviras</em>, <u>pabrauktas</u> ir <a href="https://www.vusa.lt">su nuoroda</a>.</p>';
 
 /** The article summary, whose links lead only to other articles. */
-export const marksWikiHtml = '<p>Tekstas <strong>paryškintas</strong>, <em>pasviras</em>, <u>pabrauktas</u> ir <a href="/mano/wiki/article-1" data-knowledge-id="article-1">Fakulteto taryba</a>.</p>';
+export const marksWikiHtml =
+  '<p>Tekstas <strong>paryškintas</strong>, <em>pasviras</em>, <u>pabrauktas</u> ir <a href="/mano/wiki/article-1" data-knowledge-id="article-1">Fakulteto taryba</a>.</p>';
 
 /** The `minimal` schema of the person quote. */
 export const quoteHtml = `
@@ -27,8 +30,10 @@ export const quoteHtml = `
 
 /** Each mark and block on its own; the long texts below are put together from these. */
 export const elements = {
-  marks: '<p>Tekstas <strong>paryškintas</strong>, <em>pasviras</em>, <u>pabrauktas</u>, <s>perbrauktas</s>, <code>kodas</code>, H<sub>2</sub>O, 10 m<sup>2</sup> ir <a href="https://www.vusa.lt">nuoroda</a>.</p>',
-  headings: '<h2>Kaip dalyvauti</h2><p>Tekstas po antrašte.</p><h3>Prieš atvykstant</h3><p>Tekstas po antrašte.</p><h4>Svarbu</h4><p>Tekstas po antrašte.</p>',
+  marks:
+    '<p>Tekstas <strong>paryškintas</strong>, <em>pasviras</em>, <u>pabrauktas</u>, <s>perbrauktas</s>, <code>kodas</code>, H<sub>2</sub>O, 10 m<sup>2</sup> ir <a href="https://www.vusa.lt">nuoroda</a>.</p>',
+  headings:
+    '<h2>Kaip dalyvauti</h2><p>Tekstas po antrašte.</p><h3>Prieš atvykstant</h3><p>Tekstas po antrašte.</p><h4>Svarbu</h4><p>Tekstas po antrašte.</p>',
   headingStyles: `
     <h2 class="rc-h-sm">Maža</h2><h2 class="rc-h-md">Vidutinė</h2><h2 class="rc-h-lg">Didelė</h2>
     <h3 class="rc-h-accent-red">Raudona</h3><h3 class="rc-h-accent-yellow">Geltona</h3><h3 class="rc-h-accent-zinc">Pilka</h3>
@@ -37,21 +42,28 @@ export const elements = {
     <ul><li>Atsinešk studento pažymėjimą<ul><li>arba LSP programėlę</li></ul></li><li>Atvyk 15 minučių anksčiau</li></ul>
     <ol><li>Užsiregistruok<ol><li>el. paštu</li></ol></li><li>Lauk patvirtinimo</li></ol>
   `,
-  quote: '<blockquote><p>Susitikimas skirtas visiems studentams.</p><p>Net ir tiems, kurie dar tik svarsto.</p></blockquote>',
+  quote:
+    '<blockquote><p>Susitikimas skirtas visiems studentams.</p><p>Net ir tiems, kurie dar tik svarsto.</p></blockquote>',
   tags: `
-    <p>${['yellow', 'red', 'green', 'zinc'].map(color => `<span class="rc-tag rc-tag-filled rc-tag-${color}">Su fonu</span>`).join(' ')}</p>
-    <p>${['yellow', 'red', 'green', 'zinc'].map(color => `<span class="rc-tag rc-tag-plain rc-tag-${color}">Be fono</span>`).join(' ')}</p>
+    <p>${['yellow', 'red', 'green', 'zinc'].map((color) => `<span class="rc-tag rc-tag-filled rc-tag-${color}">Su fonu</span>`).join(' ')}</p>
+    <p>${['yellow', 'red', 'green', 'zinc'].map((color) => `<span class="rc-tag rc-tag-plain rc-tag-${color}">Be fono</span>`).join(' ')}</p>
   `,
-  alignment: '<p>Kairėje sulygiuotas tekstas</p><p class="rc-align-center">Centre sulygiuotas tekstas</p><p class="rc-align-end">Dešinėje sulygiuotas tekstas</p>',
-  links: '<p>Daugiau rasi <a href="https://www.vusa.lt">vusa.lt</a>.</p><p><a class="rc-button" href="https://www.vusa.lt">Registruotis</a></p>',
-  table: '<table><tbody><tr><th>Diena</th><th>Laikas</th></tr><tr><td>Pirmadienis</td><td>10–12 val.</td></tr><tr><td>Trečiadienis</td><td>14–16 val.</td></tr></tbody></table>',
-  image: '<img src="/images/placeholders/foto1.jpg" alt="Studentai renginyje" width="320" data-align="center">',
+  alignment:
+    '<p>Kairėje sulygiuotas tekstas</p><p class="rc-align-center">Centre sulygiuotas tekstas</p><p class="rc-align-end">Dešinėje sulygiuotas tekstas</p>',
+  links:
+    '<p>Daugiau rasi <a href="https://www.vusa.lt">vusa.lt</a>.</p><p><a class="rc-button" href="https://www.vusa.lt">Registruotis</a></p>',
+  table:
+    '<table><tbody><tr><th>Diena</th><th>Laikas</th></tr><tr><td>Pirmadienis</td><td>10–12 val.</td></tr><tr><td>Trečiadienis</td><td>14–16 val.</td></tr></tbody></table>',
+  image:
+    '<img src="/images/placeholders/foto1.jpg" alt="Studentai renginyje" width="320" data-align="center">',
   rule: '<p>Tekstas virš linijos.</p><hr><p>Tekstas po linija.</p>',
-  youtube: '<div data-youtube-video><iframe src="https://www.youtube-nocookie.com/embed/M7lc1UVf-VE"></iframe></div>',
+  youtube:
+    '<div data-youtube-video><iframe src="https://www.youtube-nocookie.com/embed/M7lc1UVf-VE"></iframe></div>',
 };
 
 /** Everything a record description's toolbar offers. */
-export const descriptionHtml = elements.marks + elements.headings + elements.lists + elements.quote + elements.image;
+export const descriptionHtml =
+  elements.marks + elements.headings + elements.lists + elements.quote + elements.image;
 
 /** Everything a page block can hold. */
 export const pageHtml = [
@@ -79,10 +91,17 @@ export const commentHtml = `
   <ol><li>Pirma – apklausa</li><li>Tada – sprendimas</li></ol>
 `;
 
-const run = (value: string, mark?: string, attrs: Record<string, unknown> = {}): JSONContent =>
-  ({ type: 'text', text: value, ...(mark && { marks: [{ type: mark, attrs }] }) });
+const run = (value: string, mark?: string, attrs: Record<string, unknown> = {}): JSONContent => ({
+  type: 'text',
+  text: value,
+  ...(mark && { marks: [{ type: mark, attrs }] }),
+});
 const paragraph = (...content: JSONContent[]): JSONContent => ({ type: 'paragraph', content });
-const item = (value: string, type = 'listItem', attrs: Record<string, unknown> = {}): JSONContent => ({ type, attrs, content: [paragraph(run(value))] });
+const item = (
+  value: string,
+  type = 'listItem',
+  attrs: Record<string, unknown> = {},
+): JSONContent => ({ type, attrs, content: [paragraph(run(value))] });
 
 /** The meeting notes schema. */
 const notes: JSONContent[] = [
@@ -98,15 +117,30 @@ const notes: JSONContent[] = [
     run(' papildytas. '),
     run('Projektas', 'link', { href: 'https://www.vusa.lt' }),
   ),
-  { type: 'bulletList', content: [item('Komisijoje trūksta studentų'), item('Terminas – spalio 1 d.')] },
-  { type: 'orderedList', attrs: { start: 1 }, content: [item('Surinkti pastabas'), item('Pateikti senatui')] },
-  { type: 'taskList', content: [item('Parašyti dekanatui', 'taskItem', { checked: true }), item('Informuoti studentus', 'taskItem', { checked: false })] },
+  {
+    type: 'bulletList',
+    content: [item('Komisijoje trūksta studentų'), item('Terminas – spalio 1 d.')],
+  },
+  {
+    type: 'orderedList',
+    attrs: { start: 1 },
+    content: [item('Surinkti pastabas'), item('Pateikti senatui')],
+  },
+  {
+    type: 'taskList',
+    content: [
+      item('Parašyti dekanatui', 'taskItem', { checked: true }),
+      item('Informuoti studentus', 'taskItem', { checked: false }),
+    ],
+  },
 ];
 
 function toYjs(node: JSONContent): Y.XmlElement {
   const element = new Y.XmlElement(node.type);
   // Yjs types attributes as strings, but y-prosemirror stores numbers and booleans as they are.
-  Object.entries(node.attrs ?? {}).forEach(([key, value]) => element.setAttribute(key, value as string));
+  Object.entries(node.attrs ?? {}).forEach(([key, value]) =>
+    element.setAttribute(key, value as string),
+  );
 
   const children: (Y.XmlElement | Y.XmlText)[] = [];
   let runs: { insert?: string; attributes: Record<string, unknown> }[] = [];
@@ -119,7 +153,12 @@ function toYjs(node: JSONContent): Y.XmlElement {
   };
   for (const child of node.content ?? []) {
     if (child.type === 'text') {
-      runs.push({ insert: child.text, attributes: Object.fromEntries((child.marks ?? []).map(mark => [mark.type, mark.attrs ?? {}])) });
+      runs.push({
+        insert: child.text,
+        attributes: Object.fromEntries(
+          (child.marks ?? []).map((mark) => [mark.type, mark.attrs ?? {}]),
+        ),
+      });
       continue;
     }
     flush();
@@ -133,8 +172,13 @@ function toYjs(node: JSONContent): Y.XmlElement {
 
 /** Blocks only the meeting notes have. */
 export const noteElements = {
-  taskList: notes.filter(node => node.type === 'taskList'),
-  mention: [paragraph({ type: 'mention', attrs: { id: '1', label: 'Ieva Petrauskaitė' } }, run(' parengs pasiūlymą.'))],
+  taskList: notes.filter((node) => node.type === 'taskList'),
+  mention: [
+    paragraph(
+      { type: 'mention', attrs: { id: '1', label: 'Ieva Petrauskaitė' } },
+      run(' parengs pasiūlymą.'),
+    ),
+  ],
 };
 
 export function notesDoc(content: boolean | JSONContent[]): Y.Doc {
@@ -150,13 +194,15 @@ const articles = [
 ];
 
 /** What the wiki feature adds to an editor for its link dialog, with fixed articles. */
-export const wikiTargets = () => Extension.create({
-  name: 'wikiLink',
-  addStorage() {
-    const targets: LinkTargetProvider = {
-      load: () => Promise.resolve(articles),
-      search: query => articles.filter(article => article.title.toLowerCase().includes(query.toLowerCase())),
-    };
-    return { targets };
-  },
-});
+export const wikiTargets = () =>
+  Extension.create({
+    name: 'wikiLink',
+    addStorage() {
+      const targets: LinkTargetProvider = {
+        load: () => Promise.resolve(articles),
+        search: (query) =>
+          articles.filter((article) => article.title.toLowerCase().includes(query.toLowerCase())),
+      };
+      return { targets };
+    },
+  });

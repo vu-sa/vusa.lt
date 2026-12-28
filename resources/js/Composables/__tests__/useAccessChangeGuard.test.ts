@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/vue3';
-import { describe, test, expect, beforeEach, vi } from 'vitest';
+import { describe, test, expect, beforeEach, vi } from 'vite-plus/test';
 import { nextTick, reactive } from 'vue';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -63,7 +63,7 @@ describe('useAccessChangeGuard', () => {
   });
 
   test('cancel closes the dialog without replaying', async () => {
-    const { guardedSubmit, cancel, confirm, open, report } = useAccessChangeGuard();
+    const { guardedSubmit, cancel, open, report } = useAccessChangeGuard();
 
     const submit = vi.fn();
     guardedSubmit(submit);

@@ -25,7 +25,8 @@ const meta = preview.meta({
   args: {
     mode: 'empty',
     title: 'Nėra sukurtų posėdžių',
-    description: 'Užfiksuok savo institucijos posėdį, kad repai galėtų sužinoti darbotvarkę ir balsavimo rezultatus.',
+    description:
+      'Užfiksuok savo institucijos posėdį, kad repai galėtų sužinoti darbotvarkę ir balsavimo rezultatus.',
     actionLabel: 'Naujas posėdis',
     docsLabel: 'Kaip pildyti posėdžio duomenis?',
     docsHref: 'https://vusa.lt/gidas/posedziai',

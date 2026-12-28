@@ -1,34 +1,71 @@
 <template>
-  <div class="flex items-center gap-3 w-full min-w-0" data-slot="search-hit-row" :data-collection="hit.collection">
+  <div
+    class="flex w-full min-w-0 items-center gap-3"
+    data-slot="search-hit-row"
+    :data-collection="hit.collection"
+  >
     <div
       v-if="hit.imageUrl && !hit.isRecent"
       class="size-10 shrink-0 overflow-hidden rounded-md border border-border bg-muted"
     >
-      <img :src="hit.imageUrl" :alt="hit.title" class="size-full object-cover">
+      <img :src="hit.imageUrl" :alt="hit.title" class="size-full object-cover" />
     </div>
-    <div v-else-if="hit.isRecent" class="flex size-10 shrink-0 items-center justify-center bg-secondary text-muted-foreground">
+    <div
+      v-else-if="hit.isRecent"
+      class="flex size-10 shrink-0 items-center justify-center bg-secondary text-muted-foreground"
+    >
       <Clock class="size-5" aria-hidden="true" />
     </div>
-    <EntityTypeMark v-else :type="adminSearchCollections[hit.collection].entityType" size="lg" icon-only />
+    <EntityTypeMark
+      v-else
+      :type="adminSearchCollections[hit.collection].entityType"
+      size="lg"
+      icon-only
+    />
 
-    <div class="flex-1 min-w-0">
-      <div class="flex items-center gap-2 min-w-0">
+    <div class="min-w-0 flex-1">
+      <div class="flex min-w-0 items-center gap-2">
         <span class="min-w-0 flex-1 truncate text-sm font-bold">
-          <InflectedDutyName v-if="hit.collection === 'duties'" :name="hit.title" :matches="matches._searchTitleMatches" />
-          <InstitutionName v-else-if="hit.collection === 'institutions' && hit.inactiveInstitution" :name="hit.title" archived native-title class="[&_[data-slot=institution-name-text]]:truncate">
+          <InflectedDutyName
+            v-if="hit.collection === 'duties'"
+            :name="hit.title"
+            :matches="matches._searchTitleMatches"
+          />
+          <InstitutionName
+            v-else-if="hit.collection === 'institutions' && hit.inactiveInstitution"
+            :name="hit.title"
+            archived
+            native-title
+            class="[&_[data-slot=institution-name-text]]:truncate"
+          >
             <SearchMatch :match="titleMatch" :title="hit.title" />
           </InstitutionName>
           <SearchMatch v-else :match="titleMatch" :title="hit.title" />
         </span>
 
-        <span v-if="hit.aside" class="shrink-0 text-xs tabular-nums text-muted-foreground" data-slot="search-hit-aside">{{ hit.aside }}</span>
+        <span
+          v-if="hit.aside"
+          class="shrink-0 text-xs text-muted-foreground tabular-nums"
+          data-slot="search-hit-aside"
+          >{{ hit.aside }}</span
+        >
 
-        <Badge v-if="hit.isRecent" variant="outline" class="shrink-0" :title="$t('Neseniai žiūrėtas')">
+        <Badge
+          v-if="hit.isRecent"
+          variant="outline"
+          class="shrink-0"
+          :title="$t('Neseniai žiūrėtas')"
+        >
           <Clock class="size-3.5" aria-hidden="true" />
           {{ $t('Neseniai') }}
         </Badge>
 
-        <Badge v-if="hit.isRelated" variant="outline" class="shrink-0" :title="$t('Iš susijusios institucijos')">
+        <Badge
+          v-if="hit.isRelated"
+          variant="outline"
+          class="shrink-0"
+          :title="$t('Iš susijusios institucijos')"
+        >
           <LinkIcon class="size-3.5" aria-hidden="true" />
           {{ $t('Susiję') }}
         </Badge>
@@ -43,17 +80,38 @@
       </div>
       <!-- One context line: the match explains the row in place of its subtitle, never as an extra line. -->
       <div class="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-        <span v-if="showType && typeLabel" class="shrink-0 font-medium text-foreground/80" data-slot="search-hit-type">{{ typeLabel }}</span>
-        <span v-if="showType && typeLabel && (contextMatch || hit.subtitle || hit.meta)" class="shrink-0 text-muted-foreground/40" aria-hidden="true">·</span>
+        <span
+          v-if="showType && typeLabel"
+          class="shrink-0 font-medium text-foreground/80"
+          data-slot="search-hit-type"
+          >{{ typeLabel }}</span
+        >
+        <span
+          v-if="showType && typeLabel && (contextMatch || hit.subtitle || hit.meta)"
+          class="shrink-0 text-muted-foreground/40"
+          aria-hidden="true"
+          >·</span
+        >
         <span v-if="contextMatch || hit.subtitle" class="min-w-0 truncate">
-          <InstitutionName v-if="hit.archivedInstitutionSubtitle && hit.subtitle" :name="hit.subtitle" archived native-title class="[&_[data-slot=institution-name-text]]:truncate">
+          <InstitutionName
+            v-if="hit.archivedInstitutionSubtitle && hit.subtitle"
+            :name="hit.subtitle"
+            archived
+            native-title
+            class="[&_[data-slot=institution-name-text]]:truncate"
+          >
             <SearchMatch :match="contextMatch" :title="hit.subtitle" />
           </InstitutionName>
           <SearchMatch v-else :match="contextMatch" :title="hit.subtitle" />
         </span>
-        <span v-if="(contextMatch || hit.subtitle) && hit.meta" class="shrink-0 text-muted-foreground/40" aria-hidden="true">·</span>
+        <span
+          v-if="(contextMatch || hit.subtitle) && hit.meta"
+          class="shrink-0 text-muted-foreground/40"
+          aria-hidden="true"
+          >·</span
+        >
         <!-- Long member lists must not push the context outside the row. -->
-        <span v-if="hit.meta" class="min-w-0 max-w-[55%] shrink-0 truncate tabular-nums">
+        <span v-if="hit.meta" class="max-w-[55%] min-w-0 shrink-0 truncate tabular-nums">
           <SearchMatch :match="metaMatch" :title="hit.meta" />
         </span>
       </div>
@@ -63,41 +121,53 @@
       v-if="trailing === 'chevron'"
       :class="[
         'size-4 shrink-0 transition-opacity',
-        selected ? 'text-brand opacity-100' : 'text-muted-foreground/50 opacity-0 group-hover:opacity-100',
+        selected
+          ? 'text-brand opacity-100'
+          : 'text-muted-foreground/50 opacity-0 group-hover:opacity-100',
       ]"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronRight, Link as LinkIcon, Clock } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
-import SearchMatch from '@/Components/ui/SearchMatch.vue';
-import { archivedStatus } from '@/Constants/statusIcons';
-import { getEntityTypeDefinition } from '@/Constants/entityTypes';
-import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
+import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import { StatusBadge } from '@/Components/Patterns';
+import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
+import {
+  adminSearchCollections,
+  type NormalizedSearchHit,
+} from '@/Components/Search/adminSearchCollections';
 import { Badge } from '@/Components/ui/badge';
+import SearchMatch from '@/Components/ui/SearchMatch.vue';
+import { getEntityTypeDefinition } from '@/Constants/entityTypes';
+import { archivedStatus } from '@/Constants/statusIcons';
 import { useSearchHitMatches } from '@/Search/admin/Composables/useSearchHitMatches';
-import { adminSearchCollections, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 
-const props = withDefaults(defineProps<{
-  hit: NormalizedSearchHit;
-  selected?: boolean;
-  trailing?: 'chevron' | 'none';
-  /** Names the record type on the context line, for lists that mix collections. */
-  showType?: boolean;
-}>(), {
-  trailing: 'chevron',
-});
+const props = withDefaults(
+  defineProps<{
+    hit: NormalizedSearchHit;
+    selected?: boolean;
+    trailing?: 'chevron' | 'none';
+    /** Names the record type on the context line, for lists that mix collections. */
+    showType?: boolean;
+  }>(),
+  {
+    trailing: 'chevron',
+  },
+);
 
 const { matches, titleMatch, metaMatch, contextMatch } = useSearchHitMatches(() => props.hit);
-const showArchiveStatus = computed(() => props.hit.inactiveInstitution && props.hit.collection !== 'institutions'
-  && (!props.hit.archivedInstitutionSubtitle || !props.hit.subtitle));
+const showArchiveStatus = computed(
+  () =>
+    props.hit.inactiveInstitution &&
+    props.hit.collection !== 'institutions' &&
+    (!props.hit.archivedInstitutionSubtitle || !props.hit.subtitle),
+);
 const typeLabel = computed(() => {
   const { entityType, labels } = adminSearchCollections[props.hit.collection];
   const label = labels?.one ?? getEntityTypeDefinition(entityType)?.label;

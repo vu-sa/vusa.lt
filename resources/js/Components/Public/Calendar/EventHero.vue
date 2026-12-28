@@ -7,10 +7,7 @@
   >
     <div class="mx-auto max-w-7xl px-5 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
       <!-- Inline breadcrumbs -->
-      <div
-        v-if="$slots.breadcrumbs || showBreadcrumbs"
-        class="mb-8 max-w-full"
-      >
+      <div v-if="$slots.breadcrumbs || showBreadcrumbs" class="mb-8 max-w-full">
         <slot name="breadcrumbs">
           <PublicBreadcrumbs variant="inline" />
         </slot>
@@ -31,7 +28,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <span
               v-if="tagLabel"
-              class="text-2xs font-bold uppercase tracking-[0.2em] text-brand"
+              class="text-2xs font-bold tracking-[0.2em] text-brand uppercase"
               data-slot="hero-tag"
             >
               {{ tagLabel }}
@@ -39,17 +36,25 @@
             <span v-if="tagLabel && statusLabel" class="text-xs text-muted-foreground/60">·</span>
             <span
               v-if="statusLabel"
-              class="inline-flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground"
+              class="inline-flex items-center gap-1.5 text-2xs font-semibold tracking-wider text-muted-foreground uppercase"
               data-slot="hero-status"
             >
               <span
                 class="size-1.5 rounded-full"
-                :class="isLive ? 'bg-status-success animate-pulse' : (isPast ? 'bg-status-neutral' : 'bg-brand')"
+                :class="
+                  isLive
+                    ? 'animate-pulse bg-status-success'
+                    : isPast
+                      ? 'bg-status-neutral'
+                      : 'bg-brand'
+                "
               />
               {{ statusLabel }}
             </span>
           </div>
-          <h1 class="u-display mt-2 max-w-4xl text-pretty text-3xl font-bold text-foreground sm:text-4xl lg:text-5xl">
+          <h1
+            class="u-display mt-2 max-w-4xl text-3xl font-bold text-pretty text-foreground sm:text-4xl lg:text-5xl"
+          >
             {{ eventTitle }}
           </h1>
 
@@ -69,10 +74,7 @@
   >
     <div class="mx-auto max-w-7xl px-5 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
       <!-- Inline breadcrumbs -->
-      <div
-        v-if="$slots.breadcrumbs || showBreadcrumbs"
-        class="mb-8 max-w-full"
-      >
+      <div v-if="$slots.breadcrumbs || showBreadcrumbs" class="mb-8 max-w-full">
         <slot name="breadcrumbs">
           <PublicBreadcrumbs variant="inline" />
         </slot>
@@ -94,7 +96,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span
                 v-if="tagLabel"
-                class="text-2xs font-bold uppercase tracking-[0.2em] text-brand"
+                class="text-2xs font-bold tracking-[0.2em] text-brand uppercase"
                 data-slot="hero-tag"
               >
                 {{ tagLabel }}
@@ -102,17 +104,25 @@
               <span v-if="tagLabel && statusLabel" class="text-xs text-muted-foreground/60">·</span>
               <span
                 v-if="statusLabel"
-                class="inline-flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground"
+                class="inline-flex items-center gap-1.5 text-2xs font-semibold tracking-wider text-muted-foreground uppercase"
                 data-slot="hero-status"
               >
                 <span
                   class="size-1.5 rounded-full"
-                  :class="isLive ? 'bg-status-success animate-pulse' : (isPast ? 'bg-status-neutral' : 'bg-brand')"
+                  :class="
+                    isLive
+                      ? 'animate-pulse bg-status-success'
+                      : isPast
+                        ? 'bg-status-neutral'
+                        : 'bg-brand'
+                  "
                 />
                 {{ statusLabel }}
               </span>
             </div>
-            <h1 class="u-display mt-2 text-pretty text-3xl font-bold text-foreground sm:text-4xl lg:text-5xl">
+            <h1
+              class="u-display mt-2 text-3xl font-bold text-pretty text-foreground sm:text-4xl lg:text-5xl"
+            >
               {{ eventTitle }}
             </h1>
 
@@ -135,7 +145,7 @@
             class="size-full object-cover"
             :style="{ objectPosition: event.main_image_focal_point ?? '50% 30%' }"
             loading="eager"
-          >
+          />
         </div>
       </div>
     </div>
@@ -147,7 +157,9 @@
     data-slot="event-hero"
     class="relative isolate overflow-hidden border-b border-border bg-secondary"
   >
-    <div class="relative flex min-h-[22rem] w-full flex-col justify-end overflow-hidden sm:min-h-[24rem] lg:min-h-[28rem]">
+    <div
+      class="relative flex min-h-[22rem] w-full flex-col justify-end overflow-hidden sm:min-h-[24rem] lg:min-h-[28rem]"
+    >
       <!-- Background photo -->
       <img
         v-if="heroImageUrl"
@@ -158,19 +170,22 @@
         class="absolute inset-0 size-full object-cover"
         :style="{ objectPosition: event.main_image_focal_point ?? '50% 30%' }"
         loading="eager"
-      >
+      />
 
       <!-- Scrim: dual gradients fading into the page background token -->
-      <div class="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/30" />
-      <div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
+      <div
+        class="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/30"
+      />
+      <div
+        class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"
+      />
 
       <!-- Overlaid container: in-flow flex container aligned with max-w-7xl -->
-      <div class="relative z-10 mx-auto flex size-full max-w-7xl flex-1 flex-col justify-between px-5 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
+      <div
+        class="relative z-10 mx-auto flex size-full max-w-7xl flex-1 flex-col justify-between px-5 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-14"
+      >
         <!-- Inline breadcrumbs -->
-        <div
-          v-if="$slots.breadcrumbs || showBreadcrumbs"
-          class="mb-8 max-w-full"
-        >
+        <div v-if="$slots.breadcrumbs || showBreadcrumbs" class="mb-8 max-w-full">
           <slot name="breadcrumbs">
             <PublicBreadcrumbs variant="inline" />
           </slot>
@@ -191,7 +206,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span
                 v-if="tagLabel"
-                class="text-2xs font-bold uppercase tracking-[0.2em] text-brand"
+                class="text-2xs font-bold tracking-[0.2em] text-brand uppercase"
                 data-slot="hero-tag"
               >
                 {{ tagLabel }}
@@ -199,17 +214,25 @@
               <span v-if="tagLabel && statusLabel" class="text-xs text-muted-foreground/60">·</span>
               <span
                 v-if="statusLabel"
-                class="inline-flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground"
+                class="inline-flex items-center gap-1.5 text-2xs font-semibold tracking-wider text-muted-foreground uppercase"
                 data-slot="hero-status"
               >
                 <span
                   class="size-1.5 rounded-full"
-                  :class="isLive ? 'bg-status-success animate-pulse' : (isPast ? 'bg-status-neutral' : 'bg-brand')"
+                  :class="
+                    isLive
+                      ? 'animate-pulse bg-status-success'
+                      : isPast
+                        ? 'bg-status-neutral'
+                        : 'bg-brand'
+                  "
                 />
                 {{ statusLabel }}
               </span>
             </div>
-            <h1 class="u-display mt-2 max-w-3xl text-pretty text-3xl text-foreground sm:text-4xl lg:text-5xl">
+            <h1
+              class="u-display mt-2 max-w-3xl text-3xl text-pretty text-foreground sm:text-4xl lg:text-5xl"
+            >
               {{ eventTitle }}
             </h1>
 
@@ -224,14 +247,14 @@
 </template>
 
 <script setup lang="ts">
-import type { CalendarEventData } from '@/Types/api';
+import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
-import { usePage } from '@inertiajs/vue3';
 
 import DatePlate from '@/Components/Brand/DatePlate.vue';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import { useEventStatus } from '@/Composables/useEventStatus';
+import type { CalendarEventData } from '@/Types/api';
 import { LocaleEnum } from '@/Types/enums';
 import type { ImageData } from '@/Types/media';
 
@@ -243,19 +266,24 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  // eslint-disable-next-line vue/no-boolean-default
   showBreadcrumbs: true,
 });
 
 const page = usePage();
 const locale = computed(() => (page.props.app.locale ?? LocaleEnum.LT) as LocaleEnum);
 
-const { isLive, isPast, statusLabel } = useEventStatus(() => props.event, () => !!props.isMeeting);
+const { isLive, isPast, statusLabel } = useEventStatus(
+  () => props.event,
+  () => !!props.isMeeting,
+);
 
 type HeroVariant = 'card' | 'split' | 'minimal';
 
 const heroImageUrl = computed(() => props.event.main_image_url || null);
-const heroSrcset = computed(() => (props.event as { main_image_media?: ImageData | null }).main_image_media?.srcset ?? undefined);
+const heroSrcset = computed(
+  () =>
+    (props.event as { main_image_media?: ImageData | null }).main_image_media?.srcset ?? undefined,
+);
 
 const variant = computed<HeroVariant>(() => {
   const style = props.event.hero_style;
@@ -265,7 +293,8 @@ const variant = computed<HeroVariant>(() => {
 });
 
 const eventTitle = computed(() =>
-  Array.isArray(props.event.title) ? props.event.title.join(' ') : String(props.event.title ?? ''));
+  Array.isArray(props.event.title) ? props.event.title.join(' ') : String(props.event.title ?? ''),
+);
 
 const tagLabel = computed(() => {
   if (props.event.event_type?.name) return props.event.event_type.name;

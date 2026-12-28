@@ -20,7 +20,11 @@
             {{ $t('search.academic_year', { year: group.year }) }}
           </h3>
           <HairlineList as="ul" class="mt-3">
-            <MeetingRow v-for="meeting in group.meetings" :key="meeting.id" v-bind="rowProps(meeting)" />
+            <MeetingRow
+              v-for="meeting in group.meetings"
+              :key="meeting.id"
+              v-bind="rowProps(meeting)"
+            />
           </HairlineList>
         </div>
       </div>
@@ -36,7 +40,11 @@
         :aria-expanded="expanded"
         @click="expanded = !expanded"
       >
-        {{ expanded ? $t('common.show_less') : $t('Rodyti visus (:count)', { count: String(meetings.length) }) }}
+        {{
+          expanded
+            ? $t('common.show_less')
+            : $t('Rodyti visus (:count)', { count: String(meetings.length) })
+        }}
       </Button>
     </div>
 
@@ -45,9 +53,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref } from 'vue';
+import IFluentQuestionCircle16Regular from '~icons/fluent/question-circle-16-regular';
 
 import { HairlineList, SectionHeading } from '@/Components/Public/Base';
 import MeetingRow from '@/Components/Public/Meetings/MeetingRow.vue';
@@ -55,8 +64,6 @@ import PublicVotingExplainerModal from '@/Components/Public/PublicVotingExplaine
 import { BAND_GROUND_CLASS } from '@/Components/RichContent/sectionClasses';
 import { Button } from '@/Components/ui/button';
 import { MeetingType, type MeetingTypeValue } from '@/Types/MeetingType';
-
-import IFluentQuestionCircle16Regular from '~icons/fluent/question-circle-16-regular';
 
 interface MeetingListRow {
   id: string;
@@ -83,13 +90,16 @@ const page = usePage();
 const expanded = ref(false);
 const showExplainer = ref(false);
 
-const meetings = computed(() => props.years.flatMap(group => group.meetings));
+const meetings = computed(() => props.years.flatMap((group) => group.meetings));
 // One more than the limit is simply shown: a button that reveals a single row is not worth pressing.
 const isLong = computed(() => meetings.value.length > LATEST + 1);
 const latest = computed(() => (isLong.value ? meetings.value.slice(0, LATEST) : meetings.value));
-const hasOutcomes = computed(() => meetings.value.some(meeting => meeting.decided > 0));
+const hasOutcomes = computed(() => meetings.value.some((meeting) => meeting.decided > 0));
 
-const routeContext = computed(() => ({ lang: page.props.app?.locale, subdomain: page.props.tenant?.subdomain ?? 'www' }));
+const routeContext = computed(() => ({
+  lang: page.props.app?.locale,
+  subdomain: page.props.tenant?.subdomain ?? 'www',
+}));
 
 const rowProps = (meeting: MeetingListRow) => ({
   href: route('publicMeetings.show', { meeting: meeting.id, ...routeContext.value }),

@@ -3,13 +3,13 @@ import type { Decorator } from '@storybook/vue3-vite';
 import { useArgs } from 'storybook/preview-api';
 
 import preview from '#storybook/preview';
+import { Button } from '@/Components/ui/button';
+import { createActionWindowProvider } from '@/Composables/useActionWindow';
+import type { StatusRole } from '@/Constants/statuses';
 import { defaultPageProps } from '@/mocks/defaultPageProps';
 import { openOverlay } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import { withPageProps } from '@/mocks/withPageProps';
-import { createActionWindowProvider } from '@/Composables/useActionWindow';
-import { Button } from '@/Components/ui/button';
-import type { StatusRole } from '@/Constants/statuses';
 import { ModelEnum } from '@/Types/enums';
 
 import ActionChoiceButton from './ActionChoiceButton.vue';
@@ -21,21 +21,33 @@ import ActionWindowScreen from './ActionWindowScreen.vue';
 import ReviewRow from './ReviewRow.vue';
 
 /** The dialog's own frame around a screen, so several fit on one Docs page. `Open` shows the real window. */
-const inWindow = (step: number): Decorator => () => ({
-  components: { ActionWindowHeader },
-  setup: () => ({ step, identity: { entity: ModelEnum.MEETING, label: 'action_window.flows.new_meeting' } }),
-  template: `
+const inWindow =
+  (step: number): Decorator =>
+  () => ({
+    components: { ActionWindowHeader },
+    setup: () => ({
+      step,
+      identity: { entity: ModelEnum.MEETING, label: 'action_window.flows.new_meeting' },
+    }),
+    template: `
     <div class="flex h-[560px] w-[560px] max-w-full flex-col overflow-hidden rounded-md border border-border bg-popover text-popover-foreground">
       <ActionWindowHeader :identity :progress="{ step, total: 6 }" :can-go-back="step > 1" />
       <story />
     </div>`,
-});
+  });
 
 /** Guided creation flow (`+ Sukurti` → ActionWindow) screens, choice lists, and review step. */
 const meta = preview.meta({
   title: 'Admin UI/Action window/Screens',
   component: ActionWindowScreen,
-  subcomponents: { ActionWindow, ActionWindowHeader, ActionChoiceList, ActionChoiceButton, ActionWindowPrimaryButton, ReviewRow },
+  subcomponents: {
+    ActionWindow,
+    ActionWindowHeader,
+    ActionChoiceList,
+    ActionChoiceButton,
+    ActionWindowPrimaryButton,
+    ReviewRow,
+  },
   globals: { surface: 'admin' },
   parameters: { layout: 'centered' },
 });
@@ -97,18 +109,55 @@ export const Review = meta.story({
 });
 
 const createActions = [
-  { key: 'new_meeting', label: 'shell.actions.new_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'meeting.institution' } },
-  { key: 'no_meeting', label: 'shell.actions.no_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'checkin.institution' } },
-  { key: 'new_problem', label: 'shell.actions.new_problem.title', description: null, entityType: null, target: { kind: 'route', routeName: 'problems.create' } },
-  { key: 'new_reservation', label: 'shell.actions.new_reservation.title', description: null, entityType: null, target: { kind: 'route', routeName: 'reservations.create' } },
+  {
+    key: 'new_meeting',
+    label: 'shell.actions.new_meeting.title',
+    description: null,
+    entityType: null,
+    target: { kind: 'screen', screen: 'meeting.institution' },
+  },
+  {
+    key: 'no_meeting',
+    label: 'shell.actions.no_meeting.title',
+    description: null,
+    entityType: null,
+    target: { kind: 'screen', screen: 'checkin.institution' },
+  },
+  {
+    key: 'new_problem',
+    label: 'shell.actions.new_problem.title',
+    description: null,
+    entityType: null,
+    target: { kind: 'route', routeName: 'problems.create' },
+  },
+  {
+    key: 'new_reservation',
+    label: 'shell.actions.new_reservation.title',
+    description: null,
+    entityType: null,
+    target: { kind: 'route', routeName: 'reservations.create' },
+  },
 ];
 
 /** The real window: a dialog on desktop, a bottom sheet on a phone. */
 export const Open = meta.story({
-  decorators: [withPageProps({
-    ...defaultPageProps(),
-    adminNavigation: { workspaces: [{ key: 'atstovavimas', label: '', description: '', sections: [], menu: [], createActions }] },
-  })],
+  decorators: [
+    withPageProps({
+      ...defaultPageProps(),
+      adminNavigation: {
+        workspaces: [
+          {
+            key: 'atstovavimas',
+            label: '',
+            description: '',
+            sections: [],
+            menu: [],
+            createActions,
+          },
+        ],
+      },
+    }),
+  ],
   render: () => ({
     components: { ActionWindow, Button },
     setup: () => ({ actionWindow: createActionWindowProvider() }),
@@ -127,54 +176,61 @@ export const ReviewDarkCheck = Review.extend({
 });
 
 /** Live screen and choice controls; click the first choice to toggle `selected`. */
-export const Playground = meta.type<{
-  args: {
-    title: string;
-    subtitle: string;
-    centered: boolean;
-    tone: StatusRole;
-    indicator: 'chevron' | 'check';
-    selected: boolean;
-    disabled: boolean;
-  };
-}>().story({
-  decorators: [inWindow(2)],
-  argTypes: {
-    title: { control: 'text' },
-    subtitle: { control: 'text' },
-    centered: { control: 'boolean' },
-    tone: { control: 'select', options: ['neutral', 'info', 'progress', 'attention', 'success', 'danger'] },
-    indicator: { control: 'inline-radio', options: ['chevron', 'check'] },
-    selected: { control: 'boolean' },
-    disabled: { control: 'boolean' },
-  },
-  args: {
-    title: 'Kuriai institucijai?',
-    subtitle: 'Rodomos institucijos, kuriose eini pareigas.',
-    centered: false,
-    tone: 'info',
-    indicator: 'check',
-    selected: true,
-    disabled: false,
-  },
-  parameters: {
-    controls: { include: ['title', 'subtitle', 'centered', 'tone', 'indicator', 'selected', 'disabled'] },
-  },
-  render: (args) => {
-    const [, updateArgs] = useArgs();
-
-    return {
-      components: { ActionChoiceButton, ActionChoiceList, ActionWindowScreen },
-      setup() {
-        function toggleSelected(): void {
-          const selected = !args.selected;
-          args.selected = selected;
-          updateArgs({ selected });
-        }
-
-        return { args, Landmark, toggleSelected };
+export const Playground = meta
+  .type<{
+    args: {
+      title: string;
+      subtitle: string;
+      centered: boolean;
+      tone: StatusRole;
+      indicator: 'chevron' | 'check';
+      selected: boolean;
+      disabled: boolean;
+    };
+  }>()
+  .story({
+    decorators: [inWindow(2)],
+    argTypes: {
+      title: { control: 'text' },
+      subtitle: { control: 'text' },
+      centered: { control: 'boolean' },
+      tone: {
+        control: 'select',
+        options: ['neutral', 'info', 'progress', 'attention', 'success', 'danger'],
       },
-      template: `
+      indicator: { control: 'inline-radio', options: ['chevron', 'check'] },
+      selected: { control: 'boolean' },
+      disabled: { control: 'boolean' },
+    },
+    args: {
+      title: 'Kuriai institucijai?',
+      subtitle: 'Rodomos institucijos, kuriose eini pareigas.',
+      centered: false,
+      tone: 'info',
+      indicator: 'check',
+      selected: true,
+      disabled: false,
+    },
+    parameters: {
+      controls: {
+        include: ['title', 'subtitle', 'centered', 'tone', 'indicator', 'selected', 'disabled'],
+      },
+    },
+    render: (args) => {
+      const [, updateArgs] = useArgs();
+
+      return {
+        components: { ActionChoiceButton, ActionChoiceList, ActionWindowScreen },
+        setup() {
+          function toggleSelected(): void {
+            const selected = !args.selected;
+            args.selected = selected;
+            updateArgs({ selected });
+          }
+
+          return { args, Landmark, toggleSelected };
+        },
+        template: `
         <ActionWindowScreen
           :title="args.title"
           :subtitle="args.subtitle || undefined"
@@ -200,6 +256,6 @@ export const Playground = meta.type<{
           </ActionChoiceList>
         </ActionWindowScreen>
       `,
-    };
-  },
-});
+      };
+    },
+  });

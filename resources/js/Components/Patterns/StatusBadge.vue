@@ -1,11 +1,13 @@
 <template>
   <span
-    :class="cn(
-      'inline-flex w-fit items-center gap-1.5 rounded-sm border px-2 py-1 text-2xs font-semibold leading-none',
-      isUppercase ? 'uppercase tracking-wide' : 'normal-case tracking-normal',
-      statusRoleClasses[status.role],
-      props.class,
-    )"
+    :class="
+      cn(
+        'inline-flex w-fit items-center gap-1.5 rounded-sm border px-2 py-1 text-2xs leading-none font-semibold',
+        isUppercase ? 'tracking-wide uppercase' : 'tracking-normal normal-case',
+        statusRoleClasses[status.role],
+        props.class,
+      )
+    "
     data-slot="status-badge"
     :data-status-role="status.role"
   >

@@ -5,7 +5,11 @@
        explicitly — `aspect-5/3` alone, as a flex item, was resolving to a square instead of
        computing width from height, so it stays only as a documented invariant, not the
        mechanism. -->
-  <span v-if="locale === 'lt'" class="flex aspect-5/3 h-3 w-5 shrink-0 flex-col overflow-hidden" aria-hidden="true">
+  <span
+    v-if="locale === 'lt'"
+    class="flex aspect-5/3 h-3 w-5 shrink-0 flex-col overflow-hidden"
+    aria-hidden="true"
+  >
     <!-- Official Lithuanian web colours: yellow #FDB913, green #006A44, red #C1272D. -->
     <span class="h-full w-full bg-[#FDB913]" />
     <span class="h-full w-full bg-[#006A44]" />

@@ -1,10 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-import HeroCarouselBlockToolbar from '../HeroCarouselBlockToolbar.vue';
 import type { ContentPart } from '../../Types';
+import HeroCarouselBlockToolbar from '../HeroCarouselBlockToolbar.vue';
 
 const stubs = {
   RCBlockToolbarShell: {
@@ -59,13 +59,17 @@ describe('HeroCarouselBlockToolbar', () => {
     const wrapper = mountToolbar(makeContent(2));
     expect(wrapper.text()).toContain('rich-content.slides (2)');
 
-    const addBtn = wrapper.findAll('button').find(b => b.text().includes('rich-content.add_slide'));
+    const addBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('rich-content.add_slide'));
     expect(addBtn).toBeDefined();
   });
 
   it('clicking add slide emits update:content with an extra slide', async () => {
     const wrapper = mountToolbar(makeContent(1));
-    const addBtn = wrapper.findAll('button').find(b => b.text().includes('rich-content.add_slide'));
+    const addBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('rich-content.add_slide'));
 
     await addBtn!.trigger('click');
     const emitted = wrapper.emitted('update:content');
@@ -120,7 +124,7 @@ describe('HeroCarouselBlockToolbar', () => {
     await moveDown.trigger('click');
 
     const updatedContent = wrapper.emitted('update:content')!.at(-1)![0] as ContentPart;
-    expect(updatedContent.json_content.map(slide => slide.title)).toEqual(['Slide 2', 'Slide 1']);
+    expect(updatedContent.json_content.map((slide) => slide.title)).toEqual(['Slide 2', 'Slide 1']);
   });
 
   it('toggling showArrows switch emits update:content with updated showArrows', async () => {

@@ -32,31 +32,37 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 
-import type { AdminSearchCollectionId, NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import type {
+  AdminSearchCollectionId,
+  NormalizedSearchHit,
+} from '@/Components/Search/adminSearchCollections';
 
-import SearchSelectDialog from './SearchSelectDialog.vue';
 import MultiCollectionSelectContent from './MultiCollectionSelectContent.vue';
+import SearchSelectDialog from './SearchSelectDialog.vue';
 
-withDefaults(defineProps<{
-  open: boolean;
-  collections: AdminSearchCollectionId[];
-  title: string;
-  multiple?: boolean;
-  description?: string;
-  confirmLabel?: string;
-  disabledIds?: Set<string>;
-  initialHits?: NormalizedSearchHit[];
-  allowEmpty?: boolean;
-  emptyMessage?: string;
-  searchPlaceholder?: string;
-  /** Records already on the page, searched beside the collections. */
-  localHits?: NormalizedSearchHit[];
-}>(), {
-  multiple: false,
-});
+withDefaults(
+  defineProps<{
+    open: boolean;
+    collections: AdminSearchCollectionId[];
+    title: string;
+    multiple?: boolean;
+    description?: string;
+    confirmLabel?: string;
+    disabledIds?: Set<string>;
+    initialHits?: NormalizedSearchHit[];
+    allowEmpty?: boolean;
+    emptyMessage?: string;
+    searchPlaceholder?: string;
+    /** Records already on the page, searched beside the collections. */
+    localHits?: NormalizedSearchHit[];
+  }>(),
+  {
+    multiple: false,
+  },
+);
 
 defineEmits<{
   'update:open': [open: boolean];
-  'confirm': [hits: NormalizedSearchHit[]];
+  confirm: [hits: NormalizedSearchHit[]];
 }>();
 </script>

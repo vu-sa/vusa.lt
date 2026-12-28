@@ -6,7 +6,11 @@
       </template>
       <template v-if="hasHtmlText(topic.description)" #lead>
         <!-- v-html: sanitized on write (Tag::sanitizedHtmlTranslations) -->
-        <div class="[&_p]:m-0 [&_p+p]:mt-3 [&_a]:text-foreground [&_a]:underline" data-slot="topic-lead" v-html="topic.description" />
+        <div
+          class="[&_a]:text-foreground [&_a]:underline [&_p]:m-0 [&_p+p]:mt-3"
+          data-slot="topic-lead"
+          v-html="topic.description"
+        />
       </template>
     </PageTitleBand>
 
@@ -16,8 +20,14 @@
       </EyebrowLabel>
 
       <HairlineList as="ul">
-        <HairlineRow v-for="pageItem in pages" :key="pageItem.id" as="li" :title="pageItem.title"
-          :meta="pageItem.tenant_name ?? undefined" :href="pageItem.public_url ?? undefined">
+        <HairlineRow
+          v-for="pageItem in pages"
+          :key="pageItem.id"
+          as="li"
+          :title="pageItem.title"
+          :meta="pageItem.tenant_name ?? undefined"
+          :href="pageItem.public_url ?? undefined"
+        >
           <template #trailing>
             <IFluentChevronRight16Regular class="size-4" />
           </template>
@@ -33,7 +43,7 @@
         <SmartLink
           :href="newsArchiveHref"
           prefetch
-          class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-foreground transition-colors hover:text-brand"
+          class="inline-flex items-center gap-2 text-xs font-bold tracking-wide text-foreground uppercase transition-colors hover:text-brand"
         >
           {{ $t('Žiūrėti visas') }}
           <IFluentChevronRight16Regular class="size-4" />
@@ -67,8 +77,10 @@
       </HairlineList>
     </SectionBand>
 
-    <section v-if="pages.length === 0 && news.length === 0 && events.length === 0"
-      class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <section
+      v-if="pages.length === 0 && news.length === 0 && events.length === 0"
+      class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-8"
+    >
       <PublicEmptyState :title="$t('topics.empty')" />
     </section>
   </div>
@@ -76,8 +88,12 @@
 
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed } from 'vue';
+import IFluentCalendar from '~icons/fluent/calendar20-regular';
+import IFluentChevronRight16Regular from '~icons/fluent/chevron-right-16-regular';
+import IFluentPage from '~icons/fluent/document-text20-regular';
+import IFluentNews from '~icons/fluent/news20-regular';
 
 import EyebrowLabel from '@/Components/Brand/EyebrowLabel.vue';
 import HairlineList from '@/Components/Public/Base/HairlineList.vue';
@@ -86,18 +102,13 @@ import PageTitleBand from '@/Components/Public/Base/PageTitleBand.vue';
 import PublicEmptyState from '@/Components/Public/Base/PublicEmptyState.vue';
 import SectionBand from '@/Components/Public/Base/SectionBand.vue';
 import EventRow from '@/Components/Public/Calendar/EventRow.vue';
+import NewsCard from '@/Components/Public/News/NewsCard.vue';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import SmartLink from '@/Components/Public/SmartLink.vue';
-import NewsCard from '@/Components/Public/News/NewsCard.vue';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
-import { hasHtmlText } from '@/Utils/String';
-import { LocaleEnum } from '@/Types/enums';
 import type { NewsItem } from '@/Types/contentParts';
-
-import IFluentChevronRight16Regular from '~icons/fluent/chevron-right-16-regular';
-import IFluentPage from '~icons/fluent/document-text20-regular';
-import IFluentNews from '~icons/fluent/news20-regular';
-import IFluentCalendar from '~icons/fluent/calendar20-regular';
+import { LocaleEnum } from '@/Types/enums';
+import { hasHtmlText } from '@/Utils/String';
 
 interface TopicListItem {
   id: number;
@@ -135,17 +146,20 @@ const subdomain = computed(() => page.props.tenant?.subdomain ?? 'www');
 // `parseUrlParams()` feeds the raw param straight into a `tag_names:=[...]` filter,
 // and `tag_names` in the search index holds each tag's *name*, not its alias) — so the
 // name is what has to survive past that hydration.
-const newsArchiveHref = computed(() => route('newsArchive', {
-  lang: locale.value,
-  subdomain: subdomain.value,
-  tag: props.topic.name,
-}));
+const newsArchiveHref = computed(() =>
+  route('newsArchive', {
+    lang: locale.value,
+    subdomain: subdomain.value,
+    tag: props.topic.name,
+  }),
+);
 
-usePageBreadcrumbs(() => {
-  return BreadcrumbHelpers.publicContent([
-    BreadcrumbHelpers.createBreadcrumbItem(
-      props.topic.name || $t('topics.pages_heading'),
-    ),
-  ]);
-}, { placement: 'band' });
+usePageBreadcrumbs(
+  () => {
+    return BreadcrumbHelpers.publicContent([
+      BreadcrumbHelpers.createBreadcrumbItem(props.topic.name || $t('topics.pages_heading')),
+    ]);
+  },
+  { placement: 'band' },
+);
 </script>

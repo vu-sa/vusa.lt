@@ -1,8 +1,11 @@
 import { usePage } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 
-import { newsStatus } from '@/Search/admin/Utils/newsStatus';
-import { getTranslatedValue, getSearchTranslation, getSearchTranslations } from '@/Composables/useTranslatedTitle';
+import {
+  getTranslatedValue,
+  getSearchTranslation,
+  getSearchTranslations,
+} from '@/Composables/useTranslatedTitle';
 import {
   contentStatuses,
   deletedMemberStatus,
@@ -13,9 +16,8 @@ import {
   voteStatuses,
   type StatusPresentation,
 } from '@/Constants/statusIcons';
+import { newsStatus } from '@/Search/admin/Utils/newsStatus';
 import { hasIdentityMatch, PROSE_FIELDS, type SearchMatchDocument } from '@/Search/core/matches';
-import { changeDutyNameEndings } from '@/Utils/String';
-import { termYearSpan } from '@/Utils/occupancy';
 import type {
   AgendaItemSearchResult,
   CalendarSearchResult,
@@ -29,13 +31,23 @@ import type {
   UserSearchResult,
 } from '@/Search/core/types';
 import { formatDateWith } from '@/Utils/dateTime';
+import { termYearSpan } from '@/Utils/occupancy';
+import { changeDutyNameEndings } from '@/Utils/String';
 
-export function getUserDuties(user: UserSearchResult, kind: 'current' | 'previous', locale: string) {
+export function getUserDuties(
+  user: UserSearchResult,
+  kind: 'current' | 'previous',
+  locale: string,
+) {
   return (user[`${kind}_duty_names`] ?? []).map((storedName, index) => ({
     id: user[`${kind}_duty_ids`]?.[index],
     name: changeDutyNameEndings(
       user,
-      getTranslatedValue({ lt: user[`${kind}_duty_names_lt`]?.[index], en: user[`${kind}_duty_names_en`]?.[index] }, locale, storedName),
+      getTranslatedValue(
+        { lt: user[`${kind}_duty_names_lt`]?.[index], en: user[`${kind}_duty_names_en`]?.[index] },
+        locale,
+        storedName,
+      ),
       locale,
       { lt: user.pronouns_lt, en: user.pronouns_en },
       user[`${kind}_duty_use_original_names`]?.[index] ?? false,
@@ -95,16 +107,22 @@ export interface SearchHit<Collection extends string> {
   raw: unknown;
 }
 
-export function normalizeUserApiHit(user: {
-  id: string;
-  name: string;
-  email?: string;
-  profile_photo_path?: string | null;
-  tenants?: string[];
-  is_current?: boolean;
-  is_former?: boolean;
-  last_term_year?: number | null;
-}, { taken = false, takenLabel = $t('Jau eina šias pareigas') }: { taken?: boolean; takenLabel?: string } = {}): SearchHit<'users'> {
+export function normalizeUserApiHit(
+  user: {
+    id: string;
+    name: string;
+    email?: string;
+    profile_photo_path?: string | null;
+    tenants?: string[];
+    is_current?: boolean;
+    is_former?: boolean;
+    last_term_year?: number | null;
+  },
+  {
+    taken = false,
+    takenLabel = $t('Jau eina šias pareigas'),
+  }: { taken?: boolean; takenLabel?: string } = {},
+): SearchHit<'users'> {
   const tenants = user.tenants?.join(', ') || undefined;
   return {
     id: `users-${user.id}`,
@@ -113,7 +131,11 @@ export function normalizeUserApiHit(user: {
     title: user.name,
     imageUrl: user.profile_photo_path || undefined,
     subtitle: taken ? takenLabel : user.email,
-    meta: user.is_former ? (user.last_term_year ? `${$t('Buvęs narys')} · ${user.last_term_year}` : $t('Buvęs narys')) : undefined,
+    meta: user.is_former
+      ? user.last_term_year
+        ? `${$t('Buvęs narys')} · ${user.last_term_year}`
+        : $t('Buvęs narys')
+      : undefined,
     badge: tenants,
     contextBadge: tenants,
     raw: user,
@@ -139,7 +161,11 @@ export function formatSearchDate(timestamp?: number): string | undefined {
   if (!timestamp) {
     return undefined;
   }
-  return formatDateWith(timestamp * 1000, { year: 'numeric', month: 'short', day: 'numeric' }, { locale: getActiveLanguage() });
+  return formatDateWith(
+    timestamp * 1000,
+    { year: 'numeric', month: 'short', day: 'numeric' },
+    { locale: getActiveLanguage() },
+  );
 }
 
 /** Format a Unix (seconds) timestamp as a localized date + time, or undefined. */
@@ -147,16 +173,23 @@ export function formatSearchDateTime(timestamp?: number): string | undefined {
   if (!timestamp) {
     return undefined;
   }
-  return formatDateWith(timestamp * 1000, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }, { locale: getActiveLanguage() });
+  return formatDateWith(
+    timestamp * 1000,
+    {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    },
+    { locale: getActiveLanguage() },
+  );
 }
 
-type Mapper<T> = (doc: T, ctx?: MapperContext) => Omit<SearchHit<string>, 'id' | 'collection' | 'raw'>;
+type Mapper<T> = (
+  doc: T,
+  ctx?: MapperContext,
+) => Omit<SearchHit<string>, 'id' | 'collection' | 'raw'>;
 
 /**
  * Whether a duty's home tenant falls outside the current user's accessible
@@ -180,11 +213,14 @@ function computeIsRelated(institutionIds?: string[], directIds?: string[]): bool
   if (!directIds || directIds.length === 0 || !institutionIds || institutionIds.length === 0) {
     return undefined;
   }
-  const hasDirectMatch = institutionIds.some(id => directIds.includes(id));
+  const hasDirectMatch = institutionIds.some((id) => directIds.includes(id));
   return !hasDirectMatch;
 }
 
-export const mapMeeting: Mapper<MeetingSearchResult> = (m: MeetingSearchResult, ctx?: MapperContext) => ({
+export const mapMeeting: Mapper<MeetingSearchResult> = (
+  m: MeetingSearchResult,
+  ctx?: MapperContext,
+) => ({
   recordId: String(m.id),
   title: m.title ?? $t('Be pavadinimo'),
   subtitle: getSearchTranslation(m, 'institution_name') || undefined,
@@ -198,7 +234,10 @@ export const mapMeeting: Mapper<MeetingSearchResult> = (m: MeetingSearchResult, 
   archivedInstitutionSubtitle: m.inactive_institution_ids?.includes(m.institution_ids?.[0] ?? ''),
   isRelated: computeIsRelated(m.institution_ids, ctx?.directInstitutionIds),
 });
-export const mapAgendaItem: Mapper<AgendaItemSearchResult> = (a: AgendaItemSearchResult, ctx?: MapperContext) => ({
+export const mapAgendaItem: Mapper<AgendaItemSearchResult> = (
+  a: AgendaItemSearchResult,
+  ctx?: MapperContext,
+) => ({
   recordId: String(a.id),
   title: a.title ?? $t('Be pavadinimo'),
   subtitle: getSearchTranslation(a, 'institution_name') || undefined,
@@ -225,7 +264,8 @@ export const mapInstitution: Mapper<InstitutionSearchResult> = (i: InstitutionSe
 export const mapResource: Mapper<ResourceSearchResult> = (r: ResourceSearchResult) => ({
   recordId: String(r.id),
   title: getSearchTranslation(r, 'name') || $t('Be pavadinimo'),
-  subtitle: [r.location, getSearchTranslation(r, 'category_name')].filter(Boolean).join(' • ') || undefined,
+  subtitle:
+    [r.location, getSearchTranslation(r, 'category_name')].filter(Boolean).join(' • ') || undefined,
   imageUrl: r.image_url || undefined,
   badge: r.tenant_shortname,
   href: route('resources.show', r.id),
@@ -236,7 +276,8 @@ export const mapResource: Mapper<ResourceSearchResult> = (r: ResourceSearchResul
 export const mapDuty: Mapper<DutySearchResult> = (d: DutySearchResult, ctx?: MapperContext) => {
   const external = isDutyExternal(d, ctx);
   const memberMeta = d.current_user_names?.length
-    ? d.current_user_names.slice(0, 2).join(', ') + (d.current_user_names.length > 2 ? ` +${d.current_user_names.length - 2}` : '')
+    ? d.current_user_names.slice(0, 2).join(', ') +
+      (d.current_user_names.length > 2 ? ` +${d.current_user_names.length - 2}` : '')
     : getSearchTranslations(d, 'type_titles')[0];
   return {
     recordId: String(d.id),
@@ -306,7 +347,13 @@ export const mapUser: Mapper<UserSearchResult> = (u: UserSearchResult) => ({
 /** The years someone has held duties, as in the members list ("2021–dabar"). */
 function userYearSpan(u: UserSearchResult): string | null {
   const ends = u.term_end_dates ?? [];
-  return termYearSpan((u.term_start_dates ?? []).map((start, index) => ({ start_date: start, end_date: ends[index] || null })), $t('dabar'));
+  return termYearSpan(
+    (u.term_start_dates ?? []).map((start, index) => ({
+      start_date: start,
+      end_date: ends[index] || null,
+    })),
+    $t('dabar'),
+  );
 }
 
 const IDENTIFIER_FIELDS = new Set(['email', 'alias', 'phone', 'short_name_lt', 'short_name_en']);
@@ -319,12 +366,13 @@ export function getSearchHitMatchTier(doc: unknown): number {
   if (typeof doc !== 'object' || doc === null) return 0;
   if (hasIdentityMatch(doc as Record<string, unknown>)) return 3;
   const fields = Object.keys((doc as SearchMatchDocument)._searchFieldMatches ?? {});
-  if (fields.some(field => IDENTIFIER_FIELDS.has(field))) return 2;
-  if (fields.some(field => !PROSE_FIELDS.has(field))) return 1;
+  if (fields.some((field) => IDENTIFIER_FIELDS.has(field))) return 2;
+  if (fields.some((field) => !PROSE_FIELDS.has(field))) return 1;
   return 0;
 }
 
 export function getSearchHitTokens(doc: unknown): number {
-  const value = typeof doc === 'object' && doc !== null ? (doc as Record<string, unknown>)._tokens_matched : 0;
+  const value =
+    typeof doc === 'object' && doc !== null ? (doc as Record<string, unknown>)._tokens_matched : 0;
   return typeof value === 'number' ? value : 0;
 }

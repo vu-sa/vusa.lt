@@ -19,7 +19,11 @@ const ALIGN_CLASS: Record<TextAlignValue, string> = {
 };
 
 function alignFromClassList(classList: DOMTokenList): TextAlignValue | null {
-  return (Object.keys(ALIGN_CLASS) as TextAlignValue[]).find(align => classList.contains(ALIGN_CLASS[align])) ?? null;
+  return (
+    (Object.keys(ALIGN_CLASS) as TextAlignValue[]).find((align) =>
+      classList.contains(ALIGN_CLASS[align]),
+    ) ?? null
+  );
 }
 
 export const TextAlign = Extension.create({

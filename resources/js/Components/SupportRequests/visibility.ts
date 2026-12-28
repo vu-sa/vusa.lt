@@ -6,7 +6,9 @@ export function supportRequestVisibility(item: Pick<SupportRequestItem, 'visibil
   return typeof item.visibility === 'object' ? item.visibility.value : item.visibility;
 }
 
-export function supportRequestVisibilityLabel(item: Pick<SupportRequestItem, 'visibility'>): string {
+export function supportRequestVisibilityLabel(
+  item: Pick<SupportRequestItem, 'visibility'>,
+): string {
   const labels: Record<string, string> = {
     private: $t('Privatu'),
     roles: $t('Pasirinktoms rolėms'),

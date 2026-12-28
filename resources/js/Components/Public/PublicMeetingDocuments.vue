@@ -5,25 +5,37 @@
         :href="safeHref(documentUrl(document))"
         target="_blank"
         rel="noopener noreferrer"
-        :class="['group flex items-start gap-3', compact ? 'py-1.5' : 'px-1 py-3 transition-colors hover:bg-foreground/[0.05] sm:px-2']"
+        :class="[
+          'group flex items-start gap-3',
+          compact ? 'py-1.5' : 'px-1 py-3 transition-colors hover:bg-foreground/[0.05] sm:px-2',
+        ]"
       >
-        <IFluentDocument20Regular v-if="!compact" class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <IFluentDocument20Regular
+          v-if="!compact"
+          class="mt-0.5 size-4 shrink-0 text-muted-foreground"
+        />
         <span class="min-w-0 flex-1">
-          <span class="block text-sm font-medium text-foreground transition-colors group-hover:text-brand">
+          <span
+            class="block text-sm font-medium text-foreground transition-colors group-hover:text-brand"
+          >
             {{ document.title }}
             <!-- Only when the file is not in the page's language: the list falls back to the
                  other locale rather than showing nothing, so say which one this is. -->
             <span
               v-if="isOtherLanguage(document)"
-              class="ml-1.5 align-middle border border-border px-1 py-px text-2xs font-semibold uppercase tracking-wide text-muted-foreground"
-            >{{ document.language_code }}</span>
+              class="ml-1.5 border border-border px-1 py-px align-middle text-2xs font-semibold tracking-wide text-muted-foreground uppercase"
+              >{{ document.language_code }}</span
+            >
           </span>
           <span class="block text-xs text-muted-foreground">
             {{ document.content_type }}
             <template v-if="document.document_date"> · {{ document.document_date }}</template>
           </span>
         </span>
-        <IFluentOpen20Regular v-if="!compact" class="mt-0.5 size-3.5 shrink-0 text-muted-foreground/60" />
+        <IFluentOpen20Regular
+          v-if="!compact"
+          class="mt-0.5 size-3.5 shrink-0 text-muted-foreground/60"
+        />
       </a>
     </li>
   </ul>
@@ -31,11 +43,10 @@
 
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-
-import { safeHref } from '@/Utils/safeHref';
-
 import IFluentDocument20Regular from '~icons/fluent/document20-regular';
 import IFluentOpen20Regular from '~icons/fluent/open-20-regular';
+
+import { safeHref } from '@/Utils/safeHref';
 
 export interface PublicMeetingDocument {
   id: number;
@@ -57,9 +68,9 @@ defineProps<{
 const page = usePage();
 
 const isOtherLanguage = (document: PublicMeetingDocument): boolean =>
-  !!document.language_code
-  && document.language_code !== 'unknown'
-  && document.language_code !== page.props.app.locale;
+  !!document.language_code &&
+  document.language_code !== 'unknown' &&
+  document.language_code !== page.props.app.locale;
 
 /**
  * `web=1` makes SharePoint open the file in the browser viewer rather than downloading it —

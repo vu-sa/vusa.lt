@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -58,7 +58,7 @@ describe('DutiableTimelineToolbar', () => {
     expect(wrapper.text()).not.toContain('Parlamentas');
   });
 
-  it('puts the caller\'s actions at the end of the toolbar', () => {
+  it("puts the caller's actions at the end of the toolbar", () => {
     const wrapper = mount(DutiableTimelineToolbar, {
       props: {
         scope: null,

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import {
   getAgendaItemStatus,
@@ -33,27 +33,41 @@ describe('getAgendaItemStatus - governance scope', () => {
   });
 
   it('treats a decision-only vote as decided for internal bodies', () => {
-    expect(getAgendaItemStatus(votingItem({ decision: 'positive' }), false)).toBe('decision_positive');
-    expect(getAgendaItemStatus(votingItem({ decision: 'negative' }), false)).toBe('decision_negative');
+    expect(getAgendaItemStatus(votingItem({ decision: 'positive' }), false)).toBe(
+      'decision_positive',
+    );
+    expect(getAgendaItemStatus(votingItem({ decision: 'negative' }), false)).toBe(
+      'decision_negative',
+    );
     expect(getAgendaItemStatus(votingItem({ decision: 'neutral' }), false)).toBe('neutral_decided');
   });
 
   it('keeps consensus, no-vote and non-voting statuses identical in both scopes', () => {
-    expect(getAgendaItemStatus(votingItem({ decision: 'positive', is_consensus: true }), false)).toBe('consensus');
+    expect(
+      getAgendaItemStatus(votingItem({ decision: 'positive', is_consensus: true }), false),
+    ).toBe('consensus');
     expect(getAgendaItemStatus(votingItem(), false)).toBe('no_vote');
     expect(getAgendaItemStatus({ id: 'a', type: 'informational' }, false)).toBe('informational');
   });
 
   it('resolves external decisions with a student vote through the alignment statuses', () => {
-    expect(getAgendaItemStatus(votingItem({ decision: 'positive', student_vote: 'positive' }))).toBe('student_aligned');
-    expect(getAgendaItemStatus(votingItem({ decision: 'positive', student_vote: 'negative' }))).toBe('student_misaligned');
+    expect(
+      getAgendaItemStatus(votingItem({ decision: 'positive', student_vote: 'positive' })),
+    ).toBe('student_aligned');
+    expect(
+      getAgendaItemStatus(votingItem({ decision: 'positive', student_vote: 'negative' })),
+    ).toBe('student_misaligned');
   });
 });
 
 describe('isVoteComplete', () => {
-  it('needs the students\' vote only from external bodies, and never the student benefit', () => {
-    expect(isVoteComplete(vote({ decision: 'positive', student_vote: 'negative' }) as never)).toBe(true);
-    expect(isVoteComplete(vote({ decision: 'positive', student_benefit: 'positive' }) as never)).toBe(false);
+  it("needs the students' vote only from external bodies, and never the student benefit", () => {
+    expect(isVoteComplete(vote({ decision: 'positive', student_vote: 'negative' }) as never)).toBe(
+      true,
+    );
+    expect(
+      isVoteComplete(vote({ decision: 'positive', student_benefit: 'positive' }) as never),
+    ).toBe(false);
     expect(isVoteComplete(vote({ decision: 'positive' }) as never, false)).toBe(true);
   });
 });
@@ -81,7 +95,9 @@ describe('getAgendaItemStatus - several votes', () => {
 
   it('is mixed when the votes disagree', () => {
     expect(getAgendaItemStatus(itemWith(aligned, misaligned))).toBe('mixed');
-    expect(getAgendaItemStatus(itemWith({ decision: 'positive' }, { decision: 'negative' }), false)).toBe('mixed');
+    expect(
+      getAgendaItemStatus(itemWith({ decision: 'positive' }, { decision: 'negative' }), false),
+    ).toBe('mixed');
   });
 
   it('waits for every vote before deciding', () => {
@@ -89,7 +105,9 @@ describe('getAgendaItemStatus - several votes', () => {
   });
 
   it('lets a main vote decide on its own', () => {
-    expect(getAgendaItemStatus(itemWith({ ...misaligned, is_main: true }, aligned))).toBe('student_misaligned');
+    expect(getAgendaItemStatus(itemWith({ ...misaligned, is_main: true }, aligned))).toBe(
+      'student_misaligned',
+    );
   });
 });
 
@@ -101,7 +119,9 @@ describe('getAgendaItemStatusMeta - governance scope', () => {
   });
 
   it('keeps "Nėra balsavimo rezultato" for an external body decision without a student vote', () => {
-    expect(getAgendaItemStatusMeta(votingItem({ decision: 'positive' })).label).toBe('Nėra balsavimo rezultato');
+    expect(getAgendaItemStatusMeta(votingItem({ decision: 'positive' })).label).toBe(
+      'Nėra balsavimo rezultato',
+    );
   });
 });
 

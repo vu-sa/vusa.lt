@@ -8,7 +8,10 @@
   >
     <template #status>
       <slot name="status">
-        <StatusBadge v-if="event.isDraft !== undefined" :status="event.isDraft ? contentStatuses.draft : contentStatuses.published" />
+        <StatusBadge
+          v-if="event.isDraft !== undefined"
+          :status="event.isDraft ? contentStatuses.draft : contentStatuses.published"
+        />
       </slot>
     </template>
 
@@ -35,8 +38,8 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { PreviewFact, PreviewFacts, PreviewPane, StatusBadge } from '@/Components/Patterns';
+import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { Button } from '@/Components/ui/button';
 import { contentStatuses } from '@/Constants/statusIcons';
 import { entityText } from '@/Utils/entityText';

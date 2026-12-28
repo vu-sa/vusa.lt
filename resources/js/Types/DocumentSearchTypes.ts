@@ -1,5 +1,3 @@
-import type { ComputedRef } from 'vue';
-
 export type DocumentSearchSort = 'relevance' | 'date_desc' | 'date_asc';
 
 /**
@@ -11,7 +9,6 @@ export type DocumentEffectStatusValue = 'true' | 'false' | 'unknown';
 
 // Core search interfaces
 // A type, not an interface: only a type satisfies BaseSearchFilters' index signature without loosening its keys.
-// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 export type DocumentSearchFilters = {
   query: string;
   tenants: string[];
@@ -54,72 +51,8 @@ export interface SearchError {
 // Search status and state
 export type SearchStatus = 'idle' | 'searching' | 'loading-more' | 'loading-facets' | 'error';
 
-export interface SearchState {
-  status: SearchStatus;
-  hasResults: boolean;
-  totalHits: number;
-  query: string;
-  filters: DocumentSearchFilters;
-  facets: DocumentFacet[];
-  results: any[];
-  viewMode: 'list' | 'compact';
-  error: SearchError | null;
-  isOnline: boolean;
-}
-
 // User preferences
 export interface DocumentSearchPreferences {
   viewMode: 'list' | 'compact';
   recentSearches: string[];
-}
-
-// Composable return types (for better TypeScript support)
-export interface DocumentSearchController {
-  // State
-  searchState: any;
-  isSearching: any;
-  isLoadingFacets: any;
-  isLoadingMore: any;
-  hasResults: any;
-  hasActiveFilters: any;
-  hasMoreResults: any;
-  totalHits: any;
-  results: any;
-  facets: any;
-  filters: any;
-  hasQuery: ComputedRef<boolean>;
-  activeSort: ComputedRef<DocumentSearchSort>;
-  hiddenExpiredCount: ComputedRef<number>;
-  viewMode: any;
-  recentSearches: any;
-
-  // Error handling
-  searchError: any;
-  isOnline: any;
-  retryCount: any;
-  maxRetries: number;
-
-  // Actions
-  search: (query: string, immediate?: boolean) => void;
-  setFilter: <K extends keyof DocumentSearchFilters>(key: K, value: DocumentSearchFilters[K]) => void;
-  toggleTenant: (tenantShortname: string) => void;
-  toggleContentType: (contentType: string) => void;
-  toggleLanguage: (language: string) => void;
-  setDateRange: (dateRange: any) => void;
-  setSortBy: (sort: DocumentSearchSort) => void;
-  toggleEffectStatus: (value: DocumentEffectStatusValue) => void;
-  clearEffectStatuses: () => void;
-  setViewMode: (mode: 'list' | 'compact') => void;
-  clearFilters: () => void;
-  clearRecentSearches: () => void;
-  removeRecentSearch: (search: string) => void;
-  loadMore: () => void;
-  retrySearch: () => void;
-  clearError: () => void;
-  loadInitialFacets: () => Promise<void>;
-
-  // Internal
-  searchClient: any;
-  initializeSearchClient: () => any;
-  cancelPendingSearch?: () => void;
 }

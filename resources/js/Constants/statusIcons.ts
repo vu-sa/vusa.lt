@@ -2,7 +2,6 @@ import type { LucideIcon } from '@lucide/vue';
 import {
   Archive,
   Ban,
-  BookOpen,
   CalendarCheck,
   CalendarClock,
   Circle,
@@ -35,7 +34,17 @@ import {
   UserX,
 } from '@lucide/vue';
 
-import { DocumentStatus, GoalStatus, InstitutionActivityStatus, LearningImportance, LearningStepKind, MailingListMode, MailingListSyncStatus, SupportRequestStatus, VoteValue } from '@/Types/enums';
+import {
+  DocumentStatus,
+  GoalStatus,
+  InstitutionActivityStatus,
+  LearningImportance,
+  LearningStepKind,
+  MailingListMode,
+  MailingListSyncStatus,
+  SupportRequestStatus,
+  VoteValue,
+} from '@/Types/enums';
 
 import * as data from './statuses';
 
@@ -171,28 +180,76 @@ export const mailingListModes = {
 };
 
 export const mailingListSyncStatuses = {
-  [MailingListSyncStatus.Synced]: withIcon(data.mailingListSyncStatuses[MailingListSyncStatus.Synced], CircleCheck),
-  [MailingListSyncStatus.NeedsReview]: withIcon(data.mailingListSyncStatuses[MailingListSyncStatus.NeedsReview], TriangleAlert),
-  [MailingListSyncStatus.Failed]: withIcon(data.mailingListSyncStatuses[MailingListSyncStatus.Failed], CircleX),
+  [MailingListSyncStatus.Synced]: withIcon(
+    data.mailingListSyncStatuses[MailingListSyncStatus.Synced],
+    CircleCheck,
+  ),
+  [MailingListSyncStatus.NeedsReview]: withIcon(
+    data.mailingListSyncStatuses[MailingListSyncStatus.NeedsReview],
+    TriangleAlert,
+  ),
+  [MailingListSyncStatus.Failed]: withIcon(
+    data.mailingListSyncStatuses[MailingListSyncStatus.Failed],
+    CircleX,
+  ),
 };
 
 export const supportRequestStatuses = {
-  [SupportRequestStatus.New]: withIcon(data.supportRequestStatuses[SupportRequestStatus.New], Inbox),
-  [SupportRequestStatus.Reviewing]: withIcon(data.supportRequestStatuses[SupportRequestStatus.Reviewing], Search),
-  [SupportRequestStatus.Planned]: withIcon(data.supportRequestStatuses[SupportRequestStatus.Planned], CalendarClock),
-  [SupportRequestStatus.InProgress]: withIcon(data.supportRequestStatuses[SupportRequestStatus.InProgress], LoaderCircle),
-  [SupportRequestStatus.Done]: withIcon(data.supportRequestStatuses[SupportRequestStatus.Done], CircleCheck),
-  [SupportRequestStatus.Declined]: withIcon(data.supportRequestStatuses[SupportRequestStatus.Declined], CircleX),
+  [SupportRequestStatus.New]: withIcon(
+    data.supportRequestStatuses[SupportRequestStatus.New],
+    Inbox,
+  ),
+  [SupportRequestStatus.Reviewing]: withIcon(
+    data.supportRequestStatuses[SupportRequestStatus.Reviewing],
+    Search,
+  ),
+  [SupportRequestStatus.Planned]: withIcon(
+    data.supportRequestStatuses[SupportRequestStatus.Planned],
+    CalendarClock,
+  ),
+  [SupportRequestStatus.InProgress]: withIcon(
+    data.supportRequestStatuses[SupportRequestStatus.InProgress],
+    LoaderCircle,
+  ),
+  [SupportRequestStatus.Done]: withIcon(
+    data.supportRequestStatuses[SupportRequestStatus.Done],
+    CircleCheck,
+  ),
+  [SupportRequestStatus.Declined]: withIcon(
+    data.supportRequestStatuses[SupportRequestStatus.Declined],
+    CircleX,
+  ),
 };
 
 export const institutionActivityStatuses = {
-  [InstitutionActivityStatus.NoActivity]: withIcon(data.institutionActivityStatuses[InstitutionActivityStatus.NoActivity], CircleSlash),
-  [InstitutionActivityStatus.Healthy]: withIcon(data.institutionActivityStatuses[InstitutionActivityStatus.Healthy], CircleCheck),
-  [InstitutionActivityStatus.Approaching]: withIcon(data.institutionActivityStatuses[InstitutionActivityStatus.Approaching], Clock3),
-  [InstitutionActivityStatus.Overdue]: withIcon(data.institutionActivityStatuses[InstitutionActivityStatus.Overdue], TriangleAlert),
-  [InstitutionActivityStatus.CoveredByUpcomingMeeting]: withIcon(data.institutionActivityStatuses[InstitutionActivityStatus.CoveredByUpcomingMeeting], CalendarClock),
-  [InstitutionActivityStatus.CoveredByCheckIn]: withIcon(data.institutionActivityStatuses[InstitutionActivityStatus.CoveredByCheckIn], CalendarCheck),
-  [InstitutionActivityStatus.RecentCheckIn]: withIcon(data.institutionActivityStatuses[InstitutionActivityStatus.RecentCheckIn], CalendarClock),
+  [InstitutionActivityStatus.NoActivity]: withIcon(
+    data.institutionActivityStatuses[InstitutionActivityStatus.NoActivity],
+    CircleSlash,
+  ),
+  [InstitutionActivityStatus.Healthy]: withIcon(
+    data.institutionActivityStatuses[InstitutionActivityStatus.Healthy],
+    CircleCheck,
+  ),
+  [InstitutionActivityStatus.Approaching]: withIcon(
+    data.institutionActivityStatuses[InstitutionActivityStatus.Approaching],
+    Clock3,
+  ),
+  [InstitutionActivityStatus.Overdue]: withIcon(
+    data.institutionActivityStatuses[InstitutionActivityStatus.Overdue],
+    TriangleAlert,
+  ),
+  [InstitutionActivityStatus.CoveredByUpcomingMeeting]: withIcon(
+    data.institutionActivityStatuses[InstitutionActivityStatus.CoveredByUpcomingMeeting],
+    CalendarClock,
+  ),
+  [InstitutionActivityStatus.CoveredByCheckIn]: withIcon(
+    data.institutionActivityStatuses[InstitutionActivityStatus.CoveredByCheckIn],
+    CalendarCheck,
+  ),
+  [InstitutionActivityStatus.RecentCheckIn]: withIcon(
+    data.institutionActivityStatuses[InstitutionActivityStatus.RecentCheckIn],
+    CalendarClock,
+  ),
 };
 
 export const activityRequestStatuses = {
@@ -204,13 +261,25 @@ export const activityRequestStatuses = {
 
 export const learningStepKinds = {
   [LearningStepKind.Action]: withIcon(data.learningStepKinds[LearningStepKind.Action], CircleCheck),
-  [LearningStepKind.MeetingPrep]: withIcon(data.learningStepKinds[LearningStepKind.MeetingPrep], CalendarCheck),
+  [LearningStepKind.MeetingPrep]: withIcon(
+    data.learningStepKinds[LearningStepKind.MeetingPrep],
+    CalendarCheck,
+  ),
 };
 
 export const learningStepImportances = {
-  [LearningImportance.Essential]: withIcon(data.learningStepImportances[LearningImportance.Essential], CircleDot),
-  [LearningImportance.Recommended]: withIcon(data.learningStepImportances[LearningImportance.Recommended], CircleCheck),
-  [LearningImportance.Optional]: withIcon(data.learningStepImportances[LearningImportance.Optional], CircleDashed),
+  [LearningImportance.Essential]: withIcon(
+    data.learningStepImportances[LearningImportance.Essential],
+    CircleDot,
+  ),
+  [LearningImportance.Recommended]: withIcon(
+    data.learningStepImportances[LearningImportance.Recommended],
+    CircleCheck,
+  ),
+  [LearningImportance.Optional]: withIcon(
+    data.learningStepImportances[LearningImportance.Optional],
+    CircleDashed,
+  ),
 };
 
 export const learningCuratorFlags = {
@@ -222,7 +291,10 @@ export const learningCuratorFlags = {
 export const archivedStatus = withIcon(data.archivedStatus, Archive);
 
 export const notReservableStatus = withIcon(data.notReservableStatus, Ban);
-export const resourceAvailabilityDiscrepancyStatus = withIcon(data.resourceAvailabilityDiscrepancyStatus, Clock3);
+export const resourceAvailabilityDiscrepancyStatus = withIcon(
+  data.resourceAvailabilityDiscrepancyStatus,
+  Clock3,
+);
 
 export const deletedMemberStatus = withIcon(data.deletedMemberStatus, UserX);
 

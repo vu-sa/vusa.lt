@@ -22,29 +22,45 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   argTypes: { state: { control: 'inline-radio', options: ['attention', 'empty'] } },
   args: { state: 'attention' },
   render: renderPage<{ state: State }>(ShowSistema, {
-    props: ({ state }) => state === 'empty'
-      ? {
-          canSeeRequests: true,
-          canSeeRoles: true,
-          counts: { queuedMail: 0, futureDutyHolders: 0 },
-          newRequests: [],
-          problems: [],
-        }
-      : {
-          canSeeRequests: true,
-          canSeeRoles: true,
-          counts: { queuedMail: 12, futureDutyHolders: 6 },
-          newRequests: [
-            { id: 'req-1', title: 'Nepavyksta pridėti naujo SPK atstovo prie posėdžio', reporter: 'Ieva Petrauskaitė', created_at: at(-0.15) },
-            { id: 'req-2', title: 'Prašymas pakeisti padalinio el. pašto adresą', reporter: 'Jonas Kazlauskas', created_at: at(-1) },
-            { id: 'req-3', title: 'Nerodomas įkeltas protokolo failas', reporter: 'Miglė Jankauskaitė', created_at: at(-3) },
-          ],
-          problems: [
-            { check: 'mail', status: 'warning' },
-            { check: 'typesense', status: 'error' },
-            { check: 'key_expiry', status: 'warning' },
-          ],
-        },
+    props: ({ state }) =>
+      state === 'empty'
+        ? {
+            canSeeRequests: true,
+            canSeeRoles: true,
+            counts: { queuedMail: 0, futureDutyHolders: 0 },
+            newRequests: [],
+            problems: [],
+          }
+        : {
+            canSeeRequests: true,
+            canSeeRoles: true,
+            counts: { queuedMail: 12, futureDutyHolders: 6 },
+            newRequests: [
+              {
+                id: 'req-1',
+                title: 'Nepavyksta pridėti naujo SPK atstovo prie posėdžio',
+                reporter: 'Ieva Petrauskaitė',
+                created_at: at(-0.15),
+              },
+              {
+                id: 'req-2',
+                title: 'Prašymas pakeisti padalinio el. pašto adresą',
+                reporter: 'Jonas Kazlauskas',
+                created_at: at(-1),
+              },
+              {
+                id: 'req-3',
+                title: 'Nerodomas įkeltas protokolo failas',
+                reporter: 'Miglė Jankauskaitė',
+                created_at: at(-3),
+              },
+            ],
+            problems: [
+              { check: 'mail', status: 'warning' },
+              { check: 'typesense', status: 'error' },
+              { check: 'key_expiry', status: 'warning' },
+            ],
+          },
   }),
 });
 

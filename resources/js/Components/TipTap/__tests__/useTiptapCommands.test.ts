@@ -1,7 +1,11 @@
-import { afterEach, describe, expect, it } from 'vitest';
 import { Editor } from '@tiptap/core';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 
-import { BUTTON_LINK_CLASS, DOCUMENT_LINK_CLASS, useTiptapCommands } from '../composables/useTiptapCommands';
+import {
+  BUTTON_LINK_CLASS,
+  DOCUMENT_LINK_CLASS,
+  useTiptapCommands,
+} from '../composables/useTiptapCommands';
 import { createFullExtensions } from '../extensions/presets';
 
 const editors: Editor[] = [];
@@ -13,7 +17,7 @@ function makeEditor(content: string): Editor {
 }
 
 afterEach(() => {
-  editors.splice(0).forEach(editor => editor.destroy());
+  editors.splice(0).forEach((editor) => editor.destroy());
 });
 
 describe('useTiptapCommands', () => {
@@ -36,7 +40,9 @@ describe('useTiptapCommands', () => {
     useTiptapCommands(editor).insertLink('https://vusa.lt/?a="b"', 'Tai "citata"');
 
     expect(editor.getText()).toBe('Tai "citata"');
-    expect(editor.getJSON().content?.[0]?.content?.[0]?.marks?.[0]?.attrs?.href).toBe('https://vusa.lt/?a="b"');
+    expect(editor.getJSON().content?.[0]?.content?.[0]?.marks?.[0]?.attrs?.href).toBe(
+      'https://vusa.lt/?a="b"',
+    );
   });
 
   it('marks archive document links with the document class', () => {
@@ -49,7 +55,9 @@ describe('useTiptapCommands', () => {
   });
 
   it('turns a button link back into an ordinary one when it is saved without the class', () => {
-    const editor = makeEditor(`<p><a class="${BUTTON_LINK_CLASS}" href="https://vusa.lt">Registruotis</a></p>`);
+    const editor = makeEditor(
+      `<p><a class="${BUTTON_LINK_CLASS}" href="https://vusa.lt">Registruotis</a></p>`,
+    );
     editor.commands.selectAll();
     const commands = useTiptapCommands(editor);
 

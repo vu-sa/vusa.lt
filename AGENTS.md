@@ -66,28 +66,28 @@ All Laravel-related commands MUST run through Sail:
 ./vendor/bin/sail artisan test --parallel --compact   # backend tests — see below
 ./vendor/bin/sail composer install
 ./vendor/bin/sail composer after-update   # after `composer update`: regenerates types and docblocks, runs Rector and Pint
-./vendor/bin/sail npm run dev          # vite
-./vendor/bin/sail npm run build
-./vendor/bin/sail npm run test         # frontend (Vitest)
-./vendor/bin/sail npm run storybook
+./vendor/bin/sail npx vp run dev       # Vite+ (tasks: tasks.config.ts)
+./vendor/bin/sail npx vp run build
+./vendor/bin/sail npx vp run test      # frontend (Vitest)
+./vendor/bin/sail npx vp run storybook
 ./vendor/bin/sail composer phpmd       # complexity across app/; CI checks only changed files — see note below
-./vendor/bin/sail npm run knip         # unused files/exports/deps — run by hand, verify before deleting
+./vendor/bin/sail npx knip             # unused files/exports/deps — run by hand, verify before deleting
 ```
 
-`./dev/setup.sh` sets up a checkout and is safe to re-run. **Before handing work back, run `./dev/check-changed.sh`** (`npm run check:changed`): Pint, PHPMD, project-wide PHPStan, ESLint, the typecheck ratchet, related Vitest and Pest on what the branch changed against `origin/dev`.
+`./dev/setup.sh` sets up a checkout and is safe to re-run. **Before handing work back, run `./dev/check-changed.sh`**: Pint, PHPMD, project-wide PHPStan, Oxfmt, lint, the typecheck ratchet, related Vitest and Pest on what the branch changed against `origin/dev`.
 
 Retry Sail failures and run `./vendor/bin/sail ps` before reporting Docker or Podman unavailable.
 
 **Claude Code on the web** (`CLAUDE_CODE_REMOTE=true`) runs natively. `.claude/hooks/session-start.sh` installs dependencies and writes a SQLite `.env`. Drop the Sail prefix and verify with tests. MariaDB, Typesense, Reverb and Mailpit are unavailable. Run `usesTypesense()` tests in CI.
 
 `composer phpmd` has no baseline. CI checks changed PHP files. Fix existing findings there where reasonable, pass paths to narrow the run and clear `~/.cache/pdepend` in the container if counts look stale.
-`npm run typecheck:ratchet` blocks new errors. `npm run typecheck` lists all errors. Run `npm run typecheck:baseline` after fixes. Increases need `--allow-increase` and PR justification.
+`npx vp run typecheck` blocks new errors. `npx vp run typecheck:all` lists all errors. Run `npx vp run typecheck:baseline` after fixes. Increases need `--allow-increase` and PR justification.
 
 **Backend tests** beyond one file use `--parallel` with one common path or `--filter`. Run files serially in a worktree.
 Local TIA reruns affected tests. CI runs the full suite in four shards. See [tests/CLAUDE.md](tests/CLAUDE.md#running-backend-tests) for commands, `--no-tia` and `--fresh`.
 
-**Linting** uses `npm run lint:file -- <path>` for changed files. `npm run lint` also reports legacy findings.
-Verify frontend changes with Vitest. Leave unrelated ESLint fixes to a separate request.
+**Linting and formatting** block CI. `npx vp run lint` runs Oxlint (scripts) and ESLint (Vue templates, Tailwind, import tiers); `npx vp fmt` formats. Both take paths.
+Verify frontend changes with Vitest.
 
 ### Branches and worktrees
 

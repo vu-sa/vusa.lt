@@ -1,7 +1,7 @@
 import { usePage } from '@inertiajs/vue3';
 import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { computed, defineComponent, nextTick, ref } from 'vue';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from 'vue-sonner';
 
 import type { CollectionViewMode } from '@/Composables/useCollectionView';
@@ -12,12 +12,14 @@ import { useListUsage } from '../useListUsage';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('vue-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-function mountUsage(options: {
-  collection?: string;
-  initialView?: CollectionViewMode;
-  isAtLeastMd?: boolean;
-  disabled?: boolean;
-} = {}) {
+function mountUsage(
+  options: {
+    collection?: string;
+    initialView?: CollectionViewMode;
+    isAtLeastMd?: boolean;
+    disabled?: boolean;
+  } = {},
+) {
   const chosen = ref<CollectionViewMode>(options.initialView ?? 'table');
   const isAtLeastMd = ref(options.isAtLeastMd ?? true);
   const disabled = ref(options.disabled ?? false);
@@ -45,9 +47,10 @@ function mountUsage(options: {
     isAtLeastMd,
     disabled,
     view,
-    setView: (next: CollectionViewMode) => api.onUserViewChange(() => {
-      chosen.value = next;
-    }),
+    setView: (next: CollectionViewMode) =>
+      api.onUserViewChange(() => {
+        chosen.value = next;
+      }),
   };
 }
 
@@ -58,13 +61,15 @@ function postedBodies(): Array<{ list: string; view: string }> {
 beforeEach(() => {
   vi.mocked(usePage).mockReturnValue(createMockPage());
   vi.mocked(toast.error).mockClear();
-  vi.mocked(global.fetch).mockReset().mockResolvedValue({
-    ok: true,
-    status: 204,
-    headers: new Headers(),
-    json: vi.fn().mockResolvedValue(null),
-    text: vi.fn().mockResolvedValue(''),
-  } as unknown as Response);
+  vi.mocked(global.fetch)
+    .mockReset()
+    .mockResolvedValue({
+      ok: true,
+      status: 204,
+      headers: new Headers(),
+      json: vi.fn().mockResolvedValue(null),
+      text: vi.fn().mockResolvedValue(''),
+    } as unknown as Response);
 });
 
 afterEach(() => {
@@ -101,7 +106,10 @@ describe('useListUsage', () => {
   });
 
   it('stays silent when a viewport resize changes table to rows and back', async () => {
-    const { wrapper, isAtLeastMd, view, setView } = mountUsage({ collection: 'meetings', initialView: 'table' });
+    const { wrapper, isAtLeastMd, view, setView } = mountUsage({
+      collection: 'meetings',
+      initialView: 'table',
+    });
 
     expect(view.value).toBe('table');
     expect(global.fetch).toHaveBeenCalledTimes(1);
@@ -124,9 +132,11 @@ describe('useListUsage', () => {
   });
 
   it('does not send while impersonating', () => {
-    vi.mocked(usePage).mockReturnValue(createMockPage({
-      auth: { impersonating: { impersonator_name: 'Admin' } },
-    }));
+    vi.mocked(usePage).mockReturnValue(
+      createMockPage({
+        auth: { impersonating: { impersonator_name: 'Admin' } },
+      }),
+    );
 
     const { wrapper, setView } = mountUsage({ collection: 'meetings', initialView: 'rows' });
     setView('table');
@@ -136,7 +146,11 @@ describe('useListUsage', () => {
   });
 
   it('does not send on trash view', () => {
-    const { wrapper, setView } = mountUsage({ collection: 'meetings', initialView: 'rows', disabled: true });
+    const { wrapper, setView } = mountUsage({
+      collection: 'meetings',
+      initialView: 'rows',
+      disabled: true,
+    });
     setView('table');
 
     expect(global.fetch).not.toHaveBeenCalled();

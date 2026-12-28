@@ -15,7 +15,7 @@
       :aria-label="hit.title"
       :aria-disabled="disabled || undefined"
       :class="[
-        'flex min-w-0 flex-1 items-center gap-3 self-stretch py-2.5 pr-14 pl-3 text-left @3xl/split:pr-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+        'flex min-w-0 flex-1 items-center gap-3 self-stretch py-2.5 pr-14 pl-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset @3xl/split:pr-3',
         disabled && 'text-muted-foreground',
       ]"
       @click="onRowClick"

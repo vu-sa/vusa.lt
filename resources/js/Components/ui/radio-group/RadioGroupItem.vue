@@ -4,7 +4,7 @@
     v-bind="forwardedProps"
     :class="
       cn(
-        'border-input text-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 aria-invalid:border-destructive aspect-square size-4 shrink-0 rounded-full border shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30',
+        'aspect-square size-4 shrink-0 rounded-full border border-input text-foreground shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30',
         props.class,
       )
     "
@@ -13,21 +13,18 @@
       data-slot="radio-group-indicator"
       class="relative flex items-center justify-center"
     >
-      <CircleIcon class="fill-primary absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2" />
+      <CircleIcon
+        class="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 fill-primary"
+      />
     </RadioGroupIndicator>
   </RadioGroupItem>
 </template>
 
 <script setup lang="ts">
-import type { RadioGroupItemProps } from 'reka-ui';
-import type { HTMLAttributes } from 'vue';
 import { CircleIcon } from '@lucide/vue';
-import {
-  RadioGroupIndicator,
-  RadioGroupItem,
-
-  useForwardProps,
-} from 'reka-ui';
+import type { RadioGroupItemProps } from 'reka-ui';
+import { RadioGroupIndicator, RadioGroupItem, useForwardProps } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 import { computed } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';

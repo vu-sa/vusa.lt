@@ -14,11 +14,7 @@
         voice="brand"
         variant="ghost"
         :size="size === 'medium' ? 'default' : 'xs'"
-        class="flex w-auto items-center justify-between gap-2 border border-border pointer-coarse:min-h-11
-          text-sm font-bold uppercase tracking-wide
-          text-foreground transition-colors duration-200
-          hover:border-brand hover:bg-transparent hover:text-brand
-          dark:hover:bg-transparent dark:hover:text-brand"
+        class="flex w-auto items-center justify-between gap-2 border border-border text-sm font-bold tracking-wide text-foreground uppercase transition-colors duration-200 hover:border-brand hover:bg-transparent hover:text-brand dark:hover:bg-transparent dark:hover:text-brand pointer-coarse:min-h-11"
         :disabled="isDisabled"
         :title="$t('Pasirinkti padalinį')"
       >
@@ -29,7 +25,10 @@
           <IFluentLocation24Regular class="h-4 w-4 text-brand" />
           <span>{{ padalinys }}</span>
         </div>
-        <IFluentChevronDown24Regular class="h-4 w-4 opacity-50 transition-transform duration-200" :class="{ 'rotate-180': isPopoverOpen }" />
+        <IFluentChevronDown24Regular
+          class="h-4 w-4 opacity-50 transition-transform duration-200"
+          :class="{ 'rotate-180': isPopoverOpen }"
+        />
       </Button>
     </PopoverTrigger>
     <!-- Fixed width regardless of `viewMode` — it used to grow from 300px to 520px switching into
@@ -41,8 +40,7 @@
          button) whenever the popover opens, which paints a focus ring even though the popover was
          opened by hover, not keyboard. -->
     <PopoverContent
-      class="w-96 border-0 p-0 shadow-2xl dark:border dark:border-border/50
-        [.a11y-contrast_&]:border [.a11y-contrast_&]:border-border"
+      class="w-96 border-0 p-0 shadow-2xl dark:border dark:border-border/50 [.a11y-contrast_&]:border [.a11y-contrast_&]:border-border"
       align="start"
       @mouseenter="openOnHover"
       @mouseleave="scheduleClose"
@@ -55,7 +53,7 @@
     >
       <div class="flex items-center gap-2 border-b border-border/50 p-2">
         <Button
-          v-for="view in (['list', 'map'] as const)"
+          v-for="view in ['list', 'map'] as const"
           :key="view"
           voice="brand"
           :variant="viewMode === view ? 'brand' : 'ghost'"
@@ -64,7 +62,10 @@
           :class="viewMode !== view && 'text-muted-foreground hover:text-foreground'"
           @click="setViewMode(view)"
         >
-          <component :is="view === 'list' ? IFluentList24Regular : IFluentMap24Regular" class="h-4 w-4" />
+          <component
+            :is="view === 'list' ? IFluentList24Regular : IFluentMap24Regular"
+            class="h-4 w-4"
+          />
           {{ view === 'list' ? $t('navigation.view_list') : $t('navigation.view_map') }}
         </Button>
       </div>
@@ -84,16 +85,25 @@
               ]"
               @click="handleSelectPadalinys(option.key)"
             >
-              <span class="flex h-11 w-16 shrink-0 items-center justify-center overflow-hidden bg-secondary" data-slot="unit-thumbnail">
+              <span
+                class="flex h-11 w-16 shrink-0 items-center justify-center overflow-hidden bg-secondary"
+                data-slot="unit-thumbnail"
+              >
                 <img
                   v-if="option.primary_institution?.image_url"
                   :src="option.primary_institution.image_url"
                   alt=""
                   loading="lazy"
                   class="size-full object-cover"
-                  :style="{ objectPosition: option.primary_institution.image_focal_point ?? '50% 30%' }"
+                  :style="{
+                    objectPosition: option.primary_institution.image_focal_point ?? '50% 30%',
+                  }"
+                />
+                <span
+                  v-else
+                  class="text-xs font-bold tracking-wide text-muted-foreground uppercase"
+                  aria-hidden="true"
                 >
-                <span v-else class="text-xs font-bold uppercase tracking-wide text-muted-foreground" aria-hidden="true">
                   {{ option.key.substring(0, 4) }}
                 </span>
               </span>
@@ -107,12 +117,18 @@
                 </span>
                 <!-- The main office's unit name and short name are both "VU SA"; showing both
                      stacks the same words twice. -->
-                <span v-if="secondaryLabel(option)" class="block truncate text-xs text-muted-foreground">
+                <span
+                  v-if="secondaryLabel(option)"
+                  class="block truncate text-xs text-muted-foreground"
+                >
                   {{ secondaryLabel(option) }}
                 </span>
               </span>
 
-              <IFluentCheckmark24Regular v-if="isActivePadalinys(option.key)" class="size-4 shrink-0 text-brand" />
+              <IFluentCheckmark24Regular
+                v-if="isActivePadalinys(option.key)"
+                class="size-4 shrink-0 text-brand"
+              />
             </button>
           </div>
         </ScrollArea>
@@ -131,14 +147,14 @@
             @update:hovered-location="hoveredLocation = $event"
           />
           <template #fallback>
-            <div class="h-[350px] w-full bg-muted rounded-md flex items-center justify-center">
+            <div class="flex h-[350px] w-full items-center justify-center rounded-md bg-muted">
               <div class="flex flex-col items-center gap-4">
                 <Skeleton class="h-10 w-10 rounded-full" />
                 <div class="space-y-2">
                   <Skeleton class="h-3 w-28" />
                   <Skeleton class="h-2 w-20" />
                 </div>
-                <div class="text-sm text-muted-foreground mt-2">
+                <div class="mt-2 text-sm text-muted-foreground">
                   {{ $t('Loading map...') }}
                 </div>
               </div>
@@ -151,26 +167,25 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, nextTick } from 'vue';
 import { useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import type { FocusOutsideEvent, PointerDownOutsideEvent } from 'reka-ui';
+import { computed, ref, watch, nextTick } from 'vue';
+import IFluentCheckmark24Regular from '~icons/fluent/checkmark-24-regular';
+import IFluentChevronDown24Regular from '~icons/fluent/chevron-down-24-regular';
+import IFluentList24Regular from '~icons/fluent/list-24-regular';
+import IFluentLocation24Regular from '~icons/fluent/location-24-regular';
+import IFluentMap24Regular from '~icons/fluent/map-24-regular';
 
+import { Button } from '@/Components/ui/button';
+import { Popover, PopoverTrigger, PopoverContent } from '@/Components/ui/popover';
+import { ScrollArea } from '@/Components/ui/scroll-area';
+import { Skeleton } from '@/Components/ui/skeleton';
+import { useHoverPopover } from '@/Composables/useHoverPopover';
 import type { TenantOption } from '@/Composables/useTenantOptions';
 import { useTenantOptions } from '@/Composables/useTenantOptions';
-import { useHoverPopover } from '@/Composables/useHoverPopover';
-import { Button } from '@/Components/ui/button';
-import { ScrollArea } from '@/Components/ui/scroll-area';
-import { Popover, PopoverTrigger, PopoverContent } from '@/Components/ui/popover';
-import { Skeleton } from '@/Components/ui/skeleton';
 
 import PadalinysMap from './PadalinysMap.vue';
-
-import IFluentList24Regular from '~icons/fluent/list-24-regular';
-import IFluentMap24Regular from '~icons/fluent/map-24-regular';
-import IFluentLocation24Regular from '~icons/fluent/location-24-regular';
-import IFluentChevronDown24Regular from '~icons/fluent/chevron-down-24-regular';
-import IFluentCheckmark24Regular from '~icons/fluent/checkmark-24-regular';
 
 interface Props {
   /** Button size variant - affects padding and height */
@@ -209,7 +224,7 @@ const facultyLocations: Record<string, FacultyLocation> = {
   sa: { lat: 55.92864804, lng: 23.3145673, city: 'siauliai' }, // Šiauliai Academy
   tf: { lat: 54.72238, lng: 25.33312, city: 'vilnius' }, // Faculty of Law
   tspmi: { lat: 54.678565, lng: 25.284323, city: 'vilnius' }, // Institute of International Relations
-  vm: { lat: 54.72498, lng: 25.33620, city: 'vilnius' }, // Business School
+  vm: { lat: 54.72498, lng: 25.3362, city: 'vilnius' }, // Business School
 };
 
 const viewMode = useStorage('padalinysSelectorViewMode', 'list'); // 'list' or 'map'
@@ -235,7 +250,9 @@ const padalinys = currentLabel(props.mainTenantLabel);
 function secondaryLabel(option: TenantOption): string {
   const shortName = $t(option.primary_institution?.short_name ?? '');
 
-  return shortName.trim().toLowerCase() === (option.label ?? '').trim().toLowerCase() ? '' : shortName;
+  return shortName.trim().toLowerCase() === (option.label ?? '').trim().toLowerCase()
+    ? ''
+    : shortName;
 }
 
 const isDisabled = computed(() => options_padaliniai.value.length === 0);

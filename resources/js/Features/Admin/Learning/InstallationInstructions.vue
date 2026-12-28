@@ -17,7 +17,7 @@
     </p>
     <Button
       v-else-if="canInstall"
-      class="h-auto max-w-full whitespace-normal text-left"
+      class="h-auto max-w-full text-left whitespace-normal"
       variant="default"
       voice="sentence"
       :disabled="installing"
@@ -33,23 +33,32 @@
 
 <script setup lang="ts">
 import { Download } from '@lucide/vue';
-import { computed, onMounted, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, onMounted, ref } from 'vue';
 
-import type { InstallationPlatform } from '@/Utils/installationPlatform';
-import { NativeSelect } from '@/Components/ui/native-select';
 import { Button } from '@/Components/ui/button';
+import { NativeSelect } from '@/Components/ui/native-select';
 import { usePWA } from '@/Composables/usePWA';
+import type { InstallationPlatform } from '@/Utils/installationPlatform';
 import { installationPlatform } from '@/Utils/installationPlatform';
 
 const { canInstall, promptInstall, isInstalled } = usePWA();
 const platform = ref<InstallationPlatform>('desktop');
 const installing = ref(false);
 const installFailed = ref(false);
-const platformOptions = computed(() => (['ios', 'android', 'desktop'] as const).map(value => ({ value, label: $t(`learning.path.installation.${value}.label`) })));
+const platformOptions = computed(() =>
+  (['ios', 'android', 'desktop'] as const).map((value) => ({
+    value,
+    label: $t(`learning.path.installation.${value}.label`),
+  })),
+);
 
 onMounted(() => {
-  platform.value = installationPlatform(navigator.userAgent, navigator.platform, navigator.maxTouchPoints);
+  platform.value = installationPlatform(
+    navigator.userAgent,
+    navigator.platform,
+    navigator.maxTouchPoints,
+  );
 });
 
 async function install() {
@@ -57,11 +66,9 @@ async function install() {
   installFailed.value = false;
   try {
     await promptInstall();
-  }
-  catch {
+  } catch {
     installFailed.value = true;
-  }
-  finally {
+  } finally {
     installing.value = false;
   }
 }
