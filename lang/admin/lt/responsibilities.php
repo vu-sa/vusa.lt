@@ -115,6 +115,8 @@ return [
         'institutions' => 'Institucijos',
         'institutions_hint' => 'Retas atvejis: atsakomybę gauna kiekviena institucijos pareigybė, pvz., visiems Centrinio biuro nariams.',
         'institutions_empty' => 'Nesuteikta jokiai institucijai.',
+        'exemptions' => 'Išimtys',
+        'exemptions_hint' => 'Šios pareigybės atsakomybės per tipą ar instituciją negauna.',
         'add' => 'Suteikti',
         'add_type' => 'Suteikti tipui',
         'add_institution' => 'Suteikti institucijai',

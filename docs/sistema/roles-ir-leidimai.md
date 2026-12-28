@@ -108,6 +108,9 @@ tokiai atsakomybei šių leidimų pridėti taip pat neleidžiama, jei ją jau ga
 Tiesiogiai žmogui atsakomybės nebesuteikiamos, nes galiotų visuose jo padaliniuose. Jei tokių
 senų suteikimų liko, jie rodomi grupėje **Naudotojai** ir superadministratorius gali juos **Atimti**.
 
+Jei kuriai nors pareigybei atsakomybė [išjungta](/organizacija/pareigybes#atsakomybes), ji rodoma grupėje **Išimtys**.
+Ten matyti, per kokį tipą ar instituciją pareigybė atsakomybę gautų, o mygtukas **Taikyti vėl** išimtį pašalina.
+
 ### Žmonės ir delegavimas
 
 - **Žmonės** rodo, kas dabar eina pareigybes su šia atsakomybe.

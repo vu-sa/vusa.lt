@@ -148,7 +148,8 @@ ataskaitas. Plačiau apie atsakomybių mechanizmą skaityk skyriuje [Atsakomybė
 
 Atsakomybę, kurią pareigybė gauna per tipą ar instituciją, galima išjungti tik jai: prie atsakomybės spausk
 **Netaikyti**. Pavyzdžiui, dvi pareigybės turi tą patį koordinatoriaus tipą, bet už atstovus atsako tik viena.
-Išjungta atsakomybė lieka sąraše su žyma **Netaikoma**, o mygtukas **Taikyti vėl** ją grąžina. Tiesiogiai
+Išjungta atsakomybė lieka sąraše su žyma **Netaikoma**, o mygtukas **Taikyti vėl** ją grąžina. Visos išimtys
+matomos ir [atsakomybės puslapyje](/sistema/roles-ir-leidimai#atsakomybes-suteikimas). Tiesiogiai
 pareigybei suteikta atsakomybė galioja ir toliau. Mygtukus mato tie, kas gali redaguoti pareigybę ir suteikti tą atsakomybę.
 
 <ChangelogNote date="2026-12-27" title="Atsakomybės netaikymas">

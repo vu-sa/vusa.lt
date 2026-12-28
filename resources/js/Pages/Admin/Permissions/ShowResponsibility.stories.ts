@@ -34,7 +34,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         attachableTypes: [],
         dutyTypeOptions: [],
         typeGrantBlockedBy: [],
-        grants: { duties: [], dutyTypes: [], institutions: [], users: [] },
+        grants: { duties: [], dutyTypes: [], institutions: [], exemptions: [], users: [] },
         people: [],
         can: { update: isEditor(args), delete: isEditor(args), manageSettings: isEditor(args), removeUsers: false },
       };
