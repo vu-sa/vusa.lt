@@ -9,6 +9,7 @@ use App\Enums\FormOptionSource;
 use App\Exports\FormRegistrationsExport;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\IndexFormRequest;
+use App\Http\Requests\ShowFormRequest;
 use App\Http\Requests\StoreFormRequest;
 use App\Http\Requests\UpdateFormRequest;
 use App\Http\Traits\HandlesSoftDeletes;
@@ -19,9 +20,11 @@ use App\Models\Registration;
 use App\Services\FormAccessService;
 use App\Services\FormRegistrationVisibilityService;
 use App\Services\Forms\FormPresenter;
+use App\Services\Forms\FormRegistrationsPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use App\Services\TanstackTableService;
+use App\Support\Activity\RelationLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -148,7 +151,7 @@ class FormController extends AdminController
      * Display the specified resource.
      */
     #[Authorize('view', 'form')]
-    public function show(Request $request, Form $form): Response
+    public function show(ShowFormRequest $request, Form $form): Response
     {
         $form->load(['formFields' => fn ($query) => $query->orderBy('order')]);
 
@@ -159,7 +162,7 @@ class FormController extends AdminController
         return Inertia::render('Admin/Forms/ShowForm', [
             'commentsCount' => fn (): int => $form->comments()->notErased()->count(),
             'form' => FormPresenter::record($form, $user),
-            'registrationPanel' => Inertia::defer(fn () => FormPresenter::registrationPanel($form, $registrationQuery)),
+            'registrationPanel' => Inertia::defer(fn () => FormRegistrationsPresenter::panel($form, $registrationQuery, $request)),
             'exportUrl' => $canUpdate ? route('forms.export', $form->id) : null,
             'publicUrl' => FormPresenter::publicUrl($form),
             'can' => [
@@ -180,10 +183,7 @@ class FormController extends AdminController
             'form' => [
                 ...$form->toFullArray(),
                 'form_fields' => $form->formFields()->orderBy('order')->get()
-                    ->map(function ($field) {
-                        /** @var FormField $field */
-                        return [...$field->toFullArray(), 'resolved_option_source' => $field->resolvedOptionSource()];
-                    }),
+                    ->map(fn (FormField $field): array => $field->toFullArray()),
                 'registrations_count' => $form->registrations()->count(),
             ],
             'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'forms.update.padalinys', $this->authorizer),
@@ -258,7 +258,13 @@ class FormController extends AdminController
     #[Authorize('update', 'form')]
     public function destroyRegistration(Request $request, Form $form, Registration $registration): RedirectResponse
     {
-        $this->registrationVisibility->query($form, $request->user())->findOrFail($registration->id)->delete();
+        $deleted = $this->registrationVisibility->query($form, $request->user())->findOrFail($registration->id);
+        $deleted->delete();
+
+        // Only when it was submitted: the history must not keep who it was from.
+        RelationLog::record($form, 'registrations', detached: [[
+            'id' => (string) $deleted->id, 'label' => $deleted->created_at->format('Y-m-d H:i'),
+        ]]);
 
         return back()->with('success', __('forms.messages.submission_deleted'));
     }

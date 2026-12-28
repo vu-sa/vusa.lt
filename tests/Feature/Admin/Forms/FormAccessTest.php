@@ -237,7 +237,7 @@ describe('student rep registration form access', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->missing('registrationPanel')
                 ->loadDeferredProps(fn (Assert $deferred) => $deferred
-                    ->where('registrationPanel.registrations', function ($registrations) use ($managedRegistration, $sameTenantRegistration) {
+                    ->where('registrationPanel.rows', function ($registrations) use ($managedRegistration, $sameTenantRegistration) {
                         $ids = collect($registrations)->pluck('id');
 
                         return $ids->contains($managedRegistration->id)
@@ -280,8 +280,8 @@ describe('student rep registration form access', function (): void {
             ->get(route('forms.show', $this->studentRepForm))
             ->assertInertia(fn (Assert $page) => $page
                 ->loadDeferredProps(fn (Assert $deferred) => $deferred
-                    ->has('registrationPanel.registrations', 1)
-                    ->where('registrationPanel.registrations.0.id', $visible->id)
+                    ->has('registrationPanel.rows', 1)
+                    ->where('registrationPanel.rows.0.id', $visible->id)
                 )
             );
     });
@@ -315,7 +315,7 @@ describe('student rep registration form access', function (): void {
             ->get(route('forms.show', $this->studentRepForm))
             ->assertSuccessful()
             ->assertInertia(fn (Assert $page) => $page
-                ->loadDeferredProps(fn (Assert $deferred) => $deferred->has('registrationPanel.registrations', 2))
+                ->loadDeferredProps(fn (Assert $deferred) => $deferred->has('registrationPanel.rows', 2))
                 ->where('can.update', true)
                 ->where('can.export', true)
             );

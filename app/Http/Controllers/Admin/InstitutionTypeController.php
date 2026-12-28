@@ -20,6 +20,7 @@ use App\Models\InstitutionTypeLink;
 use App\Models\ResponsibilityGrant;
 use App\Services\InstitutionRelationService;
 use App\Services\Institutions\InstitutionPassTemplatesPresenter;
+use App\Support\Activity\RelationLog;
 use App\Support\MorphMap;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -156,8 +157,14 @@ class InstitutionTypeController extends AdminController
     {
         $changes = $type->institutions()->sync($request->validated('models'));
 
+        $item = [['id' => (string) $type->id, 'label' => $type->title]];
+
         Institution::query()->whereKey(array_merge($changes['attached'], $changes['detached']))
-            ->each(fn (Institution $institution) => SearchRelationChanged::dispatch($institution, 'types'));
+            ->each(function (Institution $institution) use ($changes, $item): void {
+                $added = in_array($institution->id, $changes['attached'], true);
+                RelationLog::record($institution, 'types', attached: $added ? $item : [], detached: $added ? [] : $item);
+                SearchRelationChanged::dispatch($institution, 'types');
+            });
 
         return back()->with('success', $this->entityMessage('updated', 'institutionType'));
     }

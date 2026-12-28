@@ -5,12 +5,16 @@ use App\Enums\NotificationCategory;
 use App\Enums\NotificationType;
 use App\Listeners\QueueNotificationForDigest;
 use App\Mail\NotificationDigest;
+use App\Models\Institution;
+use App\Models\Meeting;
 use App\Models\NotificationDigestQueue;
 use App\Models\Task;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\CommentPostedNotification;
 use App\Notifications\InstitutionActivityNotification;
 use App\Notifications\KeyExpiringNotification;
+use App\Notifications\MeetingCreatedNotification;
 use App\Notifications\TaskAssignedNotification;
 use App\Notifications\TaskOverdueNotification;
 use App\Notifications\TaskReminderNotification;
@@ -818,4 +822,34 @@ test('queued activity digest item with empty activity_request_ids is deleted and
 
     Mail::assertNothingSent();
     expect($this->getDigestQueueCountForUser($user))->toBe(0);
+});
+
+test('a digest leaves out meetings deleted or closed to the recipient since they were queued', function (): void {
+    $tenant = Tenant::query()->firstOrFail();
+    $reader = makeTenantUserWithPermissions(['meetings.read.padalinys'], $tenant);
+    $reader->update(['notification_preferences' => ['digest_frequency_hours' => 4, 'types' => [NotificationType::MeetingCreated->value => ['email' => 'digest']]]]);
+    $meetings = collect([$tenant, $tenant, Tenant::factory()->create()])
+        ->map(fn (Tenant $owner): Meeting => Meeting::factory()->hasAttached(Institution::factory()->for($owner))->create());
+    [$readable, $deleted, $closed] = $meetings;
+    $deleted->delete();
+    foreach ($meetings as $meeting) {
+        NotificationDigestQueue::create([
+            'user_id' => $reader->id,
+            'notification_class' => MeetingCreatedNotification::class,
+            'category' => 'meeting',
+            'data' => (new MeetingCreatedNotification($meeting->load('institutions')))->toArray($reader),
+        ])->forceFill(['created_at' => now()->subDays(2)])->saveQuietly();
+    }
+    Mail::fake();
+
+    Artisan::call('notifications:send-digests');
+
+    Mail::assertSent(NotificationDigest::class, function (NotificationDigest $mail) use ($readable, $deleted, $closed): bool {
+        $content = json_encode($mail->groupedItems, JSON_UNESCAPED_SLASHES);
+
+        return str_contains($content, (string) $readable->id)
+            && ! str_contains($content, (string) $deleted->id)
+            && ! str_contains($content, (string) $closed->id);
+    });
+    expect($this->getDigestQueueCountForUser($reader))->toBe(0);
 });

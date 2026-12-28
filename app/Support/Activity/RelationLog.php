@@ -29,16 +29,31 @@ final class RelationLog
         $result = $change();
         $after = $labels();
 
-        $attached = array_values(array_diff($after, $before));
-        $detached = array_values(array_diff($before, $after));
-
-        if ($attached !== [] || $detached !== []) {
-            activity()->performedOn($owner)->event('relation_updated')
-                ->withProperties(['relation' => $relation, 'attached' => self::items($attached), 'detached' => self::items($detached)])
-                ->log('relation_updated');
-        }
+        self::record(
+            $owner,
+            $relation,
+            attached: self::items(array_values(array_diff($after, $before))),
+            detached: self::items(array_values(array_diff($before, $after))),
+        );
 
         return $result;
+    }
+
+    /**
+     * For a change already known, such as one type set on many institutions at once.
+     *
+     * @param  list<array{id: string, label: string}>  $attached
+     * @param  list<array{id: string, label: string}>  $detached
+     */
+    public static function record(Model $owner, string $relation, array $attached = [], array $detached = []): void
+    {
+        if ($attached === [] && $detached === []) {
+            return;
+        }
+
+        activity()->performedOn($owner)->event('relation_updated')
+            ->withProperties(['relation' => $relation, 'attached' => $attached, 'detached' => $detached])
+            ->log('relation_updated');
     }
 
     /**

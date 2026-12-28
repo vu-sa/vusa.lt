@@ -40,6 +40,7 @@
 
 <script setup lang="ts">
 /** An existing `Form` embedded in content; a missing or unpublished one shows nothing to readers. */
+import { usePage } from '@inertiajs/vue3';
 import { computed, nextTick, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Check } from '@lucide/vue';
@@ -58,13 +59,14 @@ const props = defineProps<{
   activeInlineField?: string | null;
 }>();
 
+const page = usePage();
 const titleTag = useBlockTitleTag();
 
 const form = computed(() => (props.resolved?.status === 'open' ? props.resolved.form : null));
 const closed = computed(() => (props.resolved?.status === 'closed' ? props.resolved.form : null));
 const name = computed(() => (form.value ?? closed.value)?.name);
 // Relative, so a form on a faculty subdomain posts to its own origin.
-const submitUrl = computed(() => route('registrations.store', { form: form.value?.id ?? '' }, false));
+const submitUrl = computed(() => route('registrations.store', { form: form.value?.id ?? '', lang: page.props.app.locale }, false));
 
 const sent = ref(false);
 const sentMessage = ref<HTMLElement | null>(null);

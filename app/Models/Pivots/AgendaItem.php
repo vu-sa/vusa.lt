@@ -18,6 +18,7 @@ use App\Models\Traits\HasComments;
 use App\Models\Traits\HasConfirmation;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
+use App\Models\Traits\LogsRelationshipChanges;
 use App\Models\User;
 use App\Models\Vote;
 use App\Services\AgendaItemPresenter;
@@ -106,7 +107,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 #[Unguarded]
 class AgendaItem extends Pivot implements Commentable, LockedByArchive
 {
-    use HasComments, HasConfirmation, HasFactory, HasRelationships, HasUlids, LogsModelActivity, Searchable;
+    use HasComments, HasConfirmation, HasFactory, HasRelationships, HasUlids, LogsModelActivity, LogsRelationshipChanges, Searchable;
     use HasTranslations {
         toArray as private translatedArray;
         setAttribute as private translatedSetAttribute;

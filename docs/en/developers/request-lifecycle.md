@@ -29,8 +29,9 @@ session, CSRF, route model binding) or exist only for staging and the PWA. Three
 
 ## Permissions and validation
 
-Actions that change data get a **FormRequest**: `authorize()` checks the permission, `rules()` the
-fields. The controller only uses `$request->validated()` or `safe()`. Permissions go through a
+`#[Authorize('update', 'news')]` above the controller method checks the permission for an action or a
+record from the URL. A **FormRequest** checks the submitted fields in `rules()`; its `authorize()` is
+only for permissions that depend on the submitted data. The controller only uses `$request->validated()` or `safe()`. Permissions go through a
 Policy and `ModelAuthorizer`, in the format `{resource}.{action}.{scope}`, e.g.
 `calendars.create.padalinys`.
 

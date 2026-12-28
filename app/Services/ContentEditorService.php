@@ -87,7 +87,10 @@ class ContentEditorService
                 : $this->updateRecord($record, $attributes, (bool) ($data['keep_old_url'] ?? true));
             app(ContentService::class)->updateContentParts($record->content, app(ContentHeadingAnchors::class)->normalize($data['content']['parts']), $user);
             if (array_key_exists('tags', $data)) {
-                $record->tags()->sync($data['tags'] ?? []);
+                // The first tags belong to the entry that logs the creation.
+                $record->wasRecentlyCreated
+                    ? $record->tags()->sync($data['tags'] ?? [])
+                    : $record->syncAudited('tags', $data['tags'] ?? []);
             }
             $this->syncImage($record, self::IMAGE[$kind], $data, $user);
             if ($repairs) {

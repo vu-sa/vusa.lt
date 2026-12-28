@@ -16,7 +16,7 @@ export interface RegistrationFieldDefinition {
   subtype?: string | null;
   is_required: boolean;
   option_source?: 'tenant' | 'institution' | null;
-  options?: Array<RegistrationOption | string | number> | null;
+  options?: RegistrationOption[] | null;
 }
 
 export interface RegistrationDefinition {
@@ -39,17 +39,13 @@ export function localizedLabel(label: LocalizedLabel | undefined, locale: string
   return String(label[locale] ?? label.lt ?? Object.values(label).find(value => value !== null) ?? '');
 }
 
-export function fieldOptions(field: RegistrationFieldDefinition): RegistrationOption[] {
-  return (field.options ?? []).map(option => typeof option === 'object' ? option : { value: option, label: option });
-}
-
 export function initialValue(field: RegistrationFieldDefinition, locale: string, prefill?: PrefilledValue): RegistrationValue {
   const value = prefill?.value ?? (typeof field.default_value === 'boolean' ? field.default_value : localizedLabel(field.default_value, locale));
   if (field.type === 'boolean') return [true, 'true', 1, '1'].includes(value);
   if (value === '') return null;
   if (field.type === 'number') return Number.isFinite(Number(value)) ? Number(value) : String(value);
   if (['enum', 'select'].includes(field.type)) {
-    const options = fieldOptions(field);
+    const options = field.options ?? [];
     const option = options.find(option => String(option.value) === String(value))
       ?? (!prefill ? options.find(option => localizedLabel(option.label, locale) === String(value)) : undefined);
     return option?.value ?? value;

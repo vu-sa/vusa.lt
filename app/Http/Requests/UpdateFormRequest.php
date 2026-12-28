@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\FormOptionSource;
 use App\Http\Requests\Concerns\NormalizesFormSchedule;
+use App\Http\Requests\Concerns\ValidatesFormChoices;
 use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Models\FormField;
 use Closure;
@@ -15,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 
 class UpdateFormRequest extends FormRequest
 {
-    use NormalizesFormSchedule, ValidatesTenantScope;
+    use NormalizesFormSchedule, ValidatesFormChoices, ValidatesTenantScope;
 
     /**
      * Get the validation rules that apply to the request.
@@ -40,7 +41,7 @@ class UpdateFormRequest extends FormRequest
             'form_fields.*.label' => 'required|array',
             'form_fields.*.is_required' => 'boolean',
             'form_fields.*.order' => 'integer',
-            'form_fields.*.options' => 'nullable|array',
+            ...$this->choiceRules(),
             // Everything below is persisted through CreateForm::FIELD_ATTRIBUTES.
             // Keep the ID in validated input so the controller can check field ownership.
             'form_fields.*.id' => ['nullable', function (string $attribute, mixed $value, Closure $fail): void {
@@ -110,10 +111,6 @@ class UpdateFormRequest extends FormRequest
 
     private static function choiceValues(FormField $field): array
     {
-        return array_map(function ($choice) {
-            $value = is_array($choice) ? ($choice['value'] ?? null) : $choice;
-
-            return is_int($value) || is_float($value) || $value === null ? (string) $value : $value;
-        }, $field->options ?? []);
+        return array_map(fn (array $choice): string => (string) $choice['value'], $field->options ?? []);
     }
 }

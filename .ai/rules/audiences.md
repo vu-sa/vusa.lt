@@ -37,6 +37,9 @@ Each action answers one checkable question; do not reuse a name for a union of t
 - `ResolveMailingListMembers` — who belongs on a managed Mailman list ("konferencija") today: its sources (duties, duty/institution types, institutions, responsibilities, other lists, manual emails) minus exclusions, one address per person, an assignment's `additional_email` winning over `users.email`; in duty-mailbox mode a seat without a mailbox follows `via_dutiable_id` to its source assignment's email, then that duty's mailbox, before falling back to `users.email`. The only answer to "who is on a list"; Mailman is written only by `SyncMailingList`.
 - `ResolveTaskAssignees` — the single decision point for *task* assignment: nominated secretaries for the term, else date-scoped representatives. A replacement, not a union; that is what keeps a 46-seat body's sitting out of 46 inboxes. `ResolveTaskAudience` (which assignees still hear about it) is distinct — see tasks.md.
 
+## A meeting reminder may arrive before the term does
+Deliberate exception to "no mail before a term starts" (`permissions.md`): reminders go to whoever holds a duty on the meeting date, so someone whose first meeting is on their first day hears about it in time.
+
 ## Secretaries are not members
 `institution_secretaries` is `(institution_id, cadence_id, user_id)`. A secretary must never feed `Institution::users()`, `duties.current_users`, `toSearchableArray()['current_user_names']` or the public contacts. It does widen `InstitutionAccessService::getAccessibleInstitutionIds()` and the dashboard, flagged `is_secretary`, until the cadence ends; read it through `InstitutionAccessService::getSecretariedInstitutionIds()`, since `User::secretariedInstitutions()` spans every term. Meetings held in the cadence stay readable (`MeetingAccessService`).
 

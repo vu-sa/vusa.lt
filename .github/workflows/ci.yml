@@ -98,7 +98,7 @@ jobs:
 
   setup:
     needs: changes
-    if: ${{ needs.changes.outputs.php == 'true' || needs.changes.outputs.js == 'true' || needs.changes.outputs.types == 'true' || needs.changes.outputs.guidance == 'true' || github.ref == 'refs/heads/main' }}
+    if: ${{ needs.changes.outputs.php == 'true' || needs.changes.outputs.js == 'true' || needs.changes.outputs.css == 'true' || needs.changes.outputs.types == 'true' || needs.changes.outputs.guidance == 'true' || github.ref == 'refs/heads/main' }}
     uses: ./.github/workflows/setup.yml
     with:
       include-coverage: true
@@ -480,7 +480,7 @@ jobs:
   # scales with runners, not with cores. browser-docs-screenshots merges the shards' frames.
   browser-tests:
     needs: [changes, setup]
-    if: ${{ needs.changes.outputs.php == 'true' || needs.changes.outputs.js == 'true' || github.ref == 'refs/heads/main' }}
+    if: ${{ needs.changes.outputs.php == 'true' || needs.changes.outputs.js == 'true' || needs.changes.outputs.css == 'true' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     name: Browser Tests (${{ matrix.shard }}/3)
@@ -905,6 +905,7 @@ jobs:
           DOCS_RESULT="${{ needs.docs-build.result }}"
           TYPECHECK_REQUIRED="${{ needs.changes.outputs.js == 'true' || needs.changes.outputs.types == 'true' || github.ref == 'refs/heads/main' }}"
           GUIDANCE_REQUIRED="${{ needs.changes.outputs.guidance == 'true' || needs.changes.outputs.php == 'true' || needs.changes.outputs.js == 'true' || github.ref == 'refs/heads/main' }}"
+          BROWSER_TESTS_REQUIRED="${{ needs.changes.outputs.php == 'true' || needs.changes.outputs.js == 'true' || needs.changes.outputs.css == 'true' || github.ref == 'refs/heads/main' }}"
 
           echo "Results: Changes=$CHANGES_RESULT, Setup=$SETUP_RESULT, Docs=$DOCS_RESULT, Guidance=$GUIDANCE_RESULT, Static Analysis=$STATIC_ANALYSIS_RESULT, PHP Tests=$PHP_TESTS_RESULT, JS Tests=$JS_TESTS_RESULT, Typecheck=$TYPECHECK_RESULT, JS Quality=$JS_QUALITY_RESULT, Browser Tests=$BROWSER_TESTS_RESULT, Storybook Tests=$STORYBOOK_TESTS_RESULT"
 
@@ -921,6 +922,11 @@ jobs:
 
           if [[ "$TYPECHECK_REQUIRED" == "true" && "$TYPECHECK_RESULT" != "success" ]]; then
             echo "❌ TypeScript ratchet or tier boundaries did not pass"
+            exit 1
+          fi
+
+          if [[ "$BROWSER_TESTS_REQUIRED" == "true" && "$BROWSER_TESTS_RESULT" != "success" ]]; then
+            echo "❌ Required browser tests did not pass"
             exit 1
           fi
 

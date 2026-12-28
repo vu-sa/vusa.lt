@@ -11,6 +11,7 @@ use App\Contracts\SharepointFileableContract;
 use App\Enums\AgendaItemTemplate;
 use App\Enums\MeetingKind;
 use App\Enums\MeetingType;
+use App\Enums\ResponsibilityPurpose;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\Dutiable;
 use App\Models\Pivots\InstitutionMeeting;
@@ -299,6 +300,7 @@ class Meeting extends Model implements Commentable, LockedByArchive, SharepointF
             'institutions.tenant',
             'agendaItems.votes',
             'institutions.duties.users',
+            'institutions.duties.roles',
         ]);
     }
 
@@ -324,6 +326,7 @@ class Meeting extends Model implements Commentable, LockedByArchive, SharepointF
             'institutions.tenant',
             'agendaItems.votes',
             'institutions.duties.users',
+            'institutions.duties.roles',
         ]);
 
         $tenantIds = $this->institutions
@@ -394,8 +397,8 @@ class Meeting extends Model implements Commentable, LockedByArchive, SharepointF
                 ->all(),
             'is_recent' => $this->start_time->isAfter(now()->subMonths(6)),
 
-            // Members on the meeting date only: `users` spans every term, so later holders would match old meetings.
-            'user_names' => $this->membersOnMeetingDate()->pluck('name')->filter()->unique()->values()->all(),
+            // Only the people the meeting page lists: summary readers search this field too.
+            'user_names' => $this->representativesOnMeetingDate()->pluck('name')->filter()->unique()->values()->all(),
 
             'created_at' => $this->created_at->timestamp,
             'updated_at' => $this->updated_at->timestamp,
@@ -494,16 +497,17 @@ class Meeting extends Model implements Commentable, LockedByArchive, SharepointF
     }
 
     /**
-     * GetInstitutionMembers::forMeeting() over the eager-loaded duty holders, so a bulk reindex stays one query per relation.
+     * MeetingRepresentativeResolver over the eager-loaded duty holders, so a bulk reindex stays one query per relation.
      *
      * @return \Illuminate\Support\Collection<int, User>
      */
-    private function membersOnMeetingDate(): \Illuminate\Support\Collection
+    private function representativesOnMeetingDate(): \Illuminate\Support\Collection
     {
         $date = $this->start_time->toDateString();
 
         return $this->institutions
             ->flatMap(fn (Institution $institution) => $institution->duties)
+            ->filter(fn (Duty $duty): bool => $duty->roles->contains('purpose', ResponsibilityPurpose::StudentRepresentation))
             ->flatMap(fn (Duty $duty) => $duty->users)
             ->filter(function (User $user) use ($date): bool {
                 /** @var Dutiable $term */

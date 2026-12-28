@@ -78,6 +78,7 @@ class ProcessNotificationDigests extends Command
                 }
 
                 $deliverable = $records->withoutWithdrawnComments($this->filterDeliverableItems($digestItems, $user), $user);
+                $deliverable = $records->withoutWithdrawnMeetings($deliverable, $user);
                 $deliverable = $this->refreshActivityRequests($deliverable, $user, $eligibility);
 
                 if ($deliverable->isNotEmpty()) {

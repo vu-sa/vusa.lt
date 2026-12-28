@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\LocaleEnum;
 use App\Enums\TenantType;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Models\Traits\LogsModelActivity;
 use App\Services\InstitutionRelationService;
 use App\Settings\SiteSettings;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
@@ -62,7 +63,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 #[Unguarded]
 class Tenant extends Model
 {
-    use HasFactory, HasRelationships, Searchable;
+    use HasFactory, HasRelationships, LogsModelActivity, Searchable;
 
     private const string MAIN_CACHE_KEY = 'tenant:main';
 

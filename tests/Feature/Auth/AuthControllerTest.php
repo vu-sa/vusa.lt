@@ -152,19 +152,38 @@ test('Microsoft login reports a failed token exchange', function (): void {
         ->assertSessionHas('error', __('messages.auth.login_failed'));
 });
 
-test('Microsoft login reports a failed stateless retry, e.g. a callback without a code', function (): void {
-    $statelessProvider = Mockery::mock(MicrosoftProvider::class);
-    $statelessProvider->shouldReceive('user')->andThrow(new ClientException('Bad Request', new GuzzleRequest('POST', 'token'), new GuzzleResponse(400)));
-    $provider = Mockery::mock(MicrosoftProvider::class);
-    $provider->shouldReceive('user')->andThrow(new InvalidStateException);
-    $provider->shouldReceive('stateless')->andReturn($statelessProvider);
-    Socialite::shouldReceive('driver')->with('microsoft')->andReturn($provider);
+test('Microsoft login started in another browser is refused', function (bool $popup, array $query): void {
+    User::factory()->create(['email' => 'rep@example.com']);
 
-    $this->get(route('microsoft.callback'))
-        ->assertRedirect(route('login'))
-        ->assertSessionHas('error', __('messages.auth.login_failed'));
+    $response = $this->withSession(['state' => 'started-here', 'oauth_popup' => $popup])
+        ->get(route('microsoft.callback', ['code' => 'foreign-code', ...$query]));
+
+    $popup
+        ? $response->assertOk()->assertSee(json_encode(__('messages.auth.login_failed')), false)
+        : $response->assertRedirect(route('login'))->assertSessionHas('error', __('messages.auth.login_failed'));
 
     $this->assertGuest();
+})->with(['page' => false, 'popup' => true])->with([
+    'wrong state' => [['state' => 'started-elsewhere']],
+    'missing state' => [[]],
+]);
+
+test('Microsoft login never retries a mismatched state without checking it', function (): void {
+    $provider = Mockery::mock(MicrosoftProvider::class);
+    $provider->shouldReceive('user')->once()->andThrow(new InvalidStateException);
+    $provider->shouldNotReceive('stateless');
+    Socialite::shouldReceive('driver')->with('microsoft')->andReturn($provider);
+
+    $this->get(route('microsoft.callback'))->assertSessionHas('error', __('messages.auth.login_failed'));
+
+    $this->assertGuest();
+});
+
+test('Microsoft login ties the redirect to the session', function (): void {
+    $response = $this->get('/auth/redirect')->assertRedirect();
+    parse_str((string) parse_url((string) $response->headers->get('Location'), PHP_URL_QUERY), $query);
+
+    expect($query['state'] ?? null)->toBeString()->toBe(session('state'));
 });
 
 test('Microsoft login refuses a deleted account', function (): void {

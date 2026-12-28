@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\ResyncTaskAssigneesForCadence;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\UpdateInstitutionSecretariesRequest;
+use App\Models\Cadence;
 use App\Models\Institution;
 use App\Models\InstitutionSecretary;
+use App\Support\Activity\RelationLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 
@@ -36,21 +38,31 @@ class InstitutionSecretaryController extends AdminController
                 ->where('cadence_id', $cadence->id)
                 ->get();
 
-            $existing
-                ->reject(fn (InstitutionSecretary $assignment) => $userIds->contains($assignment->user_id))
-                ->each->delete();
+            RelationLog::around($institution, 'secretaries', fn (): array => self::secretaryLabels($institution, $cadence), function () use ($existing, $userIds, $institution, $cadence): void {
+                $existing
+                    ->reject(fn (InstitutionSecretary $assignment) => $userIds->contains($assignment->user_id))
+                    ->each->delete();
 
-            $userIds
-                ->diff($existing->pluck('user_id'))
-                ->each(fn (string $userId) => InstitutionSecretary::create([
-                    'institution_id' => $institution->id,
-                    'cadence_id' => $cadence->id,
-                    'user_id' => $userId,
-                ]));
+                $userIds
+                    ->diff($existing->pluck('user_id'))
+                    ->each(fn (string $userId) => InstitutionSecretary::create([
+                        'institution_id' => $institution->id,
+                        'cadence_id' => $cadence->id,
+                        'user_id' => $userId,
+                    ]));
+            });
 
             ResyncTaskAssigneesForCadence::execute($institution->fresh(), $cadence);
         });
 
         return back()->with('success', $this->entityMessage('updated', 'institution'));
+    }
+
+    /** @return list<string> */
+    private static function secretaryLabels(Institution $institution, Cadence $cadence): array
+    {
+        return $institution->secretaryAssignments()->where('cadence_id', $cadence->id)->with('user:id,name')->get()
+            ->map(fn (InstitutionSecretary $assignment): string => "{$assignment->user?->name} ({$cadence->label})")
+            ->values()->all();
     }
 }

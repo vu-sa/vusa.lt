@@ -15,6 +15,7 @@ use App\Models\DutyType;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Services\ModelAuthorizer;
+use App\Support\Activity\RelationLog;
 use App\Support\MorphMap;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -151,10 +152,17 @@ class DutyTypeController extends AdminController
     // Authorized in SyncTypeModelsRequest: the bound duty or institution type.
     public function syncModels(SyncTypeModelsRequest $request, DutyType $type): RedirectResponse
     {
-        $type->duties()->sync([
+        $changes = $type->duties()->sync([
             ...$request->validated('models'),
             ...$type->duties()->onlyTrashed()->pluck('duties.id')->all(),
         ]);
+        $item = [['id' => (string) $type->id, 'label' => $type->title]];
+
+        Duty::query()->whereKey(array_merge($changes['attached'], $changes['detached']))
+            ->each(function (Duty $duty) use ($changes, $item): void {
+                $added = in_array($duty->id, $changes['attached'], true);
+                RelationLog::record($duty, 'types', attached: $added ? $item : [], detached: $added ? [] : $item);
+            });
 
         return back()->with('success', $this->entityMessage('updated', 'dutyType'));
     }

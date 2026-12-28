@@ -45,7 +45,6 @@ return [
     'document' => [
         'model' => 'document|documents',
         'gender' => 'm',
-        'title' => 'title',
         'sharepoint_id' => 'SharePoint ID',
         'eTag' => 'eTag',
         'document_date' => 'document date',
@@ -62,6 +61,9 @@ return [
     'duty' => [
         'model' => 'duty|duties',
         'gender' => 'f',
+        'predecessors' => 'previous duties',
+        'assignableTenants' => 'tenants that may assign representatives',
+        'formerNames' => 'former names',
     ],
     'dutiable' => [
         'model' => 'duty period|duty periods',
@@ -113,7 +115,6 @@ return [
         'is_remote' => 'remote?',
         'is_all_day' => 'all day?',
         'date' => 'start',
-        'end_date' => 'end',
         'cto_url' => 'event link',
         'hero_style' => 'header style',
         'main_image_focal_point' => 'image focal point',
@@ -131,13 +132,13 @@ return [
     'form' => [
         'model' => 'form|forms',
         'gender' => 'f',
+        'registrations' => 'registrations',
         'path' => 'link',
     ],
     'formField' => [
         'model' => 'form field|form fields',
         'gender' => 'm',
         'label' => 'name',
-        'type' => 'type',
         'subtype' => 'subtype',
         'options' => 'options',
         'is_required' => 'required?',
@@ -165,7 +166,6 @@ return [
     'role' => [
         'model' => 'responsibility|responsibilities',
         'gender' => 'f',
-        'title' => 'title',
         'description' => 'description',
         'permissions' => 'permissions',
         'exemptions' => 'inheritance exemptions',
@@ -226,7 +226,7 @@ return [
     'institution' => [
         'model' => 'institution|institutions',
         'gender' => 'f',
-        'name' => 'name',
+        'secretaries' => 'secretaries',
         'description' => 'description',
         'is_active' => 'active?',
         'is_default' => 'default?',
@@ -246,7 +246,6 @@ return [
     'agendaItem' => [
         'model' => 'agenda item|agenda items',
         'gender' => 'm',
-        'type' => 'type',
         'student_position' => 'student position',
         'brought_by_students' => 'raised by student representatives?',
         'is_private' => 'only shown in ViSAK?',
@@ -290,6 +289,17 @@ return [
     'tenant' => [
         'model' => 'tenant|tenants',
         'gender' => 'm',
+        'type_options' => [
+            'pagrindinis' => 'Main',
+            'padalinys' => 'Tenant',
+            'pkp' => 'PKP',
+        ],
+        'fullname' => 'name',
+        'shortname' => 'short name',
+        'alias' => 'alias',
+        'shortname_vu' => 'VU abbreviation',
+        'primary_institution' => 'primary institution',
+        'goals_enabled' => 'goals enabled?',
     ],
     'reservation' => [
         'model' => 'reservation|reservations',
@@ -401,6 +411,7 @@ return [
     'step' => [
         'model' => 'step|steps',
         'gender' => 'm',
+        'performers' => 'done by',
         'title' => 'what was done',
         'description' => 'details',
         'happened_on' => 'date',
@@ -417,12 +428,16 @@ return [
     'common' => [
         'name' => 'name',
         'title' => 'title',
+        'type' => 'type',
         'short_name' => 'short name',
         'description' => 'description',
         'order' => 'order',
         'is_active' => 'active?',
         'start_time' => 'start time',
         'end_time' => 'end time',
+        'start_date' => 'start',
+        'end_date' => 'end',
+        'quantity' => 'quantity',
         'address' => 'address',
         'email' => 'email',
         'phone' => 'phone',
@@ -446,6 +461,8 @@ return [
         'event_type' => 'event type',
         'meeting' => 'meeting',
         'agenda_item' => 'agenda item',
+        'duty' => 'duty',
+        'resource' => 'resource',
         // Relation names, for relation_updated activities (see
         // App\Support\AuditedRelations / LogsRelationshipChanges).
         'users' => 'members',
@@ -456,5 +473,7 @@ return [
         'types' => 'types',
         'institutions' => 'institutions',
         'resources' => 'resources',
+        'tags' => 'tags',
+        'problems' => 'problems',
     ],
 ];

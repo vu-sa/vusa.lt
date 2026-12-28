@@ -7,6 +7,8 @@ use App\Http\Controllers\AdminController;
 use App\Http\Requests\FoldDutyRenameRequest;
 use App\Http\Requests\StoreDutyPredecessorRequest;
 use App\Models\Duty;
+use App\Models\Pivots\DutySuccession;
+use App\Support\Activity\RelationLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 
@@ -18,7 +20,8 @@ class DutySuccessionController extends AdminController
 {
     public function store(StoreDutyPredecessorRequest $request, Duty $duty): RedirectResponse
     {
-        $duty->predecessors()->attach($request->predecessor()->getKey(), ['effective_on' => $request->validated('effective_on')]);
+        RelationLog::around($duty, 'predecessors', fn (): array => self::predecessorLabels($duty), fn () => $duty->predecessors()
+            ->attach($request->predecessor()->getKey(), ['effective_on' => $request->validated('effective_on')]));
 
         return back()->with('success', __('Ankstesnė pareigybė susieta.'));
     }
@@ -26,7 +29,8 @@ class DutySuccessionController extends AdminController
     #[Authorize('update', 'duty')]
     public function destroy(Duty $duty, string $succession): RedirectResponse
     {
-        $duty->predecessorLinks()->findOrFail($succession)->delete();
+        $link = $duty->predecessorLinks()->findOrFail($succession);
+        RelationLog::around($duty, 'predecessors', fn (): array => self::predecessorLabels($duty), fn () => $link->delete());
 
         return back()->with('success', __('Ankstesnė pareigybė atsieta.'));
     }
@@ -37,5 +41,13 @@ class DutySuccessionController extends AdminController
         FoldPredecessorIntoRename::execute($request->link(), $request->user());
 
         return back()->with('success', __('Ankstesnė pareigybė sujungta su šia kaip senas pavadinimas.'));
+    }
+
+    /** @return list<string> */
+    private static function predecessorLabels(Duty $duty): array
+    {
+        return $duty->predecessorLinks()->with('predecessor')->get()
+            ->map(fn (DutySuccession $link): string => "{$link->predecessor?->name} ({$link->effective_on->toDateString()})")
+            ->values()->all();
     }
 }

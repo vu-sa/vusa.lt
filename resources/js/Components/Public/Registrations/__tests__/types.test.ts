@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fieldOptions, initialValue, localizedLabel, type RegistrationFieldDefinition } from '../types';
+import { initialValue, localizedLabel, type RegistrationFieldDefinition } from '../types';
 
 const field: RegistrationFieldDefinition = { id: 1, type: 'string', label: 'Answer', is_required: false };
 
@@ -17,11 +17,9 @@ describe('registration field values', () => {
     const choice = { ...field, type: 'enum', options: [{ value: 0, label: { lt: 'Tas pats', en: 'Same' } }, { value: 2, label: { lt: 'Tas pats', en: 'Same' } }] };
     expect(initialValue(choice, 'en', { value: '2' })).toBe(2);
     expect(initialValue(choice, 'lt', { value: 0 })).toBe(0);
-    expect(fieldOptions(choice).map(option => option.value)).toEqual([0, 2]);
   });
 
-  it('preserves legacy scalar options and label-based defaults', () => {
-    expect(fieldOptions({ ...field, type: 'select', options: ['A', 0] })).toEqual([{ value: 'A', label: 'A' }, { value: 0, label: 0 }]);
+  it('finds a default written as the label of a choice', () => {
     expect(initialValue({ ...field, type: 'enum', default_value: { lt: 'Pirmas' }, options: [{ value: 3, label: { lt: 'Pirmas' } }] }, 'lt')).toBe(3);
   });
 

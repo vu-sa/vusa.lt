@@ -17,6 +17,7 @@ Annotate keyed collections with key and model types (`Collection<int, User>`), a
 Use the `LogsModelActivity` trait, never Spatie's `LogsActivity` directly (`ActivityLogArchitectureTest`): it picks the strategy that matches how the model declares mass assignment. For other options, override `getActivitylogOptions()` and chain onto `defaultActivitylogOptions()`.
 For manual entries use `activity()->performedOn($model)->causedBy($user)->event(ActivityEvent::Updated)->withProperties([...])->log($message)`. Read with `Activity::forSubject($model)`, `Activity::causedBy($user)` and `Activity::forEvent(ActivityEvent::Created)`.
 Automatic diffs live in `attribute_changes`, manual context in `properties`.
+A new model is logged, or listed with its reason in `ActivityLogArchitectureTest`. `sync()`, `attach()` and `detach()` fire no events: use `syncAudited()` and its siblings, or `RelationLog::around()` when the reader needs more than names.
 
 ## Public* mirrors are synced by their parent's HasPublicSearchMirror
 A `Public*` mirror is never saved, so its Scout observer never fires. Its parent (`Institution`, `Meeting`, `News`, `Page`) pushes it on `saved`/`deleted`.

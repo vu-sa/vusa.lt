@@ -6,6 +6,7 @@ use App\Actions\Dutiables\ReconcileExOfficioSeats;
 use App\Actions\Dutiables\SyncExOfficioTargets;
 use App\Actions\Duties\ChooseBaseDuty;
 use App\Models\Duty;
+use App\Models\DutyName;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
@@ -13,9 +14,11 @@ use App\Rules\SoftDeleteRules;
 use App\Rules\WithinAuthorizedTenantScope;
 use App\Services\Duties\DutyAssignmentService;
 use App\Services\ModelAuthorizer;
+use App\Support\Activity\RelationLog;
 use App\Support\Archive\ArchiveLock;
 use App\Support\Dutiables\DutyAssignmentActor;
 use App\Support\MorphMap;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -66,7 +69,7 @@ class UpdateDuty
             $duty->update(Arr::only($data, ['name', 'description', 'email', 'places_to_occupy', 'contacts_grouping']));
 
             if (array_key_exists('former_names', $data)) {
-                $this->syncFormerNames($duty, $data['former_names'] ?? []);
+                RelationLog::around($duty, 'formerNames', fn (): array => self::formerNameLabels($duty), fn () => $this->syncFormerNames($duty, $data['former_names'] ?? []));
             }
 
             $duty->institution()->dissociate();
@@ -108,8 +111,7 @@ class UpdateDuty
      */
     private function syncAssignableTenants(Duty $duty, array $rows, ?array $editableTenantIds, ?User $actor): bool
     {
-        $assignableTenants = $duty->assignableTenants();
-        $previousTenantIds = $assignableTenants->pluck('tenants.id')->all();
+        $previousTenantIds = $duty->assignableTenants()->pluck('tenants.id')->all();
 
         if ($editableTenantIds !== null) {
             $previousTenantIds = array_intersect($previousTenantIds, $editableTenantIds);
@@ -130,8 +132,10 @@ class UpdateDuty
             $this->assignments->auditMemberships(collect([$duty]), $members, fn () => $this->assignments->endTerms($terms));
         }
 
-        $assignableTenants->detach($removedTenantIds);
-        $assignableTenants->syncWithoutDetaching($this->assignments->buildAssignableTenantsSync($rows));
+        RelationLog::around($duty, 'assignableTenants', fn (): array => self::quotaLabels($duty), function () use ($duty, $removedTenantIds, $rows): void {
+            $duty->assignableTenants()->detach($removedTenantIds);
+            $duty->assignableTenants()->syncWithoutDetaching($this->assignments->buildAssignableTenantsSync($rows));
+        });
 
         $this->assignments->syncTenantRepresentatives($duty, $rows, $actor);
 
@@ -155,5 +159,25 @@ class UpdateDuty
         }
 
         $duty->unsetRelation('formerNames');
+    }
+
+    /** @return list<string> */
+    private static function quotaLabels(Duty $duty): array
+    {
+        return $duty->assignableTenants()->get()
+            ->map(function (Model $tenant): string {
+                $quota = $tenant->getRelationValue('pivot')?->quota;
+
+                return $tenant->getAttribute('shortname').($quota === null ? '' : " ({$quota})");
+            })
+            ->values()->all();
+    }
+
+    /** @return list<string> */
+    private static function formerNameLabels(Duty $duty): array
+    {
+        return $duty->formerNames()->get()
+            ->map(fn (DutyName $former): string => "{$former->name} ({$former->used_until->toDateString()})")
+            ->values()->all();
     }
 }

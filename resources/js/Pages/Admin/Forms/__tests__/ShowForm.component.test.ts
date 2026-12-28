@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { FormRecord } from '@/Pages/Admin/Forms/formRecord';
 import ShowForm from '@/Pages/Admin/Forms/ShowForm.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
@@ -15,13 +16,12 @@ describe('ShowForm', () => {
       props: {
         form: {
           id: '01jh3wwesm90jdnpb293mtg87r',
-          name: { lt: 'Narių registracija', en: 'Member registration' },
+          name: 'Narių registracija',
           description: null,
           path: 'nariai',
           tenant_id: 1,
-          tenant: { id: 1, shortname: 'VU SA MIF' },
           form_fields: [],
-        } as unknown as App.Entities.Form,
+        } as unknown as FormRecord,
         exportUrl: null,
         publicUrl: 'https://www.vusa.lt/registracija/nariai',
         can: { update: true, export: false, delete: canDelete },
@@ -56,7 +56,7 @@ describe('ShowForm', () => {
             { type: 'page', id: 1, title: 'Tvarumas', public_url: null, edit_url: '/mano/pages/1/edit' },
             { type: 'news', id: 2, title: 'Naujiena', public_url: null, edit_url: null },
           ],
-        } as unknown as App.Entities.Form,
+        } as unknown as FormRecord,
         exportUrl: null,
         publicUrl: null,
         can: { update: false, export: false, delete: false },
@@ -77,15 +77,18 @@ describe('ShowForm', () => {
         form: {
           id: formId,
           name: 'Atstovų registracija',
-          form_fields: [{ id: 1, type: 'select', label: 'Institucija', option_source: 'institution' }],
-        } as unknown as App.Entities.Form,
+          form_fields: [{ id: 1, type: 'select', label: 'Institucija', option_source: 'institution', options: [] }],
+        } as unknown as FormRecord,
         registrationPanel: {
-          registrations: [{
-            id: 1,
-            form_id: formId,
-            created_at: '2026-07-14T06:00:00Z',
-            field_responses: [{ form_field_id: 1, response: { value: institutionId } }],
-          }] as unknown as App.Entities.Registration[],
+          total: 1,
+          latest_at: '2026-07-14T06:00:00Z',
+          matching: 1,
+          page: 1,
+          per_page: 15,
+          search: '',
+          filters: {},
+          sort: { id: 'created_at', desc: true },
+          rows: [{ id: 1, created_at: '2026-07-14T06:00:00Z', answers: { 1: institutionId } }],
           institutions: [{ id: institutionId, name: 'VU Senatas' }],
         },
         exportUrl: null,

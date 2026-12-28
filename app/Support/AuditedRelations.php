@@ -2,12 +2,20 @@
 
 namespace App\Support;
 
+use App\Models\Calendar;
 use App\Models\Duty;
+use App\Models\Goal;
 use App\Models\Institution;
 use App\Models\Meeting;
+use App\Models\News;
+use App\Models\Page;
+use App\Models\Pivots\AgendaItem;
+use App\Models\Problem;
 use App\Models\Reservation;
 use App\Models\Role;
+use App\Models\Step;
 use App\Models\StudyProgram;
+use App\Models\SupportRequest;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
@@ -58,6 +66,32 @@ class AuditedRelations
         ],
         User::class => [
             'current_or_upcoming_duties' => ['display' => 'name'],
+        ],
+        AgendaItem::class => [
+            'problems' => ['display' => 'title'],
+        ],
+        Problem::class => [
+            'categories' => ['display' => 'name'],
+            'institutions' => ['display' => 'name'],
+        ],
+        Goal::class => [
+            'problems' => ['display' => 'title'],
+        ],
+        Step::class => [
+            'performers' => ['display' => 'name'],
+        ],
+        SupportRequest::class => [
+            'roles' => ['display' => 'name'],
+            'involvedUsers' => ['display' => 'name'],
+        ],
+        News::class => [
+            'tags' => ['display' => 'name'],
+        ],
+        Page::class => [
+            'tags' => ['display' => 'name'],
+        ],
+        Calendar::class => [
+            'tags' => ['display' => 'name'],
         ],
     ];
 

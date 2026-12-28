@@ -9,8 +9,11 @@ use App\Models\Activity;
 use App\Models\AgendaItemNote;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
+use App\Models\Pivots\Dutiable;
+use App\Models\Pivots\ReservationResource;
 use App\Models\Step;
 use App\Models\Vote;
+use App\Services\Activity\HideUpcomingHolders;
 use App\Services\ActivityChangeFormatter;
 use App\Services\AgendaItemPresenter;
 use App\Support\Auditables;
@@ -28,7 +31,7 @@ use Illuminate\Http\JsonResponse;
  */
 class ActivityLogApiController extends ApiController
 {
-    public function __construct(protected ActivityChangeFormatter $formatter) {}
+    public function __construct(protected ActivityChangeFormatter $formatter, private readonly HideUpcomingHolders $upcomingHolders) {}
 
     /**
      * Cursor-paginated activity feed for a subject. By default returns the
@@ -67,6 +70,8 @@ class ActivityLogApiController extends ApiController
                     Vote::class => ['agendaItem.meeting.institutions:id', 'agendaItem.tenants'],
                     AgendaItemNote::class => ['agendaItem.meeting.institutions:id', 'agendaItem.tenants'],
                     Step::class => ['agendaItem.meeting.institutions:id', 'agendaItem.tenants'],
+                    Dutiable::class => ['user:id,name', 'duty.institution'],
+                    ReservationResource::class => ['resource'],
                 ]),
             ])
             ->orderByDesc('id');
@@ -102,6 +107,7 @@ class ActivityLogApiController extends ApiController
 
             return $item === null || ! $item->is_private || AgendaItemPresenter::canRead($item, $user);
         })->values();
+        $visible = $this->upcomingHolders->hide($visible, $user);
 
         $this->formatter->prepare($visible);
 

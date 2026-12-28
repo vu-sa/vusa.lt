@@ -185,6 +185,7 @@ final class MergeInstitutions
                 MergeRepointer::morph($table, $morph, null, $alias, $to, $from);
             }
         }
+        MergeRepointer::morph('knowledge_item_subjects', 'subject', ['knowledge_item_id'], $alias, $to, $from);
         MergeRepointer::morph('responsibility_grants', 'grantee', ['role_id', 'scope_type', 'scope_id'], $alias, $to, $from);
         MergeRepointer::morph('responsibility_grants', 'scope', ['role_id', 'grantee_type', 'grantee_id'], $alias, $to, $from);
 

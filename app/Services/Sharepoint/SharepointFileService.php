@@ -54,12 +54,11 @@ class SharepointFileService
 
             $path .= '/'.SharepointFolderEnum::PADALINIAI->label();
             $path .= '/'.$tenant->shortname;
-            $path .= '/'.Str::plural(class_basename(Institution::class)).'/'.$fileable->getTranslation('name', 'lt');
+            $path .= '/'.Str::plural(class_basename(Institution::class)).'/'.self::folderNameForFileable($fileable);
         }
 
         if ($fileable instanceof Meeting) {
             $institution = $fileable->loadMissing('institutions.tenant')->institutions->first();
-            $formattedDatetime = Carbon::parse($fileable->start_time)->format('Y-m-d H.i');
 
             if (! isset($institution)) {
                 abort(500, 'Meeting does not have an institution. Institution must be assigned.');
@@ -75,13 +74,13 @@ class SharepointFileService
 
             $path .= '/'.$tenant->shortname;
             $path .= '/'.Str::plural(class_basename($institution)).'/'.$institution->getTranslation('name', 'lt');
-            $path .= '/'.Str::plural(class_basename($fileable)).'/'.$formattedDatetime;
+            $path .= '/'.Str::plural(class_basename($fileable)).'/'.self::folderNameForFileable($fileable);
         }
 
         if ($fileable instanceof Training) {
             $tenant = $fileable->loadMissing('tenant')->tenant;
             $path .= $tenant === null ? '' : '/'.SharepointFolderEnum::PADALINIAI->label().'/'.$tenant->shortname;
-            $path .= '/'.SharepointFolderEnum::TRAININGS->label().'/'.$fileable->folderName();
+            $path .= '/'.SharepointFolderEnum::TRAININGS->label().'/'.self::folderNameForFileable($fileable);
         }
 
         if ($fileable instanceof Duty) {
@@ -100,10 +99,19 @@ class SharepointFileService
             $path .= '/'.SharepointFolderEnum::PADALINIAI->label();
             $path .= '/'.$tenant->shortname;
             $path .= '/'.Str::plural(class_basename($institution)).'/'.$institution->getTranslation('name', 'lt');
-            $path .= '/'.Str::plural(class_basename($fileable)).'/'.$fileable->getTranslation('name', 'lt');
+            $path .= '/'.Str::plural(class_basename($fileable)).'/'.self::folderNameForFileable($fileable);
         }
 
         return $path;
+    }
+
+    public static function folderNameForFileable(Duty|Institution|Meeting|Training $fileable): ?string
+    {
+        return match (true) {
+            $fileable instanceof Meeting => Carbon::parse($fileable->start_time)->format('Y-m-d H.i'),
+            $fileable instanceof Training => $fileable->folderName(),
+            default => $fileable->getTranslation('name', 'lt'),
+        };
     }
 
     /**

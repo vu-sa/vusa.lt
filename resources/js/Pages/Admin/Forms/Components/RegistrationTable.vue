@@ -6,19 +6,21 @@
         data-admin-collection-search
         :placeholder="$t('common.search_placeholder')"
         class="w-full max-w-sm"
+        @update:model-value="searchSoon"
       />
       <DataTableFilter
         v-for="field in choiceFields"
         :key="field.id"
         :value="enumFilters[field.id] ?? []"
         :options="field.choices"
-        @update:value="enumFilters[field.id] = $event"
+        @update:value="filterBy(field.id, $event)"
       >
         {{ field.label }}
       </DataTableFilter>
     </div>
 
-    <div class="relative flex flex-col overflow-hidden rounded-lg border border-border" data-slot="data-table">
+    <EmptyState v-if="panel.matching === 0 && panel.total > 0" mode="no-results" @clear="clear" />
+    <div v-else class="relative flex flex-col overflow-hidden rounded-lg border border-border" data-slot="data-table">
       <div :class="['pointer-events-none absolute inset-0', PANEL_GROUND_CLASS]" aria-hidden="true" />
       <div ref="tableScrollRef" class="relative w-full overflow-auto max-h-[50vh] md:max-h-[calc(100vh-360px)]">
         <Table class="w-full table-fixed isolate">
@@ -91,15 +93,15 @@
 
       <div v-if="table.getPageCount() > 1" class="relative flex flex-wrap items-center justify-between gap-3 border-t border-border bg-(--inset) px-4 py-2.5">
         <div class="text-xs text-muted-foreground shrink-0 tabular-nums">
-          {{ pagination.pageIndex * pagination.pageSize + 1 }}
+          {{ (panel.page - 1) * panel.per_page + 1 }}
           –
-          {{ Math.min((pagination.pageIndex + 1) * pagination.pageSize, table.getRowCount()) }}
-          / {{ table.getRowCount() }}
+          {{ Math.min(panel.page * panel.per_page, panel.matching) }}
+          / {{ panel.matching }}
         </div>
         <Pagination
-          :items-per-page="pagination.pageSize"
-          :total="table.getRowCount()"
-          :page="pagination.pageIndex + 1"
+          :items-per-page="panel.per_page"
+          :total="panel.matching"
+          :page="panel.page"
           class="min-w-0"
           @update:page="table.setPageIndex($event - 1)"
         >
@@ -114,7 +116,7 @@
             </PaginationPrevious>
 
             <div class="flex items-center text-xs font-bold px-2 tabular-nums">
-              {{ pagination.pageIndex + 1 }} / {{ table.getPageCount() }}
+              {{ panel.page }} / {{ table.getPageCount() }}
             </div>
 
             <PaginationNext size="icon-sm">
@@ -150,7 +152,7 @@
                 {{ field.title }}
               </div>
               <div class="mt-1 text-sm font-medium text-foreground break-words">
-                {{ formatFieldValue(field.key, selectedRegistration[field.key]) }}
+                {{ formatFieldValue(field.key, valueOf(selectedRegistration, field.key)) }}
               </div>
             </div>
           </div>
@@ -175,13 +177,7 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Eye, Trash2 } from '@lucide/vue';
 import {
-  createFilteredRowModel,
-  createPaginatedRowModel,
-  createSortedRowModel,
-  columnFilteringFeature,
-  filterFn_includesString,
   FlexRender,
-  globalFilteringFeature,
   rowPaginationFeature,
   rowSortingFeature,
   tableFeatures,
@@ -192,9 +188,10 @@ import {
   type Updater,
 } from '@tanstack/vue-table';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, nextTick, ref, watch, type Ref } from 'vue';
+import { useDebounceFn } from '@vueuse/core';
+import { computed, nextTick, ref } from 'vue';
 
-import { ConfirmDialog } from '@/Components/Patterns';
+import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import { PANEL_GROUND_CLASS } from '@/Components/Patterns/panel';
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
@@ -215,48 +212,32 @@ import { preferredScrollBehavior } from '@/Composables/useAccessibilityPreferenc
 import { formatDateTime, parseDate } from '@/Utils/dateTime';
 import { deleteDialog } from '@/Utils/deleteDialog';
 
+import type { FormFieldChoice, FormRecord, FormRecordField, FormRegistration, RegistrationPanel } from '../formRecord';
+
 const features = tableFeatures({
   rowSortingFeature,
-  sortedRowModel: createSortedRowModel(),
-  columnFilteringFeature,
-  filteredRowModel: createFilteredRowModel(),
-  globalFilteringFeature,
-  filterFns: { includesString: filterFn_includesString },
   rowPaginationFeature,
-  paginatedRowModel: createPaginatedRowModel(),
 });
 
-type RegistrationRow = Record<string, unknown>;
-type RegistrationColumn = ColumnDef<typeof features, RegistrationRow, unknown> & { size?: number };
-
-interface FieldOption {
-  value: string | number;
-  label: string;
-}
+type RegistrationColumn = ColumnDef<typeof features, FormRegistration, unknown> & { size?: number };
 
 const props = defineProps<{
-  form: App.Entities.Form;
-  registrations: App.Entities.Registration[];
-  institutions: { id: string; name: string }[];
+  form: FormRecord;
+  panel: RegistrationPanel;
   canDelete?: boolean;
 }>();
 
-const search = ref('');
-const sorting = ref<SortingState>([]);
-const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 15 });
-const enumFilters = ref<Record<string, FilterValue[]>>({});
+const search = ref(props.panel.search);
+const sorting = computed<SortingState>(() => [props.panel.sort]);
+const pagination = computed<PaginationState>(() => ({ pageIndex: props.panel.page - 1, pageSize: props.panel.per_page }));
 const showModal = ref(false);
-const selectedRegistration = ref<RegistrationRow | null>(null);
+const selectedRegistration = ref<FormRegistration | null>(null);
 const showDelete = ref(false);
 const tableScrollRef = ref<HTMLDivElement>();
 
-const formFields = computed(() => props.form.form_fields ?? []);
+const formFields = computed(() => props.form.form_fields);
 
-const localized = (label: unknown): string => String(
-  (label && typeof label === 'object' ? (label as Record<string, string>)[usePage().props.app.locale] : label) ?? '',
-);
-
-const choicesOf = (field: App.Entities.FormField): FieldOption[] => {
+const choicesOf = (field: FormRecordField): FormFieldChoice[] => {
   if (!['enum', 'select'].includes(field.type)) return [];
 
   if (field.option_source === 'tenant') {
@@ -264,29 +245,60 @@ const choicesOf = (field: App.Entities.FormField): FieldOption[] => {
   }
 
   if (field.option_source === 'institution') {
-    return props.institutions.map(({ id, name }) => ({ value: id, label: name }));
+    return props.panel.institutions.map(({ id, name }) => ({ value: id, label: name }));
   }
 
-  return Array.isArray(field.options)
-    ? (field.options as { value: string | number; label?: unknown }[]).map(({ value, label }) => ({ value, label: localized(label) }))
-    : [];
+  return field.options;
 };
 
 const choiceFields = computed(() => formFields.value
-  .map(field => ({ id: String(field.id), label: localized(field.label), choices: choicesOf(field) }))
+  .map(field => ({ id: String(field.id), label: field.label, choices: choicesOf(field) }))
   .filter(({ choices }) => choices.length > 0));
 
-/** `response` is a JSON object, although its generated type says array. */
-const answerOf = (response: unknown): unknown => (response as { value?: unknown } | null)?.value;
+const valueOf = (registration: FormRegistration, key: string): unknown =>
+  (key === 'id' || key === 'created_at' ? registration[key] : registration.answers[key]);
 
-const tableData = computed(() => props.registrations
-  .map((registration): RegistrationRow => ({
-    ...registration,
-    ...Object.fromEntries((registration.field_responses ?? [])
-      .map(({ form_field_id, response }) => [String(form_field_id), answerOf(response) ?? ''])),
-  }))
-  .filter(row => Object.entries(enumFilters.value)
-    .every(([fieldId, selected]) => !selected.length || selected.includes(row[fieldId] as FilterValue))));
+const enumFilters = computed<Record<string, FilterValue[]>>(() => Object.fromEntries(choiceFields.value.map(({ id, choices }) => {
+  const chosen = props.panel.filters[id] ?? [];
+  return [id, choices.map(({ value }) => value).filter(value => chosen.includes(String(value)))];
+})));
+
+let cancelPrevious: (() => void) | null = null;
+
+/** The table's state lives in the address, so a refresh, a delete and the back button keep it. */
+function load(change: { page?: number; sort?: SortingState[number]; filters?: Record<string, string[]> }): void {
+  const { sort, filters } = { sort: props.panel.sort, filters: props.panel.filters, ...change };
+  const page = change.page ?? 1;
+  const chosen = Object.fromEntries(Object.entries(filters).filter(([, values]) => values.length > 0));
+
+  cancelPrevious?.();
+  router.reload({
+    only: ['registrationPanel'],
+    replace: true,
+    data: {
+      page: page > 1 ? page : undefined,
+      search: search.value.trim() || undefined,
+      sort: `${sort.id}:${sort.desc ? 'desc' : 'asc'}`,
+      filters: Object.keys(chosen).length > 0 ? JSON.stringify(chosen) : undefined,
+    },
+    onCancelToken: (token) => { cancelPrevious = token.cancel; },
+    onSuccess: () => {
+      void nextTick(() => tableScrollRef.value?.scrollTo({ top: 0, behavior: preferredScrollBehavior() }));
+    },
+    onFinish: () => { cancelPrevious = null; },
+  });
+}
+
+const searchSoon = useDebounceFn(() => load({}), 300);
+
+function clear(): void {
+  search.value = '';
+  load({ filters: {} });
+}
+
+function filterBy(fieldId: string, values: FilterValue[]): void {
+  load({ filters: { ...props.panel.filters, [fieldId]: values.map(String) } });
+}
 
 const formatFieldValue = (key: string, value: unknown): string => {
   if (value === null || value === undefined || value === '') return '—';
@@ -300,7 +312,7 @@ const formatFieldValue = (key: string, value: unknown): string => {
   switch (field.option_source) {
     case 'tenant': return choice ? `${choice.label} (ID: ${String(value)})` : `ID: ${String(value)}`;
     case 'institution': return choice?.label ?? `ID: ${String(value)}`;
-    default: return choice ? `${choice.label} (${String(value)})` : String(value);
+    default: return choice && choice.label !== String(value) ? `${choice.label} (${String(value)})` : String(value);
   }
 };
 
@@ -333,7 +345,7 @@ const registrationColumns = computed<RegistrationColumn[]>(() => {
       accessorKey: 'created_at',
       header: () => $t('Sukūrimo laikas'),
       cell: ({ row }) => {
-        const date = parseDate(row.original.created_at as string);
+        const date = parseDate(row.original.created_at);
         return date
           ? <DateCell date={date} mode="absolute" format={{ year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }} />
           : <TruncatedText text={null} />;
@@ -347,10 +359,10 @@ const registrationColumns = computed<RegistrationColumn[]>(() => {
       size: 60,
     },
     ...formFields.value.map((field): RegistrationColumn => {
-      const label = localized(field.label);
+      const { label } = field;
 
       return {
-        accessorKey: String(field.id),
+        accessorFn: row => row.answers[field.id],
         id: String(field.id),
         size: field.type === 'enum' ? 180 : 130,
         enableSorting: true,
@@ -409,34 +421,30 @@ function deleteRegistration() {
 
 const displayFields = computed(() => [
   { key: 'id', title: 'ID' },
-  ...formFields.value.map(field => ({ key: String(field.id), title: localized(field.label) })),
+  ...formFields.value.map(field => ({ key: String(field.id), title: field.label })),
   { key: 'created_at', title: $t('Sukūrimo laikas') },
 ]);
 
 const columnWidth = (column: object): string =>
   'size' in column && typeof column.size === 'number' && column.size ? `${column.size}px` : 'auto';
 
-function applyTo<T>(state: Ref<T>) {
-  return (updater: Updater<T>) => {
-    state.value = typeof updater === 'function' ? (updater as (old: T) => T)(state.value) : updater;
-  };
+function resolve<T>(updater: Updater<T>, old: T): T {
+  return typeof updater === 'function' ? (updater as (old: T) => T)(old) : updater;
 }
 
-const table = useTable<typeof features, RegistrationRow>({
+const table = useTable<typeof features, FormRegistration>({
   features,
-  get data() { return tableData.value; },
+  get data() { return props.panel.rows; },
   get columns() { return registrationColumns.value; },
-  globalFilterFn: 'includesString',
+  get rowCount() { return props.panel.matching; },
+  manualSorting: true,
+  manualPagination: true,
+  enableSortingRemoval: false,
   state: {
     get sorting() { return sorting.value; },
-    get globalFilter() { return search.value; },
     get pagination() { return pagination.value; },
   },
-  onSortingChange: applyTo(sorting),
-  onPaginationChange: applyTo(pagination),
-});
-
-watch(() => pagination.value.pageIndex, () => {
-  void nextTick(() => tableScrollRef.value?.scrollTo({ top: 0, behavior: preferredScrollBehavior() }));
+  onSortingChange: updater => load({ sort: resolve(updater, sorting.value)[0] }),
+  onPaginationChange: updater => load({ page: resolve(updater, pagination.value).pageIndex + 1 }),
 });
 </script>

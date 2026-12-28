@@ -81,7 +81,7 @@ Institucijų sąraše pavadinimai ir tipai rodomi pasirinkta Mano VU SA kalba. J
 
 Superadministratoriai gali sujungti to paties padalinio institucijas. Institucijų sąraše pažymėk bent dvi institucijas ir atsiradusioje juostoje spausk **Sujungti**. Jei pažymėtų sujungti negalima, juostoje parašyta kodėl. Pasirink, kuri institucija liks. Archyvuotų institucijų sujungti negalima, todėl pirmiau grąžink jas iš archyvo.
 
-Pareigybės, posėdžiai, dokumentai ir kiti susieti įrašai perkeliami į paliekamą instituciją. Išlieka jos tipai, kontaktai ir nuotraukos. Kiti institucijų įrašai ir jų nuotraukos ištrinami visam laikui.
+Pareigybės, posėdžiai, dokumentai, wiki straipsnių sąsajos ir kiti susieti įrašai perkeliami į paliekamą instituciją. Išlieka jos tipai, kontaktai ir nuotraukos. Kiti institucijų įrašai ir jų nuotraukos ištrinami visam laikui.
 
 <ChangelogNote date="2026-12-27" title="Institucijų sujungimas" />
 
@@ -563,6 +563,7 @@ puslapyje (**⋯ → Sekti**) arba sąraše, pažymėjus kelias institucijas. S�
 
 - Sekti galima institucijas, kurias galima matyti, ir kitų padalinių aktyvias institucijas, kurių
   posėdžiai vieši.
+- Netekus prieigos prie institucijos, jos posėdžiai Apžvalgoje ir suvestinėse neberodomi, nors sekimas lieka.
 - **Nebesekti** – pašalinti instituciją iš sekamų sąrašo ir nebegauti jos sekėjams skirtų pranešimų.
 - Pranešimai dėl einamų pareigų nepriklauso nuo pasirinkimo sekti instituciją.
 - Kol eini pareigas institucijoje, **Sekti** nesiūloma: apie jos posėdžius sužinai per pareigas.
