@@ -3,11 +3,12 @@
     entity-type="institution"
     :eyebrow="$t('Institucija')"
     :title="name"
-    :href="showHref"
+    :href="trashed ? undefined : showHref"
     :subtitle="getSearchTranslation(institution, 'short_name')"
   >
     <template #mark>
-      <StatusMark :icon="InstitutionIcon" :status="operatingStatus" />
+      <StatusMark v-if="!trashed" :icon="InstitutionIcon" :status="operatingStatus" />
+      <InstitutionIcon v-else class="size-4 text-muted-foreground" aria-hidden="true" />
     </template>
 
     <template #actions>
@@ -30,7 +31,26 @@
     </ContextFacts>
 
     <PreviewSection
-      v-if="isLoading || data?.representatives?.length"
+      v-if="trashed"
+      :title="$t('Pareigybės')"
+      :count="data?.duties.length"
+      :loading="isLoading"
+      :empty="!data?.duties.length"
+      :empty-message="entityText('none', 'duty')"
+    >
+      <ul class="divide-y divide-border" data-slot="trash-preview-duties">
+        <li v-for="duty in data?.duties" :key="duty.id" class="py-2 text-sm">
+          <span class="flex items-start gap-3">
+            <span class="min-w-0 flex-1 break-words">{{ duty.name || $t('Be pavadinimo') }}</span>
+            <span v-if="duty.deleted_at" class="mt-0.5 shrink-0 text-xs text-muted-foreground">{{ $t('trash.deleted_mark') }}</span>
+          </span>
+          <TrashedHolders :holders="duty.holders" />
+        </li>
+      </ul>
+    </PreviewSection>
+
+    <PreviewSection
+      v-if="!trashed && (isLoading || data?.representatives?.length)"
       :title="$t('Atstovai')"
       :loading="isLoading"
     >
@@ -45,21 +65,23 @@
     >
       <ol class="divide-y divide-border">
         <li v-for="meeting in data?.last_meetings" :key="meeting.id" class="py-2">
-          <PreviewLink
-            :href="route('meetings.show', meeting.id)"
-            class="flex items-start gap-3 text-sm transition-colors hover:text-brand pointer-coarse:min-h-11"
+          <component
+            :is="meeting.deleted ? 'div' : PreviewLink"
+            :href="meeting.deleted ? undefined : route('meetings.show', meeting.id)"
+            :class="['flex items-start gap-3 text-sm', !meeting.deleted && 'transition-colors hover:text-brand pointer-coarse:min-h-11']"
           >
             <span class="min-w-0 flex-1 break-words">{{ meeting.title || $t('Be pavadinimo') }}</span>
+            <span v-if="meeting.deleted" class="mt-0.5 shrink-0 text-xs text-muted-foreground">{{ $t('trash.deleted_mark') }}</span>
             <span v-if="meeting.start_time" class="mt-0.5 shrink-0 text-xs tabular-nums text-muted-foreground">
               {{ formatDate(meeting.start_time * 1000) }}
             </span>
-          </PreviewLink>
+          </component>
           <MeetingOutcome v-if="meeting.outcome" :outcome="meeting.outcome" class="mt-1" />
         </li>
       </ol>
     </PreviewSection>
     <PreviewSection
-      v-if="isLoading || related.length"
+      v-if="!trashed && (isLoading || related.length)"
       :title="$t('Ryšiai')"
       :count="related.length"
       :loading="isLoading"
@@ -75,6 +97,7 @@ import { computed } from 'vue';
 
 import { getSearchTranslation, getSearchTranslations } from '@/Composables/useTranslatedTitle';
 import RepresentativesList from '@/Components/Avatars/RepresentativesList.vue';
+import TrashedHolders, { type TrashedHolder } from '@/Components/Institutions/TrashedHolders.vue';
 import MeetingOutcome from '@/Components/Meetings/MeetingOutcome.vue';
 import { InstitutionIcon } from '@/Components/icons';
 import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
@@ -89,7 +112,9 @@ import { entityText } from '@/Utils/entityText';
 interface InstitutionPreviewData {
   types: Array<{ id: string; title: string }>;
   /** `outcome` is null for a meeting this viewer may not open. */
-  last_meetings: Array<{ id: string; title: string; start_time: number | null; outcome: Partial<MeetingSearchResult> | null }>;
+  last_meetings: Array<{ id: string; title: string; start_time: number | null; outcome: Partial<MeetingSearchResult> | null; deleted: boolean }>;
+  /** Only for an institution in the trash. */
+  duties: Array<{ id: string; name: string; deleted_at: string | null; holders: TrashedHolder[] }>;
   representatives: Array<{ id: string; name: string; profile_photo_path: string | null }>;
   related_institutions: Array<{ id: string; name: string; kind_label?: string }>;
 }
@@ -99,6 +124,8 @@ const RELATED_LIMIT = 6;
 
 const props = defineProps<{
   institution: InstitutionSearchResult;
+  /** It is in the trash: nothing to open, and its duties show what could come back. */
+  trashed?: boolean;
 }>();
 
 const { data, isLoading } = usePreviewApi<InstitutionPreviewData>(route('api.v1.admin.institutions.preview', props.institution.id));

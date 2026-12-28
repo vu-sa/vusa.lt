@@ -47,6 +47,10 @@ class MeetingApiController extends ApiController
     #[Authorize('view', 'meeting')]
     public function preview(Meeting $meeting): JsonResponse
     {
+        if ($meeting->trashed()) {
+            $this->authorize('restore', $meeting);
+        }
+
         $meeting->load([
             'institutions',
             'agendaItems' => fn ($query) => $query->orderBy('order')->with('votes'),

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 
@@ -15,6 +15,10 @@ vi.mock('@/Composables/useRowAbilities', () => ({
   useRowAbilities: () => ({ can: (_id: string, ability: 'update' | 'delete') => rowAbilityState[ability], invalidate: vi.fn() }),
 }));
 
+vi.mock('@/Composables/apiRequest', async importOriginal => ({
+  ...await importOriginal<object>(),
+  apiRequest: vi.fn().mockResolvedValue({ ok: true, status: 200, data: { items: [], omitted: 0 } }),
+}));
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const rows = vi.hoisted(() => ({ items: [] as Record<string, unknown>[], refresh: vi.fn(), trash: true }));
@@ -61,6 +65,7 @@ describe('meeting trash actions', () => {
 
     expect(row.props('actions')[0]).toMatchObject({ label: 'common.restore', primary: true });
     row.vm.$emit('select', row.props('actions')[0].key);
+    await flushPromises();
     expect(router.patch).toHaveBeenCalledWith(expect.stringContaining('meetings.restore'), {}, expect.objectContaining({ preserveScroll: true }));
     vi.mocked(router.patch).mock.calls.at(-1)?.[2].onSuccess(createMockPage());
     await wrapper.vm.$nextTick();

@@ -32,10 +32,10 @@
       <MeetingCollectionCell :item :column :linkless="isTrash" />
     </template>
 
-    <template v-if="!isTrash" #preview="{ item, actions: recordActions }">
-      <MeetingPreview :key="item.id" :meeting="item">
+    <template #preview="{ item, actions: recordActions }">
+      <MeetingPreview :key="item.id" :meeting="item" :trashed="isTrash">
         <template #actions>
-          <CollectionRowActions :actions="recordActions" layout="preview" full-labels @select="key => actions.select(key)" />
+          <CollectionRowActions :actions="previewTrashActions(recordActions)" layout="preview" full-labels @select="key => actions.select(key)" />
         </template>
       </MeetingPreview>
     </template>
@@ -70,6 +70,7 @@ import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
+import { previewTrashActions } from '@/Components/Collection/useCollectionRecordActions';
 import { MeetingIcon } from '@/Components/icons';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import MeetingCollectionRow from '@/Components/Meetings/MeetingCollectionRow.vue';
@@ -123,7 +124,7 @@ type MeetingRow = MeetingSearchResult & { abilities?: { restore: boolean; forceD
 
 const actionsFor = (meeting: MeetingRow) => isTrash
   ? [
-      ...(meeting.abilities?.restore ? [{ key: `restore:${meeting.id}`, label: $t('common.restore'), icon: RotateCcw, primary: !meeting.abilities?.forceDelete }] : []),
+      ...(meeting.abilities?.restore ? [{ key: `restore:${meeting.id}:${meeting.title}`, label: $t('common.restore'), icon: RotateCcw, primary: !meeting.abilities?.forceDelete }] : []),
       ...(meeting.abilities?.forceDelete ? [{ key: `forceDelete:${meeting.id}:${meeting.title}`, label: $t('trash.delete_forever'), icon: Trash2, destructive: true }] : []),
     ]
   : [...liveActionsFor(meeting), collectionCopyLinkAction(route('meetings.show', meeting.id))];

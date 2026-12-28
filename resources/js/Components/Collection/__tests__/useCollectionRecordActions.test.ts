@@ -2,9 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Page } from '@inertiajs/core';
 import { router } from '@inertiajs/vue3';
 
-import { useCollectionRecordActions } from '../useCollectionRecordActions';
+import { previewTrashActions, useCollectionRecordActions } from '../useCollectionRecordActions';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
+
+const related = vi.hoisted(() => ({ choice: undefined as { collection: string; id: string }[] | undefined }));
+vi.mock('../useRestoreWithRelated', () => ({
+  useRestoreWithRelated: () => ({ restoreWithRelated: ({ restore }: { restore: (choice?: unknown) => void }) => restore(related.choice) }),
+}));
 
 const makeSource = (refresh = vi.fn(), undo = vi.fn()) => ({ refresh, hideItems: vi.fn(() => undo) });
 const deleteOptions = () => vi.mocked(router.delete).mock.calls.at(-1)![1]!;
@@ -81,6 +86,17 @@ describe('useCollectionRecordActions', () => {
     expect(options.preserveScroll).toBe(true);
     expect(onSuccess).toHaveBeenCalledOnce();
   });
+
+  it('sends the related records chosen to come back with it', () => {
+    related.choice = [{ collection: 'duties', id: 'd1' }];
+    useCollectionRecordActions({ routePrefix: 'institutions', source: makeSource() }).select('restore:i1:Senatas');
+    related.choice = undefined;
+
+    expect(vi.mocked(router.patch).mock.calls.at(-1)!.slice(0, 2)).toEqual([
+      expect.stringContaining('trash.bulkRestore'),
+      { ids: ['i1'], related: [{ collection: 'duties', id: 'd1' }] },
+    ]);
+  });
 });
 
 it('invalidates only after a successful row mutation', () => {
@@ -144,4 +160,11 @@ it('keeps the filters and loaded pages in the URL after the redirect to the bare
 
   expect(window.location.search).toBe('?pages=3&tenant=2');
   expect(window.history.state).toEqual({ page: 'fresh' });
+});
+
+it('names the restore in a preview even beside a permanent delete', () => {
+  expect(previewTrashActions([
+    { key: 'restore:i1:Senatas', label: 'Atkurti', primary: false },
+    { key: 'forceDelete:i1:Senatas', label: 'Ištrinti visam laikui' },
+  ]).map(action => Boolean(action.primary))).toEqual([true, false]);
 });

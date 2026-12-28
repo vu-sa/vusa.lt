@@ -18,7 +18,7 @@ const answer = (summary: Partial<ArchiveSummary>) => () => {
  */
 const meta = preview.meta({
   ...overlayStory(ArchiveRecordDialog, 'Archyvuoti'),
-  title: 'Admin/Institutions/Archive',
+  title: 'Admin/Archive and trash/Archive',
   component: ArchiveRecordDialog,
   globals: { surface: 'admin' },
   args: { open: false, entity: 'institutions', recordId: 'inst-1', name: 'MIF taryba' },

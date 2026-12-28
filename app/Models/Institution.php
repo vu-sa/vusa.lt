@@ -214,6 +214,7 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
         return $query->whereHas('duties.current_users');
     }
 
+    /** @return BelongsToMany<InstitutionType, $this, InstitutionInstitutionType> */
     public function types(): BelongsToMany
     {
         return $this->belongsToMany(InstitutionType::class)->using(InstitutionInstitutionType::class);

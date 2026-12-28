@@ -3,14 +3,14 @@
     entity-type="meeting"
     :eyebrow="$t('Posėdis')"
     :title="meeting.title || $t('Be pavadinimo')"
-    :href="showHref"
+    :href="trashed ? undefined : showHref"
   >
     <template v-if="completionStatus" #mark>
       <StatusMark :icon="MeetingIcon" :status="completionStatus" />
     </template>
 
     <template #subtitle>
-      <PreviewLink v-if="meeting.institution_ids?.length" :href="route('institutions.show', meeting.institution_ids[0])" class="underline-offset-4 hover:text-brand hover:underline">
+      <PreviewLink v-if="!trashed && meeting.institution_ids?.length" :href="route('institutions.show', meeting.institution_ids[0])" class="underline-offset-4 hover:text-brand hover:underline">
         {{ institutionName }}
       </PreviewLink>
       <template v-else>
@@ -56,9 +56,10 @@
     >
       <ol class="divide-y divide-border">
         <li v-for="(item, index) in data?.agenda_items" :key="item.id">
-          <PreviewLink
-            :href="route('agendaItems.show', item.id)"
-            class="flex items-start gap-3 py-2 transition-colors hover:text-brand pointer-coarse:min-h-11"
+          <component
+            :is="trashed ? 'div' : PreviewLink"
+            :href="trashed ? undefined : route('agendaItems.show', item.id)"
+            :class="['flex items-start gap-3 py-2', !trashed && 'transition-colors hover:text-brand pointer-coarse:min-h-11']"
           >
             <span class="mt-0.5 text-xs tabular-nums text-muted-foreground">{{ index + 1 }}</span>
             <span class="min-w-0 flex-1 break-words text-sm">{{ item.title }}</span>
@@ -69,7 +70,7 @@
             >
               {{ agendaResult(item)!.label }}
             </span>
-          </PreviewLink>
+          </component>
         </li>
       </ol>
     </PreviewSection>
@@ -103,6 +104,8 @@ interface MeetingPreviewData {
 
 const props = defineProps<{
   meeting: MeetingSearchResult;
+  /** It is in the trash, so neither it nor its agenda opens. */
+  trashed?: boolean;
 }>();
 
 const { data, isLoading } = usePreviewApi<MeetingPreviewData>(route('api.v1.admin.meetings.preview', props.meeting.id));
