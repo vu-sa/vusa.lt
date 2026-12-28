@@ -65,6 +65,7 @@
           <template #state>
             <span v-if="!stop.recipients">{{ $t('pending_agenda.if_adopted') }}</span>
             <span v-else-if="stop.notified">{{ $t('agenda_confirmation.notified_already') }}</span>
+            <span v-else-if="notifiesMembers(stop)">{{ $tChoice('agenda_confirmation.notified_members', stop.members.length) }}</span>
             <LabelledUsersFact v-else-if="stop.recipients.length" :label="$t('agenda_confirmation.notified')" :popover-title="$t('agenda_confirmation.notified')" :users="stop.recipients" />
             <span v-else class="flex items-center gap-1.5 text-status-attention">
               <BellOff class="size-4 shrink-0" aria-hidden="true" />{{ $t('agenda_confirmation.notified_none') }}
@@ -76,7 +77,7 @@
 
       <div v-if="canConfirm" class="space-y-4 border-t border-border p-4 sm:px-5">
         <div v-if="completes" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-testid="agenda-item-completes">
-          <span class="flex items-center gap-2"><ListChecks class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />{{ $t('agenda_confirmation.agenda_completed') }}</span>
+          <span class="flex items-center gap-2"><ListChecks class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />{{ $t('agenda_confirmation.last_unconfirmed') }}</span>
           <LabelledUsersFact v-if="completes.recipients.length" :label="$t('agenda_confirmation.notified')" :popover-title="$t('agenda_confirmation.notified')" :users="completes.recipients" />
           <span v-if="completes.followers" class="text-muted-foreground">{{ $tChoice('agenda_confirmation.followers', completes.followers, { count: String(completes.followers) }) }}</span>
           <span v-if="!completes.recipients.length && !completes.followers" class="text-muted-foreground">{{ $t('agenda_confirmation.notified_none') }}</span>
@@ -176,6 +177,10 @@ const next = computed(() => {
 
   return props.confirmation.if_adopted.map(({ institution, members }) => ({ institution, members, recipients: null, notified: false }));
 });
+
+/** Then the same faces would stand twice on one line. */
+const notifiesMembers = ({ members, recipients }: { members: ConfirmationPerson[]; recipients: ConfirmationPerson[] | null }) =>
+  members.length > 0 && recipients?.length === members.length && recipients.every(({ id }) => members.some(member => member.id === id));
 
 const DECISIONS: Record<string, StatusPresentation> = {
   positive: agendaItemStatuses.decision_positive,

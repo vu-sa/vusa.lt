@@ -149,7 +149,17 @@ describe('ShowAgendaItem.vue', () => {
       expect(journey(ready)).toContain('Luna Meilūnaitė');
       expect(journey({ ...ready, passes_to: [{ ...ready.passes_to[0], recipients: [] }] })).toContain('agenda_confirmation.notified_none');
       expect(journey({ ...ready, passes_to: [{ ...ready.passes_to[0], already_notified: true }] })).toContain('agenda_confirmation.notified_already');
-      expect(journey({ ...ready, passes_to: [], completes_agenda: { recipients: [], followers: 3 } })).toContain('agenda_confirmation.agenda_completed');
+      expect(journey({ ...ready, passes_to: [], completes_agenda: { recipients: [], followers: 3 } })).toContain('agenda_confirmation.last_unconfirmed');
+    });
+
+    it('does not repeat the members when all of them will be told', () => {
+      const [stop] = ready.passes_to;
+      const next = (members: unknown[]) => createWrapper({ confirmation: { ...ready, passes_to: [{ ...stop, members }] } }).get(`${row} [data-step="next"]`);
+
+      const same = next(stop!.recipients);
+      expect(same.text()).toContain('agenda_confirmation.notified_members');
+      expect(same.find('[data-slot="labelled-users-fact"]').exists()).toBe(false);
+      expect(next([...stop!.recipients, { id: 'u2', name: 'Ona Onaitė', profile_photo_path: null }]).find('[data-slot="labelled-users-fact"]').exists()).toBe(true);
     });
 
     it('says before confirming whether the student position goes along', () => {

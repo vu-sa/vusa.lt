@@ -369,7 +369,7 @@ Tada:
 - **Visas posėdis** – posėdžio puslapio viršuje, pranešime apie nepatvirtintus duomenis, spausk **Patvirtinti visų duomenis**, peržiūrėk klausimų sąrašą ir patvirtink.
   Patvirtinami tik užpildyti klausimai.
 
-Kol klausimo duomenys nepatvirtinti, posėdžio darbotvarkė laikoma neužpildyta. Patvirtinti reikia ir nepriimtų ar
+Kol klausimo duomenys nepatvirtinti, posėdis nelaikomas užbaigtu. Patvirtinti reikia ir nepriimtų ar
 atidėtų klausimų duomenis.
 
 Klausimo puslapyje matyti, kas ir kada patvirtino duomenis. Pakeitus klausimo tipą, šabloną, jo laukus ar

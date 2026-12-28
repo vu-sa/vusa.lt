@@ -171,6 +171,15 @@ const scenarios = {
       },
     }),
   },
+  ready_all_told: {
+    label: 'Ready, every member of the next body will be notified',
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], positionTexts, { here: handoffMembers.faculty, from: null, to: [] }, {
+      confirmation: {
+        ...facultyConfirmation(false),
+        passes_to: [{ institution: handoffCase.central.name, members: handoffMembers.central, recipients: handoffMembers.central, already_notified: false }],
+      },
+    }),
+  },
   details_missing: {
     label: 'Next body known before the vote, details missing',
     ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, null, null, null)], {}, { here: handoffMembers.faculty, from: null, to: [] }, { confirmation: { ...facultyConfirmation(false), ready: false, passes_to: [] } }),
@@ -512,6 +521,9 @@ export const ReadyToConfirmPhone = meta.story({ args: { state: 'ready_to_confirm
 
 /** Nothing is passed on, but the recording still has to be confirmed. */
 export const NobodyToNotify = meta.story({ tags: ['variant'], args: { state: 'ready_nobody_told' } });
+
+/** The members already stand by the name, so the notice does not repeat them. */
+export const AllMembersNotified = meta.story({ tags: ['variant'], args: { state: 'ready_all_told' } });
 
 /** The next body is named before the vote, and each missing part links to its place. */
 export const BeforeTheVote = meta.story({ tags: ['variant'], args: { state: 'details_missing' } });
