@@ -63,6 +63,7 @@
               v-if="tableFixed && hasCustomWidths"
               @select="table.resetColumnSizing(true)"
             >
+              <RotateCcw aria-hidden="true" />
               {{ $t('common.reset_column_widths') }}
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -371,7 +372,7 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { ArrowDown, ArrowUp, ArrowUpDown, Columns3 } from '@lucide/vue';
+import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, RotateCcw } from '@lucide/vue';
 import { useEventListener } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, nextTick, ref, toRef, watch, useId, useTemplateRef } from 'vue';
