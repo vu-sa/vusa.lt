@@ -56,7 +56,7 @@ defineOptions({ inheritAttrs: false });
 /** A 2–5 option choice on a form's canvas: one hairline frame, the chosen segment brand-filled. */
 const props = defineProps<{
   options: FormSegmentOption<T>[];
-  /** The group's accessible name; not `ariaLabel`, which vue-tsc cannot match to `aria-label` on a generic component. */
+  /** The group's accessible name; not `ariaLabel`, which the type checker cannot match to `aria-label` on a generic component. */
   label: string;
   testIdPrefix?: string;
   disabled?: boolean;

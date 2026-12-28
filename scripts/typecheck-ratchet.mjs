@@ -92,7 +92,7 @@ export async function main(args = process.argv.slice(2)) {
     throw new Error('Usage: typecheck-ratchet.mjs [--update [--allow-increase]] [--strict-baseline]');
   }
   const result = await new Promise((resolve) => {
-    exec(process.env.TYPECHECK_COMMAND ?? 'npx vue-tsc --noEmit --pretty false', {
+    exec(process.env.TYPECHECK_COMMAND ?? 'npx tsc --runExternalCode --noEmit --pretty false', {
       cwd: repoRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
       env: { ...process.env, npm_config_yes: 'false', npm_config_offline: 'true' },
     }, (error, stdout, stderr) => resolve({
@@ -106,7 +106,7 @@ export async function main(args = process.argv.slice(2)) {
     || (result.status !== 0 && diagnostics.length === 0) || unparsed.length > 0
     || /^\s*(?:FATAL ERROR|Segmentation fault|Unhandled)/m.test(output)) {
     console.error(output);
-    throw new Error(`vue-tsc failed or produced unrecognized output (exit ${result.status}): ${result.error?.message ?? result.signal ?? 'see output above'}`);
+    throw new Error(`tsc failed or produced unrecognized output (exit ${result.status}): ${result.error?.message ?? result.signal ?? 'see output above'}`);
   }
   const locations = new Map();
   for (const diagnostic of diagnostics) {

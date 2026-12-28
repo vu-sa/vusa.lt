@@ -114,13 +114,13 @@ describe('ratchet modes', () => {
 
   it.each([
     ['', 1, ''],
-    ['', 127, 'vue-tsc: not found'],
+    ['', 127, 'tsc: not found'],
     [output, 134, ''],
     [output, 2, 'error TS18003: No inputs found.'],
     [output, 2, 'FATAL ERROR: Out of memory'],
   ])('rejects missing, crashed or unparseable compiler output', async (stdout, code, stderr) => {
     compiler(stdout, code, stderr);
-    await expect(main(['--update', '--allow-increase'])).rejects.toThrow('vue-tsc failed');
+    await expect(main(['--update', '--allow-increase'])).rejects.toThrow('tsc failed');
     expect(writeFileSync).not.toHaveBeenCalled();
   });
 });
