@@ -3,7 +3,6 @@ import { cva } from 'class-variance-authority';
 
 export { default as Input } from './Input.vue';
 export { default as InputWithIcon } from './InputWithIcon.vue';
-export { default as InputWithOverlappingLabel } from './InputWithOverlappingLabel.vue';
 
 export const inputVariants = cva(
   [
@@ -24,7 +23,7 @@ export const inputVariants = cva(
       },
       size: {
         default: 'h-10 px-3.5 py-2 text-base sm:text-sm pointer-coarse:min-h-11',
-        sm: 'h-9 px-3 py-1 text-base sm:text-sm',
+        sm: 'h-9 px-3 py-1 text-base sm:text-sm pointer-coarse:min-h-11',
         xs: 'h-8 px-2.5 py-1 text-xs',
       },
     },
