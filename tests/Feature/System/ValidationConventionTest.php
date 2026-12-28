@@ -24,6 +24,7 @@
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 /**
@@ -85,7 +86,7 @@ const RAW_INPUT_EXEMPTIONS = [
     'app/Http/Controllers/Admin/AuthController.php::storeFromMicrosoft' => 'Socialite reads the OAuth callback; the controller only checks whether it carries an error.',
     'app/Http/Controllers/AdminController.php::guardSelfLockout' => 'Shared helper behind many Form Requests; reads a confirmation flag as a boolean from body or query.',
     'app/Http/Controllers/Public/DocumentRedirectController.php::redirect' => 'Forwards SharePoint viewer parameters to an external URL; nothing reaches a query.',
-    'app/Http/Controllers/Public/PublicPageController.php::calendarListLegacy' => '301 to calendar.list, whose IndexPublicCalendarRequest validates the forwarded query.',
+    'app/Http/Controllers/Public/CalendarController.php::legacyIndex' => '301 to calendar.list, whose IndexPublicCalendarRequest validates the forwarded query.',
     'app/Http/Controllers/PublicController.php::getCanonicalUrl' => 'Copies an allowlisted query string into the canonical URL.',
     'app/Http/Controllers/PublicController.php::sharePaginationSeoMeta' => 'Copies the query string into rel=prev/next links.',
 ];
@@ -274,4 +275,13 @@ test('every Form Request declares rules', function (): void {
     sort($withoutRules);
 
     expect($withoutRules)->toBeEmpty();
+});
+
+test('Form Requests add checks through after(), not withValidator()', function (): void {
+    $offenders = collect(File::allFiles(app_path('Http/Requests')))
+        ->filter(fn (SplFileInfo $file): bool => str_contains((string) file_get_contents($file->getPathname()), 'function withValidator('))
+        ->map(fn (SplFileInfo $file): string => $file->getFilename())->values()->all();
+
+    // It also registers conditional rules with sometimes(), which after() cannot do.
+    expect($offenders)->toBe(['BatchUpdateDutyUsersRequest.php']);
 });

@@ -1,6 +1,6 @@
 import type { Notification } from '@/Composables/useNotificationFormatting';
 import { at, people } from '@/Pages/Admin/recordPageFixtures';
-import type { AgendaItemConfirmation, AgendaItemHandoff, InstitutionPendingAgendaItems, PendingAgendaItem } from '@/Types/PendingAgendaItem';
+import type { AgendaItemConfirmation, AgendaItemHandoff, ConfirmationPerson, InstitutionPendingAgendaItems, PendingAgendaItem } from '@/Types/PendingAgendaItem';
 import type { PassTemplateOption, RelationshipLinkRow } from '@/Components/Relationships/types';
 import type { DiscussionMeta } from '@/Types/discussions';
 import { InstitutionRelationKind } from '@/Types/enums';
@@ -19,6 +19,10 @@ export const handoffCase = {
   centralMeeting: at(-1),
   data: { full_name: 'Minerva Makgonagal', position: 'Profesorius', procedure: 'attestation' },
 } as const;
+
+const persons = (from: number, to: number): ConfirmationPerson[] => people(to).slice(from).map(({ id, name, profile_photo_path }) => ({ id: String(id), name, profile_photo_path: profile_photo_path ?? null }));
+/** Who sits in each commission. */
+export const handoffMembers = { faculty: persons(0, 3), central: persons(1, 6) };
 
 /** What the students wrote: the first two go on to the next institution. */
 export const positionTexts = {
@@ -63,15 +67,18 @@ export const facultyConfirmation = (confirmed: boolean): AgendaItemConfirmation 
   ? { ready: true, confirmed_at: handoffCase.facultyMeeting, confirmed_by: 'Luna Meilūnaitė', passes_to: [], if_adopted: [], completes_agenda: null }
   : { ready: true, confirmed_at: null, confirmed_by: null, passes_to: [{
       institution: handoffCase.central.name,
-      recipients: people(2).map(({ id, name, profile_photo_path }) => ({ id: String(id), name, profile_photo_path: profile_photo_path ?? null })),
+      members: handoffMembers.central,
+      recipients: handoffMembers.central.slice(0, 2),
       already_notified: false,
-    }], if_adopted: [handoffCase.central.name], completes_agenda: null });
+    }], if_adopted: [{ institution: handoffCase.central.name, members: handoffMembers.central }], completes_agenda: null });
 
 /** The faculty item's page: first waiting, later with the central commission's decision. */
 export const handoffFromFaculty = (state: 'waiting' | 'decided'): AgendaItemHandoff => ({
+  here: handoffMembers.faculty,
   from: null,
   to: [{
     institution: handoffCase.central.name,
+    members: handoffMembers.central,
     status: state === 'waiting' ? 'waiting' : 'listed',
     meeting_date: state === 'waiting' ? null : handoffCase.centralMeeting,
     decision: state === 'waiting' ? null : 'positive',
@@ -82,8 +89,10 @@ export const handoffFromFaculty = (state: 'waiting' | 'decided'): AgendaItemHand
 });
 
 export const handoffAtCentral: AgendaItemHandoff = {
+  here: handoffMembers.central,
   from: {
     institution: handoffCase.faculty.name,
+    members: handoffMembers.faculty,
     meeting_date: handoffCase.facultyMeeting,
     decision: 'positive',
     student_vote: 'positive',

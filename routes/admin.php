@@ -283,6 +283,7 @@ Route::post('duties/{duty}/responsibilities', [DutyResponsibilityController::cla
 Route::post('duties/{duty}/responsibilities/exemption', [DutyResponsibilityController::class, 'exempt'])->name('duties.responsibilities.exempt');
 Route::delete('duties/{duty}/responsibilities/exemption', [DutyResponsibilityController::class, 'unexempt'])->name('duties.responsibilities.unexempt');
 Route::delete('duties/{duty}/responsibilities/{grant}', [DutyResponsibilityController::class, 'destroy'])->name('duties.responsibilities.destroy');
+Route::post('duties/{duty}/split-history', [DutySuccessionController::class, 'splitHistory'])->name('duties.splitHistory');
 Route::post('duties/{duty}/predecessors', [DutySuccessionController::class, 'store'])->name('duties.predecessors.store');
 Route::delete('duties/{duty}/predecessors/{succession}', [DutySuccessionController::class, 'destroy'])->name('duties.predecessors.destroy');
 Route::post('duties/{duty}/predecessors/{succession}/fold-rename', [DutySuccessionController::class, 'foldRename'])->name('duties.predecessors.foldRename');
@@ -359,6 +360,8 @@ Route::delete('mailingLists/{mailingList}/exclusions/{exclusion}', [MailingListE
 Route::get('institutions/{institution}/pending-agenda-items/{agendaItem}', [PendingAgendaItemController::class, 'show'])->whereUlid('agendaItem')->name('institutions.pendingAgendaItems.show');
 Route::post('institutions/{institution}/pending-agenda-items/{agendaItem}/dismissal', [PendingAgendaItemDismissalController::class, 'store'])->whereUlid('agendaItem')->name('institutions.pendingAgendaItems.dismiss');
 Route::delete('institutions/{institution}/pending-agenda-items/{agendaItem}/dismissal', [PendingAgendaItemDismissalController::class, 'destroy'])->whereUlid('agendaItem')->name('institutions.pendingAgendaItems.restore');
+Route::post('institutions/{institution}/predecessors', [InstitutionSuccessionController::class, 'store'])->name('institutions.predecessors.store');
+Route::delete('institutions/{institution}/predecessors/{succession}', [InstitutionSuccessionController::class, 'destroy'])->name('institutions.predecessors.destroy');
 Route::post('institutions/{institution}/links', [InstitutionLinkController::class, 'store'])->name('institutions.links.store');
 Route::resource('institutionLinks', InstitutionLinkController::class)->only(['update', 'destroy']);
 Route::post('institutionTypes/{type}/links', [InstitutionTypeLinkController::class, 'store'])->name('institutionTypes.links.store');

@@ -120,7 +120,7 @@ ir tokiais atvejais. Svarbu saugoti tik darbui būtiną asmeninę informaciją.
 
 Visą klausimą Mano VU SA ir toliau gali skaityti institucijos nariai, turintys prieigą pagal
 posėdžio datą, atitinkamos apimties studentų atstovai ir koordinatoriai, prieigą per institucijų
-ryšius turintys nariai bei super administratorius. Vien prisijungti neužtenka. Klausimo pakeitimų istorija taip pat neatskleidžiama be vidaus prieigos. Turint teisę matyti
+ryšius turintys nariai bei superadministratorius. Vien prisijungti neužtenka. Klausimo pakeitimų istorija taip pat neatskleidžiama be vidaus prieigos. Turint teisę matyti
 tik viešą posėdį, klausimo puslapyje taip pat rodoma tik vieša eilutė. Matomumą gali keisti tie
 patys asmenys, kurie gali redaguoti klausimą.
 
@@ -339,16 +339,16 @@ Kokie šablonai siūlomi, platformos administratorius pažymi institucijos tipo 
 paspaudus akies ženkliuką, matyti šablono laukai, privatumas, klausimo tipai ir ar klausimą reikia
 patvirtinti.
 
-### Užpildyto klausimo patvirtinimas {#patvirtinimas}
+### Užpildyto klausimo duomenų patvirtinimas {#patvirtinimas}
 
-<ChangelogNote date="2026-12-25" title="Klausimo patvirtinimas">
+<ChangelogNote date="2026-12-25" title="Klausimo duomenų patvirtinimas">
 
-Klausimas pagal šabloną laikomas užbaigtu ir perduodamas toliau tik tada, kai jį kas nors patvirtina.
+Klausimas pagal šabloną laikomas užbaigtu ir perduodamas toliau tik tada, kai kas nors patvirtina jo duomenis.
 
 </ChangelogNote>
 
-Darbuotojo atestacijos ar konkurso klausimą, kai jis užpildytas, reikia **patvirtinti**. Taip pažymima, kad
-viskas įrašyta ir daugiau nesikeis. Tai nėra antro žmogaus pritarimas: patvirtinti gali kiekvienas, kas gali
+Užpildyto darbuotojo atestacijos ar konkurso klausimo duomenis reikia **patvirtinti**. Taip pažymima, kad
+viskas įrašyta teisingai. Tai nereiškia, kad klausimui pritarta, ir antro žmogaus nereikia: patvirtinti gali kiekvienas, kas gali
 klausimą redaguoti – jį užpildęs atstovas arba koordinatorius.
 
 Prieš patvirtinimą:
@@ -363,17 +363,17 @@ Prieš patvirtinimą:
 
 Tada:
 
-- **Vienas klausimas** – ten pat spausk **Patvirtinti**. Jei klausimą toliau svarstys kita
-  institucija, mygtukas vadinasi **Patvirtinti ir perduoti**. Kuri institucija klausimą svarstytų
+- **Vienas klausimas** – ten pat spausk **Patvirtinti duomenis**. Jei klausimą toliau svarstys kita
+  institucija, mygtukas vadinasi **Perduoti**: perduodant kartu patvirtinama, kad duomenys teisingi. Kuri institucija klausimą svarstytų
   toliau, matyti dar prieš pažymint rezultatą.
-- **Visas posėdis** – posėdžio puslapio viršuje, pranešime apie nepatvirtintus klausimus, spausk **Patvirtinti visus**, peržiūrėk klausimų sąrašą ir patvirtink.
+- **Visas posėdis** – posėdžio puslapio viršuje, pranešime apie nepatvirtintus duomenis, spausk **Patvirtinti visų duomenis**, peržiūrėk klausimų sąrašą ir patvirtink.
   Patvirtinami tik užpildyti klausimai.
 
-Kol klausimas nepatvirtintas, posėdžio darbotvarkė laikoma neužpildyta. Tvirtinti reikia ir nepriimtus ar
-atidėtus klausimus.
+Kol klausimo duomenys nepatvirtinti, posėdis nelaikomas užbaigtu. Patvirtinti reikia ir nepriimtų ar
+atidėtų klausimų duomenis.
 
-Patvirtintame klausime matyti, kas ir kada jį patvirtino. Pakeitus klausimo tipą, šabloną, jo laukus ar
-balsavimo rezultatą, patvirtinimas nuimamas ir klausimą reikia patvirtinti iš naujo – apie tai prieš pakeičiant įspėjama. Pastabos, komentarai ir
+Klausimo puslapyje matyti, kas ir kada patvirtino duomenis. Pakeitus klausimo tipą, šabloną, jo laukus ar
+balsavimo rezultatą, patvirtinimas nuimamas ir duomenis reikia patvirtinti iš naujo – apie tai prieš pakeičiant įspėjama. Pastabos, komentarai ir
 laikas patvirtinimo nekeičia. Suklydus galima spausti **Atšaukti patvirtinimą**.
 
 ### Klausimai iš kitos institucijos {#laukiantys}
@@ -405,7 +405,9 @@ Abi institucijos vienoje vietoje mato, kur klausimas jau svarstytas, kas jį sva
 
 Dalis **Klausimo kelias** yra klausimo puslapio viršuje ir abiejose institucijose atrodo taip pat. Joje iš eilės
 surašytos klausimą svarstančios institucijos, o prie kiekvienos – sprendimas ir posėdžio data arba būsena,
-pavyzdžiui, **Laukia svarstymo**. Kitos institucijos klausimą atverti gali tik tie, kas turi prieigą prie jo posėdžio.
+pavyzdžiui, **Laukia svarstymo**. Šalia pavadinimo matyti institucijos nariai: paspaudus nuotraukas, atsiveria
+jų sąrašas. Kitos institucijos klausimą atverti gali tik tie, kas turi prieigą prie jo posėdžio. Kad perdavusi
+institucija matytų rezultatą, ryšys turi būti [abipusis](/sistema/rysiai#perduodami-klausimai).
 
 #### Laukiančio klausimo puslapis {#laukiancio-puslapis}
 
@@ -495,7 +497,7 @@ klausimų ir nesuteikia prieigos prie neviešo jų turinio. Vien posėdžio per�
 neviešiems klausimams neužtenka – jų peržiūra tikrinama atskirai.
 
 
-| Veiksmas | Bet kuris narys | Institucijos narys posėdžio metu | Atstovauti studentams (-ėms) savo darinyje, Registruoti padalinio susirinkimus ir dokumentus | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
+| Veiksmas | Bet kuris narys | Institucijos narys posėdžio metu | Atstovai ir posėdžių registruotojai | Padalinio administratoriai | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
 |---|---|---|---|---|---|---|
 | Matyti viešo posėdžio klausimus (be pastabų) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Matyti klausimą su pastabomis | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓, visų padalinių | ✓ |
@@ -503,6 +505,11 @@ neviešiems klausimams neužtenka – jų peržiūra tikrinama atskirai.
 | Keisti tvarką | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
 | Žymėti rezultatą, redaguoti, ištrinti | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
 | Susieti ir atsieti problemas | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Atstovai ir posėdžių registruotojai**: „Atstovauti studentams (-ėms) savo darinyje“, „Registruoti padalinio susirinkimus ir dokumentus“.
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“.
 
 Institucijos narys posėdžio metu – žmogus, kuris posėdžio dieną ėjo pareigas jo institucijoje, net
 jei jo pareigos jau baigėsi. Jis klausimus pildo taip pat, kaip ir patį posėdį; jo pakeitimai matomi

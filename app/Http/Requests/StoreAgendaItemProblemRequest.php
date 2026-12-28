@@ -3,9 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\Pivots\AgendaItem;
-use App\Rules\SoftDeleteRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreAgendaItemProblemRequest extends FormRequest
 {
@@ -26,7 +26,7 @@ class StoreAgendaItemProblemRequest extends FormRequest
     {
         return [
             // Problems are shared across tenants, so any live problem may be linked.
-            'problem_id' => ['required', 'string', SoftDeleteRules::existsLive('problems')],
+            'problem_id' => ['required', 'string', Rule::exists('problems', 'id')->withoutTrashed()],
         ];
     }
 }

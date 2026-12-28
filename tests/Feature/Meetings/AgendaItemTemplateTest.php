@@ -710,7 +710,7 @@ test('template option aliases include the Lithuanian label in an English schema'
     ]);
 });
 
-test('the Storybook template asks for the same fields', function () {
+test('the Storybook template asks for the same fields', function (): void {
     $mock = str(file_get_contents(resource_path('js/mocks/agendaTemplates.ts')))->between('staffEvaluationTemplate', 'publicTemplate');
     $mocked = $mock->matchAll("/field\\('(\\w+)'/")->all();
     $shared = $mock->matchAll("/field\\('(\\w+)'.*shared: true/")->all();

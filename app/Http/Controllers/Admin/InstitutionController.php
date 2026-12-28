@@ -32,7 +32,9 @@ use App\Models\PublicUrl;
 use App\Services\AtstovavimasDashboardService;
 use App\Services\InstitutionActivityStatusService;
 use App\Services\Institutions\InstitutionPassTemplatesPresenter;
+use App\Services\Institutions\InstitutionPastMembersPresenter;
 use App\Services\Institutions\InstitutionPresenter;
+use App\Services\Institutions\InstitutionSuccessionPresenter;
 use App\Services\Meetings\PendingAgendaItems;
 use App\Services\Meetings\PendingAgendaItemsPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
@@ -68,7 +70,7 @@ class InstitutionController extends AdminController
         // Live rows come from Typesense (the scoped key carries the authorization) and the trash
         // from api.v1.admin.trash.index, so the page itself needs no rows.
         return Inertia::render('Admin/People/IndexInstitution', [
-            'deletedCount' => $this->scopedTrashedCount(Institution::query(), 'tenant', 'institutions.read.padalinys'),
+            'deletedCount' => $this->scopedTrashedCount(Institution::query(), $request->user(), 'tenant', 'institutions.read.padalinys'),
             // Following and own institutions are per user, so the index cannot carry them; the page filters Typesense by these ids.
             'followedInstitutionIds' => $request->user()->followedInstitutions()->pluck('institutions.id')->map(fn ($id): string => (string) $id)->values(),
             'ownInstitutionIds' => GetInstitutionIdsUserServes::execute($request->user()),
@@ -197,9 +199,11 @@ class InstitutionController extends AdminController
             'overview' => fn () => InstitutionPresenter::overview($loadInstitution(), $showsMeetings(), $activityStatus(), $overviewMeetings()),
             'files' => Inertia::optional(fn () => $readOnly() ? [] : InstitutionPresenter::files($institution)),
             'committeePrograms' => fn () => ProgramCommitteePresenter::forInstitution($institution, $request->user()),
-            'overviewDuties' => fn () => InstitutionPresenter::duties($loadInstitution(), 3, $request->user()->can('update', $institution)),
+            'overviewDuties' => fn () => InstitutionPresenter::duties($loadInstitution(), 3, $request->user()->can('update', $institution), ! $readOnly()),
             'upcomingMeeting' => fn () => $showsMeetings() ? InstitutionPresenter::meetings($loadMeetings($meetingQuery()->where('start_time', '>', now())->reorder('start_time')->limit(1)))[0] ?? null : null,
-            'duties' => Inertia::optional(fn () => InstitutionPresenter::duties($institution, withUpcoming: $request->user()->can('update', $institution))),
+            'duties' => Inertia::optional(fn () => InstitutionPresenter::duties($institution, withUpcoming: $request->user()->can('update', $institution), withLastMembers: ! $readOnly())),
+            'pastMembers' => Inertia::optional(fn () => $readOnly() ? [] : InstitutionPastMembersPresenter::duties($institution)),
+            'successions' => fn () => InstitutionSuccessionPresenter::events($institution, $request->user()),
             'trashedDuties' => fn () => $readOnly() ? [] : InstitutionPresenter::trashedDuties($institution, $request->user()),
             'incompleteTasksCount' => fn () => $readOnly() ? 0 : InstitutionPresenter::incompleteTasksCount($institution),
             'tasks' => Inertia::optional(fn () => $readOnly() ? [] : InstitutionPresenter::tasks($institution)),
@@ -228,13 +232,7 @@ class InstitutionController extends AdminController
         Inertia::share('seo.title', $institution->name);
 
         return Inertia::render('Admin/People/EditInstitution', [
-            'duties' => $institution->duties()->with(InstitutionPresenter::DUTY_HOLDERS)->orderBy('order')->get(['id', 'name', 'order', 'institution_id'])
-                ->map(fn (Duty $duty): array => [
-                    'id' => $duty->id,
-                    'name' => $duty->name,
-                    'can_view' => $request->user()->can('view', $duty->setRelation('institution', $institution)),
-                    'current_users' => $duty->current_users->map(InstitutionPresenter::member(...))->values(),
-                ]),
+            'duties' => InstitutionPresenter::formDuties($institution, $request->user()),
             'institution' => [
                 ...$institution->toFullArray(),
                 'image_media' => $institution->imageData('image'),

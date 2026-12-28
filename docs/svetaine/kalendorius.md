@@ -109,7 +109,7 @@ Galima ir atvirkščiai: renginio formoje paspaudus **Sukurti posėdį iš rengi
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be atsakomybės | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Registruoti padalinio susirinkimus ir dokumentus, Redaguoti savo iniciatyvų informaciją ir resursus | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Narys be atsakomybės | Padalinio administratoriai | vusa.lt administratoriai |
 |---|---|---|---|
 | Matyti kalendoriaus sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) |
 | Sukurti naują renginį | – | ✓ (savo padaliniui) | ✓ (visai organizacijai) |
@@ -117,6 +117,11 @@ Galima ir atvirkščiai: renginio formoje paspaudus **Sukurti posėdį iš rengi
 | Kurti renginį iš posėdžio puslapio | – | ✓ (jei gali redaguoti posėdį) | ✓ |
 | Trinti į šiukšliadėžę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
 | Ištrinti visam laikui | – | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Registruoti padalinio susirinkimus ir dokumentus“, „Redaguoti savo iniciatyvų informaciją ir resursus“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 **Revizuoti VU SA veiklą** mato visų padalinių renginius, o kuria, redaguoja ir trina savo padalinio renginius.
 

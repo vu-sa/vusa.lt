@@ -10,6 +10,7 @@ use App\Tasks\Enums\ActionType;
 use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\AssertionFailedError;
 use Random\Engine\Mt19937;
@@ -74,7 +75,7 @@ function assertReservationRules(array $items, array $capacities): void
         expect($item['returned_at'] !== null)->toBe($item['state'] === 'returned', "Item {$id} is {$item['state']} with returned_at ".json_encode($item['returned_at']))
             ->and($openTasks[$id] ?? 0)->toBe($item['state'] === 'created' && $item['end_time'] >= now()->toDateTimeString() ? 1 : 0, "Open approval tasks for item {$id}, which is {$item['state']}");
     }
-    expect(array_diff_key($openTasks, $items))->toBe([]);
+    expect(array_diff_key($openTasks, $items))->toBeEmpty();
 }
 
 test('random reservation traffic never breaks the booking rules', function (): void {
@@ -163,7 +164,8 @@ test('random reservation traffic never breaks the booking rules', function (): v
             if ($action === 'approve') {
                 $quantity = $isManager && $random->getInt(1, 4) === 1 ? $random->getInt(1, $item['quantity'] + 1) : null;
                 $may = $isManager || ($isOwner && $item['state'] === 'reserved');
-                $change = $fresh && $may && isset(NEXT_STATE[$item['state']]) && ($quantity ?? 1) <= $item['quantity']
+                $tooLate = $item['state'] === 'created' && Carbon::parse($item['end_time'])->isPast();
+                $change = $fresh && $may && ! $tooLate && isset(NEXT_STATE[$item['state']]) && ($quantity ?? 1) <= $item['quantity']
                     ? ['state' => NEXT_STATE[$item['state']], 'quantity' => $quantity ?? $item['quantity']] : null;
                 $response = $decide($actor, $item, 'approved', $expected, $quantity);
             } elseif ($action === 'reject') {

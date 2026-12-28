@@ -62,8 +62,8 @@ birželio 30 d. Kadencijos tvarkomos adresu `/mano/settings/cadences`.
 - Dvejus kalendorinius metus apimanti kadencija vadinama abiem metais (pvz., „2025–2026“).
 
 Kadencijos rodomos [Laikotarpių tvarkyklėje](/visak/pareigybiu-laikotarpiai#kadencijos) ir padeda
-derinti pareigybių laikotarpių datas. [Pareigybių atnaujinimo vedlys](/organizacija/pareigybiu-atnaujinimas#zingsnis-3)
-siūlo atskirą liepos 1 d. reikšmę; ji nėra imama iš šių kadencijų.
+derinti pareigybių laikotarpių datas. Pagal jas pabaigos datą siūlo ir
+[Pareigybių atnaujinimo vedlys](/organizacija/pareigybiu-atnaujinimas#zingsnis-3).
 
 ### Kas gali keisti nustatymus {#autorizacija}
 
@@ -155,30 +155,23 @@ Adresas: `/mano/settings/documents`. Čia pažymimi **svarbūs dokumentų turini
   šių tipų rezultatai rodomi aukščiau. Be paieškos frazės bendras sąrašas rodomas nuo naujausių.
 - **Vidiniame dokumentų sąraše** (`/mano/documents`): jie siūlomi kaip greitojo filtravimo parinktys.
 
-<ChangelogNote date="2026-10-02" title="Svarbiausi dokumentai paieškoje">
+#### Svarbiausi dokumentai {#svarbiausi-dokumentai}
 
-Tame pačiame puslapyje galima pridėti svarbiausią dokumentą (paspaudus pavadinimą,
-jis pakeičiamas). Kiekvienas toks dokumentas rodomas dviem atskirais atvejais:
+Tame pačiame puslapyje pridedami dokumentai, kuriuos viešoji paieška rodo atskiroje skiltyje
+**Svarbiausi dokumentai**, virš bendro sąrašo ir jo nekartodama. Dokumentas pakeičiamas paspaudus jo
+pavadinimą, o tvarka keičiama rodyklėmis. Prie kiekvieno nustatoma, kada jį rodyti:
 
-- **Rodyti ieškant** – frazės per kablelį, pvz., VU SA įstatams – **VU SA įstatai**.
-  Dokumentas rodomas, kai visi įvesti žodžiai yra frazėje: **įstat**, **įstatų** ar
-  **SA įstatus** jį suaktyvina, o **pakeisti įstatai** – ne, nes žodžio **pakeisti** frazėje nėra;
-  tokiai užklausai pridedama atskira frazė. Lietuviškos žodžio formos ir pradėtas rašyti žodis
-  atpažįstami automatiškai. Be frazių dokumentas paieškos metu nerodomas.
-- **Rodyti ir tuščioje paieškoje** – dokumentas rodomas atidarius dokumentų paiešką, kol nieko
-  neįvesta (naujiems dokumentams pažymėta).
+- **Rodyti ieškant** – įrašyk frazes, atskirtas kableliais, pvz., **VU SA įstatai**. Dokumentas rodomas, kai
+  frazėje yra visi įvesti žodžiai: jį randa **įstat**, **įstatų** ar **SA įstatus**, bet ne **pakeisti įstatai** –
+  tokiai užklausai pridėk atskirą frazę. Žodžių formos atpažįstamos automatiškai. Be frazių dokumentas
+  ieškant nerodomas.
+- **Rodyti ir tuščioje paieškoje** – dokumentas rodomas, kol nieko neįvesta. Naujiems dokumentams tai pažymėta.
+- **Laikinai išjungti** – paslepia dokumentą jo neištrinant.
 
-**Laikinai išjungti** paslepia dokumentą jo neištrinant. Rodyklėmis galima pakeisti
-svarbiausių dokumentų eilę. Išsaugojus jis rodomas viešos paieškos skiltyje
-**Svarbiausi dokumentai**, nesikartodamas bendrame sąraše. Filtrai galioja ir šiems dokumentams;
-neaktyvūs ar pašalinti dokumentai nerodomi. Pradiniame rodinyje svarbiausi dokumentai yra virš
-nuo naujausių rikiuojamo bendro sąrašo; **Naujausi pirmi** pažymėta ir rikiavimo valdiklyje.
-Įvedus paiešką sąrašas savaime rikiuojamas **Pagal aktualumą** (ši parinktis siūloma tik tada),
-nebent pasirenkamas rikiavimas pagal datą. Svarbiausi dokumentai lieka virš bendro sąrašo ir rikiuojant
-**Naujausi pirmi**. Pasirinkus **Seniausi pirmi**
-jie nerodomi. Abu rikiavimai pagal datą netaiko svarbių tipų pirmumo.
-
-</ChangelogNote>
+Lankytojo pasirinkti filtrai galioja ir šiems dokumentams, o neaktyvūs ar pašalinti dokumentai nerodomi.
+Kaip rikiuojamas bendras sąrašas, aprašyta [viešoje dokumentų paieškoje](/visak/dokumentai#viesa-paieska).
+Rikiuojant **Seniausi pirmi** svarbiausi dokumentai nerodomi, o rikiuojant pagal datą svarbūs tipai
+pirmenybės neturi.
 
 ### Svetainės nustatymai {#svetaine}
 
@@ -209,11 +202,7 @@ paslėpti sveikinimai į laišką nepatenka.
 
 1. Superadministratorius kompiuteryje atveria `/mano/eglute`, spaudžia **Paveikslėlis laiškui**, peržiūri
    paveikslėlį ir spaudžia **Išsaugoti**. Paveikslėlis tinka vieną parą.
-2. Serverio administratorius išsiunčia bandomąjį laišką sau: `php artisan season:send-greeting --to=vardas@vusa.lt`
-   (nurodomas paskyros el. paštas).
-3. Su `--dry-run` parodoma, kiek žmonių gaus laišką ir kurie sveikinimai bus cituojami, bet niekas nesiunčiama.
-4. `php artisan season:send-greeting` parodo tą pačią suvestinę ir, patvirtinus, išsiunčia sveikinimą.
-   Paleidus dar kartą, jis pasiekia tik tuos, kurie jo dar negavo.
+2. Serverio administratorius [išsiunčia sveikinimą](/sistema/serverio-darbai#kaledinis-sveikinimas).
 
 ## Veiksmai
 
@@ -239,22 +228,23 @@ ir pavadinimai, pačių raktų įrašyti nereikia.
 
 Kada įspėjama, aprašyta [Sistemos būsenoje](/sistema/sistemos-busena#raktu-galiojimas).
 
-**Pakeitus raktą:**
-
-1. Entra administravimo centre sukurk naują raktą.
-2. Įrašyk jį serverio `.env` faile (`MICROSOFT_CLIENT_SECRET` arba `SHAREPOINT_CLIENT_SECRET`).
-3. Serveryje atnaujink konfigūracijos talpyklą ir perkrauk eilės procesus.
-4. Nustatymuose įrašyk naują datą ir paspausk **Išsaugoti**.
+Naują raktą įrašo serverio administratorius, žr. [Serverio darbai](/sistema/serverio-darbai#raktai). Po to čia įrašyk naują datą
+ir paspausk **Išsaugoti**.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Redaguoti savo iniciatyvų informaciją ir resursus | Revizuoti VU SA veiklą, Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
+| Veiksmas | Padalinio administratoriai | Revizoriai ir vusa.lt administratoriai | Superadministratorius |
 |---|---|---|---|
 | Peržiūrėti nustatymų puslapius | – | ✓ | ✓ |
 | Keisti formų, posėdžių, dokumentų, atstovavimo, svetainės nustatymus ir sistemos paskirtis | – | – | ✓ |
 | Matyti ir keisti raktų galiojimo datas | – | – | ✓ |
 | Kurti ir keisti bendras VU SA kadencijas | – | – | ✓ |
 | Kurti ir keisti institucijų kadencijas | ✓, savo padalinyje | **Pilnai administruoti ir matyti vusa.lt** – visų padalinių | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“, „Redaguoti savo iniciatyvų informaciją ir resursus“.
+- **Revizoriai ir vusa.lt administratoriai**: „Revizuoti VU SA veiklą“, „Pilnai administruoti ir matyti vusa.lt“.
 
 Nustatymus ir bendras kadencijas taip pat gali keisti narys, kurio atsakomybei atskirai suteikta
 teisė **Nustatymai · redaguoti · visur**. Raktų galiojimo datoms jos nepakanka.

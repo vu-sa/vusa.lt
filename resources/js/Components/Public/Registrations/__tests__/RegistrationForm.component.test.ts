@@ -94,7 +94,7 @@ describe('registration fields', () => {
   });
 
   it('clears optional native selections without changing numeric option values', async () => {
-    const wrapper = createWrapper({}, [{ ...fields[0], is_required: false }]);
+    const wrapper = createWrapper({}, [{ ...fields[0]!, is_required: false }]);
     const select = wrapper.get('select#registration-field-4');
     await select.setValue('0');
     expect(form.responses['4'].value).toBe(0);

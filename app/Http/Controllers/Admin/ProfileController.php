@@ -114,7 +114,7 @@ class ProfileController extends AdminController
         $user->update(Arr::except($validated, ['profile_photo_media']));
         app(SyncImageMedia::class)->fromValidated($user, 'profile_photo', $validated, 'profile_photo_media', $user);
 
-        return $this->redirectBackWithSuccess(__('messages.dashboard.settings_saved'));
+        return back()->with('success', __('messages.dashboard.settings_saved'));
     }
 
     public function updatePassword(UpdatePasswordRequest $request)
@@ -163,7 +163,7 @@ class ProfileController extends AdminController
         $user->notification_preferences = $preferences;
         $user->save();
 
-        return $this->redirectBackWithSuccess(__('messages.dashboard.notification_settings_saved'));
+        return back()->with('success', __('messages.dashboard.notification_settings_saved'));
     }
 
     /**
@@ -181,7 +181,7 @@ class ProfileController extends AdminController
         ];
         $user->save();
 
-        return $this->redirectBackWithSuccess(__('notifications.preferences.reset_done'));
+        return back()->with('success', __('notifications.preferences.reset_done'));
     }
 
     public function muteNotifications(MuteNotificationsRequest $request)
@@ -191,7 +191,7 @@ class ProfileController extends AdminController
 
         $user->muteNotificationsUntil($hours === null ? null : now()->addHours((int) $hours));
 
-        return $this->redirectBackWithSuccess($hours === null
+        return back()->with('success', $hours === null
             ? __('notifications.preferences.unmuted')
             : __('notifications.preferences.muted_until', ['date' => now()->addHours((int) $hours)->format('Y-m-d H:i')]));
     }

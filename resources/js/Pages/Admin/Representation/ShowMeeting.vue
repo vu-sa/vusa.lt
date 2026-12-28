@@ -26,7 +26,7 @@
 
     <template #title>
       <!-- On a phone the plate beside it already gives the date, and the name needs the room. -->
-      <span :class="titleParts.institution && 'max-sm:sr-only'">{{ titleParts.before }}</span>
+      <span :class="titleParts.institution && 'max-sm:sr-only'">{{ `${titleParts.before} ` }}</span>
       <Link v-if="titleParts.institution && !readOnly" :href="route('institutions.show', titleParts.institution.id)" :class="INSTITUTION_LINK_CLASS">
         {{ titleParts.institution.name }}
       </Link>
@@ -222,7 +222,7 @@
       v-model:open="showConfirmItems"
       :title="$tChoice('agenda_confirmation.all_title', unconfirmedCount, { count: String(unconfirmedCount) })"
       :description="$t('agenda_confirmation.all_body')"
-      :confirm-label="$t('common.confirm')"
+      :confirm-label="$t('agenda_confirmation.confirm')"
       @confirm="confirmItems"
     >
       <ul class="max-h-60 divide-y divide-border overflow-y-auto border-y border-border text-sm">
@@ -541,7 +541,7 @@ const showConfirmItems = ref(false);
 const onlyConfirmationsLeft = computed(() => unconfirmedCount.value > 0 && unconfirmedCount.value === props.completion.missingActions.length);
 const confirmLabel = computed(() => {
   return unconfirmedCount.value === 1
-    ? $t('common.confirm')
+    ? $t('agenda_confirmation.confirm')
     : $t('agenda_confirmation.confirm_all', { count: String(unconfirmedCount.value) });
 });
 

@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-final class ArchiveTrashedRecord
+final readonly class ArchiveTrashedRecord
 {
-    public function __construct(private readonly ArchiveRecord $archive) {}
+    public function __construct(private ArchiveRecord $archive) {}
 
     /** @return string|null why it stayed in the trash, or null once it is in the archive */
     public function execute(Model&Archivable $record, User $actor): ?string

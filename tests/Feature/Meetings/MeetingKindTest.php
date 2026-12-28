@@ -214,8 +214,7 @@ test('a failed reindex dispatch leaves that title for the retry and keeps the ea
     Bus::shouldReceive('dispatch')->once()->with(Mockery::on(fn (SyncMeetingOutcomeIndex $job): bool => $job->meetingId === $first->id));
     Bus::shouldReceive('dispatch')->once()->andThrow(new RuntimeException('Queue unavailable'));
 
-    expect(fn () => (new RefreshMeetingTitles([$institution->id]))->handle())->toThrow(RuntimeException::class, 'Queue unavailable');
-
-    expect($first->fresh()->title)->not->toBe('Senas')
+    expect(fn () => new RefreshMeetingTitles([$institution->id])->handle())->toThrow(RuntimeException::class, 'Queue unavailable')
+        ->and($first->fresh()->title)->not->toBe('Senas')
         ->and($second->fresh()->title)->toBe('Senas');
 });

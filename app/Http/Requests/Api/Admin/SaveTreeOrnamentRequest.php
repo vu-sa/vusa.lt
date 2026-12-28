@@ -44,12 +44,15 @@ class SaveTreeOrnamentRequest extends FormRequest
         ];
     }
 
-    public function withValidator(Validator $validator): void
+    /** @return list<\Closure> */
+    public function after(): array
     {
-        $validator->after(function (Validator $validator): void {
-            $this->validateColors($validator);
-            $this->validateFinishAndPlacement($validator);
-        });
+        return [
+            function (Validator $validator): void {
+                $this->validateColors($validator);
+                $this->validateFinishAndPlacement($validator);
+            },
+        ];
     }
 
     private function validateColors(Validator $validator): void

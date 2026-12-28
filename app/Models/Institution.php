@@ -17,6 +17,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Pivots\Dutiable;
 use App\Models\Pivots\InstitutionInstitutionType;
 use App\Models\Pivots\InstitutionMeeting;
+use App\Models\Pivots\InstitutionSuccession;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasActiveFlag;
 use App\Models\Traits\HasArchive;
@@ -75,14 +76,13 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property string|null $facebook_url
  * @property string|null $instagram_url
  * @property int|null $tenant_id
- * @property-read bool $is_active
- * @property-read bool $is_archived
- * @property Carbon|null $archived_at
- * @property bool $is_public
+ * @property bool $is_active
  * @property int|null $meeting_periodicity_days
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
+ * @property Carbon|null $archived_at
+ * @property bool $is_public
  * @property-read Collection<int, InstitutionCheckIn> $activeCheckIns
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, FileableFile> $availableFiles
@@ -92,11 +92,12 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Collection<int, Document> $documents
  * @property-read Collection<int, Duty> $duties
  * @property-read Collection<int, FileableFile> $fileableFiles
- * @property-read InstitutionInstitutionType|InstitutionSecretary|InstitutionFollow|null $pivot
+ * @property-read InstitutionInstitutionType|InstitutionSecretary|InstitutionSuccession|InstitutionMeeting|InstitutionFollow|null $pivot
  * @property-read Collection<int, User> $followers
  * @property-read string|null $force_delete_blocked_reason
  * @property-read bool $has_protocol
  * @property-read bool $has_report
+ * @property-read bool $is_archived
  * @property-read array $translatable_columns_from
  * @property-read mixed $governance_scope
  * @property-read mixed $has_public_meetings
@@ -105,6 +106,8 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read MediaCollection<int, Media> $media
  * @property-read Collection<int, Meeting> $meetings
  * @property-read Collection<int, InstitutionLink> $outgoingLinks
+ * @property-read Collection<int, InstitutionSuccession> $predecessorLinks
+ * @property-read Collection<int, Institution> $predecessors
  * @property-read Collection<int, Problem> $problems
  * @property-read Collection<int, PublicUrl> $publicUrls
  * @property-read Collection<int, ResponsibilityGrant> $responsibilityGrants
@@ -112,6 +115,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Collection<int, User> $secretaries
  * @property-read Collection<int, InstitutionSecretary> $secretaryAssignments
  * @property-read Collection<int, StudyProgram> $studyPrograms
+ * @property-read Collection<int, Institution> $successors
  * @property-read Collection<int, Task> $tasks
  * @property-read Collection<int, Task> $tasksFromMeetings
  * @property-read Tenant|null $tenant
@@ -123,14 +127,14 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read int|null $users_count
  *
  * @method static Builder<static>|Institution archived()
- * @method static Builder<static>|Institution notArchived()
- * @method static Builder<static>|Institution publiclyVisible()
  * @method static \Database\Factories\InstitutionFactory factory($count = null, $state = [])
  * @method static Builder<static>|Institution hasActiveDuties()
  * @method static Builder<static>|Institution newModelQuery()
  * @method static Builder<static>|Institution newQuery()
+ * @method static Builder<static>|Institution notArchived()
  * @method static Builder<static>|Institution onlyTrashed()
  * @method static Builder<static>|Institution pkpAlias(string $alias)
+ * @method static Builder<static>|Institution publiclyVisible()
  * @method static Builder<static>|Institution query()
  * @method static Builder<static>|Institution whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')
  * @method static Builder<static>|Institution whereJsonContainsLocales(string $column, array $locales, ?mixed $value, string $operand = '=')
@@ -402,6 +406,34 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
     public function incomingLinks(): HasMany
     {
         return $this->hasMany(InstitutionLink::class, 'target_institution_id');
+    }
+
+    /**
+     * The institutions whose work this one took over; grants no access to them.
+     *
+     * @return BelongsToMany<Institution, $this, InstitutionSuccession>
+     */
+    public function predecessors(): BelongsToMany
+    {
+        return $this->belongsToMany(Institution::class, 'institution_successions', 'successor_id', 'predecessor_id')
+            ->using(InstitutionSuccession::class)->withPivot(['id', 'effective_on'])->withTimestamps();
+    }
+
+    /**
+     * Resolve a succession id through this, so a crafted id cannot reach another institution's history.
+     *
+     * @return HasMany<InstitutionSuccession, $this>
+     */
+    public function predecessorLinks(): HasMany
+    {
+        return $this->hasMany(InstitutionSuccession::class, 'successor_id');
+    }
+
+    /** @return BelongsToMany<Institution, $this, InstitutionSuccession> */
+    public function successors(): BelongsToMany
+    {
+        return $this->belongsToMany(Institution::class, 'institution_successions', 'predecessor_id', 'successor_id')
+            ->using(InstitutionSuccession::class)->withPivot(['id', 'effective_on'])->withTimestamps();
     }
 
     /**

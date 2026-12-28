@@ -25,9 +25,11 @@ beforeEach(function (): void {
 });
 
 afterEach(function (): void {
+    $client = app(Client::class);
+
     foreach ([Page::class, PublicPage::class] as $model) {
         try {
-            app(Client::class)->collections[(new $model)->searchableAs()]->delete();
+            $client->collections[(new $model)->searchableAs()]->delete();
         } catch (ObjectNotFound) {
         }
     }
@@ -75,8 +77,8 @@ test('refreshes documents without recreating a collection whose schema matches',
     $after = $collection->retrieve();
     expect($after['created_at'])->toBe($before['created_at'])
         ->and($after['metadata'])->toBe($before['metadata'])
-        ->and($collection->documents[(string) $page->id]->retrieve()['title'])->toBe('Refreshed title');
-    expect(Cache::get(SearchProfiles::cacheKey('pages')))->toBe(SearchProfiles::VERSION);
+        ->and($collection->documents[(string) $page->id]->retrieve()['title'])->toBe('Refreshed title')
+        ->and(Cache::get(SearchProfiles::cacheKey('pages')))->toBe(SearchProfiles::VERSION);
 });
 
 test('imports values before adding a required searchable field in place', function (): void {
@@ -129,8 +131,8 @@ test('recreates a collection when a field type changes', function (): void {
         ->assertSuccessful();
 
     $live = $collection->retrieve();
-    expect($live)->not->toHaveKey('metadata');
-    expect(collect($live['fields'])->firstWhere('name', 'tenant_id')['type'])->toBe('int32')
+    expect($live)->not->toHaveKey('metadata')
+        ->and(collect($live['fields'])->firstWhere('name', 'tenant_id')['type'])->toBe('int32')
         ->and($collection->documents[(string) $page->id]->retrieve()['title'])->toBe('Recreated page');
 });
 
@@ -151,9 +153,9 @@ test('prunes soft-deleted rows and keeps a searchable row written after the impo
 
     $this->artisan('search:reindex', ['model' => 'Page'])->assertSuccessful();
 
-    expect($lateId)->not->toBeNull();
-    expect($collection->documents[$lateId]->retrieve()['title'])->toBe('Written directly after the import batch');
-    expect(fn () => $collection->documents[$staleId]->retrieve())->toThrow(ObjectNotFound::class);
+    expect($lateId)->not->toBeNull()
+        ->and($collection->documents[$lateId]->retrieve()['title'])->toBe('Written directly after the import batch')
+        ->and(fn () => $collection->documents[$staleId]->retrieve())->toThrow(ObjectNotFound::class);
 });
 
 test('keeps old documents and readiness when Typesense rejects the import', function (): void {

@@ -46,22 +46,24 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property \Illuminate\Support\Carbon $created_at
  * @property \Illuminate\Support\Carbon $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property Carbon|null $archived_at
- * @property-read bool $is_archived
+ * @property \Illuminate\Support\Carbon|null $archived_at
  * @property-read ReservationResource|null $pivot
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Reservation> $active_reservations
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Activity> $activitiesAsSubject
  * @property-read ResourceCategory|null $category
  * @property-read string|null $force_delete_blocked_reason
+ * @property-read bool $is_archived
  * @property-read array $translatable_columns_from
  * @property-read MediaCollection<int, Media> $media
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Reservation> $reservations
  * @property-read Tenant $tenant
  * @property-read mixed $translations
  *
+ * @method static Builder<static>|Resource archived()
  * @method static \Database\Factories\ResourceFactory factory($count = null, $state = [])
  * @method static Builder<static>|Resource newModelQuery()
  * @method static Builder<static>|Resource newQuery()
+ * @method static Builder<static>|Resource notArchived()
  * @method static Builder<static>|Resource onlyTrashed()
  * @method static Builder<static>|Resource query()
  * @method static Builder<static>|Resource reservable()

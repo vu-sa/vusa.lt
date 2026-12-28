@@ -12,7 +12,7 @@ paths:
 
 # Permissions
 
-Policies extend `ModelPolicy` and use `HasCommonChecks` for common ability checks. Resolve authorization through `ModelAuthorizer` or the `Permission` facade. Vue reads the shared ability flags through `$page.props.auth.can`.
+Policies extend `ModelPolicy` and use `HasCommonChecks` for common ability checks. Resolve authorization through `ModelAuthorizer`. Vue reads the shared ability flags through `$page.props.auth.can`.
 
 ## The matrix is built from the catalog, not hand-kept
 `PermissionCatalog::abilities()` is the one list of what a responsibility can hold: every `ModelEnum` resource × `CRUDEnum` ability × scope, minus what `allowedScopes()` removes (`ModelEnum::allowedScopes()`, `create.own`, `UNGRANTABLE`, permanent deletion on models without a trash) and minus `BaselineAccess::RETIRED_PERMISSIONS`. `ModelEnum::allowedScopes()` is exhaustive with no fallback, so a new model cannot silently fail open to grantable scopes. The seeder, the editor, `permissions:audit`, `permissions:sync` and `UpdateRolePermissionsRequest` all read `PermissionCatalog`.
@@ -26,7 +26,7 @@ Labels, workspace grouping and row order are presentation metadata in `Permissio
 - `PermissionCatalog::RESERVED` (`supportRequests`) is strictly unseeded and ungrantable; it only prevents `permissions:sync` from sweeping a super-admin-only policy's name. Reconcile reserved entries when touching their policies.
 
 ## A term grants access before it starts, and nothing else
-A future-dated term grants its permissions immediately, on purpose: `User::current_or_upcoming_duties` has no start check, so an incoming holder can prepare. It carries no responsibility until it starts. Contacts, mailing lists, tasks and any mail use started-and-not-ended (`current_duties`, `Dutiable::activeOn()`); `Dutiable::notEnded()` counts future terms: seats, quotas and upcoming reps, never contacts or mail. Tests: `ScheduledDutyAuthorizationTest`, `InstitutionActivityRequestControllerTest`.
+A future-dated term grants its permissions immediately, on purpose: `User::current_or_upcoming_duties` has no start check, so an incoming holder can prepare. It carries no responsibility until it starts. Contacts, mailing lists, tasks and any mail use started-and-not-ended (`current_duties`, `Dutiable::activeOn()`); `Dutiable::notEnded()` counts future terms: seats, quotas and upcoming reps, never contacts or mail. The change history hides incoming holders from anyone who cannot update the institution (`HideUpcomingHolders`). Tests: `ScheduledDutyAuthorizationTest`, `InstitutionActivityRequestControllerTest`.
 
 ## Policies that bind super admins too
 `Gate::before` in `AuthServiceProvider` grants a super admin everything except the models it lists

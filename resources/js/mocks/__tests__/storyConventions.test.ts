@@ -16,6 +16,7 @@ const WITHOUT_COMPONENT = [
   'Components/DutyUserWizard/DutyUserWizard.stories.ts',
   'Components/Patterns/Surfaces.stories.ts',
   'Pages/Admin/Representation/AgendaItemHandoff.stories.ts',
+  'Pages/Admin/Reservations/BorrowItem.stories.ts',
 ];
 
 /** Each story there is a different component. */

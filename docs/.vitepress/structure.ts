@@ -25,9 +25,22 @@ export const guide: GuideChapter[] = [
     text: 'Pradžia',
     noPartPage: true,
     pages: [
-      { text: 'Darbų gidas', link: '/darbai' },
       { text: 'Įvadas', link: '/ivadas' },
       { text: 'Sąvokos', link: '/savokos' },
+    ],
+  },
+  {
+    text: 'Darbų eigos',
+    description: 'Dažniausi darbai žingsnis po žingsnio',
+    index: '/darbai',
+    pages: [
+      { text: 'Pirma administratoriaus diena', link: '/darbu-eigos/pirma-administratoriaus-diena' },
+      { text: 'Pareigų perdavimas', link: '/darbu-eigos/pareigu-perdavimas' },
+      { text: 'Nario pridėjimas', link: '/darbu-eigos/nario-pridejimas' },
+      { text: 'Posėdžio fiksavimas', link: '/darbu-eigos/posedzio-fiksavimas' },
+      { text: 'Perduotas klausimas', link: '/darbu-eigos/perduotas-klausimas' },
+      { text: 'Daikto skolinimas', link: '/darbu-eigos/daikto-skolinimas' },
+      { text: 'Naujienos skelbimas', link: '/darbu-eigos/naujienos-skelbimas' },
     ],
   },
   {
@@ -36,8 +49,8 @@ export const guide: GuideChapter[] = [
     pages: [
       { text: 'Platforma', link: '/pagrindai/platforma' },
       { text: 'Padaliniai ir pareigybės', link: '/pagrindai/padaliniai-ir-pareigybes' },
-      { text: 'Teisės ir atsakomybės', link: '/pagrindai/teises' },
-      { text: 'Atsakomybės', link: '/pagrindai/atsakomybes' },
+      { text: 'Teisės', link: '/pagrindai/teises' },
+      { text: 'Kaip suteikiamos atsakomybės', link: '/pagrindai/atsakomybes' },
       { text: 'Pranešimai', link: '/pagrindai/pranesimai' },
     ],
   },
@@ -63,6 +76,7 @@ export const guide: GuideChapter[] = [
       { text: 'Posėdžiai', link: '/visak/posedziai' },
       { text: 'Darbotvarkės klausimai', link: '/visak/darbotvarkes-klausimai' },
       { text: 'Institucijos', link: '/visak/institucijos' },
+      { text: 'Veiklos užklausos', link: '/visak/veiklos-uzklausos' },
       { text: 'Problemos', link: '/visak/problemos' },
       { text: 'Dokumentai', link: '/visak/dokumentai' },
       { text: 'Įrašų failai', link: '/visak/failai' },
@@ -104,6 +118,7 @@ export const guide: GuideChapter[] = [
     pages: [
       { text: 'Nariai', link: '/organizacija/nariai' },
       { text: 'Pareigybės', link: '/organizacija/pareigybes' },
+      { text: 'Pareigybių istorija', link: '/organizacija/pareigybiu-istorija' },
       { text: 'Pareigybių atnaujinimas', link: '/organizacija/pareigybiu-atnaujinimas' },
       { text: 'Laikotarpių tvarkyklė', link: '/visak/pareigybiu-laikotarpiai' },
       { text: 'Padaliniai', link: '/organizacija/padaliniai' },
@@ -117,10 +132,11 @@ export const guide: GuideChapter[] = [
     description: 'Tik pagrindiniams administratoriams: atsakomybės, leidimai, nustatymai',
     index: '/sistema/',
     pages: [
-      { text: 'Atsakomybės ir leidimai', link: '/sistema/roles-ir-leidimai' },
+      { text: 'Atsakomybių tvarkymas', link: '/sistema/roles-ir-leidimai' },
       { text: 'Tipai ir kategorijos', link: '/sistema/tipai' },
       { text: 'Ryšiai', link: '/sistema/rysiai' },
       { text: 'Nustatymai', link: '/sistema/nustatymai' },
+      { text: 'Serverio darbai', link: '/sistema/serverio-darbai' },
       { text: 'Sistemos būsena', link: '/sistema/sistemos-busena' },
       { text: 'Laiškų eilė', link: '/sistema/laisku-eile' },
       { text: 'Pagalbos užklausos', link: '/sistema/pagalbos-uzklausos' },

@@ -92,7 +92,7 @@ Veiksmų lange atsakoma po vieną klausimą; grįžus atgal ankstesnis pasirinki
 ::: info Ko nematai – to neturi
 Sritys, skiltys ir veiksmai rodomi tik tada, kai turi teisę jais naudotis. Jie niekada nerodomi
 išjungti. Jei kolega mato skiltį, kurios tu nematai, skiriasi jūsų teisės (žr.
-[Teisės ir atsakomybės](/pagrindai/teises)).
+[Teisės](/pagrindai/teises)).
 :::
 
 ## Mygtukai ir klaviatūra {#mygtukai-ir-klaviatura}
@@ -134,23 +134,19 @@ puslapį – prisegtos nuorodos rodomos paletės pradžioje. Telefone paieška p
 
 <ChangelogNote date="2026-11-26" title="Tavo įrašai ir kūrimas komandų paletėje">
 
-Atvėrus paletę, **Tavo įrašai** veda į institucijas, kuriose eini pareigas arba esi sekretorius,
-sekamas institucijas ir einamas pareigybes. Įvedus „nauj“ arba „sukurti“ rodomos tau prieinamos
-kūrimo komandos.
+Paletėje iš karto matyti tavo institucijos ir pareigybės.
 
 </ChangelogNote>
+
+Atvėrus paletę, **Tavo įrašai** veda į institucijas, kuriose eini pareigas arba esi sekretorius, sekamas
+institucijas ir einamas pareigybes. Įvedus „nauj“ arba „sukurti“ rodomos tau prieinamos kūrimo komandos.
 
 Rezultatai pateikiami vienu sąrašu: pirmiausia įrašai, kurių vardas ar pavadinimas sutapo, o
 kiekviena eilutė nurodo įrašo rūšį. **Rodyti visus** nuveda į atitinkamą sąrašą su detaliais
 filtrais. Paieška nesuteikia naujų teisių – matai tik tuos įrašus, kuriuos turi teisę matyti.
 
-<ChangelogNote date="2026-10-02" title="Paieška turinyje ir aiškesni filtrai">
-
-Puslapiai ir naujienos randami ir pagal išsaugotą turinio tekstą. Lietuvių ir anglų tekstuose
-paieška atpažįsta skirtingas žodžio formas ir žodžio pradžią (pvz., „įstat“). Pirmiausia rodomi
-sutapimai paties įrašo varde ar pavadinime.
-
-</ChangelogNote>
+Puslapiai ir naujienos randami ir pagal išsaugotą turinio tekstą. Lietuvių ir anglų tekstuose paieška
+atpažįsta skirtingas žodžio formas ir žodžio pradžią (pvz., „įstat“).
 
 ### Grįžti prie sąrašo {#sarasai}
 
@@ -174,12 +170,14 @@ jei įrašą gali redaguoti, ir meniu **⋯**. Telefone visi veiksmai yra šiame
 
 <ChangelogNote date="2026-12-25" title="Vienoda veiksmų tvarka">
 
-Meniu **⋯** sąrašuose ir įrašų puslapiuose sudarytas vienodai: redagavimas, darbai su įrašu, nuorodos
-ir peržiūra, sekimas, o ištrynimas atskirtas ir visada paskutinis. Iš sąrašo galima nukopijuoti
-rezervacijos, ištekliaus, posėdžio, darbotvarkės klausimo ar formos nuorodą, atverti viešą institucijos,
-tikslo ar formos puslapį ir **Fiksuoti veiklą** institucijoje.
+Meniu **⋯** visur sudarytas vienodai, o ištrynimas visada paskutinis.
 
 </ChangelogNote>
+
+Meniu **⋯** sąrašuose ir įrašų puslapiuose sudarytas vienodai: redagavimas, darbai su įrašu, nuorodos ir
+peržiūra, sekimas, o ištrynimas visada paskutinis. Iš sąrašo galima nukopijuoti rezervacijos, ištekliaus,
+posėdžio, darbotvarkės klausimo ar formos nuorodą, atverti viešą institucijos, tikslo ar formos puslapį ir
+**Fiksuoti veiklą** institucijoje.
 
 ### Peržiūra šalia sąrašo {#perziura}
 
@@ -221,13 +219,9 @@ Kuriant naują įrašą datos dar nerodomos.
 
 ### Po sukūrimo {#po-sukurimo}
 
-<ChangelogNote date="2026-10-02" title="Sukurto įrašo atvėrimas">
-
 Atskiroje formoje sukūrus narį, pareigybę, instituciją, registracijos formą, problemą, išteklių ar
-atsakomybę, atveriamas naujo įrašo puslapis. Sukūrus naujieną, puslapį, renginį, banerį, greitąją
-nuorodą, studijų programą, studijų rinkinį ar meniu punktą – jo redagavimo forma.
-
-</ChangelogNote>
+atsakomybę, atveriamas naujo įrašo puslapis. Sukūrus naujieną, puslapį, renginį, banerį, greitąją nuorodą,
+studijų programą, studijų rinkinį ar meniu punktą – jo redagavimo forma.
 
 Jei įrašą gali sukurti, bet negali jo peržiūrėti ar redaguoti, atveriamas prieinamas sąrašas arba
 **Pradžia** – sukurtas įrašas lieka išsaugotas. Kuriant instituciją ar pareigybę vedlyje arba
@@ -326,11 +320,11 @@ filtrus ir paiešką.
 
 <ChangelogNote date="2026-11-03" title="Vienodos datos">
 
-Datos ir laikas platformoje ir vusa.lt visada rodomi **Vilniaus laiku**, nepriklausomai nuo
-įrenginio laiko juostos. Netolimos datos rašomos santykinai („vakar“, „po 3 d.“), o senesnės nei
-savaitė – kaip data (`2026-09-19`).
+Datos ir laikas visur rodomi vienodai.
 
 </ChangelogNote>
+
+Datos ir laikas platformoje ir vusa.lt visada rodomi **Vilniaus laiku**, nepriklausomai nuo įrenginio laiko juostos. Netolimos datos rašomos santykinai („vakar“, „po 3 d.“), o senesnės nei savaitė – kaip data (`2026-09-19`).
 
 ### Pagalbos užklausos {#pagalbos-uzklausos}
 
@@ -380,6 +374,17 @@ Iki 2026-12-26 kitų žmonių pakeitimai pasirodydavo tik iš naujo atvėrus pus
 
 </ChangelogNote>
 
+### Pakeitimų istorija {#pakeitimu-istorija}
+
+Įrašo puslapio meniu **⋯** pasirink **Pakeitimų istorija**: matyti, kas, kada ir ką pakeitė, kokia buvo
+ankstesnė reikšmė. Prie įrašo rodomi ir jo dalių pakeitimai, pavyzdžiui, institucijos istorijoje –
+pareigų datos, kadencijos ir sekretoriai, o rezervacijos – daiktų kiekis ir laikas.
+
+- Istorija saugoma dvejus metus, senesni pakeitimai ištrinami patys.
+- Ištrynus registraciją, formos istorijoje lieka tik jos pateikimo laikas, be vardo ir atsakymų.
+- Dar neprasidėjusių pareigų pakeitimus ir sekretorių sąrašo pakeitimus mato tik galintys redaguoti instituciją.
+- Komentarai ir užduotys į istoriją neįrašomi: prie jų pačių matyti autorius ir data.
+
 ### Laiko juostų žymėjimas {#didžiosios-raidės-ir-kampai}
 
 Posėdžių ir pareigybių laiko juostose gintarinė spalva žymi neišsaugotus pakeitimus arba vietas,
@@ -408,10 +413,11 @@ pradinis. Plotis įsimenamas toje naršyklėje.
 
 <ChangelogNote date="2026-11-26" title="Programėlė telefone">
 
-Be ryšio atvėrus programėlę, prisijunk prie interneto ir spausk **Bandyti dar kartą**. Palaikomuose
-įrenginiuose palaikyk nuspaudęs programėlės piktogramą, kad tiesiai atvertum užduotis ar pranešimus.
+Piktogramos meniu tiesiai atveria užduotis ar pranešimus.
 
 </ChangelogNote>
+
+Be ryšio atvėrus programėlę, prisijunk prie interneto ir spausk **Bandyti dar kartą**. Palaikomuose įrenginiuose palaikyk nuspaudęs programėlės piktogramą, kad tiesiai atvertum užduotis ar pranešimus.
 
 Puslapį ir jo sąrašus atnaujinsi patraukdamas jį žemyn nuo paties viršaus. Formose ir atvertuose languose tai neveikia,
 kad neprarastum įrašyto teksto.

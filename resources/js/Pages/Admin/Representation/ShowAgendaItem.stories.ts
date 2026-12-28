@@ -4,7 +4,7 @@ import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import { refuseSaves } from '@/mocks/refusedSave';
-import { facultyConfirmation, handoffAtCentral, handoffCase, handoffFromFaculty, handoffThreadRoutes, positionTexts } from '@/mocks/agendaHandoffFixtures';
+import { facultyConfirmation, handoffAtCentral, handoffCase, handoffFromFaculty, handoffMembers, handoffThreadRoutes, positionTexts } from '@/mocks/agendaHandoffFixtures';
 import { openHandoffThread } from '@/mocks/agendaHandoffStory';
 import { agendaItemComments } from '@/mocks/commentFixtures';
 import { router } from '@/mocks/inertia.storybook';
@@ -143,37 +143,46 @@ const scenarios = {
   },
   ready_to_confirm: {
     label: 'Accepted, not confirmed yet',
-    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], positionTexts, { from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], positionTexts, { here: handoffMembers.faculty, from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
   },
   ready_without_position: {
     label: 'Ready, student position empty',
-    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], {}, { from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], {}, { here: handoffMembers.faculty, from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
   },
   half_written: {
     label: 'Student position half written',
-    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', null)], { student_opinion: positionTexts.student_opinion, evaluation_form_notes: positionTexts.evaluation_form_notes }, { from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', null)], { student_opinion: positionTexts.student_opinion, evaluation_form_notes: positionTexts.evaluation_form_notes }, { here: handoffMembers.faculty, from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
   },
   reasons_missing: {
     label: 'Students against, position empty',
-    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'negative', 'negative')], {}, { from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'negative', 'negative')], {}, { here: handoffMembers.faculty, from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
   },
   ready_rejected: {
     label: 'Rejected, not confirmed yet',
-    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'negative', 'negative', 'positive')], { student_opinion: 'Studentai prašė daugiau grįžtamojo ryšio.' }, { from: null, to: [] }, { confirmation: { ...facultyConfirmation(false), passes_to: [], if_adopted: [] } }),
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'negative', 'negative', 'positive')], { student_opinion: 'Studentai prašė daugiau grįžtamojo ryšio.' }, { here: handoffMembers.faculty, from: null, to: [] }, { confirmation: { ...facultyConfirmation(false), passes_to: [], if_adopted: [] } }),
   },
   ready_nobody_told: {
     label: 'Ready, nobody to notify, last item of the agenda',
-    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], positionTexts, { from: null, to: [] }, {
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], positionTexts, { here: handoffMembers.faculty, from: null, to: [] }, {
       confirmation: {
         ...facultyConfirmation(false),
-        passes_to: [{ institution: handoffCase.central.name, recipients: [], already_notified: false }],
+        passes_to: [{ institution: handoffCase.central.name, members: handoffMembers.central, recipients: [], already_notified: false }],
         completes_agenda: { recipients: facultyConfirmation(false).passes_to[0]!.recipients, followers: 3 },
+      },
+    }),
+  },
+  ready_all_told: {
+    label: 'Ready, every member of the next body will be notified',
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], positionTexts, { here: handoffMembers.faculty, from: null, to: [] }, {
+      confirmation: {
+        ...facultyConfirmation(false),
+        passes_to: [{ institution: handoffCase.central.name, members: handoffMembers.central, recipients: handoffMembers.central, already_notified: false }],
       },
     }),
   },
   details_missing: {
     label: 'Next body known before the vote, details missing',
-    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, null, null, null)], {}, { from: null, to: [] }, { confirmation: { ...facultyConfirmation(false), ready: false, passes_to: [] } }),
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, null, null, null)], {}, { here: handoffMembers.faculty, from: null, to: [] }, { confirmation: { ...facultyConfirmation(false), ready: false, passes_to: [] } }),
   },
   unlikely_benefit: { label: 'Voting: against the students, benefit open', item: voting([vote(0, 'positive', 'negative', null)]) },
   passed_on: { label: 'Accepted, waiting at the next body', ...atFaculty('waiting') },
@@ -189,7 +198,7 @@ const scenarios = {
       handoffCase.centralMeeting,
       [vote(0, 'positive', 'positive', 'positive')],
       positionTexts,
-      { from: handoffAtCentral.from, to: handoffFromFaculty('waiting').to },
+      { here: handoffMembers.central, from: handoffAtCentral.from, to: handoffFromFaculty('waiting').to },
       {
         problems: problems.slice(0, 2),
         goalsExperiment: true,
@@ -350,7 +359,7 @@ export const ChangingConfirmed = meta.story({
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
     await userEvent.click(await within(canvasElement).findByTestId('position-edit-student_opinion'));
-    const question = await screen.findByRole('alertdialog', { name: 'Pakeitus reikės patvirtinti iš naujo' });
+    const question = await screen.findByRole('alertdialog', { name: 'Pakeitus duomenis reikės patvirtinti iš naujo' });
     await waitFor(() => expect(question).toBeVisible());
   },
 });
@@ -365,7 +374,7 @@ export const ChangingConfirmedVote = meta.story({
     await userEvent.click(await canvas.findByTestId('vote-decision-answer'));
     await expect(canvas.getByTestId('vote-decision-positive')).toHaveFocus();
     await userEvent.click(canvas.getByTestId('vote-decision-negative'));
-    const question = await screen.findByRole('alertdialog', { name: 'Pakeitus reikės patvirtinti iš naujo' });
+    const question = await screen.findByRole('alertdialog', { name: 'Pakeitus duomenis reikės patvirtinti iš naujo' });
     await userEvent.click(within(question).getByRole('button', { name: 'Taisyti' }));
     await expect(await canvas.findByTestId('vote-decision-answer')).toHaveTextContent('Nepriimtas');
   },
@@ -512,6 +521,9 @@ export const ReadyToConfirmPhone = meta.story({ args: { state: 'ready_to_confirm
 
 /** Nothing is passed on, but the recording still has to be confirmed. */
 export const NobodyToNotify = meta.story({ tags: ['variant'], args: { state: 'ready_nobody_told' } });
+
+/** The members already stand by the name, so the notice does not repeat them. */
+export const AllMembersNotified = meta.story({ tags: ['variant'], args: { state: 'ready_all_told' } });
 
 /** The next body is named before the vote, and each missing part links to its place. */
 export const BeforeTheVote = meta.story({ tags: ['variant'], args: { state: 'details_missing' } });

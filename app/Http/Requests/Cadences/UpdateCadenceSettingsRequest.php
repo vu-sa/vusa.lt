@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Cadences;
 
-use App\Settings\SettingsSettings;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -10,7 +9,7 @@ class UpdateCadenceSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return app(SettingsSettings::class)->canUserManageSettings($this->user());
+        return $this->user()->can('manage-settings');
     }
 
     /**

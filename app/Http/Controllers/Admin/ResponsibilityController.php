@@ -24,6 +24,7 @@ use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\DutyResponsibilityPresenter;
 use App\Services\Permissions\PermissionMatrixPresenter;
 use App\Services\Permissions\ResponsibilityPermissionGaps;
 use App\Services\PostCreateRedirect;
@@ -363,6 +364,7 @@ class ResponsibilityController extends AdminController
                 })
                 ->values()
                 ->all(),
+            'exemptions' => DutyResponsibilityPresenter::exemptions($role, request()->user()),
             'users' => $this->directUsers($role),
         ];
     }

@@ -40,12 +40,12 @@ use Illuminate\Support\Collection;
  * @property-read Model|null $rootSubject
  * @property-read Model|null $subject
  *
- * @method static Builder<static>|Activity beneath(\Illuminate\Database\Eloquent\Model $record)
- * @method static Builder<static>|Activity causedBy(\Illuminate\Database\Eloquent\Model $causer)
+ * @method static Builder<static>|Activity beneath(Model $record)
+ * @method static Builder<static>|Activity causedBy(Model $causer)
  * @method static Builder<static>|Activity forEvent(\Spatie\Activitylog\Enums\ActivityEvent|string $event)
  * @method static Builder<static>|Activity forRoot(string $type, string $id)
- * @method static Builder<static>|Activity forSubject(\Illuminate\Database\Eloquent\Model $subject)
- * @method static Builder<static>|Activity inLog(\BackedEnum|array|string ...$logNames)
+ * @method static Builder<static>|Activity forSubject(Model $subject)
+ * @method static Builder<static>|Activity inLog(\BackedEnum|string|array<BackedEnum|string> ...$logNames)
  * @method static Builder<static>|Activity newModelQuery()
  * @method static Builder<static>|Activity newQuery()
  * @method static Builder<static>|Activity query()
@@ -82,8 +82,14 @@ class Activity extends \Spatie\Activitylog\Models\Activity
         return $query->whereNotMorphedTo('subject', $record)->where(function (Builder $query) use ($record): void {
             $query->forRoot($record->getMorphClass(), (string) $record->getKey());
 
-            // An agenda item has a history of its own, though its votes and notes are rooted at the meeting.
-            foreach ($record instanceof AgendaItem ? [$record->votes(), $record->note()] : [] as $children) {
+            // These have a history of their own, though what is under them is rooted further up.
+            $beneath = match (true) {
+                $record instanceof AgendaItem => [$record->votes(), $record->note()],
+                $record instanceof Duty, $record instanceof User => [$record->dutiables()],
+                default => [],
+            };
+
+            foreach ($beneath as $children) {
                 $query->orWhere(fn (Builder $query) => $query
                     ->where('subject_type', $children->getRelated()->getMorphClass())
                     ->whereIn('subject_id', $children->pluck($children->getRelated()->getQualifiedKeyName())));

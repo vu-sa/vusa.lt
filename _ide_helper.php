@@ -335,7 +335,7 @@ namespace  {
          * @return ($id is (\Illuminate\Contracts\Support\Arrayable<array-key, mixed>|array<mixed>) ? \Illuminate\Database\Eloquent\Collection<int, TModel> : TModel|null)
          * @static
          */
-        public static function find($id, $columns = [])
+        public static function find($id, $columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->find($id, $columns);
@@ -351,7 +351,7 @@ namespace  {
          * @throws \Illuminate\Database\MultipleRecordsFoundException
          * @static
          */
-        public static function findSole($id, $columns = [])
+        public static function findSole($id, $columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->findSole($id, $columns);
@@ -365,7 +365,7 @@ namespace  {
          * @return \Illuminate\Database\Eloquent\Collection<int, TModel>
          * @static
          */
-        public static function findMany($ids, $columns = [])
+        public static function findMany($ids, $columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->findMany($ids, $columns);
@@ -380,7 +380,7 @@ namespace  {
          * @throws \Illuminate\Database\Eloquent\ModelNotFoundException<TModel>
          * @static
          */
-        public static function findOrFail($id, $columns = [])
+        public static function findOrFail($id, $columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->findOrFail($id, $columns);
@@ -394,7 +394,7 @@ namespace  {
          * @return ($id is (\Illuminate\Contracts\Support\Arrayable<array-key, mixed>|array<mixed>) ? \Illuminate\Database\Eloquent\Collection<int, TModel> : TModel)
          * @static
          */
-        public static function findOrNew($id, $columns = [])
+        public static function findOrNew($id, $columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->findOrNew($id, $columns);
@@ -413,7 +413,7 @@ namespace  {
          * )
          * @static
          */
-        public static function findOr($id, $columns = [], $callback = null)
+        public static function findOr($id, $columns = ['*'], $callback = null)
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->findOr($id, $columns, $callback);
@@ -492,7 +492,7 @@ namespace  {
          * @throws \Illuminate\Database\Eloquent\ModelNotFoundException<TModel>
          * @static
          */
-        public static function firstOrFail($columns = [])
+        public static function firstOrFail($columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->firstOrFail($columns);
@@ -507,7 +507,7 @@ namespace  {
          * @return TModel|TValue
          * @static
          */
-        public static function firstOr($columns = [], $callback = null)
+        public static function firstOr($columns = ['*'], $callback = null)
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->firstOr($columns, $callback);
@@ -522,7 +522,7 @@ namespace  {
          * @throws \Illuminate\Database\MultipleRecordsFoundException
          * @static
          */
-        public static function sole($columns = [])
+        public static function sole($columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->sole($columns);
@@ -577,7 +577,7 @@ namespace  {
          * @return \Illuminate\Database\Eloquent\Collection<int, TModel>
          * @static
          */
-        public static function get($columns = [])
+        public static function get($columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->get($columns);
@@ -590,7 +590,7 @@ namespace  {
          * @return array<int, TModel>
          * @static
          */
-        public static function getModels($columns = [])
+        public static function getModels($columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->getModels($columns);
@@ -683,7 +683,7 @@ namespace  {
          * @throws \InvalidArgumentException
          * @static
          */
-        public static function paginate($perPage = null, $columns = [], $pageName = 'page', $page = null, $total = null)
+        public static function paginate($perPage = null, $columns = ['*'], $pageName = 'page', $page = null, $total = null)
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->paginate($perPage, $columns, $pageName, $page, $total);
@@ -698,7 +698,7 @@ namespace  {
          * @return \Illuminate\Pagination\Paginator<int, TModel>
          * @static
          */
-        public static function simplePaginate($perPage = null, $columns = [], $pageName = 'page', $page = null)
+        public static function simplePaginate($perPage = null, $columns = ['*'], $pageName = 'page', $page = null)
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->simplePaginate($perPage, $columns, $pageName, $page);
@@ -713,7 +713,7 @@ namespace  {
          * @return \Illuminate\Pagination\CursorPaginator<int, TModel>
          * @static
          */
-        public static function cursorPaginate($perPage = null, $columns = [], $cursorName = 'cursor', $cursor = null)
+        public static function cursorPaginate($perPage = null, $columns = ['*'], $cursorName = 'cursor', $cursor = null)
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->cursorPaginate($perPage, $columns, $cursorName, $cursor);
@@ -1264,7 +1264,7 @@ namespace  {
          * @return TValue|null
          * @static
          */
-        public static function first($columns = [])
+        public static function first($columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->first($columns);
@@ -1279,7 +1279,7 @@ namespace  {
          * @throws \Illuminate\Database\MultipleRecordsFoundException
          * @static
          */
-        public static function baseSole($columns = [])
+        public static function baseSole($columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->baseSole($columns);
@@ -1995,7 +1995,7 @@ namespace  {
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
-        public static function select($columns = [])
+        public static function select($columns = ['*'])
         {
             /** @var \Illuminate\Database\Query\Builder $instance */
             return $instance->select($columns);
@@ -4203,7 +4203,7 @@ namespace  {
          * @return int<0, max>
          * @static
          */
-        public static function getCountForPagination($columns = [])
+        public static function getCountForPagination($columns = ['*'])
         {
             /** @var \Illuminate\Database\Query\Builder $instance */
             return $instance->getCountForPagination($columns);
@@ -4356,7 +4356,7 @@ namespace  {
          * @return mixed
          * @static
          */
-        public static function aggregate($function, $columns = [])
+        public static function aggregate($function, $columns = ['*'])
         {
             /** @var \Illuminate\Database\Query\Builder $instance */
             return $instance->aggregate($function, $columns);
@@ -4370,7 +4370,7 @@ namespace  {
          * @return float|int
          * @static
          */
-        public static function numericAggregate($function, $columns = [])
+        public static function numericAggregate($function, $columns = ['*'])
         {
             /** @var \Illuminate\Database\Query\Builder $instance */
             return $instance->numericAggregate($function, $columns);
@@ -4407,7 +4407,7 @@ namespace  {
          * @return \Illuminate\Support\Collection
          * @static
          */
-        public static function insertReturning($values, $returning = [])
+        public static function insertReturning($values, $returning = ['*'])
         {
             /** @var \Illuminate\Database\Query\Builder $instance */
             return $instance->insertReturning($values, $returning);
@@ -4421,7 +4421,7 @@ namespace  {
          * @return \Illuminate\Support\Collection
          * @static
          */
-        public static function insertOrIgnoreReturning($values, $returning = [], $uniqueBy = null)
+        public static function insertOrIgnoreReturning($values, $returning = ['*'], $uniqueBy = null)
         {
             /** @var \Illuminate\Database\Query\Builder $instance */
             return $instance->insertOrIgnoreReturning($values, $returning, $uniqueBy);

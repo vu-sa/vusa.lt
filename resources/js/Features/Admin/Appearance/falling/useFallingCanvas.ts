@@ -5,6 +5,8 @@ import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPrefe
 
 /** Small soft marks gain nothing from a full Retina canvas, which is four times the pixels to clear and composite. */
 const MAX_PIXEL_RATIO = 1.5;
+/** Every frame makes the panels over the canvas blur again, so a 144 Hz screen must not set the pace. */
+const FRAME_MS = 1000 / 30;
 /** How often the colour is read again (it follows the theme); reading styles every frame forces a recalc. */
 const COLOUR_MS = 2000;
 
@@ -39,6 +41,7 @@ export function useFallingCanvas<P extends FallingParticle>(canvas: Ref<HTMLCanv
   let particles: P[] = [];
   let frame: number | null = null;
   let lastTime = 0;
+  let lastSlot = -1;
   let colour = '#ffffff';
   let colourReadAt = -Infinity;
   let lastWidth = 0;
@@ -56,6 +59,7 @@ export function useFallingCanvas<P extends FallingParticle>(canvas: Ref<HTMLCanv
       frame = null;
     }
     lastTime = 0;
+    lastSlot = -1;
   };
 
   const tick = (time: number) => {
@@ -65,6 +69,13 @@ export function useFallingCanvas<P extends FallingParticle>(canvas: Ref<HTMLCanv
       stop();
       return;
     }
+    // Counted from the page's clock, not the last frame, so several canvases repaint together.
+    const slot = Math.floor(time / FRAME_MS);
+    if (slot === lastSlot) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    lastSlot = slot;
     const context = element.getContext('2d');
     if (!context) {
       return;

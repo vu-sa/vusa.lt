@@ -145,7 +145,7 @@ class BannerController extends AdminController
 
         Cache::forget('banners-'.$banner->tenant_id);
 
-        return $this->backResponse(['success' => $this->entityMessage('updated', 'banner')]);
+        return back()->with('success', $this->entityMessage('updated', 'banner'));
     }
 
     #[Authorize('update', 'banner')]
@@ -167,7 +167,7 @@ class BannerController extends AdminController
     {
         $banner->delete();
 
-        return $this->redirectResponse('banners.index')->with('info', $this->entityMessage('deleted', 'banner'));
+        return to_route('banners.index')->with('info', $this->entityMessage('deleted', 'banner'));
     }
 
     #[Authorize('restore', 'banner')]

@@ -56,3 +56,33 @@ export interface InstitutionOverviewData {
   /** The institution has meetings, but they are not public and the reader has no access. */
   meetings_hidden?: boolean;
 };
+
+export interface PastMemberTerm {
+  id: string;
+  name: string;
+  profile_photo_path: string | null;
+  profile_photo_focal_point: string | null;
+  /** What the duty was called then, when it differs from now. */
+  duty_name: string | null;
+  pivot: { id: string; start_date: string; end_date: string | null; additional_photo: string | null; additional_photo_focal_point: string | null };
+}
+
+export interface InstitutionPastDuty {
+  id: string;
+  name: string;
+  terms: PastMemberTerm[];
+}
+
+export interface LinkedInstitution {
+  id: string;
+  link_id: number;
+  name: string;
+  is_active: boolean;
+}
+
+/** Only the institutions the reader may open. */
+export interface InstitutionSuccessionEvent {
+  kind: 'took_over' | 'handed_over';
+  date: string;
+  institutions: LinkedInstitution[];
+}

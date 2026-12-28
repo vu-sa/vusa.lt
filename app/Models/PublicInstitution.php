@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Pivots\InstitutionInstitutionType;
 use App\Models\Pivots\InstitutionMeeting;
+use App\Models\Pivots\InstitutionSuccession;
 use App\Services\PublicInstitutionSearchIndexBuilder;
 use App\Services\Typesense\SearchText;
 use App\Support\MorphMap;
@@ -38,11 +39,13 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $facebook_url
  * @property string|null $instagram_url
  * @property int|null $tenant_id
- * @property-read bool $is_active
+ * @property bool $is_active
  * @property int|null $meeting_periodicity_days
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
+ * @property Carbon|null $archived_at
+ * @property bool $is_public
  * @property-read Collection<int, InstitutionCheckIn> $activeCheckIns
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, FileableFile> $availableFiles
@@ -52,11 +55,12 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read Collection<int, Document> $documents
  * @property-read Collection<int, Duty> $duties
  * @property-read Collection<int, FileableFile> $fileableFiles
- * @property-read InstitutionInstitutionType|InstitutionSecretary|InstitutionFollow|null $pivot
+ * @property-read InstitutionInstitutionType|InstitutionSecretary|InstitutionSuccession|InstitutionMeeting|InstitutionFollow|null $pivot
  * @property-read Collection<int, User> $followers
  * @property-read string|null $force_delete_blocked_reason
  * @property-read bool $has_protocol
  * @property-read bool $has_report
+ * @property-read bool $is_archived
  * @property-read array $translatable_columns_from
  * @property-read mixed $governance_scope
  * @property-read mixed $has_public_meetings
@@ -65,6 +69,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read MediaCollection<int, Media> $media
  * @property-read Collection<int, Meeting> $meetings
  * @property-read Collection<int, InstitutionLink> $outgoingLinks
+ * @property-read Collection<int, InstitutionSuccession> $predecessorLinks
+ * @property-read Collection<int, Institution> $predecessors
  * @property-read Collection<int, Problem> $problems
  * @property-read Collection<int, PublicUrl> $publicUrls
  * @property-read Collection<int, ResponsibilityGrant> $responsibilityGrants
@@ -72,6 +78,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read Collection<int, User> $secretaries
  * @property-read Collection<int, InstitutionSecretary> $secretaryAssignments
  * @property-read Collection<int, StudyProgram> $studyPrograms
+ * @property-read Collection<int, Institution> $successors
  * @property-read Collection<int, Task> $tasks
  * @property-read Collection<int, Task> $tasksFromMeetings
  * @property-read Tenant|null $tenant
@@ -83,13 +90,13 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read int|null $users_count
  *
  * @method static Builder<static>|PublicInstitution archived()
- * @method static Builder<static>|PublicInstitution notArchived()
- * @method static Builder<static>|PublicInstitution publiclyVisible()
  * @method static Builder<static>|PublicInstitution hasActiveDuties()
  * @method static Builder<static>|PublicInstitution newModelQuery()
  * @method static Builder<static>|PublicInstitution newQuery()
+ * @method static Builder<static>|PublicInstitution notArchived()
  * @method static Builder<static>|PublicInstitution onlyTrashed()
  * @method static Builder<static>|PublicInstitution pkpAlias(string $alias)
+ * @method static Builder<static>|PublicInstitution publiclyVisible()
  * @method static Builder<static>|PublicInstitution query()
  * @method static Builder<static>|PublicInstitution whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')
  * @method static Builder<static>|PublicInstitution whereJsonContainsLocales(string $column, array $locales, ?mixed $value, string $operand = '=')

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\FormOptionSource;
 use App\Http\Requests\Concerns\NormalizesFormSchedule;
+use App\Http\Requests\Concerns\ValidatesFormChoices;
 use App\Http\Requests\Concerns\ValidatesTenantScope;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -11,7 +12,7 @@ use Illuminate\Validation\Rule;
 
 class StoreFormRequest extends FormRequest
 {
-    use NormalizesFormSchedule, ValidatesTenantScope;
+    use NormalizesFormSchedule, ValidatesFormChoices, ValidatesTenantScope;
 
     /**
      * Get the validation rules that apply to the request.
@@ -36,7 +37,7 @@ class StoreFormRequest extends FormRequest
             'form_fields.*.label' => 'required|array',
             'form_fields.*.is_required' => 'boolean',
             'form_fields.*.order' => 'integer',
-            'form_fields.*.options' => 'nullable|array',
+            ...$this->choiceRules(),
             // Everything below is persisted through CreateForm::FIELD_ATTRIBUTES.
             // Without a rule, safe() strips the key — which for `id` silently disabled the
             // "field belongs to this form" check in syncFormFields().

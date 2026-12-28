@@ -70,7 +70,7 @@
           <div class="space-y-4 border border-t-0 border-border bg-card p-4">
             <FormCheckboxRow id="use_model_options" v-model="model.use_model_options" :label="$t('Naudoti sistemos modelio reikšmes')" :disabled="hasRegistrations" />
             <FormFieldWrapper id="option_source" :label="$t('Duomenų šaltinis')">
-              <NativeSelect id="option_source" :model-value="model.option_source ?? legacyOptionSource" :options="fieldModels"
+              <NativeSelect id="option_source" :model-value="model.option_source" :options="fieldModels"
                 :disabled="hasRegistrations || !model.use_model_options" :placeholder="$t('Pasirink modelį')"
                 :placeholder-value="null" placeholder-selectable @update:model-value="model.option_source = typeof $event === 'string' ? $event : null" />
             </FormFieldWrapper>
@@ -111,7 +111,7 @@ import FormFieldWrapper from './FormFieldWrapper.vue';
 
 const props = defineProps<{
   open: boolean;
-  formField: (App.Entities.FormField | Record<string, unknown>) & { resolved_option_source?: string | null };
+  formField: App.Entities.FormField | Record<string, unknown>;
   savedField?: Record<string, unknown>;
   hasRegistrations?: boolean;
   fieldModels?: { value: string; label: string }[];
@@ -149,21 +149,19 @@ const translation = (value: unknown): Translation => typeof value === 'string'
   : { ...blankTranslation(), ...(value as Partial<Translation> | null ?? {}) };
 
 const choices = (field: Record<string, unknown> | undefined) => (
-  (field?.options as Array<string | number | null | { value: string | number | null; label: unknown }> | null) ?? []
+  (field?.options as { value: string | number | null; label: Partial<Translation> }[] | null) ?? []
 );
-const legacyOptionSource = computed(() => props.formField.resolved_option_source ?? null);
 const canRemoveChoice = (choice: ChoiceDraft) => !choice.locked;
 
 function draftChoices(field: Record<string, unknown>): ChoiceDraft[] {
-  const values = props.hasRegistrations ? choices(props.savedField).map(choice => typeof choice === 'object' ? choice?.value ?? null : choice) : [];
-  return choices(field).map((choice) => {
-    const value = typeof choice === 'object' ? choice?.value ?? null : choice;
+  const values = props.hasRegistrations ? choices(props.savedField).map(({ value }) => value) : [];
+  return choices(field).map(({ value, label }) => {
     const savedIndex = values.findIndex(saved => String(saved ?? '') === String(value ?? ''));
     if (savedIndex !== -1) values.splice(savedIndex, 1);
 
     return {
       value,
-      label: translation(typeof choice === 'object' ? choice?.label : String(value)),
+      label: translation(label),
       locked: savedIndex !== -1,
     };
   });

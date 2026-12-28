@@ -5,6 +5,7 @@ namespace App\Models\Pivots;
 use App\Contracts\Approvable;
 use App\Enums\ApprovalDecision;
 use App\Events\ReservationResourceCreated;
+use App\Models\Activity;
 use App\Models\Approval;
 use App\Models\ApprovalFlow;
 use App\Models\Comment;
@@ -12,6 +13,7 @@ use App\Models\Reservation;
 use App\Models\Resource;
 use App\Models\Traits\HasApprovals;
 use App\Models\Traits\HasComments;
+use App\Models\Traits\LogsModelActivity;
 use App\Models\User;
 use App\Services\ModelAuthorizer;
 use App\States\ReservationResource\Cancelled;
@@ -33,6 +35,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property int $id
@@ -45,6 +48,7 @@ use Illuminate\Support\Collection;
  * @property Carbon|null $returned_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Activity> $activitiesAsSubject
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Approval> $approvals
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Comment> $comments
  * @property-read bool $approvable
@@ -52,6 +56,7 @@ use Illuminate\Support\Collection;
  * @property-read resource|null $resource
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Comment> $rootComments
  * @property-read mixed $state_properties
+ * @property-read ReservationUser|null $pivot
  * @property-read \Illuminate\Database\Eloquent\Collection<int, User> $users
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ReservationResource newModelQuery()
@@ -65,7 +70,16 @@ use Illuminate\Support\Collection;
 #[Unguarded]
 class ReservationResource extends Pivot implements Approvable
 {
-    use HasApprovals, HasComments;
+    use HasApprovals, HasComments, LogsModelActivity;
+
+    /** Adding and removing items is logged on the reservation. */
+    protected static array $recordEvents = ['updated'];
+
+    /** Approvals keep their own record of every state change. */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return $this->defaultActivitylogOptions()->logExcept(['state', 'returned_at']);
+    }
 
     public const array CAPACITY_STATES = ['created', 'reserved', 'lent'];
 
@@ -153,11 +167,9 @@ class ReservationResource extends Pivot implements Approvable
      */
     public function onApprovalComplete(ApprovalDecision $decision, int $step): void
     {
-        match ($decision) {
-            ApprovalDecision::Approved => $this->state->handleApprove(),
-            ApprovalDecision::Rejected => $this->state->handleReject(),
-            ApprovalDecision::Cancelled => $this->state->handleCancel(),
-        };
+        if ($this->isDecisionAllowed($decision)) {
+            $this->state->transitionTo($this->targetStateFor($decision));
+        }
 
         // Stamp the return time so "recently returned" can be reported without
         // leaning on updated_at, which any later write would move.
@@ -212,19 +224,19 @@ class ReservationResource extends Pivot implements Approvable
      */
     public function isDecisionAllowed(ApprovalDecision $decision): bool
     {
-        // Map decisions to their target states
-        $targetStateClass = match ($decision) {
+        $target = $this->targetStateFor($decision);
+
+        return $target !== null && $this->state->canTransitionTo($target);
+    }
+
+    /** @return class-string<ReservationResourceState>|null */
+    private function targetStateFor(ApprovalDecision $decision): ?string
+    {
+        return match ($decision) {
             ApprovalDecision::Approved => $this->getApproveTargetState(),
             ApprovalDecision::Rejected => Rejected::class,
             ApprovalDecision::Cancelled => Cancelled::class,
         };
-
-        if ($targetStateClass === null) {
-            return false;
-        }
-
-        // Use Spatie's state machine to check if transition is allowed
-        return $this->state->canTransitionTo($targetStateClass);
     }
 
     /**

@@ -75,7 +75,7 @@ interface EventTypeInput {
   id?: string | number;
   name: { lt: string; en: string };
   slug: string;
-  description: { lt: string; en: string } | null;
+  description?: { lt?: string; en?: string } | null;
   sort_order?: number;
   is_active: number | boolean;
 }
@@ -84,7 +84,7 @@ interface EventTypeFormData {
   id?: string | number;
   name: { lt: string; en: string };
   slug: string;
-  description: { lt: string; en: string };
+  description: { lt?: string; en?: string };
   is_active: number;
 }
 

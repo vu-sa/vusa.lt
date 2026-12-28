@@ -38,6 +38,9 @@
         {{ $t('archive.terms_end', { count: String(summary.endingCount), date: formatDate(summary.effectiveEndDate) }) }}
       </p>
       <p>{{ $t('archive.tasks_end') }}</p>
+      <p v-if="summary.hasSuccessor === false" data-testid="archive-successor-hint">
+        {{ $t('institutions.succession.archive_hint') }}
+      </p>
     </div>
     <p v-else-if="OFFERED_ENTITIES.includes(entity)" class="text-sm text-muted-foreground">
       {{ $t('archive.not_offered') }}

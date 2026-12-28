@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Rules\SoftDeleteRules;
+use Illuminate\Validation\Rule;
 
 class IndexInstitutionRequest extends BaseIndexRequest
 {
@@ -25,7 +25,7 @@ class IndexInstitutionRequest extends BaseIndexRequest
             'attention_tenants' => ['required_with:attention', 'array', 'list', 'max:100'],
             'attention_tenants.*' => ['integer', 'distinct', 'exists:tenants,id'],
             'attention_types' => ['sometimes', 'required', 'array', 'list', 'max:100'],
-            'attention_types.*' => ['integer', 'distinct', SoftDeleteRules::existsLive('institution_types')],
+            'attention_types.*' => ['integer', 'distinct', Rule::exists('institution_types', 'id')->withoutTrashed()],
         ];
     }
 

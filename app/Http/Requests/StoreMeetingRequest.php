@@ -101,7 +101,7 @@ class StoreMeetingRequest extends FormRequest
             'calendar_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('calendar', 'id')->whereNull('meeting_id')->whereNull('deleted_at'),
+                Rule::exists('calendar', 'id')->whereNull('meeting_id')->withoutTrashed(),
             ],
             // Not stored: it only tells the redirect to land on the bulk agenda dialog.
             'open_bulk_agenda' => 'nullable|boolean',

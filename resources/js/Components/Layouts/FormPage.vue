@@ -96,6 +96,7 @@
       <p v-if="lead" class="max-w-xl text-pretty leading-relaxed text-muted-foreground">
         {{ lead }}
       </p>
+      <DocsLink v-if="docsHref" :href="docsHref" />
 
       <div v-if="availableLocales.length > 1 || $slots['locale-addon']" class="flex flex-wrap items-center gap-3 pt-2">
         <FormLocaleSwitch
@@ -226,6 +227,7 @@ import { useEventListener } from '@vueuse/core';
 import { computed, h, nextTick, onUnmounted, ref, useId, watch, type FunctionalComponent } from 'vue';
 
 import { preferredScrollBehavior } from '@/Composables/useAccessibilityPreferences';
+import DocsLink from '@/Components/Patterns/DocsLink.vue';
 import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
 import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import { Button } from '@/Components/ui/button';
@@ -241,6 +243,8 @@ const props = withDefaults(defineProps<{
   barTitle?: string;
   headTitle?: string;
   lead?: string;
+  /** The guide page that walks through this form's job, from `useDocsHref()`. */
+  docsHref?: string;
   entityType?: ModelEnum | string;
   backHref?: string;
   backLabel?: string;
@@ -275,6 +279,7 @@ const props = withDefaults(defineProps<{
   barTitle: undefined,
   headTitle: undefined,
   lead: undefined,
+  docsHref: undefined,
   entityType: undefined,
   backHref: undefined,
   backLabel: undefined,

@@ -139,7 +139,7 @@ Organizacinė rekomendacija: rekomenduojama pradėti nuo vadovų, tada atnaujint
 Kiekvienai pareigybei atliekama atskira vedlio eiga. Prieš keičiant savo administravimo pareigas,
 svarbu įsitikinti, kad perdavimą galės tęsti kitas administratorius.
 
-### Perrinktas narys
+### Perrinktas narys {#perrinktas-narys}
 
 Jei narys tęsia tą patį laikotarpį, jo pabaigos data keičiama pareigybės puslapyje.
 Jei reikia atskiro naujos kadencijos įrašo, užbaigiamas senas ir pridedamas naujas laikotarpis.

@@ -33,7 +33,7 @@
             </template>
             <Link :href="row.href" class="flex min-h-11 min-w-0 flex-col justify-center rounded-xs focus-visible:outline-2 focus-visible:outline-ring">
               <span class="text-sm font-medium hover:underline">
-                <InflectedDutyName v-if="group.key === 'duty'" :name="row.label" />
+                <InflectedDutyName v-if="group.key === 'duty' || group.key === 'exemption'" :name="row.label" />
                 <template v-else>{{ row.label }}</template>
               </span>
               <span v-if="row.detail || row.scope" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
@@ -50,7 +50,17 @@
                 {{ row.scope }}
               </Badge>
               <Button
-                v-if="group.key === 'user' ? canRemoveUsers && !isSuperAdmin : canUpdate"
+                v-if="row.canReapply"
+                variant="ghost"
+                size="sm"
+                voice="sentence"
+                class="u-touch shrink-0"
+                @click="reapply(row.id)"
+              >
+                {{ $t('responsibilities.duty.unexempt') }}
+              </Button>
+              <Button
+                v-else-if="group.key !== 'exemption' && (group.key === 'user' ? canRemoveUsers && !isSuperAdmin : canUpdate)"
                 variant="ghost"
                 size="sm"
                 voice="sentence"
@@ -187,7 +197,7 @@
 import { computed, ref, watch } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Briefcase, Landmark, Plus, Tags, TriangleAlert, UserRound } from '@lucide/vue';
+import { Ban, Briefcase, Landmark, Plus, Tags, TriangleAlert, UserRound } from '@lucide/vue';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
@@ -240,6 +250,7 @@ interface GrantRow {
   scope?: string | null;
   warning?: string;
   needsScope?: boolean;
+  canReapply?: boolean;
   user?: App.Entities.User;
 }
 
@@ -315,6 +326,24 @@ const groups = computed(() => {
         href: route('institutions.show', grant.institution.id),
         detail: $tChoice('responsibilities.grants.reaches', grant.duties_count, { count: grant.duties_count }),
         scope: scopeLabel(grant),
+      })),
+    },
+    {
+      key: 'exemption',
+      title: 'responsibilities.grants.exemptions',
+      icon: Ban,
+      visible: !isSuperAdmin && grants.exemptions.length,
+      hint: 'responsibilities.grants.exemptions_hint',
+      items: grants.exemptions.map((exemption): GrantRow => ({
+        id: exemption.duty.id,
+        label: exemption.duty.name,
+        href: route('duties.show', { duty: exemption.duty.id, tab: 'responsibilities' }),
+        detail: [
+          exemption.institution,
+          exemption.tenant,
+          ...exemption.sources.map(({ source, name }) => $t(`responsibilities.duty.via_${source}`, { name: name ?? '' })),
+        ].filter(Boolean).join(' · '),
+        canReapply: exemption.can_reapply,
       })),
     },
   ].filter(group => group.visible);
@@ -422,6 +451,10 @@ function submit(): void {
         sheetOpen.value = false;
       },
     });
+}
+
+function reapply(dutyId: string): void {
+  router.delete(route('duties.responsibilities.unexempt', dutyId), { data: { role_id: props.roleId }, preserveScroll: true, only: GRANT_CHANGE_PROPS });
 }
 
 function remove(): void {

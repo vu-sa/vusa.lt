@@ -10,7 +10,6 @@ use App\Services\InstitutionScopeResolver;
 use App\Services\LiveRecordChanges;
 use App\Services\MeetingAccessService;
 use App\Services\ModelAuthorizer;
-use App\Services\PermissionService;
 use App\Services\ResponsibilityResolver;
 use App\Services\SystemDutyTypes;
 use App\Services\Typesense\MeetingSearchLock;
@@ -62,9 +61,6 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(InstitutionRelationService::class);
         $this->app->scoped(ReservationStatusChangeBatch::class);
         $this->app->scoped(LiveRecordChanges::class);
-
-        // Register our new permission service
-        $this->app->scoped('permission.service', fn ($app) => new PermissionService($app->make(ModelAuthorizer::class)));
 
         // Retried queued notifications re-run every channel, including `database` if it
         // already committed — see App\Notifications\Channels\IdempotentDatabaseChannel.

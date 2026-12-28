@@ -164,8 +164,8 @@ test('rerunning an ISO week retries only the user whose overdue summary failed t
         }
     });
 
-    expect(fn () => $this->artisan('notifications:task-overdue-reminders')->run())->toThrow(RuntimeException::class, 'Queue unavailable');
-    expect($attempts)->toEqualCanonicalizing([$first->id, $second->id]);
+    expect(fn () => $this->artisan('notifications:task-overdue-reminders')->run())->toThrow(RuntimeException::class, 'Queue unavailable')
+        ->and($attempts)->toEqualCanonicalizing([$first->id, $second->id]);
     $this->artisan('notifications:task-overdue-reminders')->assertSuccessful();
 
     expect($attempts[2])->toBe($attempts[0]);

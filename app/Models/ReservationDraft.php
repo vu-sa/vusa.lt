@@ -27,7 +27,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, ReservationDraftItem> $items
  * @property-read User|null $user
  *
- * @method static \Database\Factories\ReservationDraftFactory factory($count = null, $state = [])
+ * @method static ReservationDraftFactory factory($count = null, $state = [])
  * @method static Builder<static>|ReservationDraft newModelQuery()
  * @method static Builder<static>|ReservationDraft newQuery()
  * @method static Builder<static>|ReservationDraft query()

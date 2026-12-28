@@ -27,23 +27,26 @@ class AtstovavimasMeetingsRequest extends AtstovavimasGanttRequest
         ];
     }
 
-    public function withValidator(Validator $validator): void
+    /** @return list<\Closure> */
+    public function after(): array
     {
-        $validator->after(function (Validator $validator): void {
-            if ($validator->errors()->hasAny(['from', 'until'])) {
-                return;
-            }
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->hasAny(['from', 'until'])) {
+                    return;
+                }
 
-            $from = $this->input('from');
-            $until = $this->input('until');
+                $from = $this->input('from');
+                $until = $this->input('until');
 
-            if (! is_string($from) || ! is_string($until)) {
-                return;
-            }
+                if (! is_string($from) || ! is_string($until)) {
+                    return;
+                }
 
-            if (Carbon::parse($from)->diffInMonths(Carbon::parse($until)) > self::MAX_SPAN_MONTHS) {
-                $validator->errors()->add('until', __('The date range may not span more than :months months.', ['months' => self::MAX_SPAN_MONTHS]));
-            }
-        });
+                if (Carbon::parse($from)->diffInMonths(Carbon::parse($until)) > self::MAX_SPAN_MONTHS) {
+                    $validator->errors()->add('until', __('The date range may not span more than :months months.', ['months' => self::MAX_SPAN_MONTHS]));
+                }
+            },
+        ];
     }
 }

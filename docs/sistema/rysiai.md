@@ -16,12 +16,10 @@ ir yra vaizduojami [Institucijų grafe](/visak/instituciju-grafas).
 
 <DocScreenshot name="visak-institution-graph" alt="Institucijų ir tipų ryšių grafas" caption="Sukurti institucijų ir tipų ryšiai matomi Institucijų grafe." href="/mano/institutionGraph" />
 
-<ChangelogNote date="2026-10-02" title="Ryšiai tvarkomi kortelėse">
+Jei viena institucija tęsia kitos veiklą, ryšio nereikia: nurodyk ankstesnę instituciją jos istorijoje, žr.
+[Institucijos pertvarkymas](/visak/institucijos#pertvarkymas).
 
 Ryšiai kuriami ir keičiami institucijų ir institucijų tipų kortelėse, skirtuke **Ryšiai**.
-Atskiros skilties **Sistema → Ryšiai** ir ryšio tipų nebėra.
-
-</ChangelogNote>
 
 ## Rekomendacijos {#rekomendacijos}
 
@@ -86,7 +84,7 @@ Ryšys gali ne tik atverti posėdžius, bet ir perduoti priimtus klausimus. Klau
 institucijos, kurios posėdžiai matomi, į tą, kuri juos mato: jei Centrinė priėmimo komisija mato
 fakulteto komisijos posėdžius, fakultete priimtas ir [patvirtintas](/visak/darbotvarkes-klausimai#patvirtinimas) klausimas lauks svarstymo
 Centrinėje komisijoje.
-**Abipusis ryšys** šios krypties nekeičia.
+**Abipusis ryšys** šios krypties nekeičia, bet leidžia perdavusiai institucijai matyti, kuo klausimas baigėsi.
 
 Perduoti galima tik [klausimus pagal šabloną](/visak/darbotvarkes-klausimai#sablonai). Ryšio formos dalyje
 **Perduodami klausimai** pažymimas šablonas ir, jei reikia, pareigos. Nepažymėjus jokių pareigų,
@@ -136,11 +134,16 @@ per tipus. Jos pažymėtos „Per tipą“ ir keičiamos tipo kortelėje.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Padalinio administratoriai ir stebėtojai | vusa.lt administratoriai |
 |---|---|---|
 | Matyti susijusias institucijas institucijos kortelėje | ✓ | ✓ |
 | Kurti, keisti ir šalinti ryšius | – | ✓ |
 | Matyti ryšius Institucijų grafe | ✓ | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai ir stebėtojai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“, „Matyti visas VU SA atstovavimo veiklas“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 Ryšius tvarkyti gali **Pilnai administruoti ir matyti vusa.lt**, superadministratorius arba narys,
 kurio atsakomybei suteikti visos platformos ryšių leidimai.

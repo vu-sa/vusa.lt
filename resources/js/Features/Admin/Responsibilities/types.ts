@@ -52,6 +52,14 @@ export interface ResponsibilityGrantsPayload {
     needs_scope?: boolean;
   }[];
   institutions: { id: string; institution: { id: string; name: string }; scope_type: GrantScopeValue | null; scope_name: string | null; duties_count: number }[];
+  /** Duties it is switched off for, with what would otherwise give it to them. */
+  exemptions: {
+    duty: { id: string; name: string };
+    institution: string | null;
+    tenant: string | null;
+    sources: { source: Exclude<GranteeType, 'duty'>; name: string | null }[];
+    can_reapply: boolean;
+  }[];
   /** People holding the responsibility directly, outside any duty, with the padaliniai it reaches. */
   users: { id: string; name: string; profile_photo_path: string | null; tenants: string[] }[];
 }

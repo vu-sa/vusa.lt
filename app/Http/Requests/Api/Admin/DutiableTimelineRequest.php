@@ -6,7 +6,6 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -47,22 +46,25 @@ class DutiableTimelineRequest extends FormRequest
             'scope' => ['required', Rule::in(['user', 'duty', 'institution'])],
             'scope_id' => ['required', 'string', 'max:26'],
             'duty_ids' => ['nullable', 'array', 'max:200'],
-            'duty_ids.*' => ['ulid', Rule::exists('duties', 'id')->whereNull('deleted_at')],
+            'duty_ids.*' => ['ulid', Rule::exists('duties', 'id')->withoutTrashed()],
             'include_ended' => ['nullable', 'boolean'],
         ];
     }
 
-    public function withValidator(Validator $validator): void
+    /** @return list<\Closure> */
+    public function after(): array
     {
-        $validator->after(function ($validator): void {
-            if ($validator->errors()->isNotEmpty()) {
-                return;
-            }
+        return [
+            function ($validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
 
-            if ($this->scopeModel() === null) {
-                $validator->errors()->add('scope_id', __('validation.exists', ['attribute' => 'scope_id']));
-            }
-        });
+                if ($this->scopeModel() === null) {
+                    $validator->errors()->add('scope_id', __('validation.exists', ['attribute' => 'scope_id']));
+                }
+            },
+        ];
     }
 
     public function scopeModel(): Duty|Institution|User|null

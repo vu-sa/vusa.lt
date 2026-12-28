@@ -181,7 +181,7 @@ peržiūrėti, rodomas tik jų skaičius.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Atstovauti studentams (-ėms) savo darinyje | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Matyti visas VU SA atstovavimo veiklas, Revizuoti VU SA veiklą | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Atstovauti studentams (-ėms) savo darinyje | Padalinio administratoriai | Stebėtojai | vusa.lt administratoriai |
 |---|---|---|---|---|
 | Matyti studijų programas | – | ✓, savo padalinio | ✓, visų padalinių | ✓ |
 | Sukurti naują programą | – | ✓, savo padalinyje | – | ✓ |
@@ -190,6 +190,12 @@ peržiūrėti, rodomas tik jų skaičius.
 | Atnaujinti sąrašą pagal oficialius duomenis | – | – | – | ✓ |
 | Ištrinti programą (jei nenaudojama) / atkurti | – | ✓, savo padalinyje | – | ✓ |
 | Ištrinti programą visam laikui | – | – | – | ✓ (tik be istorijos) |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“.
+- **Stebėtojai**: „Matyti visas VU SA atstovavimo veiklas“, „Revizuoti VU SA veiklą“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

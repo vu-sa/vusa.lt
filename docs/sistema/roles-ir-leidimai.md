@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-title: Atsakomybės ir leidimai
+title: Atsakomybių tvarkymas
 last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Permissions/MeetingPermissionsTest.php
@@ -19,7 +19,7 @@ tests:
   - resources/js/Features/Admin/PermissionMatrix/__tests__/usePermissionDraft.test.ts
 ---
 
-# Atsakomybės ir leidimai
+# Atsakomybių tvarkymas
 
 Darbo srities **Sistema** skiltys **Atsakomybės** (`/mano/responsibilities`) ir **Leidimai**
 (`/mano/permissions`) skirtos atsakomybėms kurti ir jų teisėms nustatyti. Kaip veikia teisės ir
@@ -88,12 +88,7 @@ Apimtis **Savo** siūloma tik ten, kur ji turi prasmę:
 **Pareigybių laikotarpių** kvotos padalinį galima pasirinkti turint laikotarpių redagavimo teisę
 **Padalinyje** arba **Visur**.
 
-<ChangelogNote date="2026-10-21" title="Ką posėdžiams reiškia „Savo institucijų, visų kadencijų“">
-
-Tinklelis atskiria automatinę prieigą savo pareigų laikotarpio posėdžiams nuo papildomos teisės
-redaguoti ir kitų laikotarpių posėdžius. Posėdžių kūrimas ir perkėlimas į šiukšliadėžę lieka atskiros teisės.
-
-</ChangelogNote>
+Posėdžių kūrimas ir perkėlimas į šiukšliadėžę yra atskiros teisės: redagavimo apimtis jų nesuteikia.
 
 Pakeitimai kaupiami ir įrašomi vienu **Išsaugoti** paspaudimu (**Atšaukti** grąžina išsaugotą būseną).
 
@@ -107,6 +102,9 @@ tokiai atsakomybei šių leidimų pridėti taip pat neleidžiama, jei ją jau ga
 
 Tiesiogiai žmogui atsakomybės nebesuteikiamos, nes galiotų visuose jo padaliniuose. Jei tokių
 senų suteikimų liko, jie rodomi grupėje **Naudotojai** ir superadministratorius gali juos **Atimti**.
+
+Jei kuriai nors pareigybei atsakomybė [išjungta](/organizacija/pareigybes#atsakomybes), ji rodoma grupėje **Išimtys**.
+Ten matyti, per kokį tipą ar instituciją pareigybė atsakomybę gautų, o mygtukas **Taikyti vėl** išimtį pašalina.
 
 ### Žmonės ir delegavimas
 
@@ -135,7 +133,7 @@ Informacinė skiltis: leidimai apibrėžti sistemoje ir rankiniu būdu nekuriami
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Pareigybę redaguojantis narys | Revizuoti VU SA veiklą, Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
+| Veiksmas | Pareigybę redaguojantis narys | Revizoriai ir vusa.lt administratoriai | Superadministratorius |
 |---|---|---|---|
 | Matyti atsakomybių sąrašą | – | ✓ | ✓ |
 | Matyti leidimų sąrašą | – | **Pilnai administruoti ir matyti vusa.lt** | ✓ |
@@ -144,6 +142,10 @@ Informacinė skiltis: leidimai apibrėžti sistemoje ir rankiniu būdu nekuriami
 | Suteikti atsakomybę tipui ar institucijai | – | – | ✓ |
 | Nustatyti sistemos paskirtis | – | – | ✓ |
 | Atimti tiesiogiai naudotojui suteiktą atsakomybę | – | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Revizoriai ir vusa.lt administratoriai**: „Revizuoti VU SA veiklą“, „Pilnai administruoti ir matyti vusa.lt“.
 
 Narys, kurio atsakomybei atskirai suteiktos atsakomybių kūrimo, redagavimo ar trynimo teisės, gali
 tvarkyti atsakomybes ir suteikti bet kurią jų pareigybei, tipui ar institucijai.

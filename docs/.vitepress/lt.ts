@@ -29,7 +29,7 @@ export default {
       ...guide.map(chapter => ({
         text: chapter.text,
         link: chapter.index,
-        collapsed: chapter.text !== 'Pradžia',
+        collapsed: !['Pradžia', 'Darbų eigos'].includes(chapter.text),
         items: chapter.pages.map(sidebarPage),
       })),
       {

@@ -59,9 +59,8 @@ test('only an item-not-found result hides an attachment during sync', function (
     fakeFileableGraphLookup(fileableGraphError(429), fileableGraphError(503), new RuntimeException('Connection failed'), fileableGraphError(404), $error);
     Log::spy();
 
-    expect(fn () => (new SyncFileableFilesJob)->handle())->toThrow(RuntimeException::class, 'failed for 3 of 5 files');
-
-    expect($throttled->fresh()->deleted_externally_at)->toBeNull()
+    expect(fn () => (new SyncFileableFilesJob)->handle())->toThrow(RuntimeException::class, 'failed for 3 of 5 files')
+        ->and($throttled->fresh()->deleted_externally_at)->toBeNull()
         ->and($unavailable->fresh()->deleted_externally_at)->toBeNull()
         ->and($disconnected->fresh()->deleted_externally_at)->toBeNull()
         ->and($missing->fresh()->deleted_externally_at)->not->toBeNull()

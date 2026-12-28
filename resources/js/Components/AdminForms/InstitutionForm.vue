@@ -202,7 +202,8 @@
                 {{ duty.name }}
               </p>
               <div class="shrink-0 pr-2.5">
-                <DutyHoldersPopover :holders="duty.current_users ?? []" :max="3" avatars-only new-tab />
+                <LastDutyMembers v-if="duty.last_members?.length" :members="duty.last_members" stacked class="max-w-40 sm:max-w-64" />
+                <DutyHoldersPopover v-else :holders="duty.current_users ?? []" :max="3" avatars-only new-tab />
               </div>
             </div>
           </template>
@@ -316,6 +317,7 @@ import PermalinkPreviewHint from '@/Components/AdminForms/PermalinkPreviewHint.v
 import PublicUrlHistoryCard from '@/Components/AdminForms/PublicUrlHistoryCard.vue';
 import TenantSelectField from '@/Components/AdminForms/TenantSelectField.vue';
 import DutyHoldersPopover from '@/Components/Duties/DutyHoldersPopover.vue';
+import LastDutyMembers from '@/Components/Duties/LastDutyMembers.vue';
 import InstitutionScopeBadge from '@/Components/Institutions/InstitutionScopeBadge.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
@@ -329,7 +331,7 @@ import { TypeTreeMultiSelect } from '@/Components/AdminForms/TypeTree';
 import { MultiSelect } from '@/Components/ui/multi-select';
 import { Textarea } from '@/Components/ui/textarea';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
-import type { UserWithPivot } from '@/Types/DutyAssignment';
+import type { LastDutyMember, UserWithPivot } from '@/Types/DutyAssignment';
 import type { ImageData } from '@/Types/media';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { useLiveValidation } from '@/Composables/useLiveValidation';
@@ -345,7 +347,7 @@ interface Translated { lt: string; en: string }
 
 export interface InstitutionStudyProgram { id: string; name: string; degree: string; tenant_id: number; tenant: string }
 
-export interface InstitutionDutyName { id: string; name: string; can_view?: boolean; current_users?: UserWithPivot[] }
+export interface InstitutionDutyName { id: string; name: string; can_view?: boolean; current_users?: UserWithPivot[]; last_members?: LastDutyMember[] }
 
 const props = defineProps<{
   institution: App.Entities.Institution;

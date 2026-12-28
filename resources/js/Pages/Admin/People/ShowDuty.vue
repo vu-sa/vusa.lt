@@ -61,7 +61,10 @@
     <template #members>
       <div class="flex min-w-0 flex-col gap-10">
         <OverviewSection v-if="isActive || currentHolders.length > 0" variant="home" :title="$t('Dabartiniai nariai')" :icon="Users" :count="currentHolders.length">
-          <EmptyState v-if="currentHolders.length === 0" compact :title="$t('Šiuo metu nėra priskirtų narių.')" />
+          <div v-if="currentHolders.length === 0" class="space-y-2">
+            <EmptyState compact :title="$t('Šiuo metu nėra priskirtų narių.')" />
+            <LastDutyMembers v-if="lastMembers.length" :members="lastMembers" />
+          </div>
           <CollectionRowList
             v-else
             frame="panel"
@@ -167,7 +170,7 @@
     </template>
 
     <template #about>
-      <div class="grid gap-10 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-16">
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-10 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-16">
         <OverviewSection variant="home" :title="$t('Aprašymas')" :icon="FileText">
           <!-- v-html: sanitized on write (Duty::sanitizedHtmlTranslations) -->
           <div v-if="dutyDescriptionHtml" class="prose prose-sm dark:prose-invert max-w-none" v-html="dutyDescriptionHtml" />
@@ -201,8 +204,9 @@
                   <p class="truncate text-sm font-medium text-foreground">
                     <InflectedDutyName :name="sibling.name ?? ''" />
                   </p>
-                  <p class="text-xs text-muted-foreground">
-                    {{ sibling.current_users?.length ?? 0 }} {{ $t('narių') }}
+                  <LastDutyMembers v-if="sibling.last_members.length" :members="sibling.last_members" />
+                  <p v-else class="text-xs text-muted-foreground">
+                    {{ $tChoice('dutiables.members_count', sibling.current_users.length, { count: String(sibling.current_users.length) }) }}
                   </p>
                 </div>
                 <ChevronRight class="size-4 shrink-0 text-muted-foreground" />
@@ -224,14 +228,12 @@
             data-testid="duty-lineage"
           >
             <template v-if="canManageDuty" #actions>
-              <Button size="sm" variant="outline" voice="sentence" class="u-touch" @click="predecessorSheetOpen = true">
-                <Plus class="size-4" />
-                {{ $t('Susieti ankstesnę pareigybę') }}
-              </Button>
+              <SectionHeaderAction v-if="splitSuggestion" :icon="Split" :label="$t('dutiables.split.action')" @click="splitSheetOpen = true" />
+              <SectionHeaderAction :icon="Plus" :label="$t('dutiables.lineage.link')" @click="predecessorSheetOpen = true" />
             </template>
 
             <p v-if="!hasLineage" class="text-sm text-muted-foreground">
-              {{ $t('Jei šios pareigybės darbą anksčiau dirbo kita pareigybė (pvz., ji buvo padalinta), susiek ją — jos nariai bus rodomi istorijoje.') }}
+              {{ $t('dutiables.lineage.link_hint') }}
             </p>
             <DutyLineageTimeline
               v-else
@@ -298,6 +300,15 @@
     :suggested-link-date="lineage?.suggestedLinkDate"
   />
 
+  <SplitDutyHistorySheet
+    v-if="canManageDuty && duty.institution"
+    v-model:open="splitSheetOpen"
+    :duty-id="duty.id"
+    :institution-id="duty.institution.id"
+    :suggestion="splitSuggestion ?? null"
+    :terms="duty.users.map(user => user.pivot)"
+  />
+
   <ExOfficioReviewSheet v-if="exOfficioReviewOpen" v-model:open="exOfficioReviewOpen" :duty-id="duty.id" />
 
   <DutiableTimelineDialog
@@ -331,7 +342,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { Deferred, Link, router } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import {
   Archive,
   Briefcase,
@@ -347,6 +358,7 @@ import {
   Mail,
   MessageSquare,
   Plus,
+  Split,
   Tags,
   Trash2,
   UserPlus,
@@ -366,12 +378,13 @@ import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { useRevealedComments } from '@/Composables/useRevealedComments';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
+import LastDutyMembers from '@/Components/Duties/LastDutyMembers.vue';
+import type { LastDutyMember } from '@/Types/DutyAssignment';
 import DutyLineageTimeline, { type LineageLinkedDuty } from '@/Components/Duties/DutyLineageTimeline.vue';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
-import { ConfirmDialog, OverviewSection } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
+import { ConfirmDialog, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { archivedStatus, type StatusPresentation } from '@/Constants/statusIcons';
@@ -382,6 +395,8 @@ import {
   AssignDutyUserSheet,
   DutyPredecessorDialogs,
   MemberTermRow,
+  SplitDutyHistorySheet,
+  type DutySplitSuggestion,
   dutyNameOn,
   groupByTerm,
   groupFormerTermsByCadence,
@@ -553,6 +568,7 @@ interface DutySibling {
     name: string;
     profile_photo_path: string | null;
   }[];
+  last_members: LastDutyMember[];
 }
 
 interface DutyStudyProgram {
@@ -616,6 +632,7 @@ const props = defineProps<{
   otherDuties?: DutySibling[];
   studyPrograms?: DutyStudyProgram[];
   lineage?: DutyLineage;
+  splitSuggestion?: DutySplitSuggestion | null;
   cadences?: DutyCadence[];
   quotaTenants?: QuotaTenant[];
   delegatedSeatTenants?: Record<string, number> | null;
@@ -644,6 +661,17 @@ const holderGroups = computed(() => groupByTerm((props.duty.users ?? []).filter(
 const currentHolders = computed(() => holderGroups.value.current);
 const upcomingHolders = computed(() => holderGroups.value.upcoming);
 const historicalHolders = computed(() => holderGroups.value.ended);
+const lastMembers = computed<LastDutyMember[]>(() => {
+  const lastDay = historicalHolders.value.map(user => user.pivot.end_date ?? '').sort().at(-1);
+
+  return historicalHolders.value.filter(user => user.pivot.end_date === lastDay).map(user => ({
+    id: user.id,
+    name: user.name,
+    profile_photo_path: user.profile_photo_path ?? null,
+    profile_photo_focal_point: user.profile_photo_focal_point ?? null,
+    end_date: lastDay ?? '',
+  }));
+});
 const isActive = computed(() => props.duty.is_active !== false);
 // An inactive duty is expected to be empty; only a staffed one can be vacant.
 const isVacant = computed(() => isActive.value && currentHolders.value.length === 0);
@@ -884,6 +912,7 @@ onMounted(() => {
 });
 
 const predecessorSheetOpen = ref(false);
+const splitSheetOpen = ref(false);
 const foldTarget = ref<LineageLinkedDuty | null>(null);
 
 const unlinkPredecessor = (linked: LineageLinkedDuty) => {

@@ -9,6 +9,7 @@ use App\Enums\SupportRequestVisibility;
 use App\Models\Traits\HasComments;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\LogsModelActivity;
+use App\Models\Traits\LogsRelationshipChanges;
 use Database\Factories\SupportRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -59,7 +60,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read SupportService $service
  * @property-read SupportRequestType $type
  *
- * @method static \Database\Factories\SupportRequestFactory factory($count = null, $state = [])
+ * @method static SupportRequestFactory factory($count = null, $state = [])
  * @method static Builder<static>|SupportRequest newModelQuery()
  * @method static Builder<static>|SupportRequest newQuery()
  * @method static Builder<static>|SupportRequest onlyTrashed()
@@ -92,7 +93,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class SupportRequest extends Model implements Commentable, ImageMediaOwner
 {
     /** @use HasFactory<SupportRequestFactory> */
-    use HasComments, HasFactory, HasImageMedia, HasUlids, LogsModelActivity, Searchable, SoftDeletes;
+    use HasComments, HasFactory, HasImageMedia, HasUlids, LogsModelActivity, LogsRelationshipChanges, Searchable, SoftDeletes;
 
     #[\Override]
     protected $attributes = [

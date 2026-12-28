@@ -10,12 +10,14 @@ use App\Contracts\LockedByArchive;
 use App\Enums\DegreeEnum;
 use App\Enums\StudyLanguage;
 use App\Events\DutiableChanged;
+use App\Models\Activity;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasTranslations;
+use App\Models\Traits\LogsModelActivity;
 use App\Models\User;
 use App\Services\ContactSearchIndexSynchronizer;
 use App\Services\Duties\DutyAssignmentService;
@@ -39,6 +41,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Spatie\Activitylog\Support\LogOptions;
 use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Staudenmeir\EloquentHasManyDeep\HasManyDeep;
@@ -65,12 +68,13 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property string $assignment_origin
  * @property \Illuminate\Support\Collection|null $languages
  * @property \Illuminate\Support\Collection<int, DegreeEnum>|null $study_degrees
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Dutiable> $derivedDutiables
  * @property-read Model|null $dutiable
  * @property-read Duty|null $duty
  * @property-read array $translatable_columns_from
  * @property-read MediaCollection<int, Media> $media
- * @property-write array|null $study_program_ids
+ * @property-write list<string>|null $study_program_ids
  * @property-read Collection<int, StudyProgram> $studyPrograms
  * @property-read Tenant|null $tenant
  * @property-read Collection<int, Tenant> $tenants
@@ -118,7 +122,19 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 #[Hidden(['ended_by_institution_deactivation'])]
 class Dutiable extends MorphPivot implements ImageMediaOwner, LockedByArchive
 {
-    use HasFactory, HasImageMedia, HasRelationships, HasTranslations, HasUlids;
+    use HasFactory, HasImageMedia, HasRelationships, HasTranslations, HasUlids, LogsModelActivity;
+
+    /** Joining and leaving are logged as relation changes on the duty and the member. */
+    protected static array $recordEvents = ['updated'];
+
+    /** An allowlist, so contact details never reach the duty's history. */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['duty_id', 'tenant_id', 'start_date', 'end_date'])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
+    }
 
     /** @var list<string>|null */
     private ?array $pendingStudyProgramIds = null;

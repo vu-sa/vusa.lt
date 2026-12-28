@@ -130,11 +130,11 @@ naujausia – viršuje. Kiekvienas tikslas turi savo puslapį.
 | Pavadinimas, būsena, kadencija, laukiamas rezultatas, aprašymas | Susietos problemos |
 | Atsakingos pareigybės pavadinimas | Pareigybę einančių narių vardai |
 | Metų įvertinimas – kai tikslas **Pasiektas**, **Nepasiektas** arba **Atsisakyta** | Kas ir kada tikslą sukūrė |
-| Visi tikslo veiksmai su data ir aprašu | Kas veiksmą atliko ir užrašė |
+| Tikslo veiksmai su data ir aprašu, išskyrus susietus su viešai nerodomu klausimu | Kas veiksmą atliko ir užrašė |
 | Veiksmo nuoroda; posėdis – jei posėdžio puslapis viešas; dokumentas – jei jis viešai pasiekiamas | Darbotvarkės klausimai ir dokumentai, kurių lankytojas negali atidaryti |
 
-::: warning Veiksmai viešame tikslo puslapyje matomi visi
-Viešai rodomi **visi** tikslo veiksmai, taip pat ir tie, kurie užrašyti problemos puslapyje ir
+::: warning Tikslo veiksmai matomi viešai
+Viešai rodomi tikslo veiksmai, taip pat ir tie, kurie užrašyti problemos puslapyje ir
 skaičiuojami tikslui. Prieš pažymėdamas tikslą viešu, peržiūrėk jo veiksmus.
 :::
 
@@ -182,7 +182,7 @@ būseną, padalinį ir kadenciją.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bandomojo padalinio narys | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Bandomojo padalinio narys | Padalinio administratoriai | vusa.lt administratoriai |
 |---|---|---|---|
 | Matyti įjungtų padalinių tikslus | ✓ | ✓ | ✓ |
 | Kurti, redaguoti, ištrinti tikslą | – | ✓, savo padalinyje | ✓ |
@@ -190,6 +190,11 @@ būseną, padalinį ir kadenciją.
 | Užrašyti veiksmą prie tikslo | – | ✓, savo padalinio tikslams | ✓ |
 | Užrašyti veiksmą prie problemos | Jei gali redaguoti problemą | Jei gali redaguoti problemą | ✓ |
 | Pridėti darbotvarkės klausimą prie tikslo | – | ✓, savo padalinio tikslams, jei klausimą gali atidaryti | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 Kas gali redaguoti problemas – žr. [Problemos](/visak/problemos#teises).
 

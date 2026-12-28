@@ -10,7 +10,24 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property string $id
+ * @property string $duty_id
+ * @property string $role_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Duty $duty
+ * @property-read Role $role
+ *
+ * @method static ResponsibilityExemptionFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ResponsibilityExemption newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ResponsibilityExemption newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ResponsibilityExemption query()
+ *
+ * @mixin \Eloquent
+ */
 #[Fillable(['duty_id', 'role_id'])]
 class ResponsibilityExemption extends Model implements LockedByArchive
 {

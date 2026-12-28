@@ -9,7 +9,6 @@ use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Models\Calendar;
 use App\Rules\FacebookUrl;
 use App\Rules\SafeUrl;
-use App\Rules\SoftDeleteRules;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -71,7 +70,7 @@ class CalendarRequest extends FormRequest
             'end_date' => 'nullable|date|after:date',
             'tenant_id' => ['required', 'integer', 'exists:tenants,id', $this->tenantIdInAuthorizedScope($this->tenantScopePermission)],
             'tags' => 'nullable|array',
-            'tags.*' => ['integer', SoftDeleteRules::existsLive('tags')],
+            'tags.*' => ['integer', Rule::exists('tags', 'id')->withoutTrashed()],
             ...$this->imageMediaRules('main_image_media', $this->calendar() ?? new Calendar, 'main_image'),
         ];
 

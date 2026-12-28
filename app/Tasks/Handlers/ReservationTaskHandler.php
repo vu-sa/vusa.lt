@@ -76,8 +76,7 @@ class ReservationTaskHandler extends BaseTaskHandler
 
         return Task::query()
             ->with('users')
-            ->where('taskable_type', $model->getMorphClass())
-            ->where('taskable_id', $model->getKey())
+            ->whereMorphedTo('taskable', $model)
             ->where('action_type', $actionType)
             ->whereNull('completed_at')
             ->first();

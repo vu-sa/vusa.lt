@@ -62,7 +62,7 @@ class EventTypeController extends AdminController
 
         EventType::create($validated);
 
-        return $this->redirectToIndexWithSuccess('eventTypes', $this->entityMessage('created', 'eventType'));
+        return to_route('eventTypes.index')->with('success', $this->entityMessage('created', 'eventType'));
     }
 
     // Authorized in ReorderEventTypesRequest: every event type in the payload.
@@ -94,7 +94,7 @@ class EventTypeController extends AdminController
     {
         $eventType->update($request->validated());
 
-        return $this->redirectToIndexWithSuccess('eventTypes', $this->entityMessage('updated', 'eventType'));
+        return to_route('eventTypes.index')->with('success', $this->entityMessage('updated', 'eventType'));
     }
 
     /**
@@ -105,7 +105,7 @@ class EventTypeController extends AdminController
     {
         $eventType->delete();
 
-        return $this->redirectToIndexWithSuccess('eventTypes', $this->entityMessage('deleted', 'eventType'));
+        return to_route('eventTypes.index')->with('success', $this->entityMessage('deleted', 'eventType'));
     }
 
     #[Authorize('restore', 'eventType')]

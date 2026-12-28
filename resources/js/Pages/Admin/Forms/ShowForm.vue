@@ -17,9 +17,9 @@
           <CollectionSkeleton :rows="5" />
         </template>
         <RegistrationTable
+          v-if="registrationPanel"
           :form
-          :registrations="registrationPanel?.registrations ?? []"
-          :institutions="registrationPanel?.institutions ?? []"
+          :panel="registrationPanel"
           :can-delete="can.update"
         >
           <template #empty>
@@ -63,7 +63,7 @@
             </Badge>
           </div>
 
-          <div v-if="field.options && field.options.length > 0" class="mt-3">
+          <div v-if="field.options.length > 0" class="mt-3">
             <span class="text-xs font-medium text-muted-foreground">{{ $t('Galimos reikšmės') }}:</span>
             <div class="mt-1.5 flex flex-wrap gap-1.5">
               <span
@@ -71,7 +71,7 @@
                 :key="opt.value"
                 class="rounded-sm border border-border bg-secondary px-2 py-0.5 text-xs text-foreground"
               >
-                {{ typeof opt.label === 'object' ? opt.label[$page.props.app.locale] : opt.label }}
+                {{ opt.label }}
               </span>
             </div>
           </div>
@@ -123,7 +123,7 @@
 <script setup lang="ts">
 import { Deferred, Link, router } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
-import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
+import { trans as $t } from 'laravel-vue-i18n';
 import { Copy, Download, Edit, ExternalLink, Inbox, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
@@ -134,7 +134,6 @@ import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
 import { Badge } from '@/Components/ui/badge';
 import { buttonVariants } from '@/Components/ui/button';
-import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
 import { useRevealedComments } from '@/Composables/useRevealedComments';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
@@ -144,15 +143,13 @@ import { entityText } from '@/Utils/entityText';
 import { deleteDialog } from '@/Utils/deleteDialog';
 
 import RegistrationTable from './Components/RegistrationTable.vue';
+import type { FormRecord, RegistrationPanel } from './formRecord';
 import { formUsageType, type FormUsage } from './formUsages';
 
 const props = defineProps<{
   commentsCount?: number;
-  form: App.Entities.Form & { usages?: FormUsage[] };
-  registrationPanel?: {
-    registrations: App.Entities.Registration[];
-    institutions: { id: string; name: string }[];
-  };
+  form: FormRecord & { usages?: FormUsage[] };
+  registrationPanel?: RegistrationPanel;
   exportUrl: string | null;
   publicUrl: string | null;
   can: {
@@ -167,31 +164,23 @@ const currentSection = ref('registracijos');
 const showDeleteDialog = ref(false);
 const usages = computed(() => props.form.usages ?? []);
 
-const localizedTitle = computed(() => {
-  if (!props.form.name) return '';
-  if (typeof props.form.name === 'object') {
-    const locale = getActiveLanguage() as 'lt' | 'en';
-    return getTranslatedValue(props.form.name as unknown as Record<string, string>, locale);
-  }
-  return String(props.form.name);
-});
+const localizedTitle = computed(() => props.form.name);
 
 const latestRegistrationDate = computed(() => {
-  const latest = props.registrationPanel?.registrations[0]?.created_at;
+  const latest = props.registrationPanel?.latest_at;
   return latest ? formatDateTime(latest) : null;
 });
 
 const recordFacts = computed<RecordFact[]>(() => [
-  { key: 'registrations', size: 'short', label: $t('Registracijos'), value: props.registrationPanel ? String(props.registrationPanel.registrations.length) : '—' },
+  { key: 'registrations', size: 'short', label: $t('Registracijos'), value: props.registrationPanel ? String(props.registrationPanel.total) : '—' },
   { key: 'latest', label: $t('Paskutinė registracija'), value: latestRegistrationDate.value ?? '—' },
-  ...(props.form.tenant ? [{ key: 'tenant', size: 'short' as const, label: $tChoice('entities.tenant.model', 1), value: props.form.tenant.shortname }] : []),
   ...(props.form.close_time ? [{ key: 'close_time', label: $t('forms.fields.close_time'), value: formatDateTime(props.form.close_time) }] : []),
   ...(props.publicUrl ? [{ key: 'public', label: $t('Nuoroda'), value: $t('Vieša forma'), href: props.publicUrl, external: true }] : []),
 ]);
 
 const tabs = computed<RecordPageSection[]>(() => [
-  { value: 'registracijos', label: $t('Registracijos'), count: props.registrationPanel?.registrations.length },
-  { value: 'laukai', label: $t('Formos laukai'), count: props.form.form_fields?.length ?? 0 },
+  { value: 'registracijos', label: $t('Registracijos'), count: props.registrationPanel?.total },
+  { value: 'laukai', label: $t('Formos laukai'), count: props.form.form_fields.length },
   ...(usages.value.length ? [{ value: 'naudojama', label: $t('forms.fields.usages'), count: usages.value.length }] : []),
   { value: 'veikla', label: $t('Komentarai') },
 ]);

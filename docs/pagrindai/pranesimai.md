@@ -93,7 +93,7 @@ Posėdį sukūręs narys šio pranešimo negauna.
 Pagal institucijos posėdžių periodiškumą gali gauti **„VU SA · Ar vyko posėdis?“** arba
 **„VU SA · Papildyk posėdžių įrašus“** (o kai klausiama apie abu – **„Institucijų veikla ir
 posėdžių įrašai“**). Nuoroda galioja 14 dienų ir leidžia atsakyti neprisijungus; išsamiau –
-[Veiklos užklausos ir atsakymas iš laiško](/visak/institucijos#atsakymas).
+[Veiklos užklausos ir atsakymas iš laiško](/visak/veiklos-uzklausos#atsakymas).
 
 <ChangelogNote date="2026-12-01" title="Mišrios užklausos">
 

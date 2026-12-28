@@ -32,9 +32,8 @@ test('the early morning maintenance runs after the backup outside the Vilnius cl
         'prune-content-editor-drafts' => '40 2 * * *',
         'prune-pending-uploads' => '45 2 * * *',
         'rep-metric-snapshot' => '50 2 * * *',
-    ]);
-
-    expect($events->get('prune-notifications')->withoutOverlapping)->toBeTrue();
+    ])
+        ->and($events->get('prune-notifications')->withoutOverlapping)->toBeTrue();
 });
 
 test('notification pruning applies the read and unread age cutoffs', function (bool $dryRun, string $output): void {
@@ -75,7 +74,7 @@ test('notification pruning applies the read and unread age cutoffs', function (b
 test('every scheduled task has its own name and a lock that a crash cannot hold for a day', function (): void {
     $events = collect(app(Schedule::class)->events());
 
-    expect($events->pluck('description')->duplicates()->all())->toBe([])
+    expect($events->pluck('description')->duplicates()->all())->toBeEmpty()
         ->and($events->filter(fn ($event) => blank($event->description))->count())->toBe(0)
-        ->and($events->where('withoutOverlapping', true)->where('expiresAt', 1440)->pluck('description')->all())->toBe([]);
+        ->and($events->where('withoutOverlapping', true)->where('expiresAt', 1440)->pluck('description')->all())->toBeEmpty();
 });

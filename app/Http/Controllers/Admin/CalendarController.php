@@ -59,7 +59,7 @@ class CalendarController extends AdminController
                     'last_page' => $calendar->lastPage(),
                 ],
             ],
-            'deletedCount' => $this->scopedTrashedCount(Calendar::query(), 'tenant', 'calendars.read.padalinys'),
+            'deletedCount' => $this->scopedTrashedCount(Calendar::query(), $request->user(), 'tenant', 'calendars.read.padalinys'),
         ]);
     }
 
@@ -134,7 +134,7 @@ class CalendarController extends AdminController
                     ]
                 ),
                 'public_urls' => $calendar->publicUrls()->get(['id', 'url', 'locale', 'created_at']),
-                // Informational only — still resolves live (PublicPageController::calendarLegacy()),
+                // Informational only — still resolves live (Public\CalendarController::redirectLegacy()),
                 // never stored, so nothing to delete here.
                 'legacy_date_urls' => $this->legacyDateUrls($calendar),
                 'tags' => $calendar->tags->pluck('id')->toArray(),
@@ -236,7 +236,7 @@ class CalendarController extends AdminController
 
             $calendar->save();
 
-            $calendar->tags()->sync($request->validated('tags') ?? []);
+            $calendar->syncAudited('tags', $request->validated('tags') ?? []);
 
             $syncImage->fromValidated($calendar, 'main_image', $request->validated(), 'main_image_media', $request->user());
             HandleModelMediaUploads::execute($calendar, $request, [

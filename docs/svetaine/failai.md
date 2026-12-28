@@ -98,7 +98,7 @@ Aplankai rodomi vienoje vietoje, o įrankių juosta telpa ir telefone, ir failo 
 Failų tvarkyklėje (`/mano/files`) patogu naršyti tiek kompiuteryje, tiek telefone:
 
 - **Aplankai:** kompiuteryje rodomi medyje kairėje. Telefone ir failo pasirinkimo lange aplankai surašyti virš failų; jei jų daugiau nei šeši, visi matomi paspaudus **Rodyti visus aplankus**.
-- **Rodiniai:** **kortelės** patogios nuotraukoms, **lentelė** – dokumentams su ilgais pavadinimais.
+- **Rodiniai:** **kortelės** patogios nuotraukoms, **lentelė** – dokumentams su ilgais pavadinimais. PDF failo miniatiūra rodo pirmąjį puslapį.
 - **Failo tipas:** filtras rodo kiekvieno tipo plėtinius (pvz., *JPG, PNG, WEBP*) ir kiek tokių failų yra aplanke.
 - **Rikiavimas:** pagal pavadinimą, įkėlimo datą ar dydį, abiem kryptimis. Naujausi failai matomi surikiavus pagal datą.
 - **Paieška:** ieškoma dabartiniame aplanke. Pradėjus rašyti atsiranda mygtukas **Visuose aplankuose**, kuris ieško ir poaplankiuose. Klavišas `/` perkelia į paieškos lauką.
@@ -153,7 +153,7 @@ Jei nėra prieigos prie failų tvarkyklės, tiesioginė nuoroda parodo prieigos 
 Turint prieigą prie savo padalinio aplanko, bendrojo aplanko nuoroda nukreipia į pasiekiamą aplanką.
 Vien teisė peržiūrėti failus nesuteikia teisės kurti aplankų, optimizuoti paveikslėlių, pervadinti, perkelti ar trinti. Veiksmai, kurių atliktame aplanke negali, nerodomi.
 
-| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Revizuoti VU SA veiklą | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Padalinio administratoriai | Revizuoti VU SA veiklą | vusa.lt administratoriai |
 |---|---|---|---|
 | Matyti savo padalinio aplanką | ✓ | ✓ | ✓ |
 | Matyti visus organizacijos aplankus | – | ✓ | ✓ |
@@ -164,6 +164,11 @@ Vien teisė peržiūrėti failus nesuteikia teisės kurti aplankų, optimizuoti 
 | Perkelti failus tarp savo aplankų | ✓ | ✓ | ✓ |
 | Pervadinti padalinio aplanką | – | ✓ | ✓ |
 | Įkelti nuotrauką formoje | kas gali redaguoti įrašą | kas gali redaguoti įrašą | kas gali redaguoti įrašą |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

@@ -291,7 +291,7 @@ describe('form creation with fields', function (): void {
                 [
                     'type' => 'select',
                     'label' => ['lt' => 'Padalinys', 'en' => 'Department'],
-                    'options' => ['option1', 'option2', 'option3'],
+                    'options' => [['value' => 'option1', 'label' => ['lt' => 'Pirmas', 'en' => 'First']]],
                     'is_required' => false,
                     'order' => 3,
                 ],
@@ -316,6 +316,20 @@ describe('form creation with fields', function (): void {
         $response->assertRedirectToRoute('forms.show', $form)->assertSessionHas('success');
         asUser($this->admin)->get(route('forms.show', $form))->assertOk();
     });
+
+    test('refuses choices that are not a value with a label in both languages', function (mixed $choice): void {
+        asUser($this->admin)->postJson(route('forms.store'), [
+            'name' => ['lt' => 'Forma', 'en' => 'Form'], 'path' => ['lt' => 'forma', 'en' => 'form'], 'tenant_id' => $this->tenant->id,
+            'form_fields' => [['type' => 'enum', 'label' => ['lt' => 'Kursas', 'en' => 'Year'], 'options' => [$choice]]],
+        ])->assertUnprocessable();
+
+        expect(Form::query()->where('path->lt', 'forma')->exists())->toBeFalse();
+    })->with([
+        'plain text' => 'Pirmas',
+        'no label' => [['value' => 'a']],
+        'a plain label' => [['value' => 'a', 'label' => 'Pirmas']],
+        'a nested value' => [['value' => ['a'], 'label' => ['lt' => 'Pirmas', 'en' => 'First']]],
+    ]);
 
     test('can export form responses', function (): void {
         $form = Form::factory()->for($this->tenant)->create();
@@ -342,14 +356,13 @@ describe('form creation with fields', function (): void {
             ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     });
 
-    test('shows the resolved source for both editor fields and legacy fields', function (): void {
+    test('shows where a field takes its choices from', function (): void {
         $form = Form::factory()->for($this->tenant)->create();
         FormField::factory()->for($form)->create([
             'type' => 'enum', 'order' => 1, 'use_model_options' => true, 'option_source' => 'institution',
-            'options_model' => Tenant::class,
         ]);
         FormField::factory()->for($form)->create([
-            'type' => 'enum', 'order' => 2, 'use_model_options' => true, 'options_model' => Tenant::class,
+            'type' => 'enum', 'order' => 2, 'use_model_options' => true, 'option_source' => 'tenant',
         ]);
 
         asUserWithInertia($this->admin)->get(route('forms.show', $form))
@@ -370,18 +383,7 @@ describe('form creation with fields', function (): void {
             'type' => 'enum',
             'use_model_options' => true,
             'option_source' => 'tenant',
-            'options_model' => null,
             'order' => 1,
-        ]);
-
-        $legacyTenantField = FormField::factory()->create([
-            'form_id' => $form->id,
-            'label' => ['lt' => 'Senas padalinys', 'en' => 'Legacy unit'],
-            'type' => 'enum',
-            'use_model_options' => true,
-            'option_source' => null,
-            'options_model' => Tenant::class,
-            'order' => 2,
         ]);
 
         $institutionField = FormField::factory()->create([
@@ -390,16 +392,12 @@ describe('form creation with fields', function (): void {
             'type' => 'enum',
             'use_model_options' => true,
             'option_source' => 'institution',
-            'options_model' => null,
             'order' => 3,
         ]);
 
         $matched = Registration::factory()->for($form)->create();
         FieldResponse::factory()->for($matched)->for($tenantField, 'formField')->create([
             'response' => ['value' => $this->tenant->id],
-        ]);
-        FieldResponse::factory()->for($matched)->for($legacyTenantField, 'formField')->create([
-            'response' => ['value' => (string) $this->tenant->id],
         ]);
         FieldResponse::factory()->for($matched)->for($institutionField, 'formField')->create([
             'response' => ['value' => $institution->id],
@@ -409,19 +407,20 @@ describe('form creation with fields', function (): void {
         FieldResponse::factory()->for($unmatched)->for($tenantField, 'formField')->create([
             'response' => ['value' => '999999'],
         ]);
-        FieldResponse::factory()->for($unmatched)->for($legacyTenantField, 'formField')->create([
-            'response' => ['value' => null],
-        ]);
         FieldResponse::factory()->for($unmatched)->for($institutionField, 'formField')->create([
             'response' => ['value' => 'nonexistent-ulid'],
         ]);
 
+        $unanswered = Registration::factory()->for($form)->create();
+        FieldResponse::factory()->for($unanswered)->for($tenantField, 'formField')->create(['response' => ['value' => null]]);
+
         $rows = new FormRegistrationsExport($form, $this->admin)->rows();
 
         expect($rows)->toBe([
-            ['Registracijos ID', 'Padalinys', 'Senas padalinys', 'Institucija'],
-            [$matched->id, $this->tenant->fullname, $this->tenant->fullname, 'VU Senatas'],
-            [$unmatched->id, '999999', null, 'nonexistent-ulid'],
+            ['Registracijos ID', 'Padalinys', 'Institucija'],
+            [$matched->id, $this->tenant->fullname, 'VU Senatas'],
+            [$unmatched->id, '999999', 'nonexistent-ulid'],
+            [$unanswered->id, null, null],
         ]);
     });
 });
@@ -672,29 +671,6 @@ describe('updating form fields', function (): void {
         expect($answer->fresh()->response)->toBe(['value' => 1]);
     })->with(['round trip' => false, 'duplicate removed' => true]);
 
-    test('an answered legacy field can save its equivalent typed option source', function (string $source, bool $allowed): void {
-        $form = Form::factory()->for($this->tenant)->create();
-        $field = FormField::factory()->for($form)->create([
-            'type' => 'enum', 'use_model_options' => true, 'option_source' => null, 'options_model' => Tenant::class,
-        ]);
-        FieldResponse::factory()->for(Registration::factory()->for($form))->for($field, 'formField')
-            ->create(['response' => ['value' => $this->tenant->id]]);
-
-        $response = asUser($this->admin)->putJson(route('forms.update', $form), [
-            'name' => $form->getTranslations('name'),
-            'path' => $form->getTranslations('path'),
-            'tenant_id' => $this->tenant->id,
-            'form_fields' => [array_replace($field->toFullArray(), ['option_source' => $source])],
-        ]);
-
-        if ($allowed) {
-            $response->assertRedirect()->assertSessionHasNoErrors();
-        } else {
-            $response->assertUnprocessable()->assertJsonValidationErrors('form_fields.0.option_source');
-        }
-        expect($field->fresh()->option_source?->value)->toBe($allowed ? 'tenant' : null);
-    })->with(['same source' => ['tenant', true], 'different source' => ['institution', false]]);
-
     test('accepts new choices, revised copy and a required field becoming optional after a registration', function (): void {
         $form = Form::factory()->for($this->tenant)->create();
         $field = FormField::factory()->for($form)->create([
@@ -880,4 +856,65 @@ test('an editor cannot delete a shared registration outside their answer visibil
     asUser($editor)->delete(route('forms.registrations.destroy', [$form, $answer]))->assertNotFound();
 
     $this->assertModelExists($answer);
+});
+
+describe('registrations on the form page', function (): void {
+    beforeEach(function (): void {
+        $this->form = Form::factory()->for($this->tenant)->create();
+        $this->nameField = FormField::factory()->for($this->form)->create(['type' => 'string', 'order' => 1, 'options' => null]);
+        $this->yearField = FormField::factory()->for($this->form)->create([
+            'type' => 'enum', 'order' => 2,
+            'options' => [['value' => 'Pirmas', 'label' => ['lt' => null, 'en' => null]], ['value' => '2', 'label' => ['lt' => 'Antras', 'en' => 'Second']]],
+        ]);
+        $this->register = function (string $name, string $year): Registration {
+            $registration = Registration::factory()->for($this->form)->create();
+            foreach ([[$this->nameField, $name], [$this->yearField, $year]] as [$field, $value]) {
+                $registration->fieldResponses()->make(['response' => ['value' => $value]])->formField()->associate($field)->save();
+            }
+
+            return $registration;
+        };
+        $this->panel = function (array $query, Closure $assert): void {
+            asUserWithInertia($this->admin)->get(route('forms.show', ['form' => $this->form, ...$query]))->assertOk()
+                ->assertInertia(fn (Assert $page) => $page->loadDeferredProps($assert));
+        };
+    });
+
+    test('are sent one page at a time with the full count', function (): void {
+        $registrations = collect(range(1, 17))->map(fn (int $number): Registration => ($this->register)("Narys {$number}", '2'));
+
+        ($this->panel)(['page' => 2, 'sort' => 'id:asc'], fn (Assert $page) => $page
+            ->has('registrationPanel.rows', 2)
+            ->where('registrationPanel.rows.0.id', $registrations[15]->id)
+            ->where("registrationPanel.rows.0.answers.{$this->nameField->id}", 'Narys 16')
+            ->where('registrationPanel.total', 17)
+            ->where('registrationPanel.matching', 17));
+
+        ($this->panel)(['page' => 99], fn (Assert $page) => $page->where('registrationPanel.page', 2)->has('registrationPanel.rows', 2));
+    });
+
+    test('are searched, filtered and sorted by their answers', function (): void {
+        $zita = ($this->register)('Zita_100%', '2');
+        $ana = ($this->register)('ana', 'Pirmas');
+        $berta = ($this->register)('Berta', '2');
+        $ids = fn (array $query, array $expected) => ($this->panel)($query, fn (Assert $page) => $page
+            ->where('registrationPanel.rows', fn ($rows): bool => collect($rows)->pluck('id')->all() === $expected)
+            ->where('registrationPanel.total', 3));
+
+        $ids(['search' => 'BERT'], [$berta->id]);
+        $ids(['search' => 'a_1'], [$zita->id]);
+        $ids(['search' => 'a|'], []);
+        $ids(['filters' => json_encode([$this->yearField->id => ['2']]), 'sort' => 'id:asc'], [$zita->id, $berta->id]);
+        $ids(['sort' => "{$this->nameField->id}:asc"], [$ana->id, $berta->id, $zita->id]);
+        $ids(['sort' => "{$this->nameField->id}:desc"], [$zita->id, $berta->id, $ana->id]);
+        $ids(['sort' => 'password:asc', 'filters' => '{"nope":["x"]}'], [$zita->id, $ana->id, $berta->id]);
+    });
+
+    test('list every choice with a label, or its value when it has none', function (): void {
+        asUserWithInertia($this->admin)->get(route('forms.show', $this->form))
+            ->assertInertia(fn (Assert $page) => $page->where('form.form_fields.1.options', [
+                ['value' => 'Pirmas', 'label' => 'Pirmas'],
+                ['value' => '2', 'label' => 'Antras'],
+            ]));
+    });
 });

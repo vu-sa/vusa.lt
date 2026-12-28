@@ -358,3 +358,15 @@ test('partial approval cannot change quantity before authorization', function ()
     ))->toThrow(InvalidArgumentException::class)
         ->and($this->reservationResource->fresh()->quantity)->toBe(3);
 });
+
+test('a request is not approved once its time has passed, but a manager can still close it', function (): void {
+    $this->travelTo($this->reservationResource->end_time->copy()->addMinute());
+
+    expect(fn () => $this->approvalService->approve($this->reservationResource, $this->resourceManager, ApprovalDecision::Approved))
+        ->toThrow(InvalidArgumentException::class, __('reservations.messages.approval_too_late'))
+        ->and($this->reservationResource->refresh()->state->getValue())->toBe('created');
+
+    $this->approvalService->fastForward($this->reservationResource, $this->resourceManager);
+
+    expect($this->reservationResource->refresh()->state->getValue())->toBe('returned');
+});

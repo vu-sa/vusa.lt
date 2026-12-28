@@ -59,6 +59,7 @@ const stubs = {
     emits: ['assign', 'edit-term'],
     template: '<div data-testid="duties-section" :data-can-manage="canManage" />',
   },
+  InstitutionPastMembers: { name: 'InstitutionPastMembers', props: ['duties', 'open'], template: '<div />' },
   InstitutionMeetingsCollection: {
     name: 'InstitutionMeetingsCollection',
     props: ['institutionId', 'canRecordMeeting'],
@@ -72,6 +73,7 @@ const stubs = {
   SecretariesSection: { template: '<div data-testid="secretaries" />' },
   AssignDutyUserSheet: { name: 'AssignDutyUserSheet', props: ['open', 'duty', 'dutiable', 'existingTerms', 'delegatedSeatTenants'], template: '<div data-testid="assign-sheet" :data-open="open" />' },
   AddCheckInDialog: true,
+  LinkInstitutionPredecessorSheet: { name: 'LinkInstitutionPredecessorSheet', props: ['open', 'suggestedDate'], template: '<div data-testid="predecessor-sheet" :data-open="open" />' },
   RelationshipLinkSheet: { name: 'RelationshipLinkSheet', props: ['open'], template: '<div data-testid="link-sheet" :data-open="open" />' },
   ConfirmDialog: true,
   RecordActivity: { template: '<div data-testid="record-activity" />' },
@@ -95,6 +97,8 @@ type WrapperProps = Partial<Institution> & {
   isOwn?: boolean;
   subscription?: PageProps['subscription'];
   upcomingMeeting?: PageProps['upcomingMeeting'];
+  successions?: PageProps['successions'];
+  pastMembers?: PageProps['pastMembers'];
 };
 
 const baseInstitution: Institution = {
@@ -156,7 +160,7 @@ const institutionType = (title: string): Institution['types'][number] => ({
 });
 
 const createWrapper = (props: WrapperProps = {}) => {
-  const { can = {}, overview = {}, management = null, incompleteTasksCount = 0, readOnly = false, isOwn = true, subscription = null, upcomingMeeting = null, ...institution } = props;
+  const { can = {}, overview = {}, management = null, incompleteTasksCount = 0, readOnly = false, isOwn = true, subscription = null, upcomingMeeting = null, successions = [], pastMembers = [], ...institution } = props;
   const { activity_status, ...overviewFields } = overview;
 
   return mount(ShowInstitution, {
@@ -185,6 +189,8 @@ const createWrapper = (props: WrapperProps = {}) => {
       canViewActivityRequests: false,
       incompleteTasksCount,
       trashedDuties: [],
+      successions,
+      pastMembers,
       relationKinds: [],
       duties: [],
       tasks: [],
@@ -815,5 +821,30 @@ describe('ShowInstitution.vue', () => {
       expect(recordPage.props('status')).toBeUndefined();
       expect(recordPage.props('statusDetail')).toBeNull();
     });
+  });
+
+  it('offers the first predecessor beside the title, and later ones in the history', async () => {
+    const wrapper = createWrapper();
+    await wrapper.get('[data-testid="record-fill-action-link-predecessor"]').trigger('click');
+    expect(wrapper.get('[data-testid="predecessor-sheet"]').attributes('data-open')).toBe('true');
+
+    const linked = createWrapper({ successions: [{ kind: 'took_over', date: '2024-11-05', institutions: [{ id: 'i0', link_id: 3, name: 'Senoji', is_active: false }] }] });
+    expect(linked.find('[data-testid="record-fill-action-link-predecessor"]').exists()).toBe(false);
+    expect(linked.getComponent({ name: 'LinkInstitutionPredecessorSheet' }).props('suggestedDate')).toBe('2024-11-05');
+  });
+
+  it('does not offer a predecessor to someone who may not edit', () => {
+    const wrapper = createWrapper({ can: { update: false } });
+    expect(wrapper.find('[data-testid="record-fill-action-link-predecessor"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="predecessor-sheet"]').exists()).toBe(false);
+  });
+
+  it('opens past members on an archived institution and hides them on the public face', () => {
+    const pastMembers = [{ id: 'd1', name: 'Atstovas', terms: [{ id: 'u1', name: 'Ona', profile_photo_path: null, profile_photo_focal_point: null, duty_name: null, pivot: { id: 't1', start_date: '2022-06-01', end_date: '2023-07-03', additional_photo: null, additional_photo_focal_point: null } }] }];
+    const past = (props: WrapperProps) => createWrapper({ duties_count: 1, pastMembers, ...props }).findComponent({ name: 'InstitutionPastMembers' });
+
+    expect(past({}).props('open')).toBe(false);
+    expect(past({ is_active: false }).props('open')).toBe(true);
+    expect(past({ readOnly: true }).exists()).toBe(false);
   });
 });

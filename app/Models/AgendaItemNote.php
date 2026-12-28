@@ -34,7 +34,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read AgendaItem $agendaItem
  * @property-read User|null $editor
  *
- * @method static \Database\Factories\AgendaItemNoteFactory factory($count = null, $state = [])
+ * @method static AgendaItemNoteFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AgendaItemNote newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AgendaItemNote newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AgendaItemNote query()

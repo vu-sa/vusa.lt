@@ -18,6 +18,8 @@ use App\Models\LecturerReview;
 use App\Models\Meeting;
 use App\Models\News;
 use App\Models\Page;
+use App\Models\Pivots\Dutiable;
+use App\Models\Pivots\ReservationResource;
 use App\Models\Problem;
 use App\Models\Resource;
 use App\Models\ResourceCategory;
@@ -145,6 +147,15 @@ class ActivityFields
         LecturerReview::class => [
             'study_set_course_id' => [StudySetCourse::class, 'name'],
         ],
+        Dutiable::class => [
+            'duty_id' => [Duty::class, 'name'],
+        ],
+        ReservationResource::class => [
+            'resource_id' => [Resource::class, 'name'],
+        ],
+        Tenant::class => [
+            'primary_institution_id' => [Institution::class, 'name'],
+        ],
     ];
 
     /**
@@ -164,4 +175,10 @@ class ActivityFields
      * @var list<string>
      */
     public const HIDDEN_KEYS = ['id', 'tenant_id', 'updated_by'];
+
+    public static function isHidden(string $ownerClass, string $key): bool
+    {
+        // A term's tenant is the one the person represents, not whose record it is.
+        return in_array($key, self::HIDDEN_KEYS, true) && ! ($ownerClass === Dutiable::class && $key === 'tenant_id');
+    }
 }

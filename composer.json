@@ -86,7 +86,10 @@
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
         ],
         "post-update-cmd": [
-            "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+        ],
+        "after-update": [
+            "Composer\\Config::disableProcessTimeout",
             "@php artisan typescript:transform",
             "@php artisan model:typer --optional-relations --optional-nullables --global > resources/js/Types/models.d.ts",
             "@composer rector",
@@ -115,6 +118,9 @@
         "phpmd": [
             "./vendor/bin/phpmd analyze --no-progress"
         ]
+    },
+    "scripts-descriptions": {
+        "after-update": "Regenerate types and IDE docblocks, then run Rector and Pint. Rewrites files, so commit the update first."
     },
     "extra": {
         "laravel": {

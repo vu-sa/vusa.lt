@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Models\Problem;
-use App\Rules\SoftDeleteRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -39,7 +38,7 @@ class ProblemRequest extends FormRequest
             'steps_taken.lt' => 'nullable|string',
             'steps_taken.en' => 'nullable|string',
             'tenant_id' => ['required', 'integer', 'exists:tenants,id', $this->tenantIdInAuthorizedScope($this->tenantScopePermission)],
-            'responsible_user_id' => ['nullable', 'string', SoftDeleteRules::existsLive('users')],
+            'responsible_user_id' => ['nullable', 'string', Rule::exists('users', 'id')->withoutTrashed()],
             'occurred_at' => 'required|date',
             'resolved_at' => 'nullable|date|after_or_equal:occurred_at',
             'status' => ['required', 'string', Rule::in(Problem::STATUSES)],
@@ -47,7 +46,7 @@ class ProblemRequest extends FormRequest
             'categories.*' => 'integer|exists:problem_categories,id',
             'institutions' => 'nullable|array',
             // The picker filters by padalinys, but a crafted payload could still link another padalinys' institution.
-            'institutions.*' => ['string', SoftDeleteRules::existsLive('institutions')->where('tenant_id', $this->integer('tenant_id'))],
+            'institutions.*' => ['string', Rule::exists('institutions', 'id')->withoutTrashed()->where('tenant_id', $this->integer('tenant_id'))],
         ];
     }
 

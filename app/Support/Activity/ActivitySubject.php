@@ -6,6 +6,8 @@ use App\Enums\ModelEnum;
 use App\Models\Activity;
 use App\Models\ContentPart;
 use App\Models\Pivots\AgendaItem;
+use App\Models\Pivots\Dutiable;
+use App\Models\Pivots\ReservationResource;
 use App\Models\Role;
 use App\Support\Auditables;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +40,12 @@ final class ActivitySubject
 
         if ($subject instanceof ContentPart) {
             return self::contentPartLabel($subject);
+        }
+
+        if ($subject instanceof Dutiable || $subject instanceof ReservationResource) {
+            $name = ($subject instanceof Dutiable ? $subject->user : $subject->resource)?->name;
+
+            return is_string($name) ? $name : null;
         }
 
         foreach (['title', 'name', 'label', 'lecturer', 'text'] as $attribute) {

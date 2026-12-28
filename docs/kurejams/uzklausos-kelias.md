@@ -31,10 +31,11 @@ CSRF, modelių susiejimas) arba skirti tik staging aplinkai ir PWA. Kasdieniame 
 
 ## Teisės ir validacija
 
-Duomenis keičiantys veiksmai gauna **FormRequest**: `authorize()` patikrina teisę, `rules()` –
-laukus. Valdiklis naudoja tik `$request->validated()` arba `safe()`. Teisės tikrinamos per Policy
+Teisę veiksmui ar įrašui iš adreso patikrina `#[Authorize('update', 'news')]` virš valdiklio metodo.
+Užklausos laukus tikrina **FormRequest** `rules()`, o jo `authorize()` naudojamas tik tada, kai teisė
+priklauso nuo atsiųstų duomenų. Valdiklis naudoja tik `$request->validated()` arba `safe()`. Teisės tikrinamos per Policy
 ir `ModelAuthorizer`, o jų formatas – `{resource}.{action}.{scope}`, pvz. `calendars.create.padalinys`.
-Plačiau – [Teisės ir atsakomybės](/pagrindai/teises).
+Plačiau – [Teisės](/pagrindai/teises).
 
 ## Atsakymas
 

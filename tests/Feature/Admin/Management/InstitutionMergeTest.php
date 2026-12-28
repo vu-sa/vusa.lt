@@ -8,6 +8,7 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\InstitutionFollow;
 use App\Models\InstitutionLink;
+use App\Models\KnowledgeItem;
 use App\Models\Meeting;
 use App\Models\Pivots\Dutiable;
 use App\Models\ResponsibilityExemption;
@@ -17,6 +18,7 @@ use App\Models\Tenant;
 use App\Services\PublicUrlService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 pest()->use(RefreshDatabase::class);
@@ -130,9 +132,8 @@ test('rejects an archived institution on either side', function (string $side): 
     asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)
         ->assertSessionHasErrors($side === 'target' ? 'target_institution_id' : 'source_institution_ids.0');
     expect(fn () => MergeInstitutions::execute($this->target->id, [$this->source->id], $this->admin))
-        ->toThrow(ValidationException::class, __('institutions.merge.archived'));
-
-    expect($duty->fresh()->institution_id)->toBe($this->source->id)
+        ->toThrow(ValidationException::class, __('institutions.merge.archived'))
+        ->and($duty->fresh()->institution_id)->toBe($this->source->id)
         ->and($this->source->fresh())->not->toBeNull();
 })->with(['target', 'source']);
 
@@ -165,4 +166,49 @@ test('moving an exempt duty into the surviving institution preserves the exempti
         ->and($exemption->fresh()->duty_id)->toBe($duty->id)
         ->and($duty->roles()->whereKey($role->id)->exists())->toBeFalse()
         ->and($peer->roles()->whereKey($role->id)->exists())->toBeTrue();
+});
+
+test('wiki articles about the merged institution stay linked once', function (): void {
+    [$shared, $own] = KnowledgeItem::factory()->count(2)->create();
+    $alias = $this->source->getMorphClass();
+    DB::table('knowledge_item_subjects')->insert(array_map(
+        fn (array $row): array => ['knowledge_item_id' => $row[0]->id, 'subject_type' => $alias, 'subject_id' => $row[1]->id],
+        [[$shared, $this->source], [$shared, $this->target], [$own, $this->source]],
+    ));
+
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)->assertSessionHasNoErrors();
+
+    $subjects = DB::table('knowledge_item_subjects')->where('subject_type', $alias);
+    expect((clone $subjects)->where('subject_id', $this->target->id)->pluck('knowledge_item_id')->all())->toEqualCanonicalizing([$shared->id, $own->id])
+        ->and((clone $subjects)->where('subject_id', $this->source->id)->exists())->toBeFalse();
+});
+
+test('every column that can point at an institution is handled by the merge', function (): void {
+    $handled = [
+        ...array_map(fn (array $pair): string => implode('.', $pair), MergeInstitutions::REPOINT),
+        ...array_map(fn (string $table): string => $table.'.institution_id', array_keys(MergeInstitutions::PIVOTS)),
+        // Moved by their own steps of the merge.
+        'agenda_item_handoffs.institution_id', 'cadences.institution_id',
+        'institution_links.source_institution_id', 'institution_links.target_institution_id',
+        'activity_log.subject_type', 'activity_log.root_subject_type', 'comments.commentable_type', 'fileable_files.fileable_type',
+        'knowledge_item_subjects.subject_type', 'public_urls.urlable_type', 'responsibility_grants.grantee_type',
+        'responsibility_grants.scope_type', 'tasks.taskable_type',
+        // The kept institution's own types win.
+        'institution_institution_type.institution_id',
+        // Never an institution.
+        'activity_log.causer_type', 'approval_flows.flowable_type', 'approvals.approvable_type', 'dutiables.dutiable_type',
+        'learning_audiences.audienceable_type', 'learning_progress.progressable_type', 'media.model_type', 'model_has_permissions.model_type', 'model_has_roles.model_type',
+        'notifications.notifiable_type', 'push_subscriptions.subscribable_type', 'taggables.taggable_type',
+    ];
+
+    $references = collect(Schema::getTableListing(schemaQualified: false))->flatMap(function (string $table): array {
+        $columns = Schema::getColumnListing($table);
+
+        return collect($columns)
+            ->filter(fn (string $column): bool => str_ends_with($column, 'institution_id')
+                || (str_ends_with($column, '_type') && in_array(substr($column, 0, -5).'_id', $columns, true)))
+            ->map(fn (string $column): string => "{$table}.{$column}")->all();
+    });
+
+    expect($references->diff($handled)->values()->all())->toBeEmpty();
 });

@@ -346,7 +346,7 @@ test('random edits around a change of term keep access, tasks and lists right', 
             // Tasks.
             foreach ($after->meetings as $id => $meeting) {
                 if ($meeting['day'] >= today()->subDays(90)->toDateString() && $after->assigneesOn($meeting['body'], $meeting['day']) !== []) {
-                    expect(in_array($id, array_column($tasks, 'meeting'), true))->toBeTrue("The {$meeting['day']} meeting has someone to carry it, but no task");
+                    expect($id)->toBeIn(array_column($tasks, 'meeting'));
                 }
             }
             foreach ($tasks as $id => $task) {

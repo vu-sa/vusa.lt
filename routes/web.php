@@ -36,7 +36,7 @@ Route::get('/auth/redirect', function () {
     }
 
     /** @phpstan-ignore-next-line */
-    return Socialite::driver('microsoft')->stateless()->with(['prompt' => 'select_account'])->redirect();
+    return Socialite::driver('microsoft')->with(['prompt' => 'select_account'])->redirect();
 })->name('microsoft.redirect');
 
 Route::get('/auth/microsoft/callback', [Admin\AuthController::class, 'storeFromMicrosoft'])
@@ -81,16 +81,16 @@ Route::group(['prefix' => '{lang?}', 'where' => ['lang' => 'lt|en'], 'middleware
         Route::get('{registrationString}/{registrationForm}', [Public\PublicRegistrationController::class, 'show'])->name('registrationPage')
             ->whereIn('registrationString', LocalizedRouteSlugs::accepted('registrationString'));
 
-        Route::get('{calendarString}', [Public\PublicPageController::class, 'calendarEventList'])->name('calendar.list')
+        Route::get('{calendarString}', [Public\CalendarController::class, 'index'])->name('calendar.list')
             ->whereIn('calendarString', LocalizedRouteSlugs::accepted('calendarString'));
-        Route::get('kalendorius/renginiu-sarasas', [Public\PublicPageController::class, 'calendarListLegacy'])->name('calendar.list.legacy');
+        Route::get('kalendorius/renginiu-sarasas', [Public\CalendarController::class, 'legacyIndex'])->name('calendar.list.legacy');
         Route::get('kalendorius/ics', [Public\MainController::class, 'publicAllEventCalendar'])->name('calendar.ics');
-        Route::get('{calendarString}/{year}/{permalink}', [Public\PublicPageController::class, 'calendarCanonical'])->name('calendar.show')
+        Route::get('{calendarString}/{year}/{permalink}', [Public\CalendarController::class, 'show'])->name('calendar.show')
             ->whereIn('calendarString', LocalizedRouteSlugs::accepted('calendarString'))
             ->whereNumber('year');
 
-        Route::get('kalendorius/renginys/{calendar}', [Public\PublicPageController::class, 'calendarEventRedirect'])->name('calendar.event');
-        Route::get('kalendorius/{year}/{month}/{day}/{slug}', [Public\PublicPageController::class, 'calendarLegacy'])->name('calendar.event.legacy')->whereNumber('year')->whereNumber('month')->whereNumber('day');
+        Route::get('kalendorius/renginys/{calendar}', [Public\CalendarController::class, 'redirectById'])->name('calendar.event');
+        Route::get('kalendorius/{year}/{month}/{day}/{slug}', [Public\CalendarController::class, 'redirectLegacy'])->name('calendar.event.legacy')->whereNumber('year')->whereNumber('month')->whereNumber('day');
 
         Route::get('{pkpString}', [Public\PublicPageController::class, 'pkp'])->name('pkp')
             ->whereIn('pkpString', LocalizedRouteSlugs::accepted('pkpString'));
@@ -123,7 +123,7 @@ Route::group(['prefix' => '{lang?}', 'where' => ['lang' => 'lt|en'], 'middleware
         Route::get('/', [Public\PublicPageController::class, 'home'])->name('home');
         Route::get('{documentsString}', [Public\DocumentController::class, 'index'])->name('tenant.documents')
             ->whereIn('documentsString', LocalizedRouteSlugs::accepted('documentsString'));
-        Route::get('{calendarString}', [Public\PublicPageController::class, 'calendarEventList'])->name('tenant.calendar.list')
+        Route::get('{calendarString}', [Public\CalendarController::class, 'index'])->name('tenant.calendar.list')
             ->whereIn('calendarString', LocalizedRouteSlugs::accepted('calendarString'));
         Route::get('{searchString}', [Public\SearchController::class, 'index'])->name('tenant.search')
             ->whereIn('searchString', LocalizedRouteSlugs::accepted('searchString'));

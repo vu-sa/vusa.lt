@@ -362,6 +362,27 @@ test('full item pages show both ends of a handoff and hide the destination resul
         ->etc());
 });
 
+test('both ends of a handoff show who sits in each institution today, even one that is not public', function (): void {
+    $item = waitingEvaluation($this->originMeeting, $this->data);
+    $this->central->update(['is_public' => false]);
+    [$here, $there, $former] = User::factory()->count(3)->create()->all();
+    $here->duties()->attach(Duty::factory()->for($this->faculty)->create(), ['start_date' => now()->subWeek()]);
+    $there->duties()->attach($seat = Duty::factory()->for($this->central)->create(), ['start_date' => now()->subWeek()]);
+    $former->duties()->attach($seat, ['start_date' => now()->subYear(), 'end_date' => now()->subMonth()]);
+    $person = fn (User $user): array => [['id' => $user->id, 'name' => $user->name, 'profile_photo_path' => $user->profile_photo_path]];
+
+    asUser($here)->get(route('agendaItems.show', $item))->assertInertia(fn (Assert $page) => $page
+        ->where('handoff.here', $person($here))
+        ->where('handoff.to.0.members', $person($there))
+        ->etc());
+
+    $page = route('institutions.pendingAgendaItems.show', [$this->central, $item]);
+    asUser(agendaHandoffSecretary($this->central))->get($page)->assertInertia(fn (Assert $page) => $page
+        ->where('item.from.members', $person($here))
+        ->where('institution.members', $person($there))
+        ->etc());
+});
+
 test('editing a past receiving meeting does not give access to a waiting origin', function (): void {
     $origin = waitingEvaluation($this->originMeeting, $this->data);
     $meeting = Meeting::factory()->hasAttached($this->central)->create(['start_time' => now()->subMonth()]);
@@ -503,7 +524,7 @@ test('an ordinary item can follow a plain rule, which no form offers yet', funct
     $row = fn (User $viewer): array => PendingAgendaItemsPresenter::forInstitution($this->central, $viewer);
     expect($row(agendaHandoffSecretary($this->central))['items'][0])->toMatchArray(['template' => null, 'template_data' => [], 'title' => __('meetings.privacy.hidden_title'), 'url' => null])
         ->and($row($editor)['items'][0]['title'])->toBe('Vidinis klausimas')
-        ->and($row($editor)['schemas'])->toBe([]);
+        ->and($row($editor)['schemas'])->toBeEmpty();
 
     $request = new class extends InstitutionPassesRequest
     {

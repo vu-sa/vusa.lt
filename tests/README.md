@@ -141,11 +141,12 @@ For bugs that build up over time or across features, which a single-action test 
 |---|---|---|---|
 | **Scenario** | A story with dates and several people | `Feature/Scenarios/YearlyHandoverTest.php` | CI |
 | **Random run** | Many actions in any order, with rules that must always hold | `Feature/Simulations/ReservationSimulationTest.php`, `HandoverSimulationTest.php` | CI, short with a fixed seed |
-| **Walkthrough** | What the people in a scenario see | `Browser/Walkthroughs/YearlyHandoverWalkthroughTest.php` | By hand |
+| **Walkthrough** | What the people in a scenario see | `Browser/Walkthroughs/YearlyHandoverWalkthroughTest.php` | CI, main path only |
 
 - **Start a scenario as a plain-language table** of dates and expected results, and agree on it before writing code. Keep it as the comment at the top of the test.
 - Act through the real routes and don't fake notifications. `ScenarioClock::advanceTo()` runs jobs from the real schedule at their real times.
 - Put the people and records in `tests/Support/Scenarios/`, so the scenario and the walkthrough share them.
+- **A walkthrough plays a guide page** in `docs/darbu-eigos/`, one `walkthroughStep()` per step. The page owns the step ids and `Feature/Docs/DocProcessContractTest.php` compares them, so change the page and the walkthrough together. The steps' pictures are the page's pictures.
 - Mailing lists run against `FakeMailman`, which keeps the rosters in memory.
 - In a random run, write the rules out again in the test. Calling the app's own calculator compares it with itself.
 - Before trusting a new one, break the code it guards and check that it fails.
@@ -155,8 +156,8 @@ For bugs that build up over time or across features, which a single-action test 
 # A longer random run; a failure prints its seed, step and recent actions
 ./vendor/bin/sail exec -e SIMULATION_SEED=7 -e SIMULATION_STEPS=600 laravel.test vendor/bin/pest --no-tia tests/Feature/Simulations/HandoverSimulationTest.php
 
-# Walkthrough screenshots, after `sail npm run build`: tests/Browser/Screenshots/walkthroughs/
-./vendor/bin/sail exec -e WALKTHROUGH=1 laravel.test vendor/bin/pest --no-tia tests/Browser/Walkthroughs
+# Walkthrough pictures, after `sail npm run build`: tests/Browser/Screenshots/docs/
+./vendor/bin/sail exec -e DOCS_SCREENSHOTS=1 laravel.test vendor/bin/pest --no-tia tests/Browser/Walkthroughs
 ```
 
 ## Test Organization

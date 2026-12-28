@@ -35,12 +35,12 @@ use Illuminate\Support\Facades\DB;
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  * @property Carbon|null $archived_at
- * @property-read bool $is_archived
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, DutyType> $descendants
  * @property-read DutyDutyType|null $pivot
  * @property-read Collection<int, Duty> $duties
  * @property-read string|null $force_delete_blocked_reason
+ * @property-read bool $is_archived
  * @property-read array $translatable_columns_from
  * @property-read DutyType|null $parent
  * @property-read Collection<int, DutyType> $recursiveDescendants
@@ -49,9 +49,11 @@ use Illuminate\Support\Facades\DB;
  * @property-read Collection<int, Role> $roles
  * @property-read mixed $translations
  *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DutyType archived()
  * @method static \Database\Factories\DutyTypeFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DutyType newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DutyType newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|DutyType notArchived()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DutyType onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DutyType query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DutyType whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')

@@ -48,7 +48,7 @@ svetainėje rodomos to padalinio naujienos, renginiai, kontaktai ir puslapiai.
 
 ### Pagrindinė institucija {#pagrindine-institucija}
 
-Padaliniui galima priskirti **pagrindinę instituciją**:
+Redaguojant padalinį galima paieškoje rasti ir priskirti **pagrindinę instituciją**. Ji rodoma ir padalinių sąraše.
 
 - Pasirenkama tik tam padaliniui priklausanti, neištrinta institucija.
 - Jos nuotrauka ir trumpas pavadinimas rodomi viešame padalinio pasirinkime; nuotrauka gali būti rodoma ir Mano VU SA pradžioje.
@@ -112,13 +112,13 @@ puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalin
 
 ### Padalinio šalinimas {#trynimas}
 
-- **Ištrinti** mato tik Superadministratorius: padalinių sąrašo veiksmų meniu ir padalinio puslapio apačioje.
+- **Ištrinti** mato tik superadministratorius: padalinių sąrašo veiksmų meniu ir padalinio puslapio apačioje.
 - Ištrinti galima bet kurio tipo padalinį, jei jis tuščias.
 - Padalinio, kuriam dar priklauso institucijų, naujienų, puslapių, formų, problemų ar kitų įrašų, ištrinti negalima, net jei jie šiukšliadėžėje. Pirmiausia juos perkelk kitam padaliniui arba ištrink visam laikui.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
+| Veiksmas | Bet kuris narys | Padalinio administratoriai | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
 |---|---|---|---|---|
 | Matyti padalinių sąrašą | – | – | – | ✓ |
 | Sukurti naują padalinį | – | – | – | ✓ |
@@ -127,8 +127,12 @@ puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalin
 | Ištrinti tuščią padalinį | – | – | – | ✓ |
 | Ištrinti VU SA padalinį | – | – | – | – (blokuojama) |
 
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“.
+
 ::: warning Padalinių administravimas yra centralizuotas
-Padalinių kūrimas, jų pavadinimų ar subdomenų keitimas yra centralizuota Superadministratoriaus
+Padalinių kūrimas, jų pavadinimų ar subdomenų keitimas yra centralizuota superadministratoriaus
 funkcija. Padalinių koordinatoriai kasdieniame darbe administruoja savo padalinio turinį, pareigybes
 ir narius, tačiau pačios padalinio struktūros nekeičia.
 :::

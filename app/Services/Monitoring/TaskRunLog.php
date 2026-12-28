@@ -23,7 +23,7 @@ class TaskRunLog
 
     public const string JOB_PREFIX = 'job:';
 
-    /** How long a failed job stays listed: jobs have no schedule, so no later success clears them. */
+    /** How long a failed job stays listed if it has no recorded success. */
     private const int JOB_FAILURE_VISIBLE_DAYS = 7;
 
     public function beat(string $name): void
@@ -43,6 +43,15 @@ class TaskRunLog
         $values = ['last_success_at' => now('UTC'), 'late_after' => $lateAfter->copy()->utc(), 'consecutive_failures' => 0, 'consecutive_skips' => 0, 'last_error' => null];
 
         $this->table()->upsert([['name' => $name, ...$values]], ['name'], array_keys($values));
+    }
+
+    public function jobSucceeded(string $name): void
+    {
+        $this->table()->where('name', self::JOB_PREFIX.$name)->update([
+            'last_success_at' => now('UTC'),
+            'consecutive_failures' => 0,
+            'last_error' => null,
+        ]);
     }
 
     /** @return bool whether the failure is worth an alert */
@@ -101,7 +110,7 @@ class TaskRunLog
     private function stateOf(object $run): ?string
     {
         if (str_starts_with($run->name, self::JOB_PREFIX)) {
-            return $this->parse($run->last_failure_at)?->gt(now()->subDays(self::JOB_FAILURE_VISIBLE_DAYS)) ? 'failing' : null;
+            return $run->consecutive_failures > 0 && $this->parse($run->last_failure_at)?->gt(now()->subDays(self::JOB_FAILURE_VISIBLE_DAYS)) ? 'failing' : null;
         }
 
         return match (true) {

@@ -453,3 +453,18 @@
     padding: 0 !important;
   }
 }
+
+/* Permission tables: many ✓ columns otherwise squeeze the action into one word per line. */
+.vp-doc .doc-table tr:has(> :nth-child(5)) > * {
+  padding-inline: 7px;
+}
+
+.doc-table tr > :first-child:nth-last-child(n + 4) {
+  min-width: 8.5rem;
+}
+
+@media (max-width: 640px) {
+  .doc-table tr > :first-child:nth-last-child(n + 4) {
+    min-width: 11rem;
+  }
+}

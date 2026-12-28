@@ -25,7 +25,7 @@ use Illuminate\Support\Carbon;
  * @property-read Tenant|null $tenant
  * @property-read mixed $translations
  *
- * @method static \Database\Factories\EmblemFactory factory($count = null, $state = [])
+ * @method static EmblemFactory factory($count = null, $state = [])
  * @method static Builder<static>|Emblem newModelQuery()
  * @method static Builder<static>|Emblem newQuery()
  * @method static Builder<static>|Emblem query()

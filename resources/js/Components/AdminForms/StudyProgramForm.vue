@@ -174,7 +174,7 @@ import FormFieldWrapper from './FormFieldWrapper.vue';
 
 const props = withDefaults(defineProps<{
   studyProgram: App.Entities.StudyProgram;
-  tenants: Array<App.Entities.Tenant>;
+  tenants: InstanceType<typeof TenantSelectField>['$props']['tenants'];
   rememberKey?: 'CreateStudyProgram';
   enableDelete?: boolean;
   /** Assigned to someone, so the server would refuse to delete it. */

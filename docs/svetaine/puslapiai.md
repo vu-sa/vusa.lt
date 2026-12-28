@@ -233,7 +233,7 @@ Sąraše pažymėjęs kelis puslapius varnelėmis, viršutinėje veiksmų juosto
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be atsakomybės | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Narys be atsakomybės | Padalinio administratoriai | vusa.lt administratoriai |
 |---|---|---|---|
 | Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visus) |
 | Redaguoti esamus puslapius | – | ✓ (savo padalinio) | ✓ (visus) |
@@ -242,6 +242,11 @@ Sąraše pažymėjęs kelis puslapius varnelėmis, viršutinėje veiksmų juosto
 | Keisti tėvinį puslapį / struktūrą | – | ✓ (savo padalinio) | ✓ (visų) |
 | Atkurti iš šiukšliadėžės | – | ✓ (savo padalinio) | ✓ (visų) |
 | Ištrinti visam laikui | – | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 **Revizuoti VU SA veiklą** leidžia peržiūrėti visų padalinių puslapių sąrašą (be redagavimo).
 

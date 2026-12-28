@@ -162,14 +162,14 @@ class GoalController extends AdminController
     {
         $goal->delete();
 
-        return $this->redirectToIndexWithInfo('goals', $this->entityMessage('deleted', 'goal'));
+        return to_route('goals.index')->with('info', $this->entityMessage('deleted', 'goal'));
     }
 
     #[Authorize('update', 'goal')]
     public function linkProblem(LinkGoalProblemRequest $request, Goal $goal): RedirectResponse
     {
         // Problems are shared across tenants, so any live problem may be linked.
-        $goal->problems()->syncWithoutDetaching([$request->validated('problem_id')]);
+        $goal->syncAudited('problems', [$request->validated('problem_id')], detaching: false);
 
         return back()->with('success', __('messages.linked'));
     }
@@ -177,7 +177,7 @@ class GoalController extends AdminController
     #[Authorize('update', 'goal')]
     public function unlinkProblem(Goal $goal, Problem $problem): RedirectResponse
     {
-        $goal->problems()->detach($problem->id);
+        $goal->detachAudited('problems', $problem->id);
 
         return back()->with('success', __('messages.unlinked'));
     }

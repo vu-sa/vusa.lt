@@ -10,6 +10,7 @@ use App\Models\Duty;
 use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\InstitutionType;
+use App\Models\ResponsibilityExemption;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Tenant;
@@ -111,6 +112,44 @@ class DutyResponsibilityPresenter
                 ->values()
                 ->all(),
         ];
+    }
+
+    /**
+     * Duties the responsibility is switched off for, with what would otherwise give it to them; nothing once that is gone.
+     *
+     * @return list<array{duty: array{id: string, name: string}, institution: string|null, tenant: string|null, sources: list<array{source: string, name: string|null}>, can_reapply: bool}>
+     */
+    public static function exemptions(Role $role, User $actor): array
+    {
+        $exemptions = ResponsibilityExemption::query()
+            ->where('role_id', $role->id)
+            ->whereIn('duty_id', Duty::query()->select('id'))
+            ->with(['duty.types', 'duty.institution.tenant'])
+            ->get()
+            ->sortBy(fn (ResponsibilityExemption $exemption): string => $exemption->duty->institution?->tenant?->shortname.$exemption->duty->institution?->name.$exemption->duty->name);
+        $grantable = $exemptions->isNotEmpty() && GrantableResponsibilities::allows($actor, $role);
+
+        $rows = [];
+        foreach ($exemptions as $exemption) {
+            $duty = $exemption->duty;
+            $inherited = ResponsibilityGrant::inheritedBy($duty)->where('role_id', $role->id)->with(['role', 'grantee'])->get();
+
+            $sources = [];
+            foreach ($inherited as $grant) {
+                $sources[] = ['source' => $grant->grantee_type, 'name' => self::name($grant->grantee)];
+            }
+
+            $tenant = $duty->institution?->tenant;
+            $rows[] = [
+                'duty' => ['id' => $duty->id, 'name' => (string) $duty->name],
+                'institution' => $duty->institution === null ? null : (string) $duty->institution->name,
+                'tenant' => $tenant === null ? null : (string) __($tenant->shortname),
+                'sources' => array_values(array_unique($sources, SORT_REGULAR)),
+                'can_reapply' => $grantable && $actor->can('update', $duty) && GrantableResponsibilities::allowsInheritedScopes($actor, $duty, $inherited),
+            ];
+        }
+
+        return $rows;
     }
 
     private static function name(mixed $model): ?string

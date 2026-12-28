@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Duties\FoldPredecessorIntoRename;
+use App\Actions\Duties\SplitDutyHistory;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\FoldDutyRenameRequest;
+use App\Http\Requests\SplitDutyHistoryRequest;
 use App\Http\Requests\StoreDutyPredecessorRequest;
 use App\Models\Duty;
 use App\Models\Pivots\DutySuccession;
+use App\Support\Activity\RelationLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 
@@ -19,17 +22,26 @@ class DutySuccessionController extends AdminController
 {
     public function store(StoreDutyPredecessorRequest $request, Duty $duty): RedirectResponse
     {
-        $duty->predecessors()->attach($request->predecessor()->getKey(), ['effective_on' => $request->validated('effective_on')]);
+        RelationLog::around($duty, 'predecessors', fn (): array => self::predecessorLabels($duty), fn () => $duty->predecessors()
+            ->attach($request->predecessor()->getKey(), ['effective_on' => $request->validated('effective_on')]));
 
-        return back()->with('success', __('Ankstesnė pareigybė susieta.'));
+        return back()->with('success', __('messages.history_updated'));
     }
 
     #[Authorize('update', 'duty')]
     public function destroy(Duty $duty, string $succession): RedirectResponse
     {
-        static::linkOf($duty, $succession)->delete();
+        $link = $duty->predecessorLinks()->findOrFail($succession);
+        RelationLog::around($duty, 'predecessors', fn (): array => self::predecessorLabels($duty), fn () => $link->delete());
 
-        return back()->with('success', __('Ankstesnė pareigybė atsieta.'));
+        return back()->with('success', __('messages.history_updated'));
+    }
+
+    public function splitHistory(SplitDutyHistoryRequest $request, Duty $duty, SplitDutyHistory $split): RedirectResponse
+    {
+        $split->execute($duty, $request->previousInstitution(), $request->effectiveOn(), $request->user());
+
+        return back()->with('success', __('dutiables.split.done'));
     }
 
     // Authorized in FoldDutyRenameRequest: the duty and its predecessor.
@@ -40,9 +52,11 @@ class DutySuccessionController extends AdminController
         return back()->with('success', __('Ankstesnė pareigybė sujungta su šia kaip senas pavadinimas.'));
     }
 
-    /** Resolved through the duty so a crafted id cannot reach another duty's history. */
-    public static function linkOf(Duty $duty, string $succession): DutySuccession
+    /** @return list<string> */
+    private static function predecessorLabels(Duty $duty): array
     {
-        return DutySuccession::query()->where('successor_id', $duty->id)->findOrFail($succession);
+        return $duty->predecessorLinks()->with('predecessor')->get()
+            ->map(fn (DutySuccession $link): string => "{$link->predecessor?->name} ({$link->effective_on->toDateString()})")
+            ->values()->all();
     }
 }

@@ -159,11 +159,8 @@ Paspaudus formos pavadinimą atveriamas formos puslapis (`/mano/forms/{id}`).
 - Skirtuke **Formos laukai** galima peržiūrėti visus klausimus ir jų nustatymus.
 - Skiltyje **Komentarai** galima rašyti vidinius komentarus tarp administratorių.
 
-<ChangelogNote date="2026-12-27" title="Galima ištrinti vieną atsakymą">
-
-Jei gali redaguoti formą, lange **Registracijos informacija** spausk **Ištrinti** ir patvirtink. Atsakymas ištrinamas visam laikui.
-
-</ChangelogNote>
+- Jei gali redaguoti formą, lange **Registracijos informacija** spausk **Ištrinti** ir patvirtink. Atsakymas
+  ištrinamas visam laikui.
 
 ### Atsakymų eksportavimas į Excel {#eksportas}
 
@@ -182,7 +179,7 @@ Formos puslapio viršuje esantis mygtukas **Eksportuoti** sugeneruoja ir atsiun�
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Vykdyti narių priėmimą padalinyje | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Redaguoti savo iniciatyvų informaciją ir resursus | Matyti visas VU SA atstovavimo veiklas, Revizuoti VU SA veiklą | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Vykdyti narių priėmimą padalinyje | Padalinio administratoriai | Stebėtojai | vusa.lt administratoriai |
 |---|---|---|---|---|
 | Matyti formų sąrašą | tik narių registracijos formą | ✓, savo padalinio | ✓, visų padalinių | ✓ |
 | Sukurti naują formą | – | ✓, savo padalinyje | – | ✓ |
@@ -192,6 +189,12 @@ Formos puslapio viršuje esantis mygtukas **Eksportuoti** sugeneruoja ir atsiun�
 | Matyti narių registracijas | ✓, savo padalinio | ✓, savo padalinio | ✓, visų padalinių | ✓ |
 | Ištrinti formą į šiukšliadėžę / atkurti | – | ✓, savo padalinio | – | ✓ |
 | Ištrinti formą visam laikui (tik be atsakymų) | – | – | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“, „Redaguoti savo iniciatyvų informaciją ir resursus“.
+- **Stebėtojai**: „Matyti visas VU SA atstovavimo veiklas“, „Revizuoti VU SA veiklą“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 ::: tip Prieiga be formų administravimo teisės
 Atsakomybė **Vykdyti narių priėmimą padalinyje** neturi bendrų formų administravimo teisių, tačiau

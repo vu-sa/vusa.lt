@@ -136,7 +136,7 @@ describe('a global tag role beside a tenant-scoped content role', function (): v
         expect($this->authorizer->allows($this->coordinator, 'tags.update.*'))->toBeTrue();
 
         $visible = app(TanstackTableService::class)
-            ->applyPermissionFiltering(News::query(), 'tenant', 'news.update.padalinys', $this->authorizer)
+            ->applyPermissionFiltering(News::query(), $this->coordinator, 'tenant', 'news.update.padalinys', $this->authorizer)
             ->pluck('id');
 
         expect($visible)->toContain($newsA->id)

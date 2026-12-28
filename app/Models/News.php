@@ -10,6 +10,7 @@ use App\Models\Traits\HasHighlights;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasPublicSearchMirror;
 use App\Models\Traits\LogsModelActivity;
+use App\Models\Traits\LogsRelationshipChanges;
 use App\Models\Traits\RetiresPublicUrls;
 use App\Services\ContentResolution\ContentPartResolver;
 use App\Services\HtmlSanitizerService;
@@ -91,7 +92,7 @@ use Spatie\Sitemap\Tags\Url;
 #[Unguarded]
 class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
 {
-    use HasFactory, HasHighlights, HasImageMedia, HasPublicSearchMirror, LogsModelActivity, RetiresPublicUrls, Searchable, SoftDeletes;
+    use HasFactory, HasHighlights, HasImageMedia, HasPublicSearchMirror, LogsModelActivity, LogsRelationshipChanges, RetiresPublicUrls, Searchable, SoftDeletes;
 
     /** The conventional prose reading pace, used by {@see readingTimeMinutes()}. */
     private const int WORDS_PER_MINUTE = 200;

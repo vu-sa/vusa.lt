@@ -959,7 +959,7 @@ describe('comment images', function (): void {
         $url = asUser($this->viewer)->postJson($this->storeUrl, ['body' => '<p>Images</p>', 'image_ids' => [$media->id]])
             ->assertCreated()->json('data.images.0.url');
 
-        expect(Storage::disk('spatieMediaLibrary')->allFiles())->toBe([])
+        expect(Storage::disk('spatieMediaLibrary')->allFiles())->toBeEmpty()
             ->and(Storage::disk(Comment::IMAGES_DISK)->allFiles())->not->toBeEmpty();
 
         $response = asUser($this->viewer)->get($url)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
@@ -997,7 +997,7 @@ describe('comment images', function (): void {
 
         foreach (range(1, 2) as $run) {
             $this->artisan('comments:move-images', ['--apply' => true])->assertSuccessful();
-            expect(Storage::disk('spatieMediaLibrary')->allFiles())->toBe([])
+            expect(Storage::disk('spatieMediaLibrary')->allFiles())->toBeEmpty()
                 ->and(Storage::disk(Comment::IMAGES_DISK)->allFiles())->toBe($files);
         }
 
@@ -1005,7 +1005,7 @@ describe('comment images', function (): void {
         Storage::disk('spatieMediaLibrary')->put($files[0], 'left behind');
         Storage::disk('spatieMediaLibrary')->put("{$media->id}/conversions/late.webp", 'late');
         $this->artisan('comments:move-images', ['--apply' => true])->assertSuccessful();
-        expect(Storage::disk('spatieMediaLibrary')->allFiles())->toBe([])
+        expect(Storage::disk('spatieMediaLibrary')->allFiles())->toBeEmpty()
             ->and(Storage::disk(Comment::IMAGES_DISK)->get("{$media->id}/conversions/late.webp"))->toBe('late')
             ->and(Storage::disk(Comment::IMAGES_DISK)->get($files[0]))->not->toBe('left behind');
 

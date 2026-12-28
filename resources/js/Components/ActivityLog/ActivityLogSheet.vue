@@ -63,7 +63,7 @@
 
 <script setup lang="ts">
 import { computed, watch } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { History } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
@@ -90,17 +90,18 @@ const activityLog = useActivityLog(props.subjectType, props.subjectId);
 const scope = computed(() => activityLog.filters.value.scope ?? 'tree');
 const subjectTypeFilter = computed(() => activityLog.filters.value.subject_type ?? 'all');
 
-// Backend subject.type values are camelCase aliases from App\Support\Auditables
-// (e.g. "agendaItem"), so a word-boundary split reads without a label per type.
 const availableSubjectTypeOptions = computed(() =>
   activityLog.availableSubjectTypes.value
-    .map(type => ({ value: type, label: humanizeSubjectType(type) }))
+    .map(type => ({ value: type, label: subjectTypeLabel(type) }))
     .sort((a, b) => a.label.localeCompare(b.label)));
 
-function humanizeSubjectType(type: string): string {
-  const spaced = type.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+/** Types are aliases from App\Support\Auditables, some snake_case, while entities.php keys are camelCase. */
+function subjectTypeLabel(type: string): string {
+  const key = `entities.${type.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase())}.model`;
+  const translated = $tChoice(key, 1);
+  const label = translated === key ? type.replace(/([a-z0-9])([A-Z])/g, '$1 $2') : translated;
 
-  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 function setScope(next: 'tree' | 'self'): void {

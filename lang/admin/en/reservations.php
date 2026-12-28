@@ -157,6 +157,7 @@ return [
 
     'messages' => [
         'decision_forbidden' => 'You cannot make this decision for this item.',
+        'approval_too_late' => 'The booking time has already ended, so it can no longer be approved.',
         'expected_states_missing' => 'Send the status for each selected item.',
         'item_already_changed' => 'Someone already changed this item. Reload the page and try again.',
         'edit_requires_created' => 'You can edit an item only before approval. Ask a resource manager to return it to the submitted status, or cancel it and submit it again.',

@@ -109,6 +109,17 @@ describe('useDatabaseCollectionSource filters', () => {
     expect(makeSource(facets, { scope: 'mine' }).filters.value).toEqual({ state: ['lent'] });
   });
 
+  it('fetches the rows for filters in the URL, which the server-rendered page may ignore', async () => {
+    window.history.replaceState({}, '', '/mano/reservations?state=lent');
+    const fetchMock = respond([{ id: 'lent-1' }]);
+    stubGlobal('fetch', fetchMock);
+    const source = makeSource();
+
+    expect(source.hasSearched.value).toBe(false);
+    await vi.waitFor(() => expect(source.items.value).toEqual([{ id: 'lent-1' }]));
+    expect(lastUrl(fetchMock).searchParams.getAll('state[]')).toEqual(['lent']);
+  });
+
   it('relabels its filters when translations load after the page mounts', () => {
     window.history.replaceState({}, '', '/mano/reservations?state=lent');
     const label = ref('reservations.state');
@@ -142,17 +153,18 @@ describe('useDatabaseCollectionSource filters', () => {
     window.history.replaceState({}, '', `/mano/reservations?${query}`);
     const scope = effectScope();
     const source = scope.run(makeSource)!;
+    const onMount = query.startsWith('state') ? 1 : 0;
 
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(onMount);
     mockRouter.__trigger('navigate', { detail: { type: 'history' } });
 
     expect(source.isLoading.value).toBe(true);
     await vi.waitFor(() => expect(source.items.value).toEqual(['matching']));
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(onMount + 1);
     expect(lastUrl(fetchMock).searchParams.get('search') ?? '').toBe(new URLSearchParams(query).get('search') ?? '');
     scope.stop();
     mockRouter.__trigger('navigate', { detail: { type: 'history' } });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(onMount + 1);
   });
 
   it('uses the server rows for ordinary visits', () => {

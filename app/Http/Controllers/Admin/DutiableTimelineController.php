@@ -113,7 +113,7 @@ class DutiableTimelineController extends AdminController
                 return $warning;
             }
 
-            return $this->redirectBack(array_filter([
+            return back()->with(array_filter([
                 'success' => $this->entityMessage('updated', 'dutiable'),
                 'info' => $plan->blockedMessage(),
             ]));
@@ -189,7 +189,7 @@ class DutiableTimelineController extends AdminController
             return $warning;
         }
 
-        return $this->redirectBack([
+        return back()->with([
             'success' => __('dutiables.timeline.actions.merge_done', ['count' => $rows->count()]),
         ]);
     }

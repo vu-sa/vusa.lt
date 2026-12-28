@@ -121,7 +121,7 @@ class SupportRequestController extends AdminController
             $supportRequest->update($data);
 
             if ($request->has('roles')) {
-                $supportRequest->roles()->sync($request->validated('roles', []));
+                $supportRequest->syncAudited('roles', $request->validated('roles', []));
             }
 
             foreach ($request->file('images', []) as $image) {
@@ -189,7 +189,7 @@ class SupportRequestController extends AdminController
     // Authorized in SyncSupportRequestInvolvedUsersRequest: the support request in the route.
     public function syncInvolvedUsers(SyncSupportRequestInvolvedUsersRequest $request, SupportRequest $supportRequest): RedirectResponse
     {
-        $changes = $supportRequest->involvedUsers()->sync($request->validated('involved_users'));
+        $changes = $supportRequest->syncAudited('involvedUsers', $request->validated('involved_users'));
 
         Notification::send(
             User::query()->whereKey($changes['attached'])->whereKeyNot($request->user()->id)->get(),

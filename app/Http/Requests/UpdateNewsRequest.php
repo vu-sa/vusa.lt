@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use App\Actions\GenerateUniqueSlug;
 use App\Models\News;
-use App\Rules\SoftDeleteRules;
 use App\Rules\UniqueAmongTrashed;
 use App\Rules\ValidTranslationPair;
 use Closure;
@@ -38,7 +37,7 @@ class UpdateNewsRequest extends NewsRequest
             'short' => 'nullable|string',
             'lang' => 'required|in:lt,en',
             'other_lang_id' => [
-                'nullable', 'integer', SoftDeleteRules::existsLive('news'), Rule::notIn([$this->news->id]),
+                'nullable', 'integer', Rule::exists('news', 'id')->withoutTrashed(), Rule::notIn([$this->news->id]),
                 new ValidTranslationPair(
                     modelClass: News::class,
                     lang: (string) $this->input('lang', $this->news->lang),
@@ -51,23 +50,26 @@ class UpdateNewsRequest extends NewsRequest
         ]);
     }
 
-    public function withValidator(Validator $validator): void
+    /** @return list<Closure> */
+    public function after(): array
     {
-        $validator->after(function (Validator $validator): void {
-            if ($validator->errors()->has('lang') || $validator->errors()->has('other_lang_id')) {
-                return;
-            }
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->has('lang') || $validator->errors()->has('other_lang_id')) {
+                    return;
+                }
 
-            if ($this->has('other_lang_id') || $this->news->other_lang_id === null) {
-                return;
-            }
+                if ($this->has('other_lang_id') || $this->news->other_lang_id === null) {
+                    return;
+                }
 
-            $counterpart = News::query()->find($this->news->other_lang_id);
+                $counterpart = News::query()->find($this->news->other_lang_id);
 
-            if ($counterpart !== null && $counterpart->lang === (string) $this->input('lang', $this->news->lang)) {
-                $validator->errors()->add('lang', __('editor.opposite_language'));
-            }
-        });
+                if ($counterpart !== null && $counterpart->lang === (string) $this->input('lang', $this->news->lang)) {
+                    $validator->errors()->add('lang', __('editor.opposite_language'));
+                }
+            },
+        ];
     }
 
     /**

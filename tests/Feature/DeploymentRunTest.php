@@ -49,7 +49,7 @@ it('refuses an unknown step without forgetting where the last run failed', funct
 
     $calls = fakeDeploymentSteps([]);
     $this->artisan('deployment:resume', ['--from' => 'migrte'])->assertFailed();
-    expect($calls->getArrayCopy())->toBe([]);
+    expect($calls->getArrayCopy())->toBeEmpty();
 
     $this->artisan('deployment:resume')->assertSuccessful();
 });

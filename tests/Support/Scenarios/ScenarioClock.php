@@ -15,9 +15,9 @@ use RuntimeException;
 use Tests\TestCase;
 
 /** Moves a scenario through time, running jobs from the real schedule (routes/console.php) in-process. */
-final class ScenarioClock
+final readonly class ScenarioClock
 {
-    public function __construct(private readonly TestCase $test) {}
+    public function __construct(private TestCase $test) {}
 
     /** Jump without running anything, as if the next request came in at that moment. */
     public function jumpTo(string|Carbon $time): void

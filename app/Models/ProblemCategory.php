@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Models\Traits\HasTranslations;
+use App\Models\Traits\LogsModelActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property int $id
@@ -16,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property array|string|null $description
  * @property Carbon $created_at
  * @property Carbon $updated_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read array $translatable_columns_from
  * @property-read Collection<int, Problem> $problems
  * @property-read mixed $translations
@@ -35,9 +38,14 @@ use Illuminate\Support\Carbon;
 #[Fillable(['name', 'slug', 'description'])]
 class ProblemCategory extends Model
 {
-    use HasFactory, HasTranslations;
+    use HasFactory, HasTranslations, LogsModelActivity;
 
     public array $translatable = ['name', 'description'];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return $this->defaultActivitylogOptions()->useAttributeRawValues($this->translatable);
+    }
 
     /**
      * @return BelongsToMany<Problem, $this>

@@ -83,7 +83,7 @@ Norėdamas pakeisti banerio nuorodą, pavadinimą ar paveikslėlį, sąraše pas
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be atsakomybės | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Narys be atsakomybės | Padalinio administratoriai | vusa.lt administratoriai |
 |---|---|---|---|
 | Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) |
 | Sukurti banerį | – | ✓ (savo padaliniui) | ✓ (visai organizacijai ir padaliniams) |
@@ -91,6 +91,11 @@ Norėdamas pakeisti banerio nuorodą, pavadinimą ar paveikslėlį, sąraše pas
 | Redaguoti banerį | – | ✓ (savo padalinio) | ✓ (visų) |
 | Ištrinti į šiukšliadėžę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
 | Ištrinti visam laikui | – | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 ::: info Padalinio ir centrinio biuro atskyrimas
 Atsakomybės **Vadovauti padaliniui** ir **Redaguoti vusa.lt padalinio puslapio informaciją** leidžia matyti ir tvarkyti tik savo padalinio banerius. **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius mato visų padalinių skydelius ir kuria bendrus, visoje svetainėje matomus banerius.

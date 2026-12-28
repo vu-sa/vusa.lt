@@ -56,6 +56,20 @@ describe('InstitutionDutiesSection', () => {
     expect(rows[1]!.text()).not.toContain('Neužimta');
   });
 
+  it('names the last member of an empty duty, in use or archived', () => {
+    const last_members = [{ id: 'u1', name: 'Rokas Urbonas', profile_photo_path: null, profile_photo_focal_point: null, end_date: '2024-11-04' }];
+    const wrapper = mountSection({
+      duties: [{ ...duties[0], last_members }, { ...duties[1], is_active: false, last_members }, duties[2]],
+      canManage: false,
+    });
+    const rows = wrapper.findAll('[data-slot="institution-duty-row"]');
+
+    expect(rows[0]!.text()).toContain('Neužimta');
+    expect(rows[0]!.get('[data-slot="last-duty-members"]').text()).toContain('Rokas Urbonas');
+    expect(rows[1]!.get('[data-slot="last-duty-members"]').text()).toContain('Rokas Urbonas');
+    expect(rows[2]!.find('[data-slot="last-duty-members"]').exists()).toBe(false);
+  });
+
   it.each<{ names: string[]; overrides?: Partial<UserWithPivot>; fixed: string | null }>([
     { names: ['Rūta', 'Ona'], fixed: 'Pirmininkė' },
     { names: ['Jonas', 'Petras'], fixed: 'Pirmininkas' },

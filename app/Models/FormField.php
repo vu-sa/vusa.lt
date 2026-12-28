@@ -29,8 +29,6 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property array|string|null $placeholder
  * @property bool $use_model_options
  * @property FormOptionSource|null $option_source
- * @property string|null $options_model
- * @property string|null $options_model_field
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Collection<int, Activity> $activitiesAsSubject
@@ -39,7 +37,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read array $translatable_columns_from
  * @property-read mixed $translations
  *
- * @method static \Database\Factories\FormFieldFactory factory($count = null, $state = [])
+ * @method static FormFieldFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FormField newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FormField newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|FormField query()
@@ -63,8 +61,6 @@ use Spatie\Activitylog\Support\LogOptions;
     'order',
     'use_model_options',
     'option_source',
-    'options_model',
-    'options_model_field',
 ])]
 class FormField extends Model
 {
@@ -126,18 +122,6 @@ class FormField extends Model
 
     public function resolvedOptionSource(): ?FormOptionSource
     {
-        if (! $this->use_model_options) {
-            return null;
-        }
-
-        if ($this->option_source !== null) {
-            return $this->option_source;
-        }
-
-        return match ($this->options_model) {
-            Tenant::class => FormOptionSource::Tenant,
-            Institution::class => FormOptionSource::Institution,
-            default => null,
-        };
+        return $this->use_model_options ? $this->option_source : null;
     }
 }

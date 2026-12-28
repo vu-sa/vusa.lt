@@ -310,6 +310,10 @@ class DutyAssignmentService
                 DutyAssignmentActor::as($actor, fn () => $term->delete());
             } elseif ($term->end_date === null || $term->end_date->toDateString() > $lastDay) {
                 $this->validateTermEdit($term, null, $lastDay, $term->tenant_id, $attribute);
+                // Every caller logs the member leaving; only a later last day is a fact of its own.
+                if ($lastDay < today()->toDateString()) {
+                    $term->disableLogging();
+                }
                 DutyAssignmentActor::as($actor, fn () => $term->update(['end_date' => $lastDay]));
             }
         }

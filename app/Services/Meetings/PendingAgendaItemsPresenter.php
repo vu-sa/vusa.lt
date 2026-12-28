@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\Gate;
 
 /**
+ * @phpstan-import-type Person from AgendaItemPresenter
  * @phpstan-import-type Row from PendingAgendaItems
  * @phpstan-import-type Entry from PendingAgendaItems
  * @phpstan-import-type Thread from PendingAgendaItems
@@ -24,8 +25,8 @@ use Illuminate\Support\Facades\Gate;
  * @phpstan-import-type Received from PendingAgendaItems
  *
  * @phpstan-type SharedPosition list<array{label: string, value: string}>
- * @phpstan-type From array{institution: string, meeting_date: string, decision: string|null, student_vote: string|null, student_position: SharedPosition, url: string|null, thread: Thread|null}
- * @phpstan-type To array{institution: string, status: 'waiting'|'dismissed'|'listed'|'revising', meeting_date: string|null, decision: string|null, url: string|null, notified_at: string|null, thread: Thread|null}
+ * @phpstan-type From array{institution: string, members: list<Person>, meeting_date: string, decision: string|null, student_vote: string|null, student_position: SharedPosition, url: string|null, thread: Thread|null}
+ * @phpstan-type To array{institution: string, members: list<Person>, status: 'waiting'|'dismissed'|'listed'|'revising', meeting_date: string|null, decision: string|null, url: string|null, notified_at: string|null, thread: Thread|null}
  */
 final class PendingAgendaItemsPresenter
 {
@@ -152,7 +153,7 @@ final class PendingAgendaItemsPresenter
         return $data;
     }
 
-    /** @return array{from: From|null, to: list<To>} */
+    /** @return array{here: list<Person>, from: From|null, to: list<To>} */
     public static function handoff(AgendaItem $item, User $viewer): array
     {
         $pending = app(PendingAgendaItems::class);
@@ -198,7 +199,7 @@ final class PendingAgendaItemsPresenter
 
         ksort($to);
 
-        return ['from' => self::source($incoming, $viewer, $pending), 'to' => array_values($to)];
+        return ['here' => AgendaItemPresenter::members($item->meeting->institutions ?? []), 'from' => self::source($incoming, $viewer, $pending), 'to' => array_values($to)];
     }
 
     /** @return From|null */
@@ -221,6 +222,7 @@ final class PendingAgendaItemsPresenter
     {
         return [
             'institution' => (string) $institution?->name,
+            'members' => AgendaItemPresenter::members(array_filter([$institution])),
             'meeting_date' => $meeting->start_time->toISOString(),
             'decision' => $passed ? self::sharedOutcome($origin, 'decision') : null,
             'student_vote' => $passed ? self::sharedOutcome($origin, 'student_vote') : null,
@@ -275,10 +277,10 @@ final class PendingAgendaItemsPresenter
         ];
     }
 
-    /** @return array{id: string, name: string, governance_scope: InstitutionScope} */
+    /** @return array{id: string, name: string, members: list<Person>, governance_scope: InstitutionScope} */
     public static function receiver(Institution $institution): array
     {
-        return ['id' => $institution->id, 'name' => (string) $institution->name, 'governance_scope' => app(InstitutionScopeResolver::class)->forInstitution($institution)];
+        return ['id' => $institution->id, 'name' => (string) $institution->name, 'members' => AgendaItemPresenter::members([$institution]), 'governance_scope' => app(InstitutionScopeResolver::class)->forInstitution($institution)];
     }
 
     /** @return array{id: string, start_time: string}|null */
@@ -299,6 +301,7 @@ final class PendingAgendaItemsPresenter
     {
         return [
             'institution' => (string) $receiver->name,
+            'members' => AgendaItemPresenter::members([$receiver]),
             'status' => $status,
             'meeting_date' => $item?->meeting?->start_time->toISOString(),
             'decision' => $item !== null && $canView ? self::sharedOutcome($item, 'decision') : null,

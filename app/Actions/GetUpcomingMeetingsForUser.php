@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\User;
+use App\Services\MeetingAccessService;
 
 /**
  * "Artimiausi posėdžiai": the next two months of meetings in the user's duty institutions and
@@ -25,7 +26,8 @@ class GetUpcomingMeetingsForUser
             return ['items' => [], 'total' => 0];
         }
 
-        $query = Meeting::query()
+        // A follow outlives the access it was made with.
+        $query = app(MeetingAccessService::class)->visibleMeetings(Meeting::query(), $user)
             ->whereHas('institutions', fn ($q) => $q->whereIn('institutions.id', $institutionIds))
             ->where('start_time', '>=', now()->startOfDay())
             ->where('start_time', '<', now()->addMonths(2));

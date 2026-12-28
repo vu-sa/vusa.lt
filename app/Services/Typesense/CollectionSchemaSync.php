@@ -101,15 +101,6 @@ class CollectionSchemaSync
     {
         $objectFields = array_filter($actual, static fn (array $field): bool => in_array($field['type'], ['object', 'object[]'], true));
 
-        return array_filter(array_diff_key($actual, $expected), static function (array $field) use ($objectFields): bool {
-            // Typesense discovers fields under object schemas from the imported documents.
-            foreach (array_keys($objectFields) as $parent) {
-                if (str_starts_with($field['name'], $parent.'.')) {
-                    return false;
-                }
-            }
-
-            return true;
-        });
+        return array_filter(array_diff_key($actual, $expected), static fn (array $field): bool => array_all(array_keys($objectFields), fn ($parent) => ! str_starts_with($field['name'], $parent.'.')));
     }
 }

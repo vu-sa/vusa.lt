@@ -375,6 +375,37 @@ function docsScreenshot(PendingAwaitablePage|AwaitableWebpage $page, string $nam
 }
 
 /**
+ * One step of a walkthrough: the label the guide tells the reader to look for is on screen, and gets its picture.
+ *
+ * The guide page owns the steps, so pass `$process`, `$step` and `$shows` as plain strings:
+ * `tests/Feature/Docs/DocProcessContractTest.php` reads them from the source. An `…` in `$shows` stands for changing text.
+ */
+function walkthroughStep(PendingAwaitablePage|AwaitableWebpage $page, string $process, string $step, string $shows): void
+{
+    $parts = array_values(array_filter(array_map(trim(...), explode('…', $shows))));
+
+    foreach ($parts as $part) {
+        $page->assertSee($part);
+    }
+
+    // The shell scrolls inside itself, so the picture is of the viewport around the label.
+    $page->script(sprintf(<<<'JS'
+        (() => {
+            const text = %s;
+            const nodes = [...document.querySelectorAll('body *')].filter(node => node.checkVisibility()
+                && [...node.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.data.includes(text)));
+            const node = nodes.find(node => node.closest('[role=dialog]')) ?? nodes[0];
+            const box = node?.getBoundingClientRect();
+            if (box && (box.top < 80 || box.bottom > innerHeight - 80)) { node.scrollIntoView({ block: 'center' }); }
+            // Deferred props and enter transitions settle before the picture.
+            return new Promise(resolve => setTimeout(() => resolve(true), 600));
+        })()
+        JS, json_encode($parts[0], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)));
+
+    docsScreenshot($page, "{$process}-{$step}");
+}
+
+/**
  * Draw a red box and a numbered badge over each highlighted element, in viewport coordinates so
  * full-page and element captures both include it. A selector matching nothing on screen throws:
  * a renamed hook must fail the test, not ship a frame with no box.

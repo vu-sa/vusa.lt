@@ -94,11 +94,11 @@ išsaugomo laikotarpio nuotrauka, o jei jos nebuvo – prijungiamo laikotarpio n
 
 Siekiant apsaugoti narių paskyras nuo netyčinio ar piktavališko perėmimo, sistemoje galioja griežtos taisyklės:
 
-- **Vardo keitimas**: nario vardą ir pavardę gali pakeisti tik Superadministratorius. Pats narys
+- **Vardo keitimas**: nario vardą ir pavardę gali pakeisti tik superadministratorius. Pats narys
   savo vardo pakeisti negali – reikia kreiptis į administratorių
   ([Paskyra ir prieiga](/mano/paskyra-ir-prieiga#profilis)).
 - **El. pašto keitimas**: prisijungimo el. paštas savo paskyros formoje užrakintas. Jį keičia
-  Superadministratorius arba atitinkamą nario administravimo prieigą turintis koordinatorius. Padalinio koordinatorius kito nario el. paštą gali pakeisti tik tuo atveju,
+  superadministratorius arba atitinkamą nario administravimo prieigą turintis koordinatorius. Padalinio koordinatorius kito nario el. paštą gali pakeisti tik tuo atveju,
   jei visi šio nario padaliniai (įskaitant tuos, kuriuose jis ėjo pareigas anksčiau) įeina į koordinatoriaus administruojamus
   padalinius ir narys neturi tiesioginių atsakomybių. Jei narys kada nors ėjo pareigas kitame padalinyje,
   laukelis rodomas su spyna ir paaiškinimu, kad tapatybė apsaugota.
@@ -164,16 +164,17 @@ Profilis suskirstytas į skirtukus:
    - *Buvusios pareigos* – visa istorinė asmens veikla VU SA.
    - Mygtukas **Pridėti pareigybę** atidaro [pareigybės pasirinkimo langą](/organizacija/pareigybes#priskirti-nari), kuriame pasirenkama pareigybė ir pareigų datos, o kuratoriams – ir studijų programa.
 2. **Prieiga** (matoma superadministratoriui arba kai narys pats yra superadministratorius):
-   - Jungiklis **Super administratorius** suteikia arba atima visą prieigą prie platformos. Jį perjungti gali tik Superadministratorius; prieš išsaugant prašoma patvirtinti.
+   - Jungiklis **Super administratorius** suteikia arba atima visą prieigą prie platformos. Jį perjungti gali tik superadministratorius; prieš išsaugant prašoma patvirtinti.
    - Kitas teises narys gauna per savo pareigybių atsakomybes. Anksčiau tiesiogiai paskyrai suteiktos atsakomybės matomos ir atimamos [atsakomybės skirtuke „Kam suteikta“](/sistema/roles-ir-leidimai#atsakomybes-suteikimas).
 3. **Užduotys**:
    - Visi nariui priskirti darbai, jų terminai ir atlikimo būsenos.
-Nario įrašo pakeitimų istorija peržiūrima veiklos žurnalo lange; tai nėra atskiras profilio skirtukas.
+Nario įrašo [pakeitimų istorija](/pagrindai/platforma#pakeitimu-istorija) atveriama iš meniu **⋯**; tai nėra atskiras profilio skirtukas.
 Nario ar pareigybės formoje pakeitus dabartinę ar būsimą narystę, pakeitimas iškart matomas
-abiejuose veiklos žurnaluose. Perkėlus narį į padalinio kvotą toje pačioje pareigybėje, jo pareigos tęsiasi.
+abiejuose veiklos žurnaluose. Kol pareigos neprasidėjo, jas žurnale mato pats narys ir galintys redaguoti
+instituciją. Perkėlus narį į padalinio kvotą toje pačioje pareigybėje, jo pareigos tęsiasi.
 
 Per meniu **⋯** profilio viršuje pasiekiami veiksmai: **Redaguoti**, laikotarpių tvarkyklė,
-**Generuoti naują slaptažodį** (tik Superadministratoriui) ir **Ištrinti narį**.
+**Generuoti naują slaptažodį** (tik superadministratoriui) ir **Ištrinti narį**.
 **Pridėti pareigybę** yra pagrindinis profilio veiksmas.
 
 ### Naujo nario sukūrimas {#kurimas}
@@ -209,16 +210,6 @@ Atidarius formą per **Redaguoti narį** (`/mano/users/{id}/edit`):
 - **Įvardžiai** – naudok skiltį **Kreipinys ir įvardžiai**. Žr. [profilio ir matomumo nustatymus](/mano/paskyra-ir-prieiga#profilis).
 
 ### Narių sujungimas {#sujungimas}
-
-<ChangelogNote date="2026-10-18" title="Kelių įrašų sujungimas ir prisijungimo adreso pasirinkimas">
-
-Filtras „Galimi dublikatai“ padeda rasti pasikartojančius profilius. Galima sujungti kelis to paties asmens
-įrašus iš karto ir pasirinkti prisijungimo el. paštą, jei leidžiama keisti paliekamos paskyros tapatybę.
-Sujungiant perkeliama susijusi veiklos istorija ir tikrinama, ar įrašus leidžiama sujungti.
-Galima išsaugoti seną el. paštą pasirinktuose pareigybių laikotarpiuose, o prijungiamų profilių
-nuotraukos automatiškai išsaugomos prie jų pareigybių laikotarpių.
-
-</ChangelogNote>
 
 Kiekvienam asmeniui turėtų būti tik viena paskyra. Kartais tas pats žmogus sukuriamas dar kartą su kitu
 el. paštu (pavyzdžiui, vieną kartą su `@stud.vu.lt`, kitą – su asmeniniu adresu), tada abu įrašus galima sujungti.
@@ -281,7 +272,7 @@ Jei narys dirba keliuose padaliniuose, kito padalinio užklausos savaime neatskl
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Redaguoti savo iniciatyvų informaciją ir resursus | Matyti visas VU SA atstovavimo veiklas, Revizuoti VU SA veiklą | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
+| Veiksmas | Bet kuris narys | Padalinio administratoriai | Stebėtojai | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
 |---|---|---|---|---|---|
 | Matyti savo profilį | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Matyti padalinio narius | – | ✓ | ✓, visų padalinių | ✓, visų padalinių | ✓ |
@@ -296,6 +287,11 @@ Jei narys dirba keliuose padaliniuose, kito padalinio užklausos savaime neatskl
 | Generuoti / trinti slaptažodį | – | – | – | – | ✓ |
 | Ištrinti narį į šiukšliadėžę / atkurti | – | ✓, tik savo padaliniui priklausantį narį | – | ✓ | ✓ |
 | Ištrinti narį visam laikui (jei nėra blokatorių) | – | – | – | ✓ | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“, „Redaguoti savo iniciatyvų informaciją ir resursus“.
+- **Stebėtojai**: „Matyti visas VU SA atstovavimo veiklas“, „Revizuoti VU SA veiklą“.
 
 ::: warning Bendrų narių apsauga
 Jei narys praeityje ar šiuo metu turi pareigybių keliuose padaliniuose, vieno padalinio koordinatorius

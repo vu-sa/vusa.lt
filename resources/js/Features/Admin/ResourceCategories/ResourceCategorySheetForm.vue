@@ -56,15 +56,15 @@ interface CategoryInput {
   created_at?: string | null;
   updated_at?: string | null;
   id?: string | number;
-  name: { lt: string; en: string };
-  description: { lt: string; en: string } | null;
+  name: { lt?: string; en?: string };
+  description?: { lt?: string; en?: string } | null;
   icon: string | null;
 }
 
 interface CategoryFormData {
   id?: string | number;
-  name: { lt: string; en: string };
-  description: { lt: string; en: string };
+  name: { lt?: string; en?: string };
+  description: { lt?: string; en?: string };
   icon: string | null;
 }
 

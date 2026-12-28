@@ -214,6 +214,14 @@ return [
             'all_mimes' => 'Paveikslėliai turi būti JPEG, PNG arba WebP formato.',
         ],
     ],
+    'history_remove' => [
+        'action' => 'Pašalinti iš istorijos',
+        'title' => 'Pašalinti „:name“ iš istorijos?',
+    ],
+    'change_summary' => [
+        'changes' => 'Kas pasikeis',
+        'stays' => 'Kas nepasikeis',
+    ],
     'delete_notes' => [
         'institution' => 'Pareigybės liks.',
         'user' => 'Trink tik per klaidą sukurtus ar pasikartojančius narius. Buvusių narių trinti nereikia.',

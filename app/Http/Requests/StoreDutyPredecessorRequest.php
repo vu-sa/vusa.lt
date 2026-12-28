@@ -58,7 +58,7 @@ class StoreDutyPredecessorRequest extends FormRequest
         }
 
         if ($day !== null && $duty->predecessors()->whereKey($predecessor->getKey())->wherePivot('effective_on', $day)->exists()) {
-            $fail(__('Ši pareigybė jau susieta šia data.'));
+            $fail(__('dutiables.lineage.already_linked'));
         }
     }
 }

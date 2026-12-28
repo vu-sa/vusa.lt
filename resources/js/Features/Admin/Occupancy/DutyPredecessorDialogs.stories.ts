@@ -7,7 +7,7 @@ import DutyPredecessorDialogs from './DutyPredecessorDialogs.vue';
 /** Links the duty whose work this one took over, from the duty record's history. */
 const meta = preview.meta({
   ...sheetForm(),
-  ...overlayStory(DutyPredecessorDialogs, 'Susieti ankstesnę pareigybę'),
+  ...overlayStory(DutyPredecessorDialogs, 'Nurodyti ankstesnę pareigybę'),
   title: 'Admin/People/Link previous duty',
   component: DutyPredecessorDialogs,
   globals: { surface: 'admin' },

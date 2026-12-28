@@ -30,7 +30,6 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property int $sort_order
  * @property bool $is_active
  * @property array $highlights
- * @property string $layout
  * @property bool $show_table_of_contents
  * @property bool $show_title
  * @property bool $show_breadcrumbs
@@ -51,13 +50,13 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read Collection<int, Tag> $tags
  * @property-read Tenant $tenant
  *
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PublicPage newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PublicPage newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PublicPage onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PublicPage query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PublicPage withSearchableRelations()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PublicPage withTrashed(bool $withTrashed = true)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PublicPage withoutTrashed()
+ * @method static Builder<static>|PublicPage newModelQuery()
+ * @method static Builder<static>|PublicPage newQuery()
+ * @method static Builder<static>|PublicPage onlyTrashed()
+ * @method static Builder<static>|PublicPage query()
+ * @method static Builder<static>|PublicPage withSearchableRelations()
+ * @method static Builder<static>|PublicPage withTrashed(bool $withTrashed = true)
+ * @method static Builder<static>|PublicPage withoutTrashed()
  *
  * @mixin \Eloquent
  */

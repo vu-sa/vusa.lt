@@ -8,6 +8,7 @@ use App\Enums\CalendarHeroStyleEnum;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
+use App\Models\Traits\LogsRelationshipChanges;
 use App\Models\Traits\RetiresPublicUrls;
 use App\Services\ContentResolution\ContentPartResolver;
 use App\Services\IcalendarService;
@@ -88,6 +89,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static Builder<static>|Calendar newQuery()
  * @method static Builder<static>|Calendar ofEventType(?string $slug)
  * @method static Builder<static>|Calendar onlyTrashed()
+ * @method static Builder<static>|Calendar overlapping(CarbonInterface $from, CarbonInterface $to)
  * @method static Builder<static>|Calendar past()
  * @method static Builder<static>|Calendar published()
  * @method static Builder<static>|Calendar query()
@@ -108,7 +110,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 #[Table(name: 'calendar')]
 class Calendar extends Model implements ImageMediaOwner, LockedByArchive
 {
-    use HasFactory, HasImageMedia, HasTranslations, LogsModelActivity, RetiresPublicUrls, Searchable, SoftDeletes;
+    use HasFactory, HasImageMedia, HasTranslations, LogsModelActivity, LogsRelationshipChanges, RetiresPublicUrls, Searchable, SoftDeletes;
 
     /**
      * Widest date range one calendar query may span — shared by
@@ -513,7 +515,7 @@ class Calendar extends Model implements ImageMediaOwner, LockedByArchive
             'tenant_name' => $this->tenant->fullname,
             'tenant_shortname' => $this->tenant->shortname,
             'event_type_id' => $this->event_type_id ? (int) $this->event_type_id : null,
-            // Lithuanian whatever the indexing locale, so public filters can match it (PublicPageController).
+            // Lithuanian whatever the indexing locale, so public filters can match it (Public\CalendarController).
             'event_type_name' => $this->eventType?->getTranslation('name', 'lt'),
             'tag_names' => $this->tags->map(fn ($tag) => $tag->getTranslation('name', app()->getLocale()) ?? $tag->name)->filter()->values()->all(),
             'location' => $this->getTranslation('location', app()->getLocale()) ?: $this->location,

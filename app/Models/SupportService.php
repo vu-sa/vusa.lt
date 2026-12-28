@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Traits\HasTranslations;
+use App\Models\Traits\LogsModelActivity;
 use Database\Factories\SupportServiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property int $id
@@ -19,11 +21,12 @@ use Illuminate\Support\Carbon;
  * @property int $sort_order
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, SupportRequestArea> $areas
  * @property-read array $translatable_columns_from
  * @property-read mixed $translations
  *
- * @method static \Database\Factories\SupportServiceFactory factory($count = null, $state = [])
+ * @method static SupportServiceFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportService newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportService newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SupportService query()
@@ -39,9 +42,14 @@ use Illuminate\Support\Carbon;
 class SupportService extends Model
 {
     /** @use HasFactory<SupportServiceFactory> */
-    use HasFactory, HasTranslations;
+    use HasFactory, HasTranslations, LogsModelActivity;
 
     public array $translatable = ['name'];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return $this->defaultActivitylogOptions()->useAttributeRawValues($this->translatable);
+    }
 
     public function areas(): HasMany
     {

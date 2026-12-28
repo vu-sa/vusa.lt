@@ -9,8 +9,6 @@ use App\Services\Sharepoint\SharepointGraphService;
 use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -19,7 +17,7 @@ use Illuminate\Support\Facades\Log;
  */
 class ExtractDocumentTextJob implements ShouldQueue
 {
-    use Batchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Batchable, Queueable;
 
     /**
      * Job-level tries override a long-running worker's `--tries=1`.

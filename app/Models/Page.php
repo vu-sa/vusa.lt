@@ -8,6 +8,7 @@ use App\Models\Traits\HasHighlights;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasPublicSearchMirror;
 use App\Models\Traits\LogsModelActivity;
+use App\Models\Traits\LogsRelationshipChanges;
 use App\Models\Traits\RetiresPublicUrls;
 use App\Services\ContentResolution\ContentPartResolver;
 use App\Services\PublicUrlService;
@@ -45,7 +46,6 @@ use Spatie\Sitemap\Tags\Url;
  * @property int $sort_order
  * @property bool $is_active
  * @property array $highlights
- * @property string $layout
  * @property bool $show_table_of_contents
  * @property bool $show_title
  * @property bool $show_breadcrumbs
@@ -80,7 +80,7 @@ use Spatie\Sitemap\Tags\Url;
 #[Unguarded]
 class Page extends Model implements ImageMediaOwner, Sitemapable
 {
-    use HasFactory, HasHighlights, HasImageMedia, HasPublicSearchMirror, LogsModelActivity, RetiresPublicUrls, Searchable, SoftDeletes;
+    use HasFactory, HasHighlights, HasImageMedia, HasPublicSearchMirror, LogsModelActivity, LogsRelationshipChanges, RetiresPublicUrls, Searchable, SoftDeletes;
 
     #[\Override]
     protected function casts(): array

@@ -26,9 +26,10 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read User|null $user
  *
- * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDigestQueue newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDigestQueue newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|NotificationDigestQueue query()
+ * @method static Builder<static>|NotificationDigestQueue newModelQuery()
+ * @method static Builder<static>|NotificationDigestQueue newQuery()
+ * @method static Builder<static>|NotificationDigestQueue query()
+ * @method static Builder<static>|NotificationDigestQueue visibleTo(\App\Models\User $viewer)
  *
  * @mixin \Eloquent
  */

@@ -115,6 +115,8 @@ return [
         'institutions' => 'Institutions',
         'institutions_hint' => 'Rare: every duty in the institution receives the responsibility, e.g. everyone in the Central office.',
         'institutions_empty' => 'Not granted to any institution.',
+        'exemptions' => 'Exemptions',
+        'exemptions_hint' => 'These duties do not receive the responsibility from their type or institution.',
         'add' => 'Grant',
         'add_type' => 'Give to a type',
         'add_institution' => 'Give to an institution',

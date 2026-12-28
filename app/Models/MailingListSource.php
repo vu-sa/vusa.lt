@@ -24,7 +24,7 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property string $mailing_list_id
  * @property MailingListSourceType $type
- * @property string|int|null|null $source_id
+ * @property string|int|null $source_id
  * @property array<array-key, mixed>|null $filters
  * @property MailingListAddressMode $address_mode
  * @property string|null $email

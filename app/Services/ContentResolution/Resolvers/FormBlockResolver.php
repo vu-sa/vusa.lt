@@ -14,11 +14,11 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
-final class FormBlockResolver implements ResolvesContentPart
+final readonly class FormBlockResolver implements ResolvesContentPart
 {
     public function __construct(
-        private readonly FormOptionResolver $options,
-        private readonly FormSettings $settings,
+        private FormOptionResolver $options,
+        private FormSettings $settings,
     ) {}
 
     public function resolve(Collection $parts, ResolutionContext $context): array

@@ -8,6 +8,7 @@ use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Sleep;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
+use Typesense\Client;
 
 test('global search set names use the Scout environment prefix', function (): void {
     config(['scout.prefix' => 'staging_']);
@@ -91,13 +92,13 @@ test('applying search sets retries rate limits by status and leaves server retri
             : new Response($status, [], json_encode(['message' => $message], JSON_THROW_ON_ERROR));
     });
 
-    config(['scout.typesense.client-settings' => [
+    app()->instance(Client::class, new Client([
         'api_key' => 'test',
         'nodes' => [['host' => 'localhost', 'port' => '8108', 'protocol' => 'http']],
         'num_retries' => 1,
         'retry_interval_seconds' => 0,
         'client' => $client,
-    ]]);
+    ]));
 
     $this->artisan('typesense:apply-search-config')->assertExitCode($exitCode);
 

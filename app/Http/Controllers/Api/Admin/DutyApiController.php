@@ -37,7 +37,7 @@ class DutyApiController extends ApiController
         $this->appendForceDeleteBlockedReason($duties->getCollection(), $request);
 
         return $this->jsonSuccess([
-            'items' => $duties->getCollection()->map(fn (Duty $duty): array => DutyPresenter::forIndex($duty, $request->user()))->values(),
+            'items' => DutyPresenter::indexRows($duties->getCollection(), $request->user()),
             'total' => $duties->total(),
             'per_page' => $duties->perPage(),
             'current_page' => $duties->currentPage(),

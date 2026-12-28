@@ -1,7 +1,9 @@
 <?php
 
 use App\Console\Commands\DeploymentRun;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -64,27 +66,48 @@ describe('the maintenance window', function () use ($shared, $stepsMatching, $st
     });
 });
 
-describe('the state the server is in before artisan boots', function () use ($shared, $stepsMatching): void {
+describe('the state the server is in before artisan boots', function () use ($shared, $source, $stepsMatching, $stepPosition): void {
+    it('uploads recovery before using it and recovers before replacing the prepared vendor', function () use ($shared, $source, $stepPosition): void {
+        $steps = collect(Yaml::parse($source($shared))['jobs']['deploy']['steps'])->keyBy('name');
+        $preflight = $steps['Pre-flight (site still online)']['run'];
+        $deploy = $steps['Deploy']['run'];
+        $resume = $steps['Resume deployment']['run'];
+        $recover = 'sh storage/framework/recover-vendor.sh';
+
+        expect($steps['Upload build artifacts']['run'])->toContain('scp deployment/recover-vendor.sh')
+            ->and($stepPosition($shared, 'Upload build artifacts'))->toBeLessThan($stepPosition($shared, 'Pre-flight (site still online)'))
+            ->and($preflight)->toContain($recover, 'rm -rf vendor.new', '> vendor.new/commit')
+            ->and($deploy)->toContain('git rev-parse HEAD > storage/framework/vendor-old-commit', 'mv vendor vendor.old')
+            ->and($resume)->toContain($recover)
+            ->and(strpos($preflight, $recover))->toBeLessThan(strpos($preflight, 'rm -rf vendor.new'))
+            ->and(strpos($preflight, $recover))->toBeLessThan(strpos($preflight, 'php artisan'))
+            ->and(strpos($preflight, 'tar -xzf vendor.tar.gz'))->toBeLessThan(strpos($preflight, '> vendor.new/commit'))
+            ->and(strpos($deploy, 'git rev-parse HEAD > storage/framework/vendor-old-commit'))->toBeLessThan(strpos($deploy, 'mv vendor vendor.old'))
+            ->and(strpos($deploy, 'mv vendor vendor.old'))->toBeLessThan(strpos($deploy, 'git checkout --detach'))
+            ->and(strpos($resume, $recover))->toBeLessThan(strpos($resume, 'php artisan'));
+    });
+
     // PackageManifest only rebuilds bootstrap/cache/packages.php when the file is missing, so a
     // dropped Composer package stays listed there until something deletes it — and the first artisan
     // boot dies on the missing provider before optimize:clear can run.
-    it('clears the cached bootstrap files before artisan boots', function () use ($shared, $stepsMatching): void {
-        $steps = $stepsMatching($shared, 'artisan deployment:run');
+    it('clears the cached bootstrap files before artisan boots', function () use ($shared, $source): void {
+        $steps = collect(Yaml::parse($source($shared))['jobs']['deploy']['steps'])->keyBy('name');
 
-        expect($steps)->toHaveCount(1)
-            ->and($steps[0])->toContain('rm -f bootstrap/cache/*.php')
-            ->and(strpos($steps[0], 'rm -f bootstrap/cache/*.php'))
-            ->toBeLessThan(strpos($steps[0], 'artisan deployment:run'));
+        foreach (['Deploy', 'Resume deployment'] as $name) {
+            $run = $steps[$name]['run'];
+            expect($run)->toContain('rm -f bootstrap/cache/*.php')
+                ->and(strpos($run, 'rm -f bootstrap/cache/*.php'))->toBeLessThan(strpos($run, 'php artisan'));
+        }
     });
 
     // Every artisan invocation boots the whole framework first, so new app code paired with the old
     // vendor/ fatals during boot, where no deployment step can recover it.
-    it('swaps vendor into place before artisan boots', function () use ($shared, $stepsMatching): void {
-        $steps = $stepsMatching($shared, 'artisan deployment:run');
+    it('swaps vendor into place before artisan boots', function () use ($shared, $source): void {
+        $run = collect(Yaml::parse($source($shared))['jobs']['deploy']['steps'])->firstWhere('id', 'deploy')['run'];
 
-        expect($steps[0])->toContain('mv vendor.new/vendor vendor')
-            ->and(strpos($steps[0], 'mv vendor.new/vendor vendor'))
-            ->toBeLessThan(strpos($steps[0], 'artisan deployment:run'));
+        expect($run)->toContain('mv vendor.new/vendor vendor')
+            ->and(strpos($run, 'mv vendor.new/vendor vendor'))
+            ->toBeLessThan(strpos($run, 'artisan deployment:run'));
     });
 
     it('keeps git clean from deleting the archives it just uploaded', function () use ($shared, $stepsMatching): void {
@@ -102,6 +125,69 @@ describe('the state the server is in before artisan boots', function () use ($sh
         }
     });
 });
+
+it('recovers a matching vendor and checkout without cleaning untracked files', function (string $head, array $vendors, ?string $expected, bool $interruptedCheckout = false): void {
+    $site = sys_get_temp_dir().'/deploy-recovery-'.Str::uuid();
+    File::ensureDirectoryExists($site);
+    $git = fn (array $arguments): string => trim(Process::path($site)->run(['git', ...$arguments])->throw()->output());
+
+    try {
+        $git(['init', '--quiet', '--template=']);
+        $commits = [];
+
+        foreach (['old', 'new'] as $release) {
+            File::put($site.'/revision', $release);
+            $git(['add', 'revision']);
+            $git(['-c', 'user.name=Deploy Test', '-c', 'user.email=deploy@example.test', '-c', 'commit.gpgsign=false', 'commit', '-qm', $release]);
+            $commits[$release] = $git(['rev-parse', 'HEAD']);
+        }
+
+        $git(['checkout', '--detach', '--force', $commits[$head]]);
+        if ($interruptedCheckout) {
+            File::put($site.'/revision', 'partially written');
+        }
+
+        foreach ($vendors as $directory => $release) {
+            File::ensureDirectoryExists($site.'/'.$directory);
+            File::put($site.'/'.$directory.'/'.($release === 'partial' ? 'partial.php' : 'autoload.php'), $release);
+        }
+
+        File::ensureDirectoryExists($site.'/vendor.new');
+        File::put($site.'/vendor.new/commit', $commits['new']);
+        File::ensureDirectoryExists($site.'/storage/framework');
+        File::put($site.'/storage/framework/vendor-old-commit', $commits['old']);
+        File::ensureDirectoryExists($site.'/bootstrap/cache');
+        File::put($site.'/bootstrap/cache/packages.php', 'stale');
+        File::ensureDirectoryExists($site.'/untracked');
+        File::put($site.'/untracked/keep', 'keep');
+
+        $result = Process::run(['sh', base_path('deployment/recover-vendor.sh'), $site]);
+
+        expect(File::get($site.'/untracked/keep'))->toBe('keep');
+
+        if ($expected === null) {
+            expect($result->failed())->toBeTrue()
+                ->and($result->errorOutput())->toContain('Cannot recover vendor')
+                ->and(File::exists($site.'/vendor/partial.php'))->toBeTrue();
+
+            return;
+        }
+
+        expect($result->successful())->toBeTrue($result->errorOutput())
+            ->and(File::get($site.'/revision'))->toBe($expected)
+            ->and($git(['rev-parse', 'HEAD']))->toBe($commits[$expected])
+            ->and(File::get($site.'/vendor/autoload.php'))->toBe($expected)
+            ->and(File::exists($site.'/bootstrap/cache/packages.php'))->toBe(isset($vendors['vendor']) && $vendors['vendor'] !== 'partial');
+    } finally {
+        File::deleteDirectory($site);
+    }
+})->with([
+    'working vendor' => ['old', ['vendor' => 'old', 'vendor.new/vendor' => 'new'], 'old'],
+    'before checkout finishes' => ['old', ['vendor.old' => 'old', 'vendor.new/vendor' => 'new'], 'new', true],
+    'after checkout finishes' => ['new', ['vendor.old' => 'old', 'vendor.new/vendor' => 'new'], 'new'],
+    'restore old vendor after checkout' => ['new', ['vendor' => 'partial', 'vendor.old' => 'old'], 'old'],
+    'nothing usable' => ['new', ['vendor' => 'partial'], null],
+]);
 
 describe('the deploy workflows', function () use ($shared, $source): void {
     it('builds client and SSR assets without backend Reverb credentials', function () use ($shared, $source): void {
@@ -212,6 +298,20 @@ describe('the deploy workflows', function () use ($shared, $source): void {
             ->not->toContain('--tia');
     });
 
+    it('builds and requires browser tests for CSS-only changes', function () use ($source): void {
+        $jobs = Yaml::parse($source('.github/workflows/ci.yml'))['jobs'];
+        $filters = Yaml::parse(collect($jobs['changes']['steps'])->firstWhere('id', 'filter')['with']['filters']);
+        $browser = $jobs['browser-tests'];
+        $status = collect($jobs['status-check']['steps'])->firstWhere('name', 'Set status')['run'];
+
+        expect($filters['css'])->toContain('resources/css/**')
+            ->and($jobs['setup']['if'])->toContain("needs.changes.outputs.css == 'true'")
+            ->and($browser['if'])->toContain("needs.changes.outputs.css == 'true'")
+            ->and($browser['needs'])->toContain('setup')
+            ->and($jobs['status-check']['needs'])->toContain('browser-tests')
+            ->and($status)->toContain('BROWSER_TESTS_REQUIRED="'.$browser['if'].'"');
+    });
+
     it('only starts automatic deployments after push CI succeeds', function () use ($source): void {
         $staging = Yaml::parse($source('.github/workflows/deploy-staging.yml'));
         $production = Yaml::parse($source('.github/workflows/deploy.yml'));
@@ -235,11 +335,12 @@ describe('the deploy workflows', function () use ($shared, $source): void {
         'production' => ['.github/workflows/deploy.yml', 'production'],
     ]);
 
-    it('reports the CI status from the results of the other jobs', function (array $results, bool $passes) use ($source): void {
+    it('reports the CI status from the results of the other jobs', function (array $results, bool $passes, bool $browserRequired = false) use ($source): void {
         $status = Yaml::parse($source('.github/workflows/ci.yml'))['jobs']['status-check'];
         $script = collect($status['steps'])->firstWhere('name', 'Set status')['run'];
+        $script = preg_replace('/^BROWSER_TESTS_REQUIRED=.*$/m', 'BROWSER_TESTS_REQUIRED='.($browserRequired ? 'true' : 'false'), $script);
 
-        // Stands in for GitHub's expression rendering: every unnamed job was skipped, nothing was required.
+        // Stands in for GitHub's expression rendering, with unnamed jobs skipped.
         $script = (string) preg_replace_callback(
             '/\$\{\{ (?:needs\.([\w-]+)\.result|.*?) \}\}/',
             fn (array $match): string => isset($match[1]) ? ($results[$match[1]] ?? 'skipped') : 'false',
@@ -252,6 +353,8 @@ describe('the deploy workflows', function () use ($shared, $source): void {
         'a failed advisory job' => [['changes' => 'success', 'js-quality' => 'failure'], true],
         'failed change detection' => [['changes' => 'failure'], false],
         'a failed setup' => [['changes' => 'success', 'setup' => 'failure'], false],
+        'CSS-only checks pass' => [['changes' => 'success', 'setup' => 'success', 'browser-tests' => 'success'], true, true],
+        'required browser tests skipped' => [['changes' => 'success', 'setup' => 'success'], false, true],
         'a timed-out test job' => [['changes' => 'success', 'php-tests' => 'cancelled'], false],
         'a broken docs build' => [['changes' => 'success', 'docs-build' => 'failure'], false],
     ]);

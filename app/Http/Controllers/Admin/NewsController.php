@@ -43,7 +43,7 @@ class NewsController extends AdminController
         return Inertia::render('Admin/Content/IndexNews', [
             'canBulkEdit' => collect(['update', 'delete'])->contains(fn (string $ability): bool => collect(['*', 'padalinys'])
                 ->contains(fn (string $scope): bool => $this->authorizer->allows($request->user(), "news.{$ability}.{$scope}"))),
-            'deletedCount' => $this->scopedTrashedCount(News::query(), 'tenant', 'news.read.padalinys'),
+            'deletedCount' => $this->scopedTrashedCount(News::query(), $request->user(), 'tenant', 'news.read.padalinys'),
         ]);
     }
 
@@ -71,7 +71,7 @@ class NewsController extends AdminController
 
         $newNews = DuplicateNewsAction::execute($news, $user);
 
-        return $this->redirectWithSuccess('news.edit', __('messages.news.duplicated'), $newNews);
+        return to_route('news.edit', $newNews)->with('success', __('messages.news.duplicated'));
     }
 
     /**
@@ -123,7 +123,7 @@ class NewsController extends AdminController
     {
         $news->delete();
 
-        return $this->redirectToIndexWithInfo('news', $this->entityMessage('deleted', 'news'));
+        return to_route('news.index')->with('info', $this->entityMessage('deleted', 'news'));
     }
 
     /**

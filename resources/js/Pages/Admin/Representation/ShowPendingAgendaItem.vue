@@ -45,7 +45,7 @@ import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { agendaHandoffStatuses } from '@/Constants/statusIcons';
 import type { AgendaTemplateData, AgendaTemplateSchema } from '@/Types/AgendaTemplate';
 import { InstitutionScope, ModelEnum } from '@/Types/enums';
-import type { HandoffSource } from '@/Types/PendingAgendaItem';
+import type { ConfirmationPerson, HandoffSource } from '@/Types/PendingAgendaItem';
 
 /** An item another institution passed on, until a meeting here considers it. */
 const props = defineProps<{
@@ -58,7 +58,7 @@ const props = defineProps<{
     notified_at: string | null;
     from: HandoffSource;
   };
-  institution: { id: string; name: string; governance_scope: InstitutionScope };
+  institution: { id: string; name: string; members: ConfirmationPerson[]; governance_scope: InstitutionScope };
   upcomingMeeting: { id: string; start_time: string } | null;
 }>();
 
@@ -68,6 +68,7 @@ const journeyDate = useJourneyDate();
 
 const here = computed(() => ({
   institution: props.institution.name,
+  members: props.institution.members,
   // While it is revised, the sender's step says so.
   status: props.item.status === 'revising' ? undefined : agendaHandoffStatuses[props.item.status],
   detail: props.item.status === 'waiting' && props.item.notified_at

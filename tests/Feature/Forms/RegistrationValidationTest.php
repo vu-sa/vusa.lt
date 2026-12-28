@@ -325,3 +325,9 @@ test('stores an anonymous response without linking the signed-in user', function
         'form_field_id' => $this->field->id,
     ]);
 });
+
+test('an English form keeps its language after a Lithuanian page was opened in another tab', function (): void {
+    $this->withSession(['lang' => 'lt'])
+        ->postJson(route('registrations.store', ['form' => $this->form, 'lang' => 'en']), ['data' => [$this->field->id => ['value' => null]]])
+        ->assertUnprocessable()->assertSee('Answer')->assertDontSee('Atsakymas');
+});

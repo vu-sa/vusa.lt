@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Api\Admin;
 
-use App\Rules\SoftDeleteRules;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Validation\Rule;
 
 class AtstovavimasInstitutionScopeRequest extends AtstovavimasTenantRequest
 {
@@ -17,7 +17,7 @@ class AtstovavimasInstitutionScopeRequest extends AtstovavimasTenantRequest
         return [
             ...parent::rules(),
             'institution_type_ids' => ['sometimes', 'required', 'array', 'list', 'max:100'],
-            'institution_type_ids.*' => ['integer', 'distinct', SoftDeleteRules::existsLive('institution_types')],
+            'institution_type_ids.*' => ['integer', 'distinct', Rule::exists('institution_types', 'id')->withoutTrashed()],
         ];
     }
 

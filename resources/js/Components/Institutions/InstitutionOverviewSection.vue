@@ -80,6 +80,13 @@
         @action="$emit('record-meeting')"
       />
     </OverviewSection>
+
+    <OverviewSection v-if="successions?.length" variant="home" :title="$t('institutions.succession.title')" :icon="GitBranch" data-testid="institution-successions">
+      <template v-if="canManage" #actions>
+        <SectionHeaderAction :icon="Plus" :label="$t('institutions.succession.link')" @click="$emit('link-predecessor')" />
+      </template>
+      <InstitutionSuccessionTimeline :events="successions" :can-manage="Boolean(canManage)" @unlink="$emit('unlink-predecessor', $event)" />
+    </OverviewSection>
   </div>
 </template>
 
@@ -87,16 +94,17 @@
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Calendar as CalendarIcon, GraduationCap, Lock, UserCheck } from '@lucide/vue';
+import { Calendar as CalendarIcon, GitBranch, GraduationCap, Lock, Plus, UserCheck } from '@lucide/vue';
 
 import PeopleContactList from '@/Components/Avatars/PeopleContactList.vue';
 import MeetingCard from '@/Components/Meetings/MeetingCard.vue';
 import { EmptyState, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
 import type { DutyWithUsers, UserWithPivot } from '@/Types/DutyAssignment';
-import type { InstitutionOverviewData, InstitutionPageData } from '@/Types/InstitutionPage';
+import type { InstitutionOverviewData, InstitutionPageData, InstitutionSuccessionEvent, LinkedInstitution } from '@/Types/InstitutionPage';
 import { entityText } from '@/Utils/entityText';
 
 import InstitutionDutiesSection from './InstitutionDutiesSection.vue';
+import InstitutionSuccessionTimeline from './InstitutionSuccessionTimeline.vue';
 
 const props = defineProps<{
   institution: InstitutionPageData;
@@ -105,6 +113,7 @@ const props = defineProps<{
   duties?: DutyWithUsers[] | null;
   /** Programmes a study programme committee looks after. */
   studyPrograms?: { id: string; name: string; degree: string; can_update: boolean }[];
+  successions?: InstitutionSuccessionEvent[];
   canManage?: boolean;
   canCreateDuty?: boolean;
   canRecordMeeting?: boolean;
@@ -118,6 +127,8 @@ defineEmits<{
   'assign': [duty: DutyWithUsers];
   'edit-term': [duty: DutyWithUsers, user: UserWithPivot];
   'record-meeting': [];
+  'link-predecessor': [];
+  'unlink-predecessor': [institution: LinkedInstitution];
 }>();
 
 const isArchived = computed(() => props.institution.is_active === false);

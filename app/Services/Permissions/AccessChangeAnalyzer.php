@@ -3,8 +3,8 @@
 namespace App\Services\Permissions;
 
 use App\Events\DutiableChanged;
-use App\Facades\Permission;
 use App\Models\User;
+use App\Services\ModelAuthorizer;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
@@ -25,6 +25,8 @@ use Throwable;
  */
 class AccessChangeAnalyzer
 {
+    public function __construct(private readonly ModelAuthorizer $authorizer) {}
+
     /**
      * Run $mutation and persist it, unless $shouldBlock deems the resulting role
      * loss unacceptable — in which case it is rolled back. Either way the returned
@@ -49,7 +51,7 @@ class AccessChangeAnalyzer
             $deferred = $this->captureDutiableEvents($mutation);
 
             // Reset caches including globals so the post-mutation snapshot reads uncommitted pivot state.
-            Permission::resetCache($actingUser, flushGlobal: true);
+            $this->authorizer->resetCache($actingUser, flushGlobal: true);
 
             $after = CapabilitySnapshot::capture($actingUser->fresh());
             $report = AccessChangeReport::diff($before, $after);
@@ -62,7 +64,7 @@ class AccessChangeAnalyzer
             }
         } catch (Throwable $e) {
             DB::rollBack();
-            Permission::resetCache($actingUser, flushGlobal: true);
+            $this->authorizer->resetCache($actingUser, flushGlobal: true);
 
             throw $e;
         }
@@ -73,7 +75,7 @@ class AccessChangeAnalyzer
         }
 
         // Drop any cache warmed by snapshots so subsequent calls recompute against persisted state.
-        Permission::resetCache($actingUser, flushGlobal: true);
+        $this->authorizer->resetCache($actingUser, flushGlobal: true);
 
         return $report;
     }

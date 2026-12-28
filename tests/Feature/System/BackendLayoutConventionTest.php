@@ -9,6 +9,7 @@
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 const BACKEND_LAYOUT_AMBIENT_ACTOR_NEEDLES = [
@@ -34,11 +35,8 @@ const BACKEND_LAYOUT_AMBIENT_ACTOR_ALLOWLIST = [
     'app/Services/KnowledgeBasePresenter.php' => 1,
     'app/Services/LearningPathPresenter.php' => 2,
     'app/Services/Meetings/MeetingPanelPresenter.php' => 1,
-    // `$user ?: Auth::user()` defaults on every public method.
-    'app/Services/PermissionService.php' => 3,
     // Public-link audit names the user, or "system" in a job.
     'app/Services/Sharepoint/SharepointGraphService.php' => 1,
-    'app/Services/TanstackTableService.php' => 2,
 ];
 
 /** @var array<string, int> path => Request imports still allowed */
@@ -111,4 +109,17 @@ test('actions do not take a Request', function (): void {
 
 test('no ResourceServices folder comes back', function (): void {
     expect(base_path('app/Services/ResourceServices'))->not->toBeDirectory();
+});
+
+test('only controllers and routes know about controllers', function (): void {
+    // Names the CMS page route by its action.
+    $allowed = ['app/Services/PublicUrlDescriber.php'];
+
+    $offenders = collect(File::allFiles(app_path()))
+        ->map(fn (SplFileInfo $file): string => Str::after($file->getPathname(), base_path().'/'))
+        ->reject(fn (string $path): bool => str_starts_with($path, 'app/Http/Controllers/') || in_array($path, $allowed, true))
+        ->filter(fn (string $path): bool => str_contains(php_strip_whitespace(base_path($path)), 'App\Http\Controllers\\'))
+        ->values()->all();
+
+    expect($offenders)->toBeEmpty('Move the shared data to a presenter, action or request: '.implode(', ', $offenders));
 });

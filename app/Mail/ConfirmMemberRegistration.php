@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Support\GenitivizeHelper;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Str;
 
@@ -32,15 +34,16 @@ class ConfirmMemberRegistration extends Mailable
         $this->contactName = $user?->name ? GenitivizeHelper::genitivizeEveryWord($user->name) : $dutyContact->email;
     }
 
-    /**
-     * Build the message.
-     *
-     * @return $this
-     */
-    public function build()
+    public function envelope(): Envelope
     {
-        return $this->subject(Str::limit(__('mail.confirm.title', ['institution' => $this->institution->maybe_short_name]), 59, '…'))
-            ->replyTo($this->dutyContact->email)
-            ->markdown('emails.memberRegistration.confirm');
+        return new Envelope(
+            replyTo: array_filter([$this->dutyContact->email]),
+            subject: Str::limit(__('mail.confirm.title', ['institution' => $this->institution->maybe_short_name]), 59, '…'),
+        );
+    }
+
+    public function content(): Content
+    {
+        return new Content(markdown: 'emails.memberRegistration.confirm');
     }
 }

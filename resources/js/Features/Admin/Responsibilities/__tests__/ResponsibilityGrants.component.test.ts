@@ -36,6 +36,7 @@ const grants: ResponsibilityGrantsPayload = {
   duties: [],
   dutyTypes: [{ id: 'grant-1', type: { id: 3, title: 'ŽI koordinatorius' }, scope_type: 'own_tenant', scope_name: null, duties_count: 2 }],
   institutions: [],
+  exemptions: [],
   users: [],
 };
 
@@ -110,6 +111,22 @@ describe('ResponsibilityGrants', () => {
     expect(router.delete).toHaveBeenCalledWith('/mocked/responsibilities.grants.destroy', expect.objectContaining({
       preserveScroll: true,
       only: expect.arrayContaining(['grants', 'flash']),
+    }));
+  });
+
+  it('lists the duties it is switched off for and applies it again', async () => {
+    expect(mountGrants().find('[data-testid="grant-exemption"]').exists()).toBe(false);
+
+    const exemption = { duty: { id: 'duty-9', name: 'Koordinatorius' }, institution: 'MIF', tenant: null, sources: [{ source: 'duty_type' as const, name: 'ŽI koordinatorius' }], can_reapply: true };
+    const row = (canReapply: boolean) => mountGrants({ grants: { ...grants, exemptions: [{ ...exemption, can_reapply: canReapply }] } }).get('[data-testid="grant-exemption"]');
+    expect(row(false).find('button').exists()).toBe(false);
+    expect(row(true).text()).toContain('responsibilities.duty.via_duty_type');
+
+    vi.mocked(router.delete).mockClear();
+    await row(true).get('button').trigger('click');
+    expect(router.delete).toHaveBeenCalledWith('/mocked/duties.responsibilities.unexempt', expect.objectContaining({
+      data: { role_id: 'role-1' },
+      only: expect.arrayContaining(['grants', 'people']),
     }));
   });
 

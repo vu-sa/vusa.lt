@@ -31,7 +31,7 @@ import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
 import { NativeSelect } from '@/Components/ui/native-select';
 
-import { fieldOptions, localizedLabel, type RegistrationFieldDefinition, type RegistrationValue } from './types';
+import { localizedLabel, type RegistrationFieldDefinition, type RegistrationValue } from './types';
 
 const props = defineProps<{
   field: RegistrationFieldDefinition;
@@ -48,7 +48,7 @@ const controlId = computed(() => `registration-field-${props.field.id}`);
 const description = computed(() => localizedLabel(props.field.description, props.locale));
 const textValue = computed(() => typeof props.modelValue === 'boolean' ? '' : (props.modelValue ?? ''));
 const selectValue = computed(() => typeof props.modelValue === 'string' || typeof props.modelValue === 'number' ? props.modelValue : null);
-const selectOptions = computed(() => fieldOptions(props.field).map(option => ({ value: option.value, label: localizedLabel(option.label, props.locale) })));
+const selectOptions = computed(() => (props.field.options ?? []).map(option => ({ value: option.value, label: localizedLabel(option.label, props.locale) })));
 const inputType = computed(() => props.field.type === 'email' || props.field.subtype === 'email' ? 'email' : ['number', 'date'].includes(props.field.type) ? props.field.type : 'text');
 const accessibility = computed(() => ({
   'aria-required': props.field.is_required,

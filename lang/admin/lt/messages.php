@@ -36,6 +36,7 @@ return [
         'm' => ':Model grąžintas iš archyvo.',
     ],
     'order_updated' => 'Tvarka atnaujinta.',
+    'history_updated' => 'Istorija atnaujinta.',
     'merged' => 'Įrašai sujungti.',
     'linked' => 'Įrašas susietas.',
     'unlinked' => 'Susiejimas panaikintas.',
@@ -93,8 +94,8 @@ return [
     ],
 
     'agenda_item' => [
-        'confirmed' => 'Klausimas patvirtintas',
-        'confirmed_many' => 'Patvirtintas :count klausimas|Patvirtinti :count klausimai|Patvirtinta :count klausimų',
+        'confirmed' => 'Klausimo duomenys patvirtinti',
+        'confirmed_many' => 'Patvirtinti :count klausimo duomenys|Patvirtinti :count klausimų duomenys|Patvirtinti :count klausimų duomenys',
         'confirmation_removed' => 'Patvirtinimas atšauktas',
         'not_filled' => 'Pirmiausia užpildyk visus klausimo laukus ir balsavimą',
         'created_many' => 'Darbotvarkės klausimai sukurti sėkmingai!',

@@ -4,9 +4,9 @@ namespace App\Http\Requests;
 
 use App\Actions\Calendar\ResolveCalendarPermalink;
 use App\Models\Calendar;
-use App\Rules\SoftDeleteRules;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class UpdateCalendarRequest extends CalendarRequest
 {
@@ -52,7 +52,7 @@ class UpdateCalendarRequest extends CalendarRequest
     {
         return array_merge(parent::rules(), [
             'keep_old_url' => 'sometimes|boolean',
-            'event_type_id' => ['nullable', 'integer', SoftDeleteRules::existsLive('event_types')],
+            'event_type_id' => ['nullable', 'integer', Rule::exists('event_types', 'id')->withoutTrashed()],
         ]);
     }
 }

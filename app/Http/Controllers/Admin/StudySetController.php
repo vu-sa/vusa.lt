@@ -37,6 +37,7 @@ class StudySetController extends AdminController
         // A short list sent whole: the collection searches, sorts and filters it in the browser.
         $query = $this->tableService->applyPermissionFiltering(
             StudySet::query()->with('tenant:id,shortname')->withCount('courses')->orderBy('order'),
+            $request->user(),
             'tenant',
             'studySets.read.padalinys',
             $this->authorizer,
@@ -44,7 +45,7 @@ class StudySetController extends AdminController
 
         return Inertia::render('Admin/StudySets/IndexStudySet', [
             'studySets' => ($request->getShowDeleted() ? $query->onlyTrashed() : $query)->get()->map->toFullArray()->values(),
-            'deletedCount' => $this->scopedTrashedCount(StudySet::query(), 'tenant', 'studySets.read.padalinys'),
+            'deletedCount' => $this->scopedTrashedCount(StudySet::query(), $request->user(), 'tenant', 'studySets.read.padalinys'),
         ]);
     }
 
@@ -138,7 +139,7 @@ class StudySetController extends AdminController
     {
         $studySet->delete();
 
-        return $this->redirectToIndexWithInfo('studySets', $this->entityMessage('deleted', 'studySet'));
+        return to_route('studySets.index')->with('info', $this->entityMessage('deleted', 'studySet'));
     }
 
     private function syncCourses(StudySet $studySet, array $courses): void

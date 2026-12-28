@@ -14,11 +14,11 @@ inside each folder (`Actions/Dutiables/`, `Services/Typesense/`, `Support/Permis
 
 ## Action: `app/Actions/<Domain>/`
 It changes state, or it answers one named question (`Get*`, `Resolve*`, `Find*`, `Build*`).
-- Default shape: `public static function execute(...)`, with every input as an explicit argument.
+- Without dependencies: `public static function execute(...)`, with every input as an explicit argument.
   Several named static methods are fine when they answer the same question for different subjects
   (`ResolveTaskAssignees::forMeeting()` / `forInstitution()`).
-- If it needs an injected collaborator (`MailmanClient`, an upload writer), it is resolved from the
-  container and exposes an instance `execute()`. Don't turn it into a Service just because of that.
+- With a dependency (`MailmanClient`): inject it in the constructor and expose an instance `execute()`, not
+  `app()` inside a static one, and don't make it a Service. Convert older static ones on touch.
 - It takes the acting `User` as an argument and never a Request, so a command, job or test can call
   it. `tests/Feature/System/BackendLayoutConventionTest.php` ratchets the remaining exceptions.
 

@@ -15,8 +15,7 @@ final class StudyProgramQueries
             ->get()->keyBy('id');
         $programs->loadCount([
             'dutiables as terms_count',
-            'dutiables as current_terms_count' => fn ($query) => $query
-                ->where(fn ($query) => $query->whereNull('end_date')->orWhereDate('end_date', '>=', today())),
+            'dutiables as current_terms_count' => fn ($terms) => $terms->scopes('notEnded'),
         ]);
 
         return new StudyProgramCatalogue($programs, Tenant::query()->get(['id', 'alias', 'shortname', 'type'])->keyBy('alias'));

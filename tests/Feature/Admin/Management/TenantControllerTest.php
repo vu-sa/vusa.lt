@@ -360,7 +360,7 @@ describe('authorized access', function (): void {
         }
 
         $fallbackId = ['unit' => $unitLtContent->id, 'main' => $mainLtContent->id][$fallback];
-        expect($unitEnContent->fresh()->parts)->toHaveCount(0);
+        expect($unitEnContent->fresh()->parts)->toBeEmpty();
 
         // One visit per case: the test router keeps the controller and its loaded tenant between requests.
         $this->get(route('home', ['subdomain' => $unit->alias, 'lang' => 'en']))
@@ -576,13 +576,13 @@ describe('primary institution', function (): void {
             ->missing('assignableInstitutions')
             ->where('tenants', function ($tenants) use ($institution): bool {
                 $tenant = collect($tenants)->firstWhere('id', $this->tenant->id);
-                expect($tenant['can_view_primary_institution'])->toBeTrue();
-                expect($tenant['primary_institution'])->toMatchArray([
-                    'id' => $institution->id,
-                    'name' => 'Padalinio institucija',
-                    'is_active' => false,
-                    'tenant' => ['id' => $this->tenant->id, 'shortname' => $this->tenant->shortname],
-                ]);
+                expect($tenant['can_view_primary_institution'])->toBeTrue()
+                    ->and($tenant['primary_institution'])->toMatchArray([
+                        'id' => $institution->id,
+                        'name' => 'Padalinio institucija',
+                        'is_active' => false,
+                        'tenant' => ['id' => $this->tenant->id, 'shortname' => $this->tenant->shortname],
+                    ]);
 
                 return true;
             })

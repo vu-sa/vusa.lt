@@ -57,6 +57,14 @@
       <RepresentativesList :users="data?.representatives ?? []" />
     </PreviewSection>
 
+    <PreviewSection v-if="!trashed && data?.last_representatives?.length" :title="$t('institutions.last_representatives')">
+      <ul class="flex flex-col gap-1.5">
+        <li v-for="member in data.last_representatives" :key="member.id">
+          <LastDutyMembers :members="[member]" />
+        </li>
+      </ul>
+    </PreviewSection>
+
     <PreviewSection
       :title="$t('Paskutiniai posėdžiai')"
       :loading="isLoading"
@@ -97,6 +105,7 @@ import { computed } from 'vue';
 
 import { getSearchTranslation, getSearchTranslations } from '@/Composables/useTranslatedTitle';
 import RepresentativesList from '@/Components/Avatars/RepresentativesList.vue';
+import LastDutyMembers from '@/Components/Duties/LastDutyMembers.vue';
 import TrashedHolders, { type TrashedHolder } from '@/Components/Institutions/TrashedHolders.vue';
 import MeetingOutcome from '@/Components/Meetings/MeetingOutcome.vue';
 import { InstitutionIcon } from '@/Components/icons';
@@ -105,6 +114,7 @@ import { ContextFact, ContextFacts, PreviewChipList, PreviewPane, PreviewSection
 import { Button } from '@/Components/ui/button';
 import { usePreviewApi } from '@/Composables/usePreviewApi';
 import { archivedStatus, operatingStatuses } from '@/Constants/statusIcons';
+import type { LastDutyMember } from '@/Types/DutyAssignment';
 import type { InstitutionSearchResult, MeetingSearchResult } from '@/Search/core/types';
 import { formatDate } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
@@ -116,6 +126,8 @@ interface InstitutionPreviewData {
   /** Only for an institution in the trash. */
   duties: Array<{ id: string; name: string; deleted_at: string | null; holders: TrashedHolder[] }>;
   representatives: Array<{ id: string; name: string; profile_photo_path: string | null }>;
+  /** Filled only once nobody represents students here. */
+  last_representatives: LastDutyMember[];
   related_institutions: Array<{ id: string; name: string; kind_label?: string }>;
 }
 

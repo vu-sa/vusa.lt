@@ -9,7 +9,6 @@ tests:
   - tests/Feature/Api/Admin/RecordActivityStatusTest.php
   - tests/Feature/Permissions/DutyTypeAssignmentTest.php
   - resources/js/Pages/Admin/People/__tests__/IndexDuty.component.test.ts
-  - tests/Feature/Admin/DutyMergeTest.php
   - tests/Feature/CrossTenantDutyTest.php
   - tests/Feature/Admin/Search/SearchVisibilityParityTest.php
   - tests/Feature/Api/Admin/DutyApiControllerTest.php
@@ -26,7 +25,6 @@ tests:
   - tests/Feature/Duties/UpdateDutyTest.php
   - tests/Feature/Duties/DutyAssignmentServiceTest.php
   - tests/Feature/Admin/Management/DutyControllerTest.php
-  - tests/Feature/Admin/DutyMergeTest.php
   - tests/Feature/Admin/People/DutyForceDeleteTest.php
   - tests/Feature/Admin/People/DutyResponsibilityControllerTest.php
   - tests/Feature/Permissions/DutySelfLockoutTest.php
@@ -35,7 +33,6 @@ tests:
   - tests/Feature/Api/Admin/DutyApiControllerTest.php
   - tests/Feature/Api/Admin/DutySearchApiControllerTest.php
   - tests/Feature/Api/Admin/DutyCadenceApiControllerTest.php
-  - tests/Feature/Admin/People/DutyLifecycleTest.php
   - tests/Feature/Admin/Management/DutiableControllerTest.php
   - tests/Feature/Admin/Management/DelegatedDutyTermsTest.php
   - tests/Unit/Services/DutyNameNormalizerTest.php
@@ -65,7 +62,7 @@ pirmininkas, komunikacijos koordinatorius, kuratorius, studentų atstovas tarybo
 
 Pareigybės yra visos platformos teisių ir atsakomybių ašis: **naudotojai patys savaime dažniausiai neturi
 jokių administratoriaus teisių** (tik išskirtiniais atvejais). Kasdieniame darbe administravimo prieiga suteikiama per pareigybės atsakomybes. Bazinė nario prieiga,
-tiesiogiai paskirtos teisės ir super administratoriaus prieiga aprašytos [Teisėse ir atsakomybėse](/pagrindai/teises).
+tiesiogiai paskirtos teisės ir superadministratoriaus prieiga aprašytos [Teisėse](/pagrindai/teises).
 
 Pareigybių sąrašas pasiekiamas adresu `/mano/duties`, o kiekviena pareigybė turi savo puslapį
 `/mano/duties/{id}`.
@@ -128,7 +125,10 @@ Bendrų pareigybių [padalinių kvotos](#bendros-pareigybes) tikrinamos atskirai
 
 - Pareigybė be dabartinių narių laikoma **neužimta**. Sąrašuose ji žymima perspėjimo
   ženklu, o pareigybės puslapyje pirmoje kortelėje rodoma būsena **Neužimta**. Klausimo ženklo mygtukas šalia būsenos atveria paaiškinimą.
-- [Archyvuota](#istorija) pareigybė neužimta nelaikoma – jos niekas ir nebeturi eiti.
+- Kai pareigybės šiuo metu niekas neeina, prie jos rodomas paskutinis narys ir jo paskutinė diena, pvz., „Vardenis
+  Pavardenis · iki 2024-11-04“. Jei tą dieną baigė keli, rodomi visi. Taip yra pareigybių sąraše, institucijos ir
+  pareigybės puslapiuose, taip pat ir archyvuotose.
+- [Archyvuota](/organizacija/pareigybiu-istorija#istorija) pareigybė neužimta nelaikoma – jos niekas ir nebeturi eiti.
 
 <ChangelogNote date="2026-10-25" title="Vietų skaičius – tik informacijai">
 
@@ -148,7 +148,8 @@ ataskaitas. Plačiau apie atsakomybių mechanizmą skaityk skyriuje [Atsakomybė
 
 Atsakomybę, kurią pareigybė gauna per tipą ar instituciją, galima išjungti tik jai: prie atsakomybės spausk
 **Netaikyti**. Pavyzdžiui, dvi pareigybės turi tą patį koordinatoriaus tipą, bet už atstovus atsako tik viena.
-Išjungta atsakomybė lieka sąraše su žyma **Netaikoma**, o mygtukas **Taikyti vėl** ją grąžina. Tiesiogiai
+Išjungta atsakomybė lieka sąraše su žyma **Netaikoma**, o mygtukas **Taikyti vėl** ją grąžina. Visos išimtys
+matomos ir [atsakomybės puslapyje](/sistema/roles-ir-leidimai#atsakomybes-suteikimas). Tiesiogiai
 pareigybei suteikta atsakomybė galioja ir toliau. Mygtukus mato tie, kas gali redaguoti pareigybę ir suteikti tą atsakomybę.
 
 <ChangelogNote date="2026-12-27" title="Atsakomybės netaikymas">
@@ -175,7 +176,7 @@ Tokioms pareigybėms naudojamas **padalinių kvotų mechanizmas**:
 
 Kurio padalinio kvotai skaičiuojama konkreti vieta, galima pakeisti **Priskirti** lange, lauke
 **Kieno kvotai skaičiuojama**. Laukas rodomas tik turintiems teisę redaguoti pareigybių laikotarpius
-pareigybės padalinyje (Superadministratoriui – visur). Pasirinkus „Pareigybės padalinio vieta (ne
+pareigybės padalinyje (superadministratoriui – visur). Pasirinkus „Pareigybės padalinio vieta (ne
 kvota)“, vieta priklauso pačios pareigybės padaliniui.
 
 - Pareigybę redaguoti galintys administratoriai, taip pat kvotą **Priskirti** lange pasirinkę ranka,
@@ -237,58 +238,8 @@ nebent tai vienintelė laikotarpio kadencija.
 
 ### Archyvuotos pareigybės, ankstesni pavadinimai ir pirmtakės {#istorija}
 
-Pareigybė [archyvuojama](/pagrindai/platforma#archyvavimas) iš meniu **⋯** arba formos apačioje, o randama filtru
-**Būsena**. Pirmiau reikia užbaigti dabartinius ir atšaukti būsimus jos laikotarpius. Archyvuotos institucijos
-pareigybės taip pat neredaguojamos ir vėl veikia, kai institucija grąžinama iš archyvo.
-
-Pareigybės istorija neturėtų trūkinėti, net jei pareigybė keitėsi:
-
-- **Archyvuota pareigybė** – tokia, kurios nebeinama (pvz., projektų koordinatoriaus vieta vienais metais
-  nebuvo užpildyta arba pareigybė buvo padalinta į dvi). Ji lieka su visais buvusiais nariais, tačiau
-  nebesiūloma [Pareigybių atnaujinimo vedlyje](/organizacija/pareigybiu-atnaujinimas) ir pareigybių
-  paieškoje priskiriant narį. Jos sujungti ar paversti ankstesniu pavadinimu negalima, kol ji negrąžinta iš archyvo.
-- **Ankstesni pavadinimai** – kai pareigybė **tik pervadinama**, tai ta pati pareigybė: senasis pavadinimas
-  išsaugomas su data, iki kada jis galiojo. Seni laikotarpiai pareigybės ir nario puslapiuose rodomi su tuo metu
-  galiojusiu pavadinimu („Kaip: …“). Viešuose kontaktuose rodomi tik dabartiniai nariai, todėl ten matomas
-  dabartinis pavadinimas.
-- **Ankstesnė pareigybė (pirmtakė)** – kai pareigybės **sujungiamos arba padalinamos**, kiekviena lieka
-  atskira pareigybe su savo nariais, o naujoji susiejama su pirmtake nurodant datą **Nuo** – pirmą dieną,
-  kai darbą dirbo naujoji. Data pasiūloma pagal pirmąjį pareigybės laikotarpį arba kadencijos pradžią.
-  Pirmtakės nariai rodomi naujosios laikotarpių istorijoje, bet tik tie, kurių laikotarpiai prasidėjo iki tos datos;
-  istorija sekama ir per kelias pirmtakes atgal.
-
-Pavyzdys: *Socialinis koordinatorius* ir *Akademinis koordinatorius* 2019 m. sujungti į *Socialinis-akademinis
-koordinatorius*, o 2022 m. vėl atskirti. Bendroji pareigybė susiejama su abiem pirmtakėmis nuo 2019-07-01, o
-abi senosios pareigybės vėl susiejamos su bendrąja nuo 2022-07-01 – naujų įrašų kurti nereikia. *Socialinio
-koordinatoriaus* istorijoje tada matomi jo paties nariai ir bendrosios pareigybės nariai, bet ne *Akademinio
-koordinatoriaus* nariai iki sujungimo.
-
-Skiltyje **Apie pareigybę → Pareigybės istorija** visi pokyčiai rodomi vienoje datuotoje laiko juostoje:
-pervadinimai, iš kurių pareigybių darbas perimtas („Perėmė darbą iš“ arba „Sujungta iš“) ir kam perduotas
-(„Darbą perėmė“ arba „Padalinta į“).
-
-**Tai buvo tik pervadinimas.** Jei pervadinimas anksčiau buvo įrašytas kaip nauja pareigybė su pirmtake, ryšio
-eilutėje rodomas mygtukas **Tai buvo tik pervadinimas**. Jis siūlomas, kai ryšys yra vienas su vienu (tą dieną
-pirmtakė perdavė darbą tik šiai pareigybei, o ši perėmė tik iš jos), abi pareigybės yra toje pačioje institucijoje ir
-gali redaguoti abi. Patvirtinus pirmtakės laikotarpiai perkeliami į šią pareigybę, jos pavadinimas išsaugomas kaip
-ankstesnis (galiojęs iki dienos prieš **Nuo**), o pati pirmtakė ištrinama.
-
-Jei dėl to pasikeistų kieno nors teisės, pvz., pirmtakė turi kitokias atsakomybes, mygtukas neaktyvus, o po juo parašyta
-priežastis. Tokį ryšį pervadinimu gali paversti Superadministratorius.
-
-<ChangelogNote date="2026-10-02" title="Pareigybės istorija">
-
-Galima išsaugoti ankstesnius pareigybės pavadinimus ir susieti su pareigybe,
-kurios darbą ji perėmė.
-
-</ChangelogNote>
-
-<ChangelogNote date="2026-10-27" title="Datuota pareigybės istorija">
-
-Pirmtakės susiejamos su data, todėl sujungtas ir vėl atskirtas pareigybes galima susieti iš naujo. Pervadinimą, įrašytą
-kaip naują pareigybę, galima paversti ankstesniu pavadinimu.
-
-</ChangelogNote>
+Pareigybę, kurios nebeinama, archyvuok, o ne ištrink. Pervadintos, sujungtos ar padalintos pareigybės istorija neturi
+nutrūkti: kaip ją išsaugoti, aprašyta puslapyje [Pareigybių istorija](/organizacija/pareigybiu-istorija).
 
 ### Pareigybių pavadinimai ir dublikatai {#lytis-ir-dublikatai}
 
@@ -316,7 +267,7 @@ Pareigybių sąraše (`/mano/duties`) pateikiamos visos pasiekiamos pareigybės,
   institucijoje sutampa su kita pareigybe – tiksliai, kita gimine („Koordinatorius“ ir „Koordinatorė“)
   arba su kitos pareigybės ankstesniu pavadinimu. Tai tos pačios taisyklės, pagal kurias perspėjama
   [kuriant ar redaguojant pareigybę](#lytis-ir-dublikatai). Rastus dublikatus gali
-  [sujungti](#sujungimas) Superadministratorius; šiukšliadėžėje šis filtras nerodomas.
+  [sujungti](/organizacija/pareigybiu-istorija#sujungimas) Superadministratorius; šiukšliadėžėje šis filtras nerodomas.
 - **Duomenų kokybės filtrai** šoninėje juostoje:
   - *Neužimtos* – pareigybės be aktyvių narių.
   - *Trūksta EN pavadinimo* – pareigybės, neturinčios angliško vertimo.
@@ -325,23 +276,22 @@ Pareigybių sąraše (`/mano/duties`) pateikiamos visos pasiekiamos pareigybės,
     laikotarpius.
   - *Galimi dublikatai* – tas pats kaip greitasis filtras.
 - **Filtras „Istorija“** (ir greitasis filtras **„Su istorija“**) atrenka pareigybes, kurios buvo
-  *pervadintos*, *susietos su kitomis pareigybėmis* (pirmtakėmis ar perėmėjomis) arba turi bet kurį iš šių pakeitimų.
+  *pervadintos*, *perėmė ar perdavė darbą* kitai pareigybei arba turi bet kurį iš šių pakeitimų.
 - **Šiukšliadėžė** viršuje leidžia peržiūrėti ištrintas pareigybes ir jas atkurti.
 
 ### Pareigybės puslapis {#puslapis}
 
-Atidarius pareigybę (`/mano/duties/{id}`), viršuje matai instituciją, užimtų ir visų vietų
-skaičių (pvz., 3 / 5), pareigybės el. paštą ir kategorijas, jei jos priskirtos. Puslapis
-suskirstytas į skirtukus:
+Atidarius pareigybę (`/mano/duties/{id}`), viršuje matai instituciją, padalinį, pareigybės el. paštą ir,
+jei įrašytas, [vietų skaičių](#uzimtumas). Puslapis suskirstytas į skirtukus:
 
-<DocScreenshot name="duty-record" alt="Pareigybės puslapis: institucija, užimtos vietos, el. paštas, dabartiniai nariai su veiksmais Redaguoti ir Užbaigti pareigas bei laikotarpių istorija" caption="Parlamento nario pareigybė: trys iš penkių vietų užimtos." />
+<DocScreenshot name="duty-record" alt="Pareigybės puslapis: institucija, el. paštas, dabartiniai nariai su veiksmais Redaguoti ir Užbaigti pareigas bei laikotarpių istorija" caption="Parlamento nario pareigybė su trimis dabartiniais nariais." />
 
 1. **Nariai**:
    - *Dabartiniai nariai*: kas šiuo metu eina pareigas ir nuo kada. Žyma **Ex-officio** rodo, kad
      pareigos kyla iš kitos pareigybės, o **Deleguota** – kad narys atstovauja kitam padaliniui.
    - *Būsimi nariai*: nariai, kurių pareigos prasidės ateityje (rodoma, tik jei tokių yra).
    - *Laikotarpių istorija*: pasibaigę laikotarpiai – kas ir kada šias pareigas ėjo anksčiau,
-     įskaitant [pirmtakės](#istorija) narius. Nariai sugrupuoti pagal kadencijas, naujausios viršuje, o su
+     įskaitant [pirmtakės](/organizacija/pareigybiu-istorija#istorija) narius. Nariai sugrupuoti pagal kadencijas, naujausios viršuje, o su
      kadencija nesutampantys laikotarpiai pateikiami dalyje **Kitos datos**. Jei tuo metu pareigybė vadinosi kitaip, rodomas tas pavadinimas.
    - Jei pareigybės laikotarpis turi savo nuotrauką, ji rodoma prie vardo ir nuotraukos peržiūroje. Kitu atveju rodoma nario profilio nuotrauka. Turint prieigą prie narių, vardas yra nuoroda į nario puslapį.
    - Mygtukas **Priskirti** atidaro nario priskyrimo formą. Prie kiekvieno nario rasi
@@ -350,7 +300,7 @@ suskirstytas į skirtukus:
    - Pareigybės aprašymas.
    - Kitos tos pačios institucijos pareigybės ir kiek narių jas eina. Paspaudus eilutę, taip pat ir ties **+N** žyma, atveriamas tos pareigybės puslapis.
    - *Pareigybės istorija*: datuota laiko juosta – pervadinimai, pirmtakės ir pareigybės, perėmusios šios darbą
-     (žr. [Istorija](#istorija)). Mygtukas **Susieti ankstesnę pareigybę** leidžia pasirinkti ir archyvuotas pareigybes.
+     (žr. [Istorija](/organizacija/pareigybiu-istorija#istorija)). Mygtukas **Nurodyti ankstesnę pareigybę** leidžia pasirinkti ir archyvuotas pareigybes.
 3. **Atsakomybės**:
    - Padaliniai, institucijų tipai ar konkretūs organai, kuriuos ši pareigybė koordinuoja.
    - Mygtukas **Pridėti atsakomybę** leidžia priskirti naują koordinavimo sritį.
@@ -425,10 +375,7 @@ parodo, kiek jau rodoma ir kiek iš viso rasta; ją pasirinkus sąrašas papildo
 
 <ChangelogNote date="2026-11-08" title="Pareigybės pasirinkimas">
 
-Paieška randa pareigybes pagal kartu įrašytus pareigybės ir institucijos ar padalinio žodžius,
-o daugiau rezultatų galima parodyti tame pačiame sąraše. Originalaus pavadinimo parinktis matoma
-iškart po pareigų datomis. Nario paieškos rezultatuose, kaip ir kitose pasirinkimo vietose, rodomas vardas,
-el. paštas, kai jis prieinamas, ir padaliniai.
+Pareigybė randama pagal kartu įrašytus jos ir institucijos ar padalinio žodžius, o daugiau rezultatų parodoma tame pačiame sąraše.
 
 </ChangelogNote>
 
@@ -477,42 +424,19 @@ Redaguojant papildomai rodoma:
 
 ### Pareigybių sujungimas {#sujungimas}
 
-<ChangelogNote date="2026-10-18" title="Sujungia tik Superadministratorius, dublikatai ištrinami visam laikui">
-
-Į paliekamą pareigybę nuo šiol perkeliamos ir atsakomybės, tikslai, komentarai, failai, užduotys
-bei tiesiogiai suteiktos teisės.
-
-</ChangelogNote>
-
-Jei istorijoje buvo sukurtos kelios tos pačios pareigybės versijos (pavyzdžiui, „Atstovas taryboje“
-ir „Atstovė taryboje“, arba dublikatas dėl rašybos klaidos), Superadministratorius gali jas **sujungti į vieną**:
-
-1. Pareigybių sąraše viršuje spausk **Sujungti pareigybes** (įsijungia pasirinkimo režimas).
-2. Pažymėk bent dvi pareigybes, kurias norite sujungti.
-3. Apačioje paspausk mygtuką **Sujungti** – atsidarys sujungimo langas.
-4. Pasirink, kurią pareigybę **pasilikti kaip pagrindinę**.
-5. Patvirtink sujungimą:
-   - Visi narių laikotarpiai iš sujungiamų pareigybių perkeliami į pagrindinę.
-   - Jei pašto konferencijos nariai buvo parenkami pagal sujungiamą pareigybę, toliau jie parenkami pagal pagrindinę.
-   - Jei tas pats žmogus abiejose pareigybėse turėjo persidengiančius laikotarpius, jie sujungiami
-     į vieną ištisinį laikotarpį. Ex officio laikotarpiai lieka atskiri – jie seka pareigybę, iš kurios kyla.
-   - Tipai, atsakomybės, tiesiogiai suteiktos teisės, padalinių kvotos, ankstesni pavadinimai,
-     pirmtakių ryšiai, tikslai, komentarai, failai ir užduotys perkeliami į pagrindinę pareigybę (be dubliavimo).
-   - Pagrindinės pareigybės nariai iškart gauna perkeltų atsakomybių prieigą.
-   - Sujungtos pareigybės **ištrinamos visam laikui** – į šiukšliadėžę jos nepatenka, o sujungimas
-     įrašomas pagrindinės pareigybės pakeitimų istorijoje.
+Pasikartojančias pareigybes sujungia superadministratorius. Žingsniai – [Pareigybių istorijoje](/organizacija/pareigybiu-istorija#sujungimas).
 
 ### Šiukšliadėžė {#trynimas}
 
 - Pareigybės ištrynimas per **⋯ → Ištrinti pareigybę** perkelia ją į šiukšliadėžę.
-- Ištrinti galima tik pareigybę, kurios niekas nėra ėjęs. Kitos [archyvuojamos](#istorija).
+- Ištrinti galima tik pareigybę, kurios niekas nėra ėjęs. Kitos [archyvuojamos](/organizacija/pareigybiu-istorija#istorija).
 - Ištrintą pareigybę galima bet kada **atkurti** iš šiukšliadėžės sąrašo.
 - **Galutinis ištrynimas visam laikui yra blokuojamas**, jei pareigybė kada nors
   turėjo bent vieną narį. Taip apsaugomas duomenų vientisumas ir studentų atstovavimo istorija.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Atstovauti studentams (-ėms) savo darinyje | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Redaguoti savo iniciatyvų informaciją ir resursus | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
+| Veiksmas | Atstovauti studentams (-ėms) savo darinyje | Padalinio administratoriai | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
 |---|---|---|---|---|---|
 | Matyti savo pareigybę | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Matyti padalinio pareigybes | – | ✓ | ✓, visų padalinių | ✓, visų padalinių | ✓ |
@@ -526,6 +450,10 @@ ir „Atstovė taryboje“, arba dublikatas dėl rašybos klaidos), Superadminis
 | Pridėti pareigybės atsakomybes | – | ✓, tik savo turimas | – | ✓, tik savo turimas | ✓ |
 | Ištrinti pareigybę į šiukšliadėžę (tik be istorijos) / atkurti | – | ✓ | – | ✓ | ✓ |
 | Ištrinti pareigybę visam laikui (tik be istorijos) | – | – | – | ✓ | ✓ |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“, „Redaguoti savo iniciatyvų informaciją ir resursus“.
 
 **Revizuoti VU SA veiklą** mato visų padalinių pareigybes ir gali redaguoti tik savo pareigybes.
 Apimtis ribojama administruojamais padaliniais.
@@ -548,7 +476,6 @@ apie prieigos pokytį. Tai apsaugo administratorių nuo netyčinio prieigos prar
 | Pareigybei priskiriamas tipas su atsakomybėmis (pvz., „Studentų atstovai“) | Pareigybei automatiškai suteikiamos tipo atsakomybės | Pareigybės nariai |
 | Pareigybei priskiriama atsakomybė | Asmuo pradedamas laikyti srities koordinatoriumi | Koordinatorius |
 | Sukuriama nauja studentų atstovų registracija | Pranešimą gauna pareigybė, turinti to organo atsakomybę | Koordinatorius |
-
 
 ::: details Dažni klausimai
 **Ką daryti, jei koordinatorius atsistatydino viduryje kadencijos?**

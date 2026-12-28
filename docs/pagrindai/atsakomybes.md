@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-title: Atsakomybės
+title: Kaip suteikiamos atsakomybės
 last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Responsibilities/ReservationHandlingTest.php
@@ -14,23 +14,18 @@ tests:
   - resources/js/Features/Admin/Responsibilities/__tests__/ResponsibilityGrants.component.test.ts
 ---
 
-# Atsakomybės
+# Kaip suteikiamos atsakomybės
 
 **Pareigybė turi atsakomybes; atsakomybė lemia, ką darai, ką matai platformoje ir kas tave randa.**
 
 Atsakomybė nusako pareigybės darbą (pvz., „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio
 puslapio informaciją“) ir suteikia tam
 reikalingas [teises](/pagrindai/teises). Pasikeitus žmogui, atsakomybė lieka pareigybei. Pačios
-atsakomybės ir jų teisės tvarkomos skiltyje [Atsakomybės ir leidimai](/sistema/roles-ir-leidimai).
+atsakomybės ir jų teisės tvarkomos skiltyje [Atsakomybių tvarkymas](/sistema/roles-ir-leidimai).
 
 <DocScreenshot name="duty-responsibilities" alt="Pareigybės skirtukas „Atsakomybės“: tiesioginės ir per tipą gautos atsakomybės" caption="Pareigybės skirtuke „Atsakomybės“ matyti tiesiogiai ir per tipą ar instituciją gautos atsakomybės." />
 
-<ChangelogNote date="2026-10-19" title="Rolės ir atsakomybės sujungtos">
-
-Atskirų rolių nebėra: kiekviena buvusi rolė tapo atsakomybe su tomis pačiomis teisėmis. Pareigybės
-skirtuke **Atsakomybės** matyti visos jos atsakomybės – ir gautos per tipą ar instituciją.
-
-</ChangelogNote>
+Pareigybės skirtuke **Atsakomybės** matyti visos jos atsakomybės – ir gautos per tipą ar instituciją.
 
 ## Kaip tai veikia
 

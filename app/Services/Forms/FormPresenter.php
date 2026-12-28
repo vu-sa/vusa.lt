@@ -6,16 +6,13 @@ use App\Actions\GetFormUsages;
 use App\Enums\FormOptionSource;
 use App\Models\Form;
 use App\Models\FormField;
-use App\Models\Institution;
 use App\Models\Registration;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\FormOptionResolver;
 use App\Services\FormRegistrationVisibilityService;
 use App\Services\ModelAuthorizer;
-use App\Settings\FormSettings;
 use App\Support\LocalizedRouteSlugs;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 final class FormPresenter
@@ -105,9 +102,9 @@ final class FormPresenter
      *     usages: list<array{type: 'page'|'news'|'homepage', id: int, title: string, public_url: string|null, edit_url: string|null}>,
      *     form_fields: list<array{
      *         id: int, form_id: string, label: string, description: string|null, type: string, subtype: string|null,
-     *         options: array<array-key, mixed>|null, is_required: bool, order: int, default_value: mixed,
+     *         options: list<array{value: string|int|float, label: string}>, is_required: bool, order: int, default_value: mixed,
      *         placeholder: string|null, use_model_options: bool, option_source: FormOptionSource|null,
-     *         options_model: string|null, options_model_field: string|null, created_at: string|null, updated_at: string|null
+     *         created_at: string|null, updated_at: string|null
      *     }>
      * }
      */
@@ -126,15 +123,13 @@ final class FormPresenter
                 'description' => $field->getTranslation('description', $locale),
                 'type' => $field->type,
                 'subtype' => $field->subtype,
-                'options' => $field->options,
+                'options' => self::choices($field, $locale),
                 'is_required' => $field->is_required,
                 'order' => $field->order,
                 'default_value' => $field->getTranslation('default_value', $locale),
                 'placeholder' => $field->getTranslation('placeholder', $locale),
                 'use_model_options' => $field->use_model_options,
                 'option_source' => $field->resolvedOptionSource(),
-                'options_model' => $field->options_model,
-                'options_model_field' => $field->options_model_field,
                 'created_at' => $fieldAttributes['created_at'],
                 'updated_at' => $fieldAttributes['updated_at'],
             ];
@@ -164,7 +159,7 @@ final class FormPresenter
      *         id: int, label: string, description: string|null, placeholder: string|null,
      *         default_value: string|int|float|bool|null, type: string, subtype: string|null, is_required: bool,
      *         option_source: FormOptionSource|null,
-     *         options: list<string|int|float|array{value: string|int|float, label: string|int|float|array<string, string|int|float|null>|null}>|null
+     *         options: list<array{value: string|int|float, label: string|array<string, string|null>}>|null
      *     }>
      * }
      */
@@ -189,7 +184,7 @@ final class FormPresenter
                     'subtype' => $field->subtype,
                     'is_required' => $field->is_required,
                     'option_source' => $source,
-                    'options' => $source === null ? self::staticOptions($field) : $optionResolver->optionsFor($form, $field, $preselectedInstitutionId)->values()->all(),
+                    'options' => $source === null ? self::ownChoices($field) : $optionResolver->optionsFor($form, $field, $preselectedInstitutionId)->values()->all(),
                 ];
             }
         }
@@ -211,34 +206,27 @@ final class FormPresenter
         return filled($message) ? (string) $message : null;
     }
 
-    /** @return list<string|int|float|array{value: string|int|float, label: string|int|float|array<string, string|int|float|null>|null}>|null */
-    private static function staticOptions(FormField $field): ?array
+    /** @return list<array{value: string|int|float, label: array<string, string|null>}> */
+    private static function ownChoices(FormField $field): array
     {
-        if ($field->options === null) {
-            return null;
-        }
+        $choices = [];
 
-        $options = [];
-        foreach ($field->options as $option) {
-            if (is_string($option) || is_int($option) || is_float($option)) {
-                $options[] = $option;
-            } elseif (is_array($option) && (is_string($option['value'] ?? null) || is_int($option['value'] ?? null) || is_float($option['value'] ?? null))) {
-                $label = $option['label'] ?? null;
-                if (is_array($label)) {
-                    $label = array_filter(
-                        $label,
-                        fn ($value, $locale) => is_string($locale) && ($value === null || is_string($value) || is_int($value) || is_float($value)),
-                        ARRAY_FILTER_USE_BOTH,
-                    );
-                } elseif (! is_string($label) && ! is_int($label) && ! is_float($label)) {
-                    $label = null;
-                }
-
-                $options[] = ['value' => $option['value'], 'label' => $label];
+        foreach ($field->options ?? [] as $option) {
+            if ($option['value'] !== null) {
+                $choices[] = ['value' => $option['value'], 'label' => $option['label']];
             }
         }
 
-        return $options;
+        return $choices;
+    }
+
+    /** @return list<array{value: string|int|float, label: string}> */
+    private static function choices(FormField $field, string $locale): array
+    {
+        return array_map(fn (array $choice): array => [
+            'value' => $choice['value'],
+            'label' => (string) collect([$choice['label'][$locale] ?? null, ...array_values($choice['label']), $choice['value']])->first(filled(...)),
+        ], self::ownChoices($field));
     }
 
     /** @return array{canPick: bool, canCreate: bool} */
@@ -260,38 +248,6 @@ final class FormPresenter
             'canPick' => $user->can('viewAny', Form::class),
             'canCreate' => $tenantIds !== [],
             'createTenantIds' => $tenantIds,
-        ];
-    }
-
-    /**
-     * @param  Builder<Registration>  $registrationQuery
-     * @return array{registrations: Collection<int, Registration>, institutions: Collection<int, Institution>}
-     */
-    public static function registrationPanel(Form $form, Builder $registrationQuery): array
-    {
-        $registrations = $registrationQuery
-            ->with('fieldResponses')
-            ->latest()
-            ->get();
-
-        $institutions = collect();
-        if (app(FormSettings::class)->student_rep_registration_form_id === $form->id) {
-            $institutionField = $form->optionSourceField(FormOptionSource::Institution);
-
-            if ($institutionField) {
-                $institutionIds = $registrations->flatMap(function ($registration) use ($institutionField): array {
-                    $institutionId = $registration->fieldResponses->firstWhere('form_field_id', $institutionField->id)?->getValue();
-
-                    return $institutionId ? [$institutionId] : [];
-                })->unique();
-
-                $institutions = Institution::whereIn('id', $institutionIds)->get(['id', 'name']);
-            }
-        }
-
-        return [
-            'registrations' => $registrations,
-            'institutions' => $institutions,
         ];
     }
 

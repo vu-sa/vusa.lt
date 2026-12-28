@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Traits\HasTranslations;
+use App\Models\Traits\LogsModelActivity;
 use App\Services\Typesense\SyncContentSearch;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property int $id
@@ -25,6 +27,7 @@ use Illuminate\Support\Str;
  * @property array|string|null $name
  * @property array|string|null $description
  * @property Carbon|null $deleted_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Taggable|null $pivot
  * @property-read Collection<int, Calendar> $calendars
  * @property-read array $translatable_columns_from
@@ -57,9 +60,14 @@ use Illuminate\Support\Str;
 ])]
 class Tag extends Model
 {
-    use HasFactory, HasTranslations, SoftDeletes;
+    use HasFactory, HasTranslations, LogsModelActivity, SoftDeletes;
 
     public $translatable = ['name', 'description'];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return $this->defaultActivitylogOptions()->useAttributeRawValues($this->translatable);
+    }
 
     /** @return list<string> */
     protected function sanitizedHtmlTranslations(): array

@@ -118,6 +118,13 @@
         </InstitutionSelectDialog>
       </FormFieldWrapper>
 
+      <DutyHistoryChoice
+        v-if="movesHistory"
+        v-model:history="form.history"
+        v-model:effective-on="form.effective_on"
+        :errors="form.errors"
+      />
+
       <!-- Description -->
       <FormFieldWrapper
         id="duty-description"
@@ -390,6 +397,7 @@ import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 import { entityText } from '@/Utils/entityText';
 
 import DutyAssignableTenantsSection from './Duty/DutyAssignableTenantsSection.vue';
+import DutyHistoryChoice, { type DutyHistoryMove } from './Duty/DutyHistoryChoice.vue';
 import DutyFormerNamesField from './Duty/DutyFormerNamesField.vue';
 import { visibleAssignableTenantRows, type AssignableTenantRow, type FormerNameRow } from './Duty/dutyFormRows';
 
@@ -403,6 +411,8 @@ interface DutyPropType {
   places_to_occupy?: number | null;
   contacts_grouping?: string;
   is_active?: boolean;
+  /** Someone served before today, so a new institution needs a reason. */
+  has_past_terms?: boolean;
   former_names?: Array<{ name: { lt?: string; en?: string }; used_until: string }>;
   types?: Array<{ id: number; title?: string }>;
   ex_officio_target_duties?: Array<{ id: string; name?: string }>;
@@ -478,6 +488,8 @@ const fieldIds = {
   'description.en': 'duty-description',
   'email': 'duty-email',
   'institution_id': 'institution_id',
+  'history': 'duty-history',
+  'effective_on': 'duty-effective-on',
   'places_to_occupy': 'places_to_occupy',
   'contacts_grouping': 'contacts_grouping',
   'types': 'duty-types',
@@ -492,6 +504,8 @@ const form = useForm({
   },
   email: props.duty?.email ?? '',
   institution_id: props.duty?.institution_id ?? null,
+  history: '' as DutyHistoryMove,
+  effective_on: '',
   base_duty_id: (props.selectableBaseDuties.some(duty => duty.id === props.duty?.base_duty_id)
     ? props.duty?.base_duty_id ?? null
     : null) as string | null,
@@ -517,7 +531,13 @@ const baseDutyOptions = computed(() => props.selectableBaseDuties.filter(duty =>
   duty.institution_id === form.institution_id && !form.ex_officio_target_duty_ids.includes(duty.id))
   .map(duty => ({ value: duty.id, label: duty.name })));
 
+// Moving a duty takes its past members along, which is wrong after a reorganisation.
+const movesHistory = computed(() => isEditing.value && Boolean(props.duty?.has_past_terms)
+  && form.institution_id !== props.duty?.institution_id);
+
 watch(() => form.institution_id, () => {
+  form.history = '';
+  form.effective_on = '';
   form.base_duty_id = null;
 });
 

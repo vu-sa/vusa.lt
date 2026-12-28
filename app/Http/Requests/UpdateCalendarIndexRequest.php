@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use App\Rules\SoftDeleteRules;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateCalendarIndexRequest extends FormRequest
 {
@@ -11,7 +11,7 @@ class UpdateCalendarIndexRequest extends FormRequest
     {
         return [
             'is_draft' => ['sometimes', 'required', 'boolean'],
-            'event_type_id' => ['sometimes', 'nullable', 'integer', SoftDeleteRules::existsLive('event_types')],
+            'event_type_id' => ['sometimes', 'nullable', 'integer', Rule::exists('event_types', 'id')->withoutTrashed()],
         ];
     }
 }

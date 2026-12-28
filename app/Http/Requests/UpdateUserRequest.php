@@ -52,33 +52,35 @@ class UpdateUserRequest extends FormRequest
      * change. A blanket `prohibited` rule would 422 every save a tenant admin makes
      * on a user who also holds duties elsewhere.
      */
-    public function withValidator(\Illuminate\Contracts\Validation\Validator $validator): void
+    public function after(): array
     {
-        $validator->after(function (\Illuminate\Contracts\Validation\Validator $validator): void {
-            /** @var User $target */
-            $target = $this->route('user');
+        return [
+            function (\Illuminate\Contracts\Validation\Validator $validator): void {
+                /** @var User $target */
+                $target = $this->route('user');
 
-            foreach (['name' => 'updateName', 'email' => 'updateIdentity'] as $field => $ability) {
-                if (! $this->has($field)
-                    || trim((string) $this->input($field)) === (string) $target->getAttribute($field)
-                    || $this->user()->can($ability, $target)) {
-                    continue;
+                foreach (['name' => 'updateName', 'email' => 'updateIdentity'] as $field => $ability) {
+                    if (! $this->has($field)
+                        || trim((string) $this->input($field)) === (string) $target->getAttribute($field)
+                        || $this->user()->can($ability, $target)) {
+                        continue;
+                    }
+
+                    if ($field === 'name') {
+                        $validator->errors()->add($field, __('users.name_locked'));
+
+                        continue;
+                    }
+
+                    $blocking = app(UserPolicy::class)->blockingTenantNames($this->user(), $target);
+                    $message = $blocking->isNotEmpty()
+                        ? __('users.identity_locked_tenants', ['tenants' => $blocking->join(', ')])
+                        : __('users.identity_locked_protected');
+
+                    $validator->errors()->add($field, $message);
                 }
-
-                if ($field === 'name') {
-                    $validator->errors()->add($field, __('users.name_locked'));
-
-                    continue;
-                }
-
-                $blocking = app(UserPolicy::class)->blockingTenantNames($this->user(), $target);
-                $message = $blocking->isNotEmpty()
-                    ? __('users.identity_locked_tenants', ['tenants' => $blocking->join(', ')])
-                    : __('users.identity_locked_protected');
-
-                $validator->errors()->add($field, $message);
-            }
-        });
+            },
+        ];
     }
 
     /**

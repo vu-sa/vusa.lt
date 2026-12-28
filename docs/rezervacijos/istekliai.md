@@ -39,9 +39,11 @@ Sukūrus išteklių, atveriamas jo puslapis su prieinamumu ir rezervacijomis.
 
 <ChangelogNote date="2026-12-02" title="Išteklio informacija vienoje vietoje">
 
-Kortelėje **Informacija** matyti laisvas kiekis šiuo metu, padalinys, kategorija, vieta, identifikatorius ir administratorių kontaktai.
+Kiekis, vieta ir administratorių kontaktai surinkti į vieną kortelę.
 
 </ChangelogNote>
+
+Kortelėje **Informacija** matyti laisvas kiekis šiuo metu, padalinys, kategorija, vieta, identifikatorius ir administratorių kontaktai.
 
 ### Išteklio duomenys
 
@@ -104,13 +106,18 @@ administratoriai ir mygtukas įdėti į krepšelį.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Administruoti padalinio rezervacijas ir resursus, Vadovauti padaliniui, Redaguoti savo iniciatyvų informaciją ir resursus | Valdyti VU SA rezervacijos sistemą, Pilnai administruoti ir matyti vusa.lt |
+| Veiksmas | Bet kuris narys | Išteklių administratoriai | Visų rezervacijų administratoriai |
 |---|---|---|---|
 | Matyti išteklius ir jų užimtumą | ✓, visų padalinių | ✓ | ✓ |
 | Įdėti į krepšelį ir rezervuoti | ✓ | ✓ | ✓ |
 | Sukurti išteklių | – | ✓, savo padaliniui | ✓, visų padalinių |
 | Redaguoti, archyvuoti, ištrinti, atkurti | – | ✓, savo padalinio | ✓, visų padalinių |
 | Ištrinti visam laikui | – | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Išteklių administratoriai**: „Administruoti padalinio rezervacijas ir resursus“, „Vadovauti padaliniui“, „Redaguoti savo iniciatyvų informaciją ir resursus“.
+- **Visų rezervacijų administratoriai**: „Valdyti VU SA rezervacijos sistemą“, „Pilnai administruoti ir matyti vusa.lt“.
 
 ::: info Sprendimų teisės ir kontaktai
 [Išteklių administravimo teisės](/rezervacijos/#istekliu-administratorius) leidžia priimti

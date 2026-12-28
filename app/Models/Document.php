@@ -69,7 +69,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Institution|null $institution
  * @property-read mixed $is_in_effect
  * @property-read Collection<int, KnowledgeItemSource> $knowledgeItemSources
- * @property-read string $language_code
+ * @property-read 'lt'|'en'|'unknown' $language_code
  * @property-read Meeting|null $meeting
  * @property-read Collection<int, Tenant> $tenant
  * @property-read int|null $tenant_count
@@ -82,7 +82,9 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @method static Builder<static>|Document newQuery()
  * @method static Builder<static>|Document published()
  * @method static Builder<static>|Document query()
+ * @method static Builder<static>|Document sharepointRetryDue()
  * @method static Builder<static>|Document withSearchableRelations()
+ * @method static Builder<static>|Document withoutActiveSharepointSync()
  *
  * @mixin \Eloquent
  */

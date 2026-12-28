@@ -49,7 +49,7 @@ test('ongoing multi-day and earlier-today events count as upcoming everywhere wh
             $event->tags()->attach($topic->id);
         }
 
-        // 1. PublicPageController::calendarEventList (upcoming & past)
+        // 1. Public\CalendarController::index (upcoming & past)
         $upcomingIds = collect(
             $this->get(LocalizedRouteSlugs::route('calendar.list', ['tab' => 'upcoming'], 'lt'))
                 ->assertOk()

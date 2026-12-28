@@ -15,11 +15,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Enums\ActivityEvent;
 
-final class UnarchiveRecord
+final readonly class UnarchiveRecord
 {
     public function __construct(
-        private readonly InstitutionDeactivationService $deactivation,
-        private readonly DutyAssignmentService $assignments,
+        private InstitutionDeactivationService $deactivation,
+        private DutyAssignmentService $assignments,
     ) {}
 
     public function execute(Model&Archivable $record, User $actor): void

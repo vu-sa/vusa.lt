@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Settings\SettingsSettings;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
@@ -11,7 +10,7 @@ class UpdateSiteSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return app(SettingsSettings::class)->canUserManageSettings($this->user());
+        return $this->user()->can('manage-settings');
     }
 
     public function rules(): array

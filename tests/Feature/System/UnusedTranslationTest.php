@@ -179,12 +179,10 @@ function translationAuditSources(): iterable
 
     foreach ($roots as $root) {
         $directory = new RecursiveDirectoryIterator(base_path($root), FilesystemIterator::SKIP_DOTS);
-        $files = new RecursiveCallbackFilterIterator($directory, function (SplFileInfo $file) use ($ignored, $rootLength): bool {
-            return ! $file->isLink()
-                && ! in_array(substr($file->getPathname(), $rootLength), $ignored, true)
-                && ! in_array($file->getFilename(), ['__tests__', 'mocks', 'tests', 'node_modules'], true)
-                && ! preg_match('/\.(?:test|spec)\.[^.]+$/', $file->getFilename());
-        });
+        $files = new RecursiveCallbackFilterIterator($directory, fn (SplFileInfo $file): bool => ! $file->isLink()
+            && ! in_array(substr($file->getPathname(), $rootLength), $ignored, true)
+            && ! in_array($file->getFilename(), ['__tests__', 'mocks', 'tests', 'node_modules'], true)
+            && ! preg_match('/\.(?:test|spec)\.[^.]+$/', $file->getFilename()));
 
         foreach (new RecursiveIteratorIterator($files) as $file) {
             if ($file->isFile() && in_array($file->getExtension(), $extensions, true)) {

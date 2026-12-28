@@ -181,6 +181,30 @@ describe('grants', function (): void {
                 ->where('grants.duties.0.duty.id', $exempt->id)));
     });
 
+    test('lists the duties it is switched off for, with where it would come from', function (): void {
+        $institution = Institution::factory()->for($this->tenant)->create();
+        [$exempt, $stale, $trashed] = Duty::factory()->count(3)->for($institution)->create()->all();
+        $type = DutyType::factory()->create();
+        $exempt->types()->attach($type);
+        ResponsibilityGrant::factory()->forDutyType($type)->of($this->role)->create();
+        foreach ([$exempt, $stale, $trashed] as $duty) {
+            ResponsibilityExemption::factory()->for($duty, 'duty')->for($this->role)->create();
+        }
+        $trashed->delete();
+        ResponsibilityExemption::factory()->for($exempt, 'duty')->for(Role::factory()->create())->create();
+
+        asUserWithInertia($this->admin)->get(route('responsibilities.show', $this->role))
+            ->assertInertia(fn (Assert $page) => $page->loadDeferredProps('grants', fn (Assert $deferred) => $deferred
+                ->has('grants.exemptions', 2)
+                ->where('grants.exemptions', function ($rows) use ($exempt, $stale, $type): bool {
+                    $rows = collect($rows)->keyBy('duty.id');
+
+                    return $rows[$exempt->id]['sources'] === [['source' => 'duty_type', 'name' => (string) $type->title]]
+                        && $rows[$exempt->id]['can_reapply'] === true
+                        && $rows[$stale->id]['sources'] === [];
+                })));
+    });
+
     test('a duty type is refused a responsibility with Everywhere or permanent-deletion permissions; a duty is not', function (): void {
         $this->role->givePermissionTo('news.update.*');
         $type = DutyType::factory()->create();

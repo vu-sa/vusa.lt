@@ -15,19 +15,4 @@ class Cancelled extends ReservationResourceState
     {
         return __('reservations.status_description.cancelled');
     }
-
-    public function handleApprove(): void
-    {
-        // do nothing
-    }
-
-    public function handleReject(): void
-    {
-        // do nothing
-    }
-
-    public function handleCancel(): void
-    {
-        // do nothing
-    }
 }

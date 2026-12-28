@@ -7,7 +7,7 @@ import PendingAgendaItemsSection from '@/Components/AgendaItems/PendingAgendaIte
 import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
-import { handoffAtCentral, handoffCase, handoffFromFaculty, pendingForCentral, pendingItems } from '@/mocks/agendaHandoffFixtures';
+import { handoffAtCentral, handoffCase, handoffFromFaculty, handoffMembers, pendingForCentral, pendingItems } from '@/mocks/agendaHandoffFixtures';
 import type { AgendaItemHandoff } from '@/Types/PendingAgendaItem';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -83,7 +83,7 @@ describe('waiting agenda items', () => {
 
   describe('the item’s journey', () => {
     const journey = (handoff: AgendaItemHandoff, openThread: number | null = null) => mount(AgendaItemJourney, {
-      props: { here: { institution: 'Čia' }, handoff, openThread },
+      props: { here: { institution: 'Čia', members: handoff.here }, handoff, openThread },
       global: { stubs: { DiscussionPanel: true } },
     });
 
@@ -96,6 +96,14 @@ describe('waiting agenda items', () => {
       const later = journey(handoffFromFaculty('waiting'));
       expect(later.findAll('[data-step]').map(step => step.attributes('data-step'))).toEqual(['here', 'to']);
       expect(later.get('[data-step="to"]').text()).toContain('pending_agenda.title');
+    });
+
+    it('shows who sits in each institution', () => {
+      const members = journey(handoffAtCentral).findAll('[data-step] [data-slot="journey-members"]');
+
+      expect(members).toHaveLength(2);
+      handoffMembers.faculty.forEach(({ name }) => expect(members[0]!.text()).toContain(name));
+      handoffMembers.central.forEach(({ name }) => expect(members[1]!.text()).toContain(name));
     });
 
     it('keeps the conversation closed until it is asked for or a notification links to it', async () => {

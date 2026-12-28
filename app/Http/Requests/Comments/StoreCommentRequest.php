@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Comments;
 
 use App\Enums\CommentKind;
-use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -36,12 +35,15 @@ class StoreCommentRequest extends FormRequest
         ];
     }
 
-    public function withValidator(Validator $validator): void
+    /** @return list<\Closure> */
+    public function after(): array
     {
-        $validator->after(function ($validator): void {
-            if (in_array($this->input('kind'), [CommentKind::Poll->value, CommentKind::Topic->value], true) && $this->filled('parent_id')) {
-                $validator->errors()->add('parent_id', __('validation.prohibited', ['attribute' => 'parent_id']));
-            }
-        });
+        return [
+            function ($validator): void {
+                if (in_array($this->input('kind'), [CommentKind::Poll->value, CommentKind::Topic->value], true) && $this->filled('parent_id')) {
+                    $validator->errors()->add('parent_id', __('validation.prohibited', ['attribute' => 'parent_id']));
+                }
+            },
+        ];
     }
 }

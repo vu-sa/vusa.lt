@@ -85,7 +85,7 @@ const createWrapper = (props: Record<string, unknown> = {}) =>
 
 describe('ShowAgendaItem.vue', () => {
   describe('confirming', () => {
-    const ready = { ready: true, confirmed_at: null, confirmed_by: null, passes_to: [{ institution: 'Centrinė komisija', recipients: [{ id: 'u1', name: 'Luna Meilūnaitė', profile_photo_path: null }], already_notified: false }], if_adopted: ['Centrinė komisija'], completes_agenda: null };
+    const ready = { ready: true, confirmed_at: null, confirmed_by: null, passes_to: [{ institution: 'Centrinė komisija', members: [], recipients: [{ id: 'u1', name: 'Luna Meilūnaitė', profile_photo_path: null }], already_notified: false }], if_adopted: [{ institution: 'Centrinė komisija', members: [] }], completes_agenda: null };
     const row = '[data-testid="agenda-item-journey"]';
 
     it('offers to confirm once the item is filled in', async () => {
@@ -95,7 +95,7 @@ describe('ShowAgendaItem.vue', () => {
       expect(unfilled.find('[data-testid="agenda-item-confirm"]').exists()).toBe(false);
 
       const button = createWrapper({ confirmation: ready }).get('[data-testid="agenda-item-confirm"]');
-      expect(button.text()).toBe('agenda_confirmation.confirm_and_pass');
+      expect(button.text()).toBe('agenda_confirmation.pass_on');
       await button.trigger('click');
 
       expect(router.post).toHaveBeenCalledWith(expect.stringContaining('/mocked/agendaItems.confirmation.store'), {}, expect.objectContaining({ except: ['goalLinks'] }));
@@ -140,7 +140,7 @@ describe('ShowAgendaItem.vue', () => {
       expect(wrapper.findAll('[data-testid^="agenda-item-confirm"]')).toHaveLength(1);
       expect(wrapper.get('[data-testid="agenda-item-confirm"]').classes()).toContain('bg-brand-fill');
       expect(wrapper.get('[data-testid="agenda-item-edit"]').classes()).not.toContain('bg-brand-fill');
-      expect(createWrapper({ confirmation: { ...ready, passes_to: [] } }).get('[data-testid="agenda-item-confirm"]').text()).toBe('common.confirm');
+      expect(createWrapper({ confirmation: { ...ready, passes_to: [] } }).get('[data-testid="agenda-item-confirm"]').text()).toBe('agenda_confirmation.confirm');
     });
 
     it('says who will be told, and warns when nobody will', () => {
@@ -149,7 +149,17 @@ describe('ShowAgendaItem.vue', () => {
       expect(journey(ready)).toContain('Luna Meilūnaitė');
       expect(journey({ ...ready, passes_to: [{ ...ready.passes_to[0], recipients: [] }] })).toContain('agenda_confirmation.notified_none');
       expect(journey({ ...ready, passes_to: [{ ...ready.passes_to[0], already_notified: true }] })).toContain('agenda_confirmation.notified_already');
-      expect(journey({ ...ready, passes_to: [], completes_agenda: { recipients: [], followers: 3 } })).toContain('agenda_confirmation.agenda_completed');
+      expect(journey({ ...ready, passes_to: [], completes_agenda: { recipients: [], followers: 3 } })).toContain('agenda_confirmation.last_unconfirmed');
+    });
+
+    it('does not repeat the members when all of them will be told', () => {
+      const [stop] = ready.passes_to;
+      const next = (members: unknown[]) => createWrapper({ confirmation: { ...ready, passes_to: [{ ...stop, members }] } }).get(`${row} [data-step="next"]`);
+
+      const same = next(stop!.recipients);
+      expect(same.text()).toContain('agenda_confirmation.notified_members');
+      expect(same.find('[data-slot="labelled-users-fact"]').exists()).toBe(false);
+      expect(next([...stop!.recipients, { id: 'u2', name: 'Ona Onaitė', profile_photo_path: null }]).find('[data-slot="labelled-users-fact"]').exists()).toBe(true);
     });
 
     it('says before confirming whether the student position goes along', () => {
@@ -388,7 +398,7 @@ describe('ShowAgendaItem.vue', () => {
         siblingAgendaItems: [],
         abilities: { update: true, delete: true },
         problems: [{ id: 'p1', title: 'Problema', status: 'open' }],
-        handoff: { from: { institution: 'MIF PAK', meeting_date: '2026-10-01', decision: 'positive', student_vote: 'positive', student_position: [], url: null, thread: null }, to: [] },
+        handoff: { from: { institution: 'MIF PAK', members: [], meeting_date: '2026-10-01', decision: 'positive', student_vote: 'positive', student_position: [], url: null, thread: null }, to: [] },
       } as never,
       global: { stubs },
     });

@@ -2,7 +2,7 @@
 paths:
   - 'app/Services/ResourceCapacityCalculator.php'
   - 'app/Services/ApprovalService.php'
-  - 'app/Tasks/Synchronizers/ReservationReviewTaskSynchronizer.php'
+  - 'app/Tasks/Synchronizers/{InstitutionActivity,ReservationReview}TaskSynchronizer.php'
   - 'app/Console/Commands/{CancelOwnerlessTasks,RepopulateTasks}.php'
   - 'app/Actions/HasNoCurrentAgendaAssignees.php'
   - 'app/Actions/Dutiables/AnalyzeDutiableTimeline.php'

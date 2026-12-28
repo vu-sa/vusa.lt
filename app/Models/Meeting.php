@@ -11,6 +11,7 @@ use App\Contracts\SharepointFileableContract;
 use App\Enums\AgendaItemTemplate;
 use App\Enums\MeetingKind;
 use App\Enums\MeetingType;
+use App\Enums\ResponsibilityPurpose;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\Dutiable;
 use App\Models\Pivots\InstitutionMeeting;
@@ -65,7 +66,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Collection<int, FileableFile> $availableFiles
  * @property-read Calendar|null $calendarEvent
  * @property-read Collection<int, Comment> $comments
- * @property-read mixed $completion_status
+ * @property-read 'complete'|'incomplete'|'no_items' $completion_status
  * @property-read Collection<int, Document> $documents
  * @property-read Collection<int, FileableFile> $fileableFiles
  * @property-read bool $has_protocol
@@ -74,6 +75,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read bool $requires_student_perspective
  * @property-read array $translatable_columns_from
  * @property-read mixed $has_calendar_event
+ * @property-read InstitutionMeeting|null $pivot
  * @property-read Collection<int, Institution> $institutions
  * @property-read mixed $is_joint
  * @property-read mixed $is_public
@@ -166,7 +168,7 @@ class Meeting extends Model implements Commentable, LockedByArchive, SharepointF
      * The single answer to "may the public see this meeting" — the meeting page, institution
      * meeting lists and the public search index all gate on this. Settings-only, deliberately:
      * a published calendar announcement still shows the agenda inline on the event page (see
-     * PublicPageController::meetingBehind()), but does not by itself open the meeting page or
+     * Public\CalendarController::meetingBehind()), but does not by itself open the meeting page or
      * search entry — those stay behind MeetingSettings::public_meeting_institution_type_ids.
      */
     public function isPubliclyVisible(): bool
@@ -299,6 +301,7 @@ class Meeting extends Model implements Commentable, LockedByArchive, SharepointF
             'institutions.tenant',
             'agendaItems.votes',
             'institutions.duties.users',
+            'institutions.duties.roles',
         ]);
     }
 
@@ -324,6 +327,7 @@ class Meeting extends Model implements Commentable, LockedByArchive, SharepointF
             'institutions.tenant',
             'agendaItems.votes',
             'institutions.duties.users',
+            'institutions.duties.roles',
         ]);
 
         $tenantIds = $this->institutions
@@ -394,8 +398,8 @@ class Meeting extends Model implements Commentable, LockedByArchive, SharepointF
                 ->all(),
             'is_recent' => $this->start_time->isAfter(now()->subMonths(6)),
 
-            // Members on the meeting date only: `users` spans every term, so later holders would match old meetings.
-            'user_names' => $this->membersOnMeetingDate()->pluck('name')->filter()->unique()->values()->all(),
+            // Only the people the meeting page lists: summary readers search this field too.
+            'user_names' => $this->representativesOnMeetingDate()->pluck('name')->filter()->unique()->values()->all(),
 
             'created_at' => $this->created_at->timestamp,
             'updated_at' => $this->updated_at->timestamp,
@@ -494,16 +498,17 @@ class Meeting extends Model implements Commentable, LockedByArchive, SharepointF
     }
 
     /**
-     * GetInstitutionMembers::forMeeting() over the eager-loaded duty holders, so a bulk reindex stays one query per relation.
+     * MeetingRepresentativeResolver over the eager-loaded duty holders, so a bulk reindex stays one query per relation.
      *
      * @return \Illuminate\Support\Collection<int, User>
      */
-    private function membersOnMeetingDate(): \Illuminate\Support\Collection
+    private function representativesOnMeetingDate(): \Illuminate\Support\Collection
     {
         $date = $this->start_time->toDateString();
 
         return $this->institutions
             ->flatMap(fn (Institution $institution) => $institution->duties)
+            ->filter(fn (Duty $duty): bool => $duty->roles->contains('purpose', ResponsibilityPurpose::StudentRepresentation))
             ->flatMap(fn (Duty $duty) => $duty->users)
             ->filter(function (User $user) use ($date): bool {
                 /** @var Dutiable $term */

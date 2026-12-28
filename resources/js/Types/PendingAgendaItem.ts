@@ -46,9 +46,9 @@ export interface AgendaItemConfirmation {
   confirmed_at: string | null;
   confirmed_by: string | null;
   /** Bodies the item starts waiting at once confirmed, and who there gets the message. */
-  passes_to: Array<{ institution: string; recipients: ConfirmationPerson[]; already_notified: boolean }>;
+  passes_to: Array<{ institution: string; members: ConfirmationPerson[]; recipients: ConfirmationPerson[]; already_notified: boolean }>;
   /** Bodies that would consider it next, known before the vote; empty once it is refused or confirmed. */
-  if_adopted: string[];
+  if_adopted: Array<{ institution: string; members: ConfirmationPerson[] }>;
   /** Who hears that the whole agenda is filled in, when only this item is left. */
   completes_agenda: { recipients: ConfirmationPerson[]; followers: number } | null;
 }
@@ -58,6 +58,8 @@ export type SharedPosition = Array<{ label: string; value: string }>;
 /** The institution that passed the item on; without a decision while it is changing the item. */
 export interface HandoffSource {
   institution: string;
+  /** Everyone holding a duty there today. */
+  members: ConfirmationPerson[];
   meeting_date: string;
   decision: string | null;
   student_vote: string | null;
@@ -68,9 +70,12 @@ export interface HandoffSource {
 }
 
 export interface AgendaItemHandoff {
+  /** Members of the institutions whose meeting this is. */
+  here: ConfirmationPerson[];
   from: HandoffSource | null;
   to: Array<{
     institution: string;
+    members: ConfirmationPerson[];
     /** `revising`: told about, then the sender took the confirmation back. */
     status: 'waiting' | 'dismissed' | 'listed' | 'revising';
     meeting_date: string | null;

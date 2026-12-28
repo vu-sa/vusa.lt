@@ -161,7 +161,7 @@ Problemas kelia ir tvarko **studentų atstovai** ir **koordinatoriai**. Koordina
 **Atnaujinti ir tvarkyti problemų sąrašą** gauna automatiškai pagal pareigybės tipą „Koordinatorius (-ė)“ (žr.
 [Atsakomybės pagal pareigybės tipą](/pagrindai/teises#roles-pagal-pareigybes-tipa)).
 
-| Veiksmas | Bet kuris narys | Atstovauti studentams (-ėms) savo darinyje, Redaguoti savo iniciatyvų informaciją ir resursus | Atnaujinti ir tvarkyti problemų sąrašą, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Vadovauti padaliniui | Pilnai administruoti ir matyti vusa.lt |
+| Veiksmas | Bet kuris narys | Atstovai ir iniciatyvos | Problemų tvarkytojai | Pilnai administruoti ir matyti vusa.lt |
 |---|---|---|---|---|
 | Matyti visų padalinių problemas | ✓ | ✓ | ✓ | ✓ |
 | Užregistruoti problemą | – | ✓, savo padalinyje | ✓, savo padalinyje | ✓ |
@@ -169,6 +169,11 @@ Problemas kelia ir tvarko **studentų atstovai** ir **koordinatoriai**. Koordina
 | Ištrinti ir atkurti | – | – | ✓, savo padalinio | ✓ |
 | Tvarkyti kategorijas | – | – | – | ✓ |
 | Galutinai ištrinti | – | – | – | ✓ |
+
+Šias atsakomybes turi:
+
+- **Atstovai ir iniciatyvos**: „Atstovauti studentams (-ėms) savo darinyje“, „Redaguoti savo iniciatyvų informaciją ir resursus“.
+- **Problemų tvarkytojai**: „Atnaujinti ir tvarkyti problemų sąrašą“, „Koordinuoti studentų (-čių) atstovus (-es) padalinyje“, „Vadovauti padaliniui“.
 
 Galutinai ištrinti ir tvarkyti kategorijas gali **Pilnai administruoti ir matyti vusa.lt** ir
 superadministratorius. **Redaguoti vusa.lt padalinio puslapio informaciją** ir **Matyti visas VU SA

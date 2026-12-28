@@ -10,7 +10,6 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\MailingList;
 use App\Models\Tenant;
-use App\Rules\SoftDeleteRules;
 use App\Services\ModelAuthorizer;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -50,9 +49,9 @@ class StoreMailingListSourceRequest extends FormRequest
             'filters.tenant_ids.*' => ['integer', 'exists:tenants,id'],
             'filters.include_subtypes' => ['nullable', 'boolean'],
             'filters.exclude_institution_type_ids' => ['nullable', 'array'],
-            'filters.exclude_institution_type_ids.*' => ['integer', SoftDeleteRules::existsLive('institution_types')],
+            'filters.exclude_institution_type_ids.*' => ['integer', Rule::exists('institution_types', 'id')->withoutTrashed()],
             'filters.duty_type_ids' => ['nullable', 'array'],
-            'filters.duty_type_ids.*' => ['integer', SoftDeleteRules::existsLive('duty_types')],
+            'filters.duty_type_ids.*' => ['integer', Rule::exists('duty_types', 'id')->withoutTrashed()],
         ];
     }
 
@@ -111,10 +110,10 @@ class StoreMailingListSourceRequest extends FormRequest
     private function sourceIdRules(?MailingListSourceType $type): array
     {
         return match ($type) {
-            MailingListSourceType::Duty => ['required', 'string', SoftDeleteRules::existsLive('duties')],
-            MailingListSourceType::Institution => ['required', 'string', SoftDeleteRules::existsLive('institutions')],
-            MailingListSourceType::DutyType => ['required', 'integer', SoftDeleteRules::existsLive('duty_types')],
-            MailingListSourceType::InstitutionType => ['required', 'integer', SoftDeleteRules::existsLive('institution_types')],
+            MailingListSourceType::Duty => ['required', 'string', Rule::exists('duties', 'id')->withoutTrashed()],
+            MailingListSourceType::Institution => ['required', 'string', Rule::exists('institutions', 'id')->withoutTrashed()],
+            MailingListSourceType::DutyType => ['required', 'integer', Rule::exists('duty_types', 'id')->withoutTrashed()],
+            MailingListSourceType::InstitutionType => ['required', 'integer', Rule::exists('institution_types', 'id')->withoutTrashed()],
             MailingListSourceType::Responsibility => ['required', 'string', Rule::exists('roles', 'id')->whereNot('name', config('permission.super_admin_role_name'))],
             MailingListSourceType::MailingList => [
                 'required', 'string',

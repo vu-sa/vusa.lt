@@ -239,7 +239,7 @@ describe('scrubbing personal data', function (): void {
 
         $run = DB::table('scheduled_task_runs')->sole();
         expect($run->name)->toBe('heartbeat:queue')
-            ->and($run->last_success_at > now('UTC')->subMinute()->toDateTimeString())->toBeTrue();
+            ->and($run->last_success_at)->toBeGreaterThan(now('UTC')->subMinute()->toDateTimeString());
     })->skip(fn (): bool => ! Schema::hasTable('scheduled_task_runs'), 'Needs the table from the failure alerts change.');
 
     test('it empties production fileable files only when staging SharePoint is writable', function (bool $readOnly, int $remaining): void {

@@ -138,6 +138,7 @@ jobs:
 
       - name: Package build artifacts
         run: |
+          test "$(git rev-parse HEAD)" = "${{ inputs.remote-sha }}"
           tar -czf build.tar.gz public/build bootstrap/ssr bootstrap/icons
           tar -czf vendor.tar.gz vendor
 
@@ -207,6 +208,7 @@ jobs:
       - name: Upload build artifacts
         run: |
           scp build.tar.gz vendor.tar.gz docs.tar.gz deploy-target:${{ vars.SITE_DIR }}/
+          scp deployment/recover-vendor.sh deploy-target:${{ vars.SITE_DIR }}/storage/framework/recover-vendor.sh
 
       # Still UP, and this is the point of the whole restructure.
       #
@@ -224,19 +226,14 @@ jobs:
             set -euo pipefail
             cd ${{ vars.SITE_DIR }}
 
-            # Only reclaim vendor.old once vendor/ is known good. A deploy that died between
-            # `mv vendor vendor.old` and `mv vendor.new/vendor vendor` leaves the ONLY working copy
-            # in vendor.old — deleting it there would take the site from "failed deploy" to
-            # "unrecoverable without a re-run".
-            if [ -d vendor ]; then
-              rm -rf vendor.old
-            else
-              echo "::warning::vendor/ is missing — a previous deploy failed mid-swap. Keeping vendor.old."
-            fi
+            sh storage/framework/recover-vendor.sh "$PWD"
+            rm -rf vendor.old
 
             rm -rf vendor.new
             mkdir vendor.new
             tar -xzf vendor.tar.gz -C vendor.new
+            test -f vendor.new/vendor/autoload.php
+            printf '%s\n' '${{ inputs.remote-sha }}' > vendor.new/commit
             rm -f vendor.tar.gz
 
             git fetch --all --prune
@@ -286,6 +283,13 @@ jobs:
             cd ${{ vars.SITE_DIR }}
 
             echo '{}' > storage/framework/down
+            rm -f storage/app/deployment/state.json
+
+            # With vendor absent, recovery will repair even a checkout interrupted mid-write.
+            if [ -f vendor/autoload.php ]; then
+              git rev-parse HEAD > storage/framework/vendor-old-commit
+              mv vendor vendor.old
+            fi
 
             git checkout --detach --force "${{ inputs.remote-sha }}"
 
@@ -296,16 +300,8 @@ jobs:
               git clean -fd -e build.tar.gz -e docs.tar.gz -e vendor.tar.gz -e vendor.new -e vendor.old
             fi
 
-            # `[ -d vendor ]` covers resuming after a deploy that died mid-swap, where vendor/ is
-            # already gone and vendor.old holds the previous copy.
-            if [ -d vendor ]; then
-              rm -rf vendor.old
-              mv vendor vendor.old
-            fi
-            mv vendor.new/vendor vendor
-            rm -rf vendor.new
-
             rm -f bootstrap/cache/*.php
+            mv vendor.new/vendor vendor
 
             /opt/php85/bin/php artisan deployment:run
           DEPLOY
@@ -317,9 +313,23 @@ jobs:
         if: failure() && steps.deploy.outcome == 'failure'
         run: |
           echo "⚠️ Deployment failed, attempting to resume..."
-          ssh -T deploy-target "cd ${{ vars.SITE_DIR }} && \
-          rm -f bootstrap/cache/*.php && \
-          /opt/php85/bin/php artisan deployment:resume"
+          ssh -T deploy-target <<'RESUME'
+            set -euo pipefail
+            cd ${{ vars.SITE_DIR }}
+
+            sh storage/framework/recover-vendor.sh "$PWD"
+            if [ "$(git rev-parse HEAD)" != '${{ inputs.remote-sha }}' ] || [ -d vendor.new/vendor ]; then
+              echo '::error::The deploy did not activate the requested release. Rerun deployment to retry it.'
+              exit 1
+            fi
+
+            rm -f bootstrap/cache/*.php
+            if [ -f storage/app/deployment/state.json ]; then
+              /opt/php85/bin/php artisan deployment:resume
+            else
+              /opt/php85/bin/php artisan deployment:run
+            fi
+          RESUME
 
       - name: Cleanup
         if: always()

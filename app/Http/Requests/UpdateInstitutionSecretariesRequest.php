@@ -33,7 +33,7 @@ class UpdateInstitutionSecretariesRequest extends FormRequest
             'user_ids' => ['present', 'array'],
             // Deliberately any user: a tenant coordinator with no duty in the body is a
             // legitimate secretary.
-            'user_ids.*' => ['ulid', Rule::exists('users', 'id')->whereNull('deleted_at')],
+            'user_ids.*' => ['ulid', Rule::exists('users', 'id')->withoutTrashed()],
         ];
     }
 

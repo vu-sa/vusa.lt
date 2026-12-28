@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests;
 
-use App\Rules\SoftDeleteRules;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 
 abstract class ReservationResourceRequest extends FormRequest
 {
@@ -15,7 +15,7 @@ abstract class ReservationResourceRequest extends FormRequest
         $maximum = Carbon::create(9999, 12, 31, 23, 59, 59, 'Europe/Vilnius')->getTimestampMs();
 
         return [
-            'resource_id' => ['required', 'string', SoftDeleteRules::existsLive('resources')],
+            'resource_id' => ['required', 'string', Rule::exists('resources', 'id')->withoutTrashed()],
             'quantity' => ['required', 'integer', 'min:1'],
             'start_time' => ['required', 'integer', "between:{$minimum},{$maximum}"],
             'end_time' => ['required', 'integer', "between:{$minimum},{$maximum}", 'gt:start_time'],

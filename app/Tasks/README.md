@@ -7,6 +7,7 @@ This directory contains the task management system for the application. Tasks ar
 [ActionType](Enums/ActionType.php) lists the supported task types and their completion rules.
 
 - [MeetingTaskSubscriber](Subscribers/MeetingTaskSubscriber.php) assigns agenda tasks on meeting creation, restoration and agenda changes. [RepopulateTasks](../Console/Commands/RepopulateTasks.php) resolves the same meeting-date roster when rebuilding tasks.
+- [InstitutionActivityTaskSynchronizer](Synchronizers/InstitutionActivityTaskSynchronizer.php) creates, closes and reassigns periodicity tasks daily and asks overdue institutions; `tasks:repopulate institution` runs it.
 - [AgendaCompletionTaskHandler](Handlers/AgendaCompletionTaskHandler.php) refreshes the stored roster when reopening a task. [Cadence](../Models/Cadence.php) and secretary roster edits reach the same refresh through [ResyncTaskAssigneesForCadence](../Actions/ResyncTaskAssigneesForCadence.php).
 - [ResolveTaskAssignees](../Actions/ResolveTaskAssignees.php) picks the roster at the meeting date. [ResolveTaskAudience](../Actions/ResolveTaskAudience.php) filters that stored roster for delivery.
 

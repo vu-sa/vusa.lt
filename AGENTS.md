@@ -9,6 +9,7 @@ Other agents must open `.ai/rules/index.md` and the nested `CLAUDE.md` for the p
 VU Students' Representation runs a public website and an internal platform for representation work. Keep this student-run project approachable and maintainable.
 Laravel 13+, Vue 3, Inertia v3, Tailwind v4, Shadcn Vue, MariaDB, Redis, Typesense search and Laravel Sail.
 Develop at `https://www.vusa.test` (include `www.`). Test login is `test@test.com` / `password`.
+If that user is missing locally (e.g. after importing a database copy), create it with `./vendor/bin/sail artisan db:seed --class=AdminSeeder`. It refuses to run on staging and production.
 
 ## Admin UI (Mano VU SA)
 
@@ -64,6 +65,7 @@ All Laravel-related commands MUST run through Sail:
 ./vendor/bin/sail artisan migrate      # artisan
 ./vendor/bin/sail artisan test --parallel --compact   # backend tests — see below
 ./vendor/bin/sail composer install
+./vendor/bin/sail composer after-update   # after `composer update`: regenerates types and docblocks, runs Rector and Pint
 ./vendor/bin/sail npm run dev          # vite
 ./vendor/bin/sail npm run build
 ./vendor/bin/sail npm run test         # frontend (Vitest)

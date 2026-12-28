@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import lt from './lt.ts'
 import en from './en.ts'
 import { appLinkPath } from './appLinks.ts'
-import { changelogEntryPattern, changelogMajors } from './changelogEntries.ts'
+import { changelogEntryPattern, changelogMajors, dropExpiredNotes } from './changelogEntries.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -98,6 +98,10 @@ export default defineConfig({
       detailsLabel: 'Plačiau',
     },
     config(md) {
+      md.core.ruler.before('normalize', 'expired-notes', (state) => {
+        state.src = dropExpiredNotes(state.src)
+      })
+
       md.renderer.rules.table_open = (_tokens, _idx, _options, env) => {
         const label = env.relativePath?.startsWith('en/') ? 'Scrollable table' : 'Slenkama lentelė'
         return `<div class="doc-table" tabindex="0" role="region" aria-label="${label}"><table>\n`

@@ -8,7 +8,6 @@ use App\Models\Meeting;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\MeetingCompletionService;
-use App\Support\MorphMap;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\Handlers\BaseTaskHandler;
 use App\Tasks\MeetingAgendaTaskRoster;
@@ -180,8 +179,7 @@ class ResyncTaskAssigneesForCadence
         }
 
         $task = Task::query()
-            ->where('taskable_type', MorphMap::alias(Institution::class))
-            ->where('taskable_id', $institution->getKey())
+            ->whereMorphedTo('taskable', $institution)
             ->where('action_type', ActionType::PeriodicityGap)
             ->whereNull('completed_at')
             ->first();

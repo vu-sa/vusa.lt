@@ -2,7 +2,7 @@
   <OverviewSection id="agenda-item-journey" variant="home" content-ruled :title="$t('pending_agenda.journey')" :icon="Waypoints" data-testid="agenda-item-journey">
     <div :class="PANEL_CLASS">
       <ol class="p-4 sm:px-5">
-        <AgendaItemJourneyStep v-if="from" step="from" :institution="from.institution" :href="from.url" :icon="from.decision ? CircleCheck : CircleDashed" :icon-class="from.decision ? 'text-status-success' : 'text-status-attention'">
+        <AgendaItemJourneyStep v-if="from" step="from" :institution="from.institution" :members="from.members" :href="from.url" :icon="from.decision ? CircleCheck : CircleDashed" :icon-class="from.decision ? 'text-status-success' : 'text-status-attention'">
           <template #state>
             <StatusText v-if="outcome(from.decision)" :status="outcome(from.decision)!" />
             <StatusText v-else :status="agendaHandoffStatuses.revising" />
@@ -26,7 +26,7 @@
           <AgendaItemHandoffThread v-if="from.thread" :thread="from.thread" :default-open="openThread === from.thread.id" />
         </AgendaItemJourneyStep>
 
-        <AgendaItemJourneyStep step="here" :institution="here.institution" :icon="here.status?.icon ?? CircleDot" :icon-class="here.status ? statusRoleParts[here.status.role].text : 'text-foreground'" aria-current="step">
+        <AgendaItemJourneyStep step="here" :institution="here.institution" :members="here.members" :icon="here.status?.icon ?? CircleDot" :icon-class="here.status ? statusRoleParts[here.status.role].text : 'text-foreground'" aria-current="step">
           <template #state>
             <StatusText v-if="here.status" :status="here.status" />
             <span v-if="here.status && here.detail" aria-hidden="true">·</span>
@@ -50,7 +50,7 @@
           </p>
         </AgendaItemJourneyStep>
 
-        <AgendaItemJourneyStep v-for="stop in to" :key="stop.institution" step="to" :institution="stop.institution" :href="stop.url" :icon="stopStatus(stop).icon" :icon-class="statusRoleParts[stopStatus(stop).role].text">
+        <AgendaItemJourneyStep v-for="stop in to" :key="stop.institution" step="to" :institution="stop.institution" :members="stop.members" :href="stop.url" :icon="stopStatus(stop).icon" :icon-class="statusRoleParts[stopStatus(stop).role].text">
           <template #state>
             <StatusText :status="stopStatus(stop)" />
             <template v-if="stopDetail(stop)">
@@ -61,10 +61,11 @@
           <AgendaItemHandoffThread v-if="stop.thread" :thread="stop.thread" :default-open="openThread === stop.thread.id" />
         </AgendaItemJourneyStep>
 
-        <AgendaItemJourneyStep v-for="stop in next" :key="stop.institution" step="next" upcoming :institution="stop.institution" :icon="CircleDashed" icon-class="text-muted-foreground">
+        <AgendaItemJourneyStep v-for="stop in next" :key="stop.institution" step="next" upcoming :institution="stop.institution" :members="stop.members" :icon="CircleDashed" icon-class="text-muted-foreground">
           <template #state>
             <span v-if="!stop.recipients">{{ $t('pending_agenda.if_adopted') }}</span>
             <span v-else-if="stop.notified">{{ $t('agenda_confirmation.notified_already') }}</span>
+            <span v-else-if="notifiesMembers(stop)">{{ $tChoice('agenda_confirmation.notified_members', stop.members.length) }}</span>
             <LabelledUsersFact v-else-if="stop.recipients.length" :label="$t('agenda_confirmation.notified')" :popover-title="$t('agenda_confirmation.notified')" :users="stop.recipients" />
             <span v-else class="flex items-center gap-1.5 text-status-attention">
               <BellOff class="size-4 shrink-0" aria-hidden="true" />{{ $t('agenda_confirmation.notified_none') }}
@@ -76,7 +77,7 @@
 
       <div v-if="canConfirm" class="space-y-4 border-t border-border p-4 sm:px-5">
         <div v-if="completes" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-testid="agenda-item-completes">
-          <span class="flex items-center gap-2"><ListChecks class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />{{ $t('agenda_confirmation.agenda_completed') }}</span>
+          <span class="flex items-center gap-2"><ListChecks class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />{{ $t('agenda_confirmation.last_unconfirmed') }}</span>
           <LabelledUsersFact v-if="completes.recipients.length" :label="$t('agenda_confirmation.notified')" :popover-title="$t('agenda_confirmation.notified')" :users="completes.recipients" />
           <span v-if="completes.followers" class="text-muted-foreground">{{ $tChoice('agenda_confirmation.followers', completes.followers, { count: String(completes.followers) }) }}</span>
           <span v-if="!completes.recipients.length && !completes.followers" class="text-muted-foreground">{{ $t('agenda_confirmation.notified_none') }}</span>
@@ -84,6 +85,7 @@
         <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <p class="min-w-0 max-w-prose flex-1 basis-64 text-sm text-muted-foreground">
             <template v-if="next.length">
+              {{ $t('agenda_confirmation.passing_confirms') }}
               {{ $t(sharesPosition ? 'agenda_confirmation.shares' : 'agenda_confirmation.shares_vote') }}
             </template>
             {{ $t('agenda_confirmation.change_later') }}
@@ -91,7 +93,7 @@
           <Button variant="brand" class="max-sm:w-full" :disabled="processing" data-testid="agenda-item-confirm" @click="emit('confirm')">
             <Loader2 v-if="processing" class="size-4 animate-spin" aria-hidden="true" />
             <BadgeCheck v-else class="size-4" aria-hidden="true" />
-            {{ $t(next.length ? 'agenda_confirmation.confirm_and_pass' : 'common.confirm') }}
+            {{ $t(next.length ? 'agenda_confirmation.pass_on' : 'agenda_confirmation.confirm') }}
           </Button>
         </div>
       </div>
@@ -128,7 +130,7 @@ import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import { Button } from '@/Components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 import { agendaHandoffStatuses, agendaItemStatuses, statusRoleParts, voteStatuses, type StatusPresentation } from '@/Constants/statusIcons';
-import type { AgendaItemConfirmation, AgendaItemHandoff } from '@/Types/PendingAgendaItem';
+import type { AgendaItemConfirmation, AgendaItemHandoff, ConfirmationPerson } from '@/Types/PendingAgendaItem';
 
 import AgendaItemHandoffThread from './AgendaItemHandoffThread.vue';
 import AgendaItemJourneyStep from './AgendaItemJourneyStep.vue';
@@ -137,8 +139,8 @@ import { TOGGLE_CLASS, useJourneyDate } from './journey';
 
 /** The institutions one question goes through, the same for each of them. Confirming passes it on. */
 const props = withDefaults(defineProps<{
-  here: { institution: string; status?: StatusPresentation; detail?: string | null };
-  handoff?: AgendaItemHandoff | null;
+  here: { institution: string; members: ConfirmationPerson[]; status?: StatusPresentation; detail?: string | null };
+  handoff?: Pick<AgendaItemHandoff, 'from' | 'to'> | null;
   confirmation?: AgendaItemConfirmation | null;
   /** What the recording needs before it can be confirmed, in the order it stands on the page. */
   checks?: JourneyCheck[];
@@ -170,11 +172,15 @@ const completes = computed(() => props.confirmation?.completes_agenda ?? null);
 const next = computed(() => {
   if (props.refused || !props.confirmation || props.confirmation.confirmed_at) return [];
   if (canConfirm.value) {
-    return props.confirmation.passes_to.map(({ institution, recipients, already_notified: notified }) => ({ institution, recipients, notified }));
+    return props.confirmation.passes_to.map(({ institution, members, recipients, already_notified: notified }) => ({ institution, members, recipients, notified }));
   }
 
-  return props.confirmation.if_adopted.map(institution => ({ institution, recipients: null, notified: false }));
+  return props.confirmation.if_adopted.map(({ institution, members }) => ({ institution, members, recipients: null, notified: false }));
 });
+
+/** Then the same faces would stand twice on one line. */
+const notifiesMembers = ({ members, recipients }: { members: ConfirmationPerson[]; recipients: ConfirmationPerson[] | null }) =>
+  members.length > 0 && recipients?.length === members.length && recipients.every(({ id }) => members.some(member => member.id === id));
 
 const DECISIONS: Record<string, StatusPresentation> = {
   positive: agendaItemStatuses.decision_positive,

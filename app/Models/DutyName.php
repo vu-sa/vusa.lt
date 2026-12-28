@@ -26,7 +26,7 @@ use Illuminate\Support\Carbon;
  * @property-read array $translatable_columns_from
  * @property-read mixed $translations
  *
- * @method static \Database\Factories\DutyNameFactory factory($count = null, $state = [])
+ * @method static DutyNameFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DutyName newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DutyName newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|DutyName query()

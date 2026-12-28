@@ -7,7 +7,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-final class CollectLiveRecordChanges
+final readonly class CollectLiveRecordChanges
 {
     public function __construct(private LiveRecordChanges $changes) {}
 

@@ -72,7 +72,7 @@ Paspausk tipo pavadinimo sąraše arba veiksmų meniu pasirink **Redaguoti**. At
 
 Kadangi renginių tipai yra bendri visai organizacijai ir veikia visų padalinių kalendorius, juos tvarko tik **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius:
 
-| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+| Veiksmas | Padalinio administratoriai | vusa.lt administratoriai |
 |---|---|---|
 | Priskirti tipą renginiui | ✓ (kuriant renginį) | ✓ |
 | Matyti tipų administravimo sąrašą | – | ✓ |
@@ -80,6 +80,11 @@ Kadangi renginių tipai yra bendri visai organizacijai ir veikia visų padalini�
 | Redaguoti tipus ir rikiavimo tvarką | – | ✓ |
 | Ištrinti į šiukšliadėžę / atkurti | – | ✓ |
 | Ištrinti visam laikui | – | ✓ (tik jei nėra priskirtų renginių) |
+
+Šias atsakomybes turi:
+
+- **Padalinio administratoriai**: „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio puslapio informaciją“.
+- **vusa.lt administratoriai**: „Pilnai administruoti ir matyti vusa.lt“, superadministratorius.
 
 Priskirti esamą tipą kuriant renginį gali ir kitos kalendoriaus kūrimo teisę turinčios atsakomybės (žr. [Kalendorius](/svetaine/kalendorius#teises)).
 

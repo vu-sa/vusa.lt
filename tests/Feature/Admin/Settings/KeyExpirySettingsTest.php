@@ -53,8 +53,8 @@ test('a super admin can save past dates with stable, unique server-issued IDs', 
         ->and($settings->other_keys[0])->toBe(['id' => $existingId, 'name' => 'New name', 'expires_on' => '2024-06-06']);
 
     $ids = array_column($settings->other_keys, 'id');
-    expect(array_unique($ids))->toHaveCount(4)->not->toContain($forgedId);
-    expect(array_all($ids, Str::isUlid(...)))->toBeTrue();
+    expect(array_unique($ids))->toHaveCount(4)->not->toContain($forgedId)
+        ->and(array_all($ids, Str::isUlid(...)))->toBeTrue();
 });
 
 test('a settings permission does not grant key expiry access', function (string $permission): void {

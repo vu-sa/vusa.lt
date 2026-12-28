@@ -48,7 +48,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @method static Builder<static>|Task cancelledAgenda()
  * @method static \Database\Factories\TaskFactory factory($count = null, $state = [])
  * @method static Builder<static>|Task fromPastTermOf(\App\Models\User $user)
- * @method static Builder<static>|Task inTenants(array $tenantIds, array $taskableTenantIds)
+ * @method static Builder<static>|Task inTenants(array<int, int|string> $tenantIds, array<class-string<Model>, array<int, int|string>> $taskableTenantIds)
  * @method static Builder<static>|Task incomplete()
  * @method static Builder<static>|Task newModelQuery()
  * @method static Builder<static>|Task newQuery()

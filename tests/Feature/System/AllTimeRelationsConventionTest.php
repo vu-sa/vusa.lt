@@ -240,8 +240,10 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/FormAccessService.php' => ['->tenants' => 1],
     // Registration options check vacancies through duties.current_users.
     'app/Services/FormOptionResolver.php' => ["'duties" => 1],
+    // Former members of an institution, ended terms only.
+    'app/Services/Institutions/InstitutionPastMembersPresenter.php' => ['->duties' => 1, '->users' => 1, "'users'" => 1],
     // Institution duty catalog, current-holder displays, and the assignment picker's historical and upcoming periods.
-    'app/Services/Institutions/InstitutionPresenter.php' => ['->duties' => 8, "'duties" => 4, '->users' => 2, "'users'" => 1],
+    'app/Services/Institutions/InstitutionPresenter.php' => ['->duties' => 11, "'duties" => 4, '->users' => 2, "'users'" => 1],
     // Related institutions load term history for the Gantt and join the tenant table for graph edges.
     'app/Services/InstitutionRelationService.php' => ["'tenants'" => 1, "'duties" => 2],
     // Term history feeds Gantt coverage.
@@ -263,8 +265,6 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/ModelAuthorizer.php' => ['->tenants' => 3, '->duties' => 3, "'duties" => 1],
     // Duty email column on the current duties relation.
     'app/Services/NotificationRouter.php' => ["'duties" => 1],
-    // ModelAuthorizer supplies tenants for the requested permission.
-    'app/Services/PermissionService.php' => ['->tenants' => 1],
     // Permission resource keys used for matrix grouping and scope labels.
     'app/Services/Permissions/PermissionMatrixPresenter.php' => ["'users'" => 1, "'duties" => 2],
     // Role duties come from the responsibility projection.
@@ -286,7 +286,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Queue statistics field for waiting users.
     'app/Services/SystemMonitorService.php' => ['->users' => 1],
     // Relation name checks qualify the tenant ID in scoped table queries.
-    'app/Services/TanstackTableService.php' => ["'tenants'" => 2],
+    'app/Services/TanstackTableService.php' => ["'tenants'" => 1],
     // Typesense collection names and a duty-read permission key.
     'app/Services/Typesense/TypesenseCollectionConfig.php' => ["'users'" => 1, "'duties" => 2],
     // Includes past holders in key invalidation and uses scoped tenants for search.
@@ -311,6 +311,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Tasks/Handlers/ReservationTaskHandler.php' => ["'users'" => 1],
     // Compares the loaded task_user roster before updating it and clearing the cached relation.
     'app/Tasks/MeetingAgendaTaskRoster.php' => ['->users' => 2, "'users'" => 2],
+    // Task assignees come from task_user.
+    'app/Tasks/Synchronizers/InstitutionActivityTaskSynchronizer.php' => ['->users' => 2, "'users'" => 2],
     // Task assignees come from task_user.
     'app/Tasks/Synchronizers/ReservationReviewTaskSynchronizer.php' => ['->users' => 3, "'users'" => 1],
     // Syncs reservation participants from reservation_user to task assignees in task_user.
