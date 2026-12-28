@@ -823,7 +823,8 @@ const journeyDate = useJourneyDate();
 const journeyHere = computed(() => {
   const { confirmation } = props;
   const institution = institutions.value.map(({ name }) => name).join(', ');
-  if (confirmation && !confirmation.confirmed_at) return { institution, status: agendaHandoffStatuses.unconfirmed };
+  const members = props.handoff?.here ?? [];
+  if (confirmation && !confirmation.confirmed_at) return { institution, members, status: agendaHandoffStatuses.unconfirmed };
 
   const decisions = getOutcomeVotes({ id: props.agendaItem.id, votes: form.votes.map(({ is_main, decision }) => ({ is_main, decision })) }).map(({ decision }) => decision);
   const [first] = decisions;
@@ -833,6 +834,7 @@ const journeyHere = computed(() => {
 
   return {
     institution,
+    members,
     status: decisions.length && decisions.every(Boolean) ? decided : undefined,
     detail: confirmation?.confirmed_at
       ? $t('agenda_confirmation.confirmed_by', { name: confirmation.confirmed_by ?? '', date: journeyDate(confirmation.confirmed_at) })

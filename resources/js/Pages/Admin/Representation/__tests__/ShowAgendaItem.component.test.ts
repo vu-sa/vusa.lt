@@ -85,7 +85,7 @@ const createWrapper = (props: Record<string, unknown> = {}) =>
 
 describe('ShowAgendaItem.vue', () => {
   describe('confirming', () => {
-    const ready = { ready: true, confirmed_at: null, confirmed_by: null, passes_to: [{ institution: 'Centrinė komisija', recipients: [{ id: 'u1', name: 'Luna Meilūnaitė', profile_photo_path: null }], already_notified: false }], if_adopted: ['Centrinė komisija'], completes_agenda: null };
+    const ready = { ready: true, confirmed_at: null, confirmed_by: null, passes_to: [{ institution: 'Centrinė komisija', members: [], recipients: [{ id: 'u1', name: 'Luna Meilūnaitė', profile_photo_path: null }], already_notified: false }], if_adopted: [{ institution: 'Centrinė komisija', members: [] }], completes_agenda: null };
     const row = '[data-testid="agenda-item-journey"]';
 
     it('offers to confirm once the item is filled in', async () => {
@@ -388,7 +388,7 @@ describe('ShowAgendaItem.vue', () => {
         siblingAgendaItems: [],
         abilities: { update: true, delete: true },
         problems: [{ id: 'p1', title: 'Problema', status: 'open' }],
-        handoff: { from: { institution: 'MIF PAK', meeting_date: '2026-10-01', decision: 'positive', student_vote: 'positive', student_position: [], url: null, thread: null }, to: [] },
+        handoff: { from: { institution: 'MIF PAK', members: [], meeting_date: '2026-10-01', decision: 'positive', student_vote: 'positive', student_position: [], url: null, thread: null }, to: [] },
       } as never,
       global: { stubs },
     });

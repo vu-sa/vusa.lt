@@ -252,14 +252,14 @@ test('the record exposes the exact confirmation prop to a full viewer', function
     $show = route('agendaItems.show', $this->item);
     $this->vote->update(['decision' => null]);
     asUser($this->editor)->get($show)->assertInertia(fn (Assert $page) => $page
-        ->where('confirmation', ['ready' => false, 'confirmed_at' => null, 'confirmed_by' => null, 'passes_to' => [], 'if_adopted' => [(string) $this->receiver->name], 'completes_agenda' => null])
+        ->where('confirmation', ['ready' => false, 'confirmed_at' => null, 'confirmed_by' => null, 'passes_to' => [], 'if_adopted' => [['institution' => (string) $this->receiver->name, 'members' => []]], 'completes_agenda' => null])
         ->where('siblingAgendaItems.0.missing.type', 'agenda_item_vote_missing')->etc());
 
     $this->vote->update(['decision' => 'positive']);
     asUser($this->editor)->get($show)->assertInertia(fn (Assert $page) => $page
         ->where('confirmation', ['ready' => true, 'confirmed_at' => null, 'confirmed_by' => null, 'passes_to' => [
-            ['institution' => (string) $this->receiver->name, 'recipients' => [], 'already_notified' => false],
-        ], 'if_adopted' => [(string) $this->receiver->name], 'completes_agenda' => ['recipients' => [], 'followers' => 0]])
+            ['institution' => (string) $this->receiver->name, 'members' => [], 'recipients' => [], 'already_notified' => false],
+        ], 'if_adopted' => [['institution' => (string) $this->receiver->name, 'members' => []]], 'completes_agenda' => ['recipients' => [], 'followers' => 0]])
         ->where('siblingAgendaItems.0.missing.type', 'agenda_item_confirmation_missing')->etc());
 
     asUser($this->editor)->post(route('agendaItems.confirmation.store', $this->item))->assertRedirect();

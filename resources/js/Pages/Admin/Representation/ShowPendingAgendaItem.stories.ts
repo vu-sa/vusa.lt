@@ -1,5 +1,5 @@
 import preview from '#storybook/preview';
-import { handoffAtCentral, handoffCase, handoffThreadRoutes } from '@/mocks/agendaHandoffFixtures';
+import { handoffAtCentral, handoffCase, handoffMembers, handoffThreadRoutes } from '@/mocks/agendaHandoffFixtures';
 import { openHandoffThread } from '@/mocks/agendaHandoffStory';
 import { staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { phoneStory } from '@/mocks/phoneStory';
@@ -40,7 +40,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
     apiRoutes: handoffThreadRoutes,
     props: ({ state }) => ({
       item: { ...waiting, ...scenarios[state]?.item },
-      institution: { ...handoffCase.central, governance_scope: InstitutionScope.University },
+      institution: { ...handoffCase.central, members: handoffMembers.central, governance_scope: InstitutionScope.University },
       upcomingMeeting: scenarios[state]?.upcomingMeeting === null ? null : { id: 'meeting-next', start_time: dayAt(6) },
     }),
   }),

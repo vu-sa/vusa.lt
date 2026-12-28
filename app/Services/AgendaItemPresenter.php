@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Actions\GetInstitutionMembers;
 use App\Actions\Meetings\GetAgendaHandoffRecipients;
 use App\Actions\ResolveAgendaCompletionAudience;
 use App\Enums\AgendaItemTemplate;
@@ -25,7 +26,7 @@ use Illuminate\Support\Facades\Gate;
  * @phpstan-import-type AgendaTemplateSchema from AgendaTemplateDefinition
  *
  * @phpstan-type Person array{id: string, name: string, profile_photo_path: string|null}
- * @phpstan-type ConfirmationPayload array{ready: bool, confirmed_at: string|null, confirmed_by: string|null, passes_to: list<array{institution: string, recipients: list<Person>, already_notified: bool}>, if_adopted: list<string>, completes_agenda: array{recipients: list<Person>, followers: int}|null}
+ * @phpstan-type ConfirmationPayload array{ready: bool, confirmed_at: string|null, confirmed_by: string|null, passes_to: list<array{institution: string, members: list<Person>, recipients: list<Person>, already_notified: bool}>, if_adopted: list<array{institution: string, members: list<Person>}>, completes_agenda: array{recipients: list<Person>, followers: int}|null}
  */
 class AgendaItemPresenter
 {
@@ -130,10 +131,14 @@ class AgendaItemPresenter
             'confirmed_by' => $item->confirmedBy?->name,
             'passes_to' => $ready && $open ? array_map(fn (array $entry): array => [
                 'institution' => (string) $entry['receiver']->name,
+                'members' => self::members([$entry['receiver']]),
                 'recipients' => self::people(GetAgendaHandoffRecipients::execute($entry['receiver'])->reject(fn (User $user): bool => $user->is($viewer))),
                 'already_notified' => $entry['handoff']?->notified_at !== null,
             ], $pending->entriesOnceConfirmed($item)) : [],
-            'if_adopted' => $open ? array_map(fn (Institution $receiver): string => (string) $receiver->name, $pending->receiversIfAdopted($item)) : [],
+            'if_adopted' => $open ? array_map(fn (Institution $receiver): array => [
+                'institution' => (string) $receiver->name,
+                'members' => self::members([$receiver]),
+            ], $pending->receiversIfAdopted($item)) : [],
             'completes_agenda' => $ready && $open ? self::completionAudience($item, $completion, $viewer) : null,
         ];
     }
@@ -154,6 +159,22 @@ class AgendaItemPresenter
         ['carriers' => $carriers, 'overseers' => $overseers, 'followers' => $followers] = ResolveAgendaCompletionAudience::execute($meeting, $task, $viewer);
 
         return ['recipients' => self::people($carriers->concat($overseers)), 'followers' => $followers->count()];
+    }
+
+    /**
+     * Who holds a duty there today: names only, since the bodies on an item's way see each other even when not public.
+     *
+     * @param  iterable<Institution>  $institutions
+     * @return list<Person>
+     */
+    public static function members(iterable $institutions): array
+    {
+        $members = collect();
+        foreach ($institutions as $institution) {
+            $members = $members->concat(GetInstitutionMembers::execute($institution));
+        }
+
+        return self::people($members);
     }
 
     /**

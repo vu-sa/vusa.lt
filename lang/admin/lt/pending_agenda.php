@@ -30,4 +30,5 @@ return [
     'revising_title' => 'Klausimas tikslinamas',
     'revising_body' => 'Jį perdavusi institucija keičia duomenis ar rezultatą. Duomenis patvirtinus iš naujo, klausimas vėl lauks svarstymo čia.',
     'next_listed' => 'Įtrauktas į posėdį',
+    'members' => 'Nariai',
 ];
