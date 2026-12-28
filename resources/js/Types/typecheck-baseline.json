@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1365,
+  "total": 1361,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -125,7 +125,6 @@
     "resources/js/Components/AdminForms/__tests__/ResourceForm.component.test.ts | TS2322 | Type '{ id: string; name: { lt: string; en: string; }; description: { lt: string; en: string; }; identifier: string; location: string; capacity: number; is_reservable: boolean; tenant_id: number; resource_category_id: null; media: { ...; }[]; }' is not assignable to type 'ResourceCreationTemplate | ResourceEditType'.": 1,
     "resources/js/Components/AdminForms/__tests__/ResourceForm.component.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Components/AdminForms/__tests__/StudyProgramForm.component.test.ts | TS2339 | Property 'value' does not exist on type 'VueNode<Element>'.": 2,
-    "resources/js/Components/AdminForms/__tests__/StudyProgramForm.component.test.ts | TS2740 | Type '{ id: number; shortname: string; }' is missing the following properties from type 'Tenant': fullname, alias, goals_enabled, banners_count, and 20 more.": 2,
     "resources/js/Components/AdminForms/__tests__/StudySetForm.component.test.ts | TS2339 | Property 'value' does not exist on type 'VueNode<Element>'.": 2,
     "resources/js/Components/AdminForms/__tests__/StudySetForm.component.test.ts | TS2532 | Object is possibly 'undefined'.": 5,
     "resources/js/Components/AgendaItems/AgendaItemNotesSidebar.vue | TS2322 | Type 'number' is not assignable to type 'string'.": 1,
@@ -692,8 +691,6 @@
     "resources/js/Pages/Admin/Tasks/__tests__/IndexTask.component.test.ts | TS7006 | Parameter 'action' implicitly has an 'any' type.": 6,
     "resources/js/Pages/Admin/Taxonomies/CreateType.vue | TS2322 | Type '(DutyType | InstitutionType)[]' is not assignable to type '{ id: number; parent_id?: number | null | undefined; title: string | { lt?: string | undefined; en?: string | undefined; } | null; }[]'.": 1,
     "resources/js/Pages/Admin/Taxonomies/EditType.vue | TS2322 | Type '(DutyType | InstitutionType)[]' is not assignable to type '{ id: number; parent_id?: number | null | undefined; title: string | { lt?: string | undefined; en?: string | undefined; } | null; }[]'.": 1,
-    "resources/js/Pages/Admin/Taxonomies/IndexEventType.vue | TS2322 | Type '{ id: number; name: { [x: number]: unknown; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: (NumberFormatOptions & DateTimeFormatOptions) | undefined): string; }; ... 33 more ...; en: string; }; ... 12 more ...; calendar_events_exists: boolean; } | null' is not assignable to type 'EventTypeInput | null | undefined'.": 1,
-    "resources/js/Pages/Admin/Taxonomies/IndexResourceCategory.vue | TS2322 | Type '{ id: number; name: { [x: number]: unknown; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: (NumberFormatOptions & DateTimeFormatOptions) | undefined): string; }; ... 33 more ...; en?: string | undefined; }; ... 10 more ...; resources_exists: boolean; } | ...' is not assignable to type 'CategoryInput | null | undefined'.": 1,
     "resources/js/Pages/Admin/Taxonomies/IndexTag.vue | TS2322 | Type '{ id: number; alias: string; is_topic: boolean; sort_order: number; created_at: string; updated_at: string; name: { [x: number]: unknown; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: (NumberFormatOptions & DateTimeFormatOptions) | undefined): string; };...' is not assignable to type 'TagInput | null | undefined'.": 1,
     "resources/js/Pages/Admin/Taxonomies/ShowType.vue | TS2339 | Property 'slug' does not exist on type '(DutyType | InstitutionType) & { parent?: { title?: Translation; } | undefined; }'.": 1,
     "resources/js/Pages/Admin/__tests__/AccessDenied.component.test.ts | TS2322 | Type 'string' is not assignable to type 'null | undefined'.": 4,

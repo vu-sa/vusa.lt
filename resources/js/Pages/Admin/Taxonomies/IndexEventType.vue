@@ -124,13 +124,17 @@ import EventTypeReorderSheet, { type ReorderableEventType } from '@/Features/Adm
 import EventTypeSheetForm from '@/Features/Admin/EventTypes/EventTypeSheetForm.vue';
 import { entityText } from '@/Utils/entityText';
 
-type EventTypeRow = App.Entities.EventType & {
+interface EventTypeRow {
+  id: number;
   name: { lt: string; en: string };
   slug: string;
+  description?: { lt?: string; en?: string } | null;
   is_active: boolean | number;
   sort_order: number;
+  created_at?: string | null;
+  updated_at?: string | null;
   force_delete_blocked_reason?: string | null;
-};
+}
 
 const props = defineProps<{
   abilities: { update: boolean; delete: boolean; restore: boolean };

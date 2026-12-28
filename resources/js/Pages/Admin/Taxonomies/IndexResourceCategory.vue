@@ -83,7 +83,14 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import ResourceCategorySheetForm from '@/Features/Admin/ResourceCategories/ResourceCategorySheetForm.vue';
 
 interface Translation { lt?: string; en?: string }
-type Category = App.Entities.ResourceCategory & { name: Translation; description?: Translation | null; icon?: string | null };
+interface Category {
+  id: number;
+  name: Translation;
+  description?: Translation | null;
+  icon: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
 
 const props = defineProps<{
   abilities: { update: boolean; delete: boolean };
