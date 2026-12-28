@@ -88,12 +88,7 @@ Apimtis **Savo** siūloma tik ten, kur ji turi prasmę:
 **Pareigybių laikotarpių** kvotos padalinį galima pasirinkti turint laikotarpių redagavimo teisę
 **Padalinyje** arba **Visur**.
 
-<ChangelogNote date="2026-10-21" title="Ką posėdžiams reiškia „Savo institucijų, visų kadencijų“">
-
-Tinklelis atskiria automatinę prieigą savo pareigų laikotarpio posėdžiams nuo papildomos teisės
-redaguoti ir kitų laikotarpių posėdžius. Posėdžių kūrimas ir perkėlimas į šiukšliadėžę lieka atskiros teisės.
-
-</ChangelogNote>
+Posėdžių kūrimas ir perkėlimas į šiukšliadėžę yra atskiros teisės: redagavimo apimtis jų nesuteikia.
 
 Pakeitimai kaupiami ir įrašomi vienu **Išsaugoti** paspaudimu (**Atšaukti** grąžina išsaugotą būseną).
 

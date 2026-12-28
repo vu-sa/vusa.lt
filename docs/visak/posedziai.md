@@ -301,14 +301,10 @@ neleidžia jų redaguoti. Atsakomybės redagavimo apimtis **Savo institucijų, v
 teisę suteikiančių pareigybių institucijų posėdžius, nepriklausomai nuo posėdžio datos.
 Posėdžių kūrimas ir perkėlimas į šiukšliadėžę reikalauja atskirų teisių.
 
-<ChangelogNote date="2026-10-21" title="Paieška rodo ir pareigų laikotarpio posėdžius">
-
-Automatiškai prieinami posėdžiai randami sąraše ir paieškoje be papildomos atsakomybės, taip pat
-ir pasibaigus pareigoms. Kiti institucijos posėdžiai ir ankstesnės darbotvarkės siūlomi tik tada,
-kai narys gali juos matyti. Pagal žmogaus vardą randami tie posėdžiai, kurių puslapyje jis nurodytas kaip
-studentų atstovas. Turintiems teisę atkurti posėdį jis rodomas šiukšliadėžėje; kūrimo teisės tam nereikia.
-
-</ChangelogNote>
+Savo pareigų laikotarpio posėdžius sąraše ir paieškoje rasi be papildomos atsakomybės, taip pat ir
+pasibaigus pareigoms. Kiti institucijos posėdžiai ir ankstesnės darbotvarkės siūlomi tik tada, kai gali
+juos matyti. Pagal žmogaus vardą randami tie posėdžiai, kurių puslapyje jis nurodytas kaip studentų atstovas.
+Turintiems teisę atkurti posėdį jis rodomas šiukšliadėžėje.
 
 | Veiksmas | Bet kuris narys | Institucijos narys posėdžio metu | Atstovauti studentams (-ėms) savo darinyje, Registruoti padalinio susirinkimus ir dokumentus | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
 |---|---|---|---|---|---|---|

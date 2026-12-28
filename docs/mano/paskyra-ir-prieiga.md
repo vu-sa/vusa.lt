@@ -128,12 +128,8 @@ išsaugomi paskyroje.
 
 Mano VU SA ir viešoji svetainė pritaikytos naudotis su ekrano skaitytuvais.
 
-<ChangelogNote date="2026-10-18" title="Bendri prieinamumo ir judesio nustatymai">
-
-Paskyros skiltyje **Prieinamumas** atverk **Valdyti prieinamumo nustatymus**. Tie patys valdikliai
+Paskyros skiltyje **Prieinamumas** atverk **Valdyti prieinamumo nustatymus**. Tie patys nustatymai
 pasiekiami paskyros meniu per **Išvaizda → Prieinamumas** ir viešos svetainės prieinamumo meniu.
-
-</ChangelogNote>
 
 Telefone tuos pačius nustatymus rasi apatinės juostos **Meniu**.
 

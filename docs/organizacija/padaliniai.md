@@ -48,7 +48,7 @@ svetainėje rodomos to padalinio naujienos, renginiai, kontaktai ir puslapiai.
 
 ### Pagrindinė institucija {#pagrindine-institucija}
 
-Padaliniui galima priskirti **pagrindinę instituciją**:
+Redaguojant padalinį galima paieškoje rasti ir priskirti **pagrindinę instituciją**. Ji rodoma ir padalinių sąraše.
 
 - Pasirenkama tik tam padaliniui priklausanti, neištrinta institucija.
 - Jos nuotrauka ir trumpas pavadinimas rodomi viešame padalinio pasirinkime; nuotrauka gali būti rodoma ir Mano VU SA pradžioje.

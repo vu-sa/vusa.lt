@@ -42,7 +42,8 @@ nuo atsakomybių. Viso padalinio vaizdas yra [Padalinių apžvalgoje](/visak/pad
 </ChangelogNote>
 
 **Tavo institucijos** yra institucijos, kuriose eini pareigas, ir institucijos, kurių
-**sekretorius** esi, nors nesi jų narys. Pastarosios pažymėtos ženklu **Sekretorius**. Institucijoms,
+**sekretorius** esi, nors nesi jų narys. Pastarosios pažymėtos ženklu **Sekretorius**. Viso padalinio
+rodikliai yra [Padalinių apžvalgoje](/visak/padaliniai). Institucijoms,
 kurių organo rūšis pažymėta [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas) (pagal
 nutylėjimą – VU organai), rodoma **veiklos būsena**, kuri parodo, ar apie jų veiklą laiku pranešama.
 Kitiems organams (pvz., VU SA organams) atskaitomybės būsenos sąrašuose nerodomos – jų paskutinio ar
@@ -70,13 +71,9 @@ pranešimas nesuteikia būklės **Aktyvi**: jo laikotarpis yra pusė periodišku
 pusę. Dienos skaičiuojamos nuo kitos dienos po pabaigos. Esant 30 dienų periodiškumui, 15-ą
 skaičiuojamą dieną dar rodoma **Pranešimo laikotarpis baigėsi**, 16-ą – **Vėluoja**.
 
-<ChangelogNote date="2026-10-19" title="Pasibaigęs pranešimas turi atskirą būklę">
-
-Šios institucijos rodomos atskiru skaičiumi ir grafiko dalimi. Jos nepriskiriamos nei tvarkingoms,
-nei toms, kurioms reikia dėmesio. Koordinatorius jau gali siųsti **Ar vyko posėdis?**, o automatinis
-klausimas laukia, kol institucija vėluos.
-
-</ChangelogNote>
+Institucijos, kurių **pranešimo laikotarpis baigėsi**, skaičiuojamos atskirai: jos nei tvarkingos, nei
+reikalauja dėmesio. Koordinatorius jau gali siųsti **Ar vyko posėdis?**, o automatinis klausimas laukia,
+kol institucija vėluos.
 
 Dienos skaičiuojamos **be akademinių atostogų**: liepos 1 – rugpjūčio 31 d., gruodžio 24 – sausio 1 d.,
 nuo paskutinio sausio pirmadienio iki vasario 4 d. ir Velykų atostogų (savaitė prieš Velykas ir dvi

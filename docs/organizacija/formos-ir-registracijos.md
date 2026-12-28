@@ -159,11 +159,8 @@ Paspaudus formos pavadinimą atveriamas formos puslapis (`/mano/forms/{id}`).
 - Skirtuke **Formos laukai** galima peržiūrėti visus klausimus ir jų nustatymus.
 - Skiltyje **Komentarai** galima rašyti vidinius komentarus tarp administratorių.
 
-<ChangelogNote date="2026-12-27" title="Galima ištrinti vieną atsakymą">
-
-Jei gali redaguoti formą, lange **Registracijos informacija** spausk **Ištrinti** ir patvirtink. Atsakymas ištrinamas visam laikui.
-
-</ChangelogNote>
+- Jei gali redaguoti formą, lange **Registracijos informacija** spausk **Ištrinti** ir patvirtink. Atsakymas
+  ištrinamas visam laikui.
 
 ### Atsakymų eksportavimas į Excel {#eksportas}
 

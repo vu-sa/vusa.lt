@@ -68,16 +68,17 @@ atsakingieji kasdien atnaujinami pagal dabartinius institucijos atstovus ar sekr
 
 <ChangelogNote date="2026-12-01" title="Ankstesnių kadencijų užduotys">
 
-Automatinė posėdžio ar institucijos užduotis laikoma ankstesnės kadencijos užduotimi, kai jos
-atsakingasis toje institucijoje nebeina pareigų ir nėra dabartinės kadencijos sekretorius. Ji
-nerodoma Pradžioje, neįskaičiuojama į meniu skaičių ir įprastą sąrašą, bet ją galima rasti pasirinkus
-filtrą **Ankstesnių kadencijų**. Pratęsus pareigas, užduotis grįžta į įprastą sąrašą.
-
-Išimtis – posėdžio darbotvarkės užduotys: pasibaigus pareigoms jos dar 30 dienų lieka Pradžioje ir
-įprastame sąraše, kad būtų galima užpildyti posėdžius, kuriuose dalyvauta. Priminimai apie jas
-nebesiunčiami.
+Pasibaigus pareigoms, senos užduotys dingsta iš įprasto sąrašo.
 
 </ChangelogNote>
+
+Automatinė posėdžio ar institucijos užduotis laikoma ankstesnės kadencijos užduotimi, kai jos atsakingasis toje
+institucijoje nebeina pareigų ir nėra dabartinės kadencijos sekretorius. Ji nerodoma Pradžioje ir
+įprastame sąraše, neįskaičiuojama į meniu skaičių, bet randama pasirinkus filtrą **Ankstesnių kadencijų**.
+Pratęsus pareigas, užduotis grįžta į įprastą sąrašą.
+
+Išimtis – posėdžio darbotvarkės užduotys: pasibaigus pareigoms jos dar 30 dienų lieka Pradžioje ir
+įprastame sąraše, kad būtų galima užpildyti posėdžius, kuriuose dalyvauta. Priminimai apie jas nebesiunčiami.
 
 Jei posėdis bendras kelioms institucijoms, užduotis lieka įprastame sąraše, kol pareigos einamos bent
 vienoje iš jų. Rankinės ir rezervacijų užduotys pasibaigus pareigoms nepasikeičia. Institucijos,

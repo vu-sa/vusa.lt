@@ -155,30 +155,23 @@ Adresas: `/mano/settings/documents`. Čia pažymimi **svarbūs dokumentų turini
   šių tipų rezultatai rodomi aukščiau. Be paieškos frazės bendras sąrašas rodomas nuo naujausių.
 - **Vidiniame dokumentų sąraše** (`/mano/documents`): jie siūlomi kaip greitojo filtravimo parinktys.
 
-<ChangelogNote date="2026-10-02" title="Svarbiausi dokumentai paieškoje">
+#### Svarbiausi dokumentai {#svarbiausi-dokumentai}
 
-Tame pačiame puslapyje galima pridėti svarbiausią dokumentą (paspaudus pavadinimą,
-jis pakeičiamas). Kiekvienas toks dokumentas rodomas dviem atskirais atvejais:
+Tame pačiame puslapyje pridedami dokumentai, kuriuos viešoji paieška rodo atskiroje skiltyje
+**Svarbiausi dokumentai**, virš bendro sąrašo ir jo nekartodama. Dokumentas pakeičiamas paspaudus jo
+pavadinimą, o tvarka keičiama rodyklėmis. Prie kiekvieno nustatoma, kada jį rodyti:
 
-- **Rodyti ieškant** – frazės per kablelį, pvz., VU SA įstatams – **VU SA įstatai**.
-  Dokumentas rodomas, kai visi įvesti žodžiai yra frazėje: **įstat**, **įstatų** ar
-  **SA įstatus** jį suaktyvina, o **pakeisti įstatai** – ne, nes žodžio **pakeisti** frazėje nėra;
-  tokiai užklausai pridedama atskira frazė. Lietuviškos žodžio formos ir pradėtas rašyti žodis
-  atpažįstami automatiškai. Be frazių dokumentas paieškos metu nerodomas.
-- **Rodyti ir tuščioje paieškoje** – dokumentas rodomas atidarius dokumentų paiešką, kol nieko
-  neįvesta (naujiems dokumentams pažymėta).
+- **Rodyti ieškant** – įrašyk frazes, atskirtas kableliais, pvz., **VU SA įstatai**. Dokumentas rodomas, kai
+  frazėje yra visi įvesti žodžiai: jį randa **įstat**, **įstatų** ar **SA įstatus**, bet ne **pakeisti įstatai** –
+  tokiai užklausai pridėk atskirą frazę. Žodžių formos atpažįstamos automatiškai. Be frazių dokumentas
+  ieškant nerodomas.
+- **Rodyti ir tuščioje paieškoje** – dokumentas rodomas, kol nieko neįvesta. Naujiems dokumentams tai pažymėta.
+- **Laikinai išjungti** – paslepia dokumentą jo neištrinant.
 
-**Laikinai išjungti** paslepia dokumentą jo neištrinant. Rodyklėmis galima pakeisti
-svarbiausių dokumentų eilę. Išsaugojus jis rodomas viešos paieškos skiltyje
-**Svarbiausi dokumentai**, nesikartodamas bendrame sąraše. Filtrai galioja ir šiems dokumentams;
-neaktyvūs ar pašalinti dokumentai nerodomi. Pradiniame rodinyje svarbiausi dokumentai yra virš
-nuo naujausių rikiuojamo bendro sąrašo; **Naujausi pirmi** pažymėta ir rikiavimo valdiklyje.
-Įvedus paiešką sąrašas savaime rikiuojamas **Pagal aktualumą** (ši parinktis siūloma tik tada),
-nebent pasirenkamas rikiavimas pagal datą. Svarbiausi dokumentai lieka virš bendro sąrašo ir rikiuojant
-**Naujausi pirmi**. Pasirinkus **Seniausi pirmi**
-jie nerodomi. Abu rikiavimai pagal datą netaiko svarbių tipų pirmumo.
-
-</ChangelogNote>
+Lankytojo pasirinkti filtrai galioja ir šiems dokumentams, o neaktyvūs ar pašalinti dokumentai nerodomi.
+Kaip rikiuojamas bendras sąrašas, aprašyta [viešoje dokumentų paieškoje](/visak/dokumentai#viesa-paieska).
+Rikiuojant **Seniausi pirmi** svarbiausi dokumentai nerodomi, o rikiuojant pagal datą svarbūs tipai
+pirmenybės neturi.
 
 ### Svetainės nustatymai {#svetaine}
 

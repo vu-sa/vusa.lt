@@ -16,12 +16,7 @@ ir yra vaizduojami [Institucijų grafe](/visak/instituciju-grafas).
 
 <DocScreenshot name="visak-institution-graph" alt="Institucijų ir tipų ryšių grafas" caption="Sukurti institucijų ir tipų ryšiai matomi Institucijų grafe." href="/mano/institutionGraph" />
 
-<ChangelogNote date="2026-10-02" title="Ryšiai tvarkomi kortelėse">
-
 Ryšiai kuriami ir keičiami institucijų ir institucijų tipų kortelėse, skirtuke **Ryšiai**.
-Atskiros skilties **Sistema → Ryšiai** ir ryšio tipų nebėra.
-
-</ChangelogNote>
 
 ## Rekomendacijos {#rekomendacijos}
 

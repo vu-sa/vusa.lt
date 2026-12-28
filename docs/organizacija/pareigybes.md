@@ -425,10 +425,7 @@ parodo, kiek jau rodoma ir kiek iš viso rasta; ją pasirinkus sąrašas papildo
 
 <ChangelogNote date="2026-11-08" title="Pareigybės pasirinkimas">
 
-Paieška randa pareigybes pagal kartu įrašytus pareigybės ir institucijos ar padalinio žodžius,
-o daugiau rezultatų galima parodyti tame pačiame sąraše. Originalaus pavadinimo parinktis matoma
-iškart po pareigų datomis. Nario paieškos rezultatuose, kaip ir kitose pasirinkimo vietose, rodomas vardas,
-el. paštas, kai jis prieinamas, ir padaliniai.
+Pareigybė randama pagal kartu įrašytus jos ir institucijos ar padalinio žodžius, o daugiau rezultatų parodoma tame pačiame sąraše.
 
 </ChangelogNote>
 
@@ -548,7 +545,6 @@ apie prieigos pokytį. Tai apsaugo administratorių nuo netyčinio prieigos prar
 | Pareigybei priskiriamas tipas su atsakomybėmis (pvz., „Studentų atstovai“) | Pareigybei automatiškai suteikiamos tipo atsakomybės | Pareigybės nariai |
 | Pareigybei priskiriama atsakomybė | Asmuo pradedamas laikyti srities koordinatoriumi | Koordinatorius |
 | Sukuriama nauja studentų atstovų registracija | Pranešimą gauna pareigybė, turinti to organo atsakomybę | Koordinatorius |
-
 
 ::: details Dažni klausimai
 **Ką daryti, jei koordinatorius atsistatydino viduryje kadencijos?**

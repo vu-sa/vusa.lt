@@ -98,7 +98,7 @@ Aplankai rodomi vienoje vietoje, o įrankių juosta telpa ir telefone, ir failo 
 Failų tvarkyklėje (`/mano/files`) patogu naršyti tiek kompiuteryje, tiek telefone:
 
 - **Aplankai:** kompiuteryje rodomi medyje kairėje. Telefone ir failo pasirinkimo lange aplankai surašyti virš failų; jei jų daugiau nei šeši, visi matomi paspaudus **Rodyti visus aplankus**.
-- **Rodiniai:** **kortelės** patogios nuotraukoms, **lentelė** – dokumentams su ilgais pavadinimais.
+- **Rodiniai:** **kortelės** patogios nuotraukoms, **lentelė** – dokumentams su ilgais pavadinimais. PDF failo miniatiūra rodo pirmąjį puslapį.
 - **Failo tipas:** filtras rodo kiekvieno tipo plėtinius (pvz., *JPG, PNG, WEBP*) ir kiek tokių failų yra aplanke.
 - **Rikiavimas:** pagal pavadinimą, įkėlimo datą ar dydį, abiem kryptimis. Naujausi failai matomi surikiavus pagal datą.
 - **Paieška:** ieškoma dabartiniame aplanke. Pradėjus rašyti atsiranda mygtukas **Visuose aplankuose**, kuris ieško ir poaplankiuose. Klavišas `/` perkelia į paieškos lauką.

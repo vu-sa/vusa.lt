@@ -211,16 +211,6 @@ Atidarius formą per **Redaguoti narį** (`/mano/users/{id}/edit`):
 
 ### Narių sujungimas {#sujungimas}
 
-<ChangelogNote date="2026-10-18" title="Kelių įrašų sujungimas ir prisijungimo adreso pasirinkimas">
-
-Filtras „Galimi dublikatai“ padeda rasti pasikartojančius profilius. Galima sujungti kelis to paties asmens
-įrašus iš karto ir pasirinkti prisijungimo el. paštą, jei leidžiama keisti paliekamos paskyros tapatybę.
-Sujungiant perkeliama susijusi veiklos istorija ir tikrinama, ar įrašus leidžiama sujungti.
-Galima išsaugoti seną el. paštą pasirinktuose pareigybių laikotarpiuose, o prijungiamų profilių
-nuotraukos automatiškai išsaugomos prie jų pareigybių laikotarpių.
-
-</ChangelogNote>
-
 Kiekvienam asmeniui turėtų būti tik viena paskyra. Kartais tas pats žmogus sukuriamas dar kartą su kitu
 el. paštu (pavyzdžiui, vieną kartą su `@stud.vu.lt`, kitą – su asmeniniu adresu), tada abu įrašus galima sujungti.
 

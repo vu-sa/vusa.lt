@@ -75,9 +75,15 @@ Puslapio viršuje spausk **Nauja žyma** (arba eik adresu `/mano/tags/create`). 
 
 <ChangelogNote date="2026-12-03" title="Žymos naudojimas ir temos puslapio nuoroda">
 
-Atvėrus esamą žymą, lango apačioje skiltyje **Kur naudojama** matai naujienas, puslapius ir renginius su šia žyma – naujausi viršuje, iki 20 kiekvienos rūšies, o likusių skaičius parašytas po sąrašu. Įrašus, kuriuos gali redaguoti, atveri paspaudęs jų pavadinimą. Jei išsaugota žyma yra teminė, šalia varnelės **Teminė žyma** yra nuoroda, atverianti temos puslapį naujame skirtuke.
+Žymos lange matyti, kur ji naudojama.
 
 </ChangelogNote>
+
+Atvėrus esamą žymą, lango apačioje skiltyje **Kur naudojama** matai naujienas, puslapius ir renginius su šia
+žyma: naujausi viršuje, iki 20 kiekvienos rūšies, o likusių skaičius parašytas po sąrašu. Įrašą, kurį gali
+redaguoti, atversi paspaudęs jo pavadinimą.
+
+Jei išsaugota žyma yra teminė, šalia varnelės **Teminė žyma** yra nuoroda į temos puslapį.
 
 ### Žymų sujungimas
 

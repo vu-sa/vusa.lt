@@ -57,11 +57,12 @@ pasirenkamas vienas naudotojo padalinys. Bent vienas visada lieka pasirinktas, o
 
 <ChangelogNote date="2026-12-07" title="Padalinių ir institucijų tipų filtrai">
 
-Turint teisę skaityti visų padalinių institucijas, viršuje galima pasirinkti institucijų tipus.
-Abu pasirinkimai taikomi dėmesio sąrašui, atstovų aktyvumui, atstovavimo rodikliams ir posėdžių laiko juostai. Laiko juostoje
-galima papildomai pasirinkti padalinius.
+Rodiklius galima atsirinkti ir pagal institucijų tipus.
 
 </ChangelogNote>
+
+Turint teisę skaityti visų padalinių institucijas, viršuje galima pasirinkti ir institucijų tipus. Abu
+pasirinkimai taikomi dėmesio sąrašui, atstovų aktyvumui, atstovavimo rodikliams ir posėdžių laiko juostai.
 
 Institucijų būsenos skaičiuojamos taip pat kaip [Apžvalgoje](/visak/apzvalga#busenos).
 
@@ -70,7 +71,6 @@ Institucijų būsenos skaičiuojamos taip pat kaip [Apžvalgoje](/visak/apzvalga
 Dabartiniuose rodikliuose skaičiuojamos tik **nearchyvuotos institucijos**. Archyvuotų institucijų posėdžiai,
 užduotys ir atstovai neprisideda prie dabartinių rodiklių, jei nesusiję ir su kita skaičiuojama institucija.
 Jau užfiksuoti ankstesnių dienų rodikliai išsaugomi.
-
 
 <ChangelogNote date="2026-10-20" title="Rodikliai skaičiuojami VU organams">
 
@@ -92,7 +92,6 @@ posėdžius ir neskaičiuojamos.
 ### Kurias institucijas matai laiko juostoje {#laiko-juosta}
 
 Archyvuotos institucijos laiko juostoje nerodomos, įskaitant susijusias institucijas.
-
 
 | Institucija | Kaip rodoma |
 |---|---|
@@ -131,10 +130,12 @@ Jei duomenų nepavyksta įkelti, spausk **Bandyti dar kartą**.
 
 <ChangelogNote date="2026-12-25" title="Nauja statistika vienam ir keliems padaliniams">
 
-Kiekviena skiltis atsako į vieną klausimą, o jos antraštėje galima pasirinkti kitą vaizdą, atverti
-tuos pačius skaičius lentele arba atsisiųsti paveikslą (PNG) ar duomenis (CSV).
+Kiekviena skiltis atsako į vieną klausimą, o jos duomenis galima atsisiųsti.
 
 </ChangelogNote>
+
+Kiekvienos skilties antraštėje galima pasirinkti kitą vaizdą, atverti tuos pačius skaičius lentele arba
+atsisiųsti paveikslą (PNG) ar duomenis (CSV).
 
 Rodinys priklauso nuo to, kiek padalinių pasirinkta:
 

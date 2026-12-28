@@ -39,9 +39,11 @@ Sukūrus išteklių, atveriamas jo puslapis su prieinamumu ir rezervacijomis.
 
 <ChangelogNote date="2026-12-02" title="Išteklio informacija vienoje vietoje">
 
-Kortelėje **Informacija** matyti laisvas kiekis šiuo metu, padalinys, kategorija, vieta, identifikatorius ir administratorių kontaktai.
+Kiekis, vieta ir administratorių kontaktai surinkti į vieną kortelę.
 
 </ChangelogNote>
+
+Kortelėje **Informacija** matyti laisvas kiekis šiuo metu, padalinys, kategorija, vieta, identifikatorius ir administratorių kontaktai.
 
 ### Išteklio duomenys
 

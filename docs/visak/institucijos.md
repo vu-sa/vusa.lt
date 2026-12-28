@@ -83,7 +83,11 @@ Superadministratoriai gali sujungti to paties padalinio institucijas. Institucij
 
 Pareigybės, posėdžiai, dokumentai, wiki straipsnių sąsajos ir kiti susieti įrašai perkeliami į paliekamą instituciją. Išlieka jos tipai, kontaktai ir nuotraukos. Kiti institucijų įrašai ir jų nuotraukos ištrinami visam laikui.
 
-<ChangelogNote date="2026-12-27" title="Institucijų sujungimas" />
+<ChangelogNote date="2026-12-27" title="Institucijų sujungimas">
+
+Pasikartojančias to paties padalinio institucijas galima sujungti į vieną.
+
+</ChangelogNote>
 
 ### Institucijos puslapis {#puslapis}
 
@@ -317,11 +321,6 @@ priminimo. Klausimą galima išsiųsti iš:
 - **Veiksmai → Paklausti, ar vyko posėdžiai** (institucijas pasirenki pats);
 - institucijos meniu **⋯ → Paklausti, ar vyko posėdžiai** (klausiama tik apie šią instituciją, kitų pridėti negalima).
 
-<ChangelogNote date="2026-10-02" title="Dvi atskiros užklausos ir atsakymų istorija">
-Galima pasirinkti, ar klausiama apie institucijos veiklą, ar prašoma papildyti posėdžių įrašus. Išsiųstos užklausos
-ir atsakymai pateikiami institucijos skiltyje **Užklausos atstovams**.
-</ChangelogNote>
-
 Pirmiausia pasirenkama **Ar vyko posėdis?** arba **Papildyk posėdžių įrašus** – net jei institucijos
 jau pasirinktos. Klausiant iš institucijos meniu, iškart atveriama peržiūra. Kitais atvejais
 pasirenkama, kaip bus renkami gavėjai:
@@ -336,11 +335,9 @@ pasirenkama, kaip bus renkami gavėjai:
 - **Pagal atstovus** – pasirenkami atstovai; kiekvieno klausiama apie jo institucijas, atitinkančias
   padalinių ir valdysenos srities filtrus. Ieškoma pagal vardą arba institucijos pavadinimą.
 
-<ChangelogNote date="2026-10-27" title="Filtrai ir bendras žymėjimas užklausose">
-Iš **ViSAK → Stebėsena → Padalinių apžvalga** atvertas langas perima rodiklių padalinių filtrą ir pasirenka **VU organas**.
-Filtrus galima keisti abiem gavėjų rinkimo būdais. Pakeitus padalinius ar valdysenos sritį,
+Iš **ViSAK → Stebėsena → Padalinių apžvalga** atvertas langas perima rodiklių padalinių filtrą ir pasirenka
+**VU organas**. Filtrus galima keisti abiem gavėjų rinkimo būdais. Pakeitus padalinius ar valdysenos sritį,
 jų neatitinkančios institucijos nužymimos; vien teksto paieška pasirinkimo nekeičia.
-</ChangelogNote>
 
 **Pažymėti atitinkančias** pažymi institucijas, kurias galima įtraukti pagal filtrus ir paiešką.
 **Nuimti žymėjimus** išvalo ir tuos pasirinkimus, kurie dabar sąraše nematomi.
@@ -376,27 +373,23 @@ pareigybės laikotarpį; jei dabartinės kadencijos nėra, naudojama atstovo par
 kuriuos reikia papildyti. Paskutinė pareigų diena dar yra galiojanti. Laikotarpio pabaiga
 užfiksuojama siunčiant ir vėliau nesikeičia.
 
-<ChangelogNote date="2026-10-19" title="Galima paklausti pasibaigus pranešimui">
+**Kada galima klausti „Ar vyko posėdis?“** Institucija turi būti aktyvi, ir turi tikti bent viena sąlyga:
 
-Koordinatorius gali siųsti **Ar vyko posėdis?**, kai institucija vėluoja, jos būklė yra
-**Pranešimo laikotarpis baigėsi** arba joje dar neužregistruota nei posėdžių, nei pranešimų apie
-veiklą. Kai pranešimo laikotarpis baigėsi, gavėjų pasirinkime ir siuntimo peržiūroje rodoma
-pranešimo pabaigos data. Automatinis klausimas siunčiamas tik pradėjus vėluoti.
+- institucija vėluoja;
+- jos būklė yra **Pranešimo laikotarpis baigėsi** (tada renkantis gavėjus rodoma pranešimo pabaigos data);
+- joje dar neužregistruota nei posėdžių, nei pranešimų apie veiklą.
 
-Institucija turi būti aktyvi. Būsimas posėdis, šiuo metu galiojantis pranešimas „Posėdžio nebuvo“
-arba dar nepraėjęs paskutinio posėdžio terminas klausimą sustabdo. Vien artėjančio posėdžio termino
-neužtenka. Akademinių atostogų dienos neskaičiuojamos. Priežastis, kodėl klausti dar negalima,
-rodoma renkantis gavėjus. **Papildyk posėdžių įrašus** sąlygos yra atskiros ir dėl šios būklės nesikeičia.
+Klausti negalima, kol yra būsimas posėdis, galioja pranešimas „Posėdžio nebuvo“ arba nepraėjęs paskutinio
+posėdžio terminas, net jei jis jau artėja. Akademinių atostogų dienos neskaičiuojamos. Priežastis, kodėl
+klausti dar negalima, rodoma renkantis gavėjus. **Papildyk posėdžių įrašus** šios sąlygos negalioja.
 
-Jei institucijoje dar neužregistruota nei posėdžių, nei pranešimų apie veiklą, automatinio klausimo
-laikas skaičiuojamas nuo dienos, kai gavėjas pradėjo eiti pareigas, net jei tai buvo ankstesnėje
-kadencijoje. Sekretoriui naudojama kadencijos pradžia. Pavyzdžiui, jei atstovas pareigas pradėjo
-**rugsėjo 1 d.**, periodiškumas yra **30 dienų** ir nėra atostogų, automatinis klausimas siunčiamas
-nuo **spalio 2 d.** Vėliau pareigas pradėjęs atstovas laukia savo termino. Koordinatorius tokios
-institucijos gali paklausti ir anksčiau. Pats klausimas apima tik dabartinę kadenciją.
-Apžvalgoje tokia institucija ir toliau žymima **Nėra duomenų**, kol užregistruojama veikla.
-
-</ChangelogNote>
+**Kada klausimas siunčiamas automatiškai.** Tik pradėjus vėluoti. Jei institucijoje dar nieko
+neužregistruota, laikas skaičiuojamas nuo dienos, kai gavėjas pradėjo eiti pareigas, net jei tai buvo
+ankstesnėje kadencijoje, o sekretoriui – nuo kadencijos pradžios. Pavyzdžiui, jei atstovas pareigas pradėjo
+**rugsėjo 1 d.**, periodiškumas yra **30 dienų** ir nėra atostogų, klausimas siunčiamas nuo **spalio 2 d.**
+Vėliau pareigas pradėjęs atstovas laukia savo termino, o koordinatorius gali paklausti ir anksčiau. Pats
+klausimas apima tik dabartinę kadenciją. Kol veikla neužregistruota, apžvalgoje institucija žymima
+**Nėra duomenų**.
 
 Pranešimas, kuris prasidės tik ateityje, dabartinio neapimto laikotarpio neuždengia.
 Sąlygos tikrinamos ir patvirtinant siuntimą, ir prieš pristatant laukiančius laiškus ar santraukas.
@@ -514,12 +507,6 @@ tiems patiems žmonėms kaip ir ši skiltis.
 
 ### Sekretoriai {#sekretoriai}
 
-<ChangelogNote date="2026-10-02" title="Sekretorius ir koordinatorius atlieka skirtingus darbus">
-
-Sekretorius skiriamas kadencijai, jei jis fiksuos jos posėdžius: tų posėdžių užduotys ir laiškai keliauja jam. Koordinavimo atsakomybė pati savaime žmogaus sekretoriumi nepaskiria.
-
-</ChangelogNote>
-
 **Sekretorius** paskiriamas konkrečios kadencijos posėdžiams tvarkyti (skirtukas **Kadencijos ir
 sekretoriai**). Sekretoriumi gali būti bet kuris narys, nebūtinai institucijos narys.
 
@@ -541,7 +528,7 @@ sekretoriai**). Sekretoriumi gali būti bet kuris narys, nebūtinai institucijos
   kadencijos ir jų sekretoriai.
 - Sekretoriai nerodomi tarp narių, kontaktų ir paieškoje.
 
-Kuo sekretorius skiriasi nuo koordinatoriaus, aprašyta [ViSAK](/visak/#koordinatorius) puslapyje.
+Koordinavimo atsakomybė pati savaime sekretoriumi nepaskiria. Kuo šie darbai skiriasi, aprašyta [ViSAK](/visak/#koordinatorius) puslapyje.
 
 ### Pareigybės
 

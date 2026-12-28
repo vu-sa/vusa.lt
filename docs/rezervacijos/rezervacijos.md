@@ -74,12 +74,8 @@ spausk „Pridėti“, ir jis patenka į tavo krepšelį. Krepšelis:
 
 Išteklių sąraše ir išteklio puslapyje pradėtos rezervacijos krepšelio juosta iš karto matoma apačioje, net jei daiktų dar nėra. Joje galima peržiūrėti krepšelį, o pridėjus daiktą – tęsti rezervaciją.
 
-<ChangelogNote date="2026-10-02" title="Rezervacija išsaugoma kaip juodraštis">
-
-Nebaigtas pasirinkimas išlieka ir kitame įrenginyje, o pakeitus laiką ištekliai neišvalomi.
-Krepšelis daiktų neužima: kiekis dar kartą tikrinamas pateikiant, net jei du žmonės pateikia vienu metu.
-
-</ChangelogNote>
+Pakeitus laiką, pasirinkti ištekliai neišvalomi. Kiekis dar kartą tikrinamas pateikiant, net jei du
+žmonės pateikia vienu metu.
 
 Jei kas nors pateikia rezervaciją, dėl kurios tavo krepšelyje pasirinkto kiekio tuo laikotarpiu
 nebeužtenka, gauni pranešimą. Krepšelyje tada matysi, kiek dar laisva, ir galėsi sumažinti kiekį
@@ -126,19 +122,18 @@ suvestinė.
 
 ## Veiksmai
 
-<ChangelogNote date="2026-10-02" title="Ištrinta rezervacija nebeatkuriama">
-
-Rezervacijos neturi šiukšliadėžės. **Atšaukti** ir **Ištrinti** yra skirtingi veiksmai: ištrynus įrašas pašalinamas visam laikui.
-
-</ChangelogNote>
+Rezervacijos neturi šiukšliadėžės. **Atšaukti** ir **Ištrinti** yra skirtingi veiksmai: ištrynus įrašas
+pašalinamas visam laikui.
 
 ### Rezervacijų sujungimas {#sujungimas}
 
 <ChangelogNote date="2026-12-03" title="Rezervacijų sujungimas">
 
-Išteklių datos, kiekiai, būsenos, sprendimai ir komentarai perkeliami į paliekamą rezervaciją. Senos nuorodos ją atvers žmonėms, kurie turi teisę ją matyti.
+Kelias rezervacijas galima sujungti į vieną.
 
 </ChangelogNote>
+
+Išteklių datos, kiekiai, būsenos, sprendimai ir komentarai perkeliami į paliekamą rezervaciją. Senos nuorodos ją atvers žmonėms, kurie turi teisę ją matyti.
 
 1. Rezervacijų sąraše pažymėk įrašus ir apačioje atsiradusioje juostoje spausk **Sujungti**. Mygtukas rodomas, kai pažymėtus įrašus galima sujungti.
 2. Jei pažymėjai vieną, paliekamos rezervacijos ieškok pagal pavadinimą. Jei kelis, pasirink paliekamą įrašą. Patikrink, kurie teikėjai gaus prieigą prie sujungtos informacijos. Teikėjai, kurių paskyros ištrintos, taip pat išlieka ir pažymėti „paskyra ištrinta“. Jei reikia, pakeisk aprašymą.
@@ -191,12 +186,6 @@ Pasiėmus patvirtintą išteklių, nebereikia laukti, kol jį paskolintu pažym�
 
 </ChangelogNote>
 
-<ChangelogNote date="2026-09-14" title="Klaidingą sprendimą galima grąžinti vienu žingsniu">
-
-**Atšaukti paskutinį veiksmą** grąžina patvirtinimą, išdavimą ar grąžinimą į ankstesnę būseną. Grąžinimo atšaukti nepavyks, jei daiktą tam laikui jau rezervavo kiti ir laisvo kiekio nebeužtenka. Tai skiriasi nuo rezervacijos atšaukimo ar jos ištrynimo; veiksmo priežastis lieka istorijoje.
-
-</ChangelogNote>
-
 <DocScreenshot name="reservation-decisions" alt="Rezervacijos puslapis: kiekvienas išteklius su savo būsena ir kitu veiksmu – Grąžinta, Išduoti, Tvirtinti" caption="Kiekvienas rezervacijos išteklius turi savo būseną ir savo kitą veiksmą." />
 
 Rezervacijos puslapyje ir apžvalgoje prie kiekvieno išteklio valdytojas mato vieną mygtuką – kitą
@@ -218,7 +207,8 @@ ir su keliais pasirinktais ištekliais iš karto.
   Kiekvienas praleistas žingsnis vis tiek įrašomas į istoriją.
 - **Atšaukti paskutinį veiksmą.** Jei suklydai, išteklius grąžinamas viena būsena atgal:
   rezervuota → pateikta, paskolinta → rezervuota, grąžinta → paskolinta. Atšauktas patvirtinimas lieka
-  istorijoje su tavo nurodyta priežastimi.
+  istorijoje su tavo nurodyta priežastimi. Grąžinimo atšaukti nepavyks, jei daiktą tam laikui jau
+  rezervavo kiti ir laisvo kiekio nebeužtenka.
 
 ::: tip Išteklių filtravimas rezervacijos puslapyje
 Jei rezervacijoje yra daiktų iš kelių padalinių, rezervacijos puslapyje (`/mano/reservations/{id}`)
@@ -300,7 +290,6 @@ Dabartiniai kontaktai, peržiūros užduotys ir pranešimai remiasi viena paskir
 lieka susieta su žmonėmis, kurie tuos sprendimus priėmė.
 
 </ChangelogNote>
-
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

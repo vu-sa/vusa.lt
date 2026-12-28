@@ -25,12 +25,7 @@ atsakomybės ir jų teisės tvarkomos skiltyje [Atsakomybės ir leidimai](/siste
 
 <DocScreenshot name="duty-responsibilities" alt="Pareigybės skirtukas „Atsakomybės“: tiesioginės ir per tipą gautos atsakomybės" caption="Pareigybės skirtuke „Atsakomybės“ matyti tiesiogiai ir per tipą ar instituciją gautos atsakomybės." />
 
-<ChangelogNote date="2026-10-19" title="Rolės ir atsakomybės sujungtos">
-
-Atskirų rolių nebėra: kiekviena buvusi rolė tapo atsakomybe su tomis pačiomis teisėmis. Pareigybės
-skirtuke **Atsakomybės** matyti visos jos atsakomybės – ir gautos per tipą ar instituciją.
-
-</ChangelogNote>
+Pareigybės skirtuke **Atsakomybės** matyti visos jos atsakomybės – ir gautos per tipą ar instituciją.
 
 ## Kaip tai veikia
 

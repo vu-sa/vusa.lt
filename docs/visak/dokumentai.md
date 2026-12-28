@@ -59,12 +59,7 @@ nerodomi – žr. [Įrašų failai](/visak/failai). Bendrą integraciją paaišk
 [SharePoint integracija](/sistema/sharepoint).
 Posėdžio dokumentų susiejimas aprašytas [Posėdžių gide](/visak/posedziai).
 
-<ChangelogNote date="2026-10-02" title="Dokumentų archyvas pasiekiamas visiems nariams">
-
-Dokumentus naršyk be valdytojo atsakomybės. SharePoint tikrinimas, paskelbimas ir slėpimas lieka
-juos tvarkantiems; pirmą kartą sąrašas atrenkamas pagal tavo padalinius ir centrinę VU SA.
-
-</ChangelogNote>
+Archyvą gali naršyti kiekvienas narys. Pirmą kartą sąrašas atrenkamas pagal tavo padalinius ir centrinę VU SA.
 
 ### SharePoint failai ir jų būsenos {#laukia}
 
@@ -161,11 +156,13 @@ Svetainės dokumentų paieška atpažįsta žodžių formas: **įstatai** randa 
 
 <ChangelogNote date="2026-12-26" title="Paieška dokumentų tekste">
 
-Ieškoma ir PDF, Word, Excel bei PowerPoint failų tekste. Jei ieškomi žodžiai yra tik faile, po
-pavadinimu rodoma ištrauka su žyma **Rasta tekste**. Dokumentai, kurių pavadinimas atitinka
-paiešką, rodomi aukščiau. Skenuoti dokumentai be teksto randami tik pagal pavadinimą ir kitus duomenis.
+Ieškoma ne tik pavadinimuose, bet ir failų tekste.
 
 </ChangelogNote>
+
+Ieškoma ir PDF, Word, Excel bei PowerPoint failų tekste. Jei ieškomi žodžiai yra tik faile, po pavadinimu
+rodoma ištrauka su žyma **Rasta tekste**. Dokumentai, kurių pavadinimas atitinka paiešką, rodomi aukščiau.
+Skenuoti dokumentai be teksto randami tik pagal pavadinimą ir kitus duomenis.
 
 Svarbių tipų dokumentai rodomi aukščiau tarp vienodai aktualių rezultatų.
 
