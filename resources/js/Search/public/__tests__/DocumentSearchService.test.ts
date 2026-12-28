@@ -8,11 +8,6 @@ import { DocumentSearchService } from '../DocumentSearchService';
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
 
-// Define interfaces to match actual implementation
-interface SearchClient {
-  search: (collection: string, searchParams: unknown, signal?: AbortSignal) => Promise<SearchResponse>;
-}
-
 interface SearchResponse {
   hits?: Array<{ document: Record<string, unknown> }>;
   found?: number;
@@ -26,7 +21,7 @@ interface SearchResponse {
 }
 
 // Mock search client to match actual implementation
-const createMockSearchClient = (): SearchClient => ({
+const createMockSearchClient = () => ({
   search: vi.fn(),
 });
 
@@ -87,7 +82,7 @@ const createMockSearchResponse = (overrides = {}): SearchResponse => ({
 
 describe('DocumentSearchService', () => {
   let service: DocumentSearchService;
-  let mockClient: SearchClient;
+  let mockClient: ReturnType<typeof createMockSearchClient>;
   let baseFilters: DocumentSearchFilters;
 
   beforeEach(() => {

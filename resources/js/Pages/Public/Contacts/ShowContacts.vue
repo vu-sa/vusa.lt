@@ -172,6 +172,7 @@ import NewInstitutionCard from '@/Components/Public/Institutions/NewInstitutionC
 import StudentRepInstitutionCard from '@/Components/Public/Institutions/StudentRepInstitutionCard.vue';
 import InstitutionResultsSkeleton from '@/Components/Public/Search/InstitutionResultsSkeleton.vue';
 import { InstitutionScope, TenantType } from '@/Types/enums';
+import type { InstitutionSearchHit } from '@/Types/InstitutionSearchTypes';
 
 import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
 import IFluentFilter20Regular from '~icons/fluent/filter-20-regular';
@@ -193,13 +194,6 @@ interface Props {
   activeTab?: string;
 }
 
-interface SearchInstitutionItem {
-  id: string;
-  is_student_representation?: boolean;
-  type_slugs?: string[];
-  types?: Array<{ slug?: string }>;
-}
-
 const props = withDefaults(defineProps<Props>(), {
   institutionTypes: () => [],
   studentRepTypeSlugs: () => [],
@@ -207,7 +201,7 @@ const props = withDefaults(defineProps<Props>(), {
   activeTab: 'all',
 });
 
-const isStudentRepInstitution = (inst: SearchInstitutionItem): boolean => {
+const isStudentRepInstitution = (inst: InstitutionSearchHit): boolean => {
   if (inst.is_student_representation === true) {
     return true;
   }
@@ -216,7 +210,7 @@ const isStudentRepInstitution = (inst: SearchInstitutionItem): boolean => {
 };
 
 /** As `InstitutionScopeResolver::forInstitution()`: a VU, national or international type wins, and no scope means VU. */
-const scopeOf = (inst: SearchInstitutionItem): `${InstitutionScope}` => {
+const scopeOf = (inst: InstitutionSearchHit): `${InstitutionScope}` => {
   const slugs = inst.type_slugs || inst.types?.map(type => type.slug) || [];
   const scopes = props.institutionTypes
     .filter(type => slugs.includes(type.slug))
@@ -287,7 +281,7 @@ const tenantOptions = computed<FilterOption[]>(() => {
   const facet = tenantFacet.value;
   if (!facet?.values) return [];
   return [...facet.values]
-    .sort((a, b) => b.count - a.count)
+    .sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
     .map(v => ({
       value: String(v.value),
       label: String(v.value),

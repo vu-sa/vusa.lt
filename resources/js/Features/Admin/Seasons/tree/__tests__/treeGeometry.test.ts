@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import { firSnow as firSnowClumps, firTiers, threadCoverTier } from '../firGeometry';
-import { type Point, TREE_VIEWBOX, treeOutline, treeShape } from '../treeShape';
+import { TREE_VIEWBOX, treeOutline, treeShape } from '../treeShape';
 
 /** One path per layer, as the geometry checks read it. */
 const firSnow = (...args: Parameters<typeof firSnowClumps>): Map<number, string> =>

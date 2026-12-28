@@ -72,7 +72,7 @@ describe('InstitutionSearchService', () => {
     expect(result.hits).toHaveLength(1);
     expect(result.hits[0].name).toBe('Centrinis biuras');
     expect(result.hits[0].contacts).toHaveLength(1);
-    expect(result.hits[0].contacts[0].name).toBe('Mykolas Liaudanskas');
+    expect(result.hits[0].contacts?.[0]?.name).toBe('Mykolas Liaudanskas');
     expect(result.hits[0].is_student_representation).toBe(true);
   });
 

@@ -88,19 +88,6 @@ export function resolveActive(
   return { workspace: best?.workspace, section: best?.section };
 }
 
-const pathOf = (href: string | undefined): string | undefined => {
-  if (!href) {
-    return undefined;
-  }
-
-  try {
-    return new URL(href, 'http://shell.invalid').pathname.replace(/\/$/, '') || '/';
-  }
-  catch {
-    return undefined;
-  }
-};
-
 // Pages outside every section (profile, Visi skyriai) keep the last workspace instead of
 // snapping back to Pradžia mid-task.
 const lastWorkspaceKey = ref<string>();

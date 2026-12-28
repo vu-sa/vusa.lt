@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import { flushPromises, mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test';
 import { ArrowUpRight, Pencil } from '@lucide/vue';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';

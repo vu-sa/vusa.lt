@@ -5,7 +5,8 @@ import pluginVue from 'eslint-plugin-vue';
 import vueParser from 'vue-eslint-parser';
 import { describe, expect, it } from 'vite-plus/test';
 
-import config, { adminRedesignPlugin } from '../../eslint.config.mjs';
+import config from '../../eslint.config.mjs';
+import { adminRedesignPlugin } from '../eslint-admin-styling.mjs';
 
 const checkboxBinding = config.find(block => block.rules?.['vue/no-restricted-v-bind']).rules['vue/no-restricted-v-bind'];
 

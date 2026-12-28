@@ -47,7 +47,7 @@ export function useDebouncedQuery<T>(options: UseDebouncedQueryOptions<T>): UseD
     }
 
     url.value = targetUrl;
-    execute();
+    void execute();
   }, options.debounceMs ?? 500);
 
   if (options.watchSources && options.watchSources.length > 0) {

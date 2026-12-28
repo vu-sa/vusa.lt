@@ -1,5 +1,5 @@
 import { type Component, type InjectionKey, ref, readonly, provide, inject, onUnmounted, watch, type Ref } from 'vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import Home24Filled from '~icons/fluent/home24-filled';

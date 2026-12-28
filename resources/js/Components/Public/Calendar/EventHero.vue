@@ -243,7 +243,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  // eslint-disable-next-line vue/no-boolean-default
+   
   showBreadcrumbs: true,
 });
 

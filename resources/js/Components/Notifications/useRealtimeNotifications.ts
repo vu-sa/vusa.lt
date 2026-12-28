@@ -27,7 +27,7 @@ import type { Notification } from '@/Composables/useNotificationFormatting';
 interface NotificationEvent {
   id: string;
   type: string;
-  data?: Record<string, any>;
+  data?: Record<string, unknown>;
   // Flat fields (when not nested under 'data')
   category?: string;
   title?: string;
@@ -50,13 +50,13 @@ let animationTimeout: ReturnType<typeof setTimeout> | null = null;
 
 // Echo instance reference
 let echo: Echo<'reverb'> | null = null;
-let userChannel: any = null;
+let userChannel: ReturnType<Echo<'reverb'>['private']> | null = null;
 
 /**
  * Extract notification data from broadcast event
  * Laravel may broadcast fields flat (at root) or nested under 'data'
  */
-function extractNotificationData(event: NotificationEvent): Record<string, any> {
+function extractNotificationData(event: NotificationEvent): Record<string, unknown> {
   // If 'data' property exists and is an object, use it
   if (event.data && typeof event.data === 'object' && Object.keys(event.data).length > 0) {
     return event.data;
@@ -105,7 +105,7 @@ export function useRealtimeNotifications() {
         .notification((notification: NotificationEvent) => {
           handleNotification(notification);
         })
-        .error((error: any) => {
+        .error((error: unknown) => {
           console.error('[Reverb] Channel subscription error:', error);
           connectionError.value = 'Failed to subscribe to notifications';
         });
@@ -149,7 +149,7 @@ export function useRealtimeNotifications() {
     triggerNewNotificationAnimation();
 
     // Show toast notification
-    showNotificationToast(notification);
+    void showNotificationToast(notification);
 
     // Soft-refresh Inertia shared props to update notification count
     // This updates the bell icon badge without full page reload
@@ -202,9 +202,9 @@ export function useRealtimeNotifications() {
       // Fallback to simple toast if custom component fails
       console.error('[Reverb] Failed to show custom toast:', error);
       const fallbackData = extractNotificationData(notification);
-      const title = fallbackData.title || 'Naujas pranešimas';
+      const title = String(fallbackData.title || 'Naujas pranešimas');
       toast.info(title, {
-        description: fallbackData.body,
+        description: fallbackData.body ? String(fallbackData.body) : undefined,
         duration: 6000,
         position: 'bottom-right',
       });
@@ -228,7 +228,7 @@ export function useRealtimeNotifications() {
   watch(userId, (newId, oldId) => {
     if (newId && !oldId) {
       // User just logged in
-      connect();
+      void connect();
     }
     else if (!newId && oldId) {
       // User just logged out
@@ -237,7 +237,7 @@ export function useRealtimeNotifications() {
     else if (newId !== oldId && newId) {
       // User changed (e.g., impersonation)
       disconnect();
-      connect();
+      void connect();
     }
   }, { immediate: true });
 

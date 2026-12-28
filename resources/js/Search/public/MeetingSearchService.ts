@@ -1,6 +1,6 @@
 import type { RawFacet } from '@/Search/core/facets';
 import type { TypesenseClient, TypesenseSearchResponse } from '@/Search/core/services/SearchClientFactory';
-import type { MeetingSearchFilters, MeetingFacet, ProcessedMeetingSearchResult } from '@/Types/MeetingSearchTypes';
+import type { MeetingSearchFilters, MeetingFacet, MeetingSearchDocument, ProcessedMeetingSearchResult } from '@/Types/MeetingSearchTypes';
 
 import {
   MEETING_BROWSE_SORT,
@@ -19,7 +19,7 @@ export class MeetingSearchService {
   private abortController: AbortController | null = null;
   private collection: string;
 
-  constructor(private searchClient: Pick<TypesenseClient, 'search'>, collectionName?: string, private getLocale = () => 'lt') {
+  constructor(private searchClient: Pick<TypesenseClient<MeetingSearchDocument>, 'search'>, collectionName?: string, private getLocale = () => 'lt') {
     this.collection = collectionName || MEETING_COLLECTION;
   }
 
@@ -178,7 +178,7 @@ export class MeetingSearchService {
   /**
    * Process search response from Typesense
    */
-  private processSearchResponse(response: TypesenseSearchResponse): ProcessedMeetingSearchResult {
+  private processSearchResponse(response: TypesenseSearchResponse<MeetingSearchDocument>): ProcessedMeetingSearchResult {
     const hits = response.hits?.map(hit => hit.document) || [];
     const totalHits = response.found || 0;
     const facets = this.processFacets(response.facet_counts || []);

@@ -63,7 +63,7 @@ describe('useAccessChangeGuard', () => {
   });
 
   test('cancel closes the dialog without replaying', async () => {
-    const { guardedSubmit, cancel, confirm, open, report } = useAccessChangeGuard();
+    const { guardedSubmit, cancel, open, report } = useAccessChangeGuard();
 
     const submit = vi.fn();
     guardedSubmit(submit);

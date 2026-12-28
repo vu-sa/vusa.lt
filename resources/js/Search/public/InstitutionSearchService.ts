@@ -1,6 +1,6 @@
 import type { RawFacet } from '@/Search/core/facets';
 import type { TypesenseClient } from '@/Search/core/services/SearchClientFactory';
-import type { InstitutionSearchFilters, InstitutionFacet } from '@/Types/InstitutionSearchTypes';
+import type { InstitutionSearchFilters, InstitutionSearchHit, InstitutionFacet } from '@/Types/InstitutionSearchTypes';
 
 import {
   INSTITUTION_COLLECTION,
@@ -33,6 +33,7 @@ interface SearchParams extends Record<string, unknown> {
 }
 
 export interface RawInstitutionDocument {
+  id: string;
   name_lt?: string;
   name_en?: string;
   short_name_lt?: string;
@@ -119,7 +120,7 @@ export class InstitutionSearchService {
     currentPage = 0,
     locale = this.getLocale(),
   ): Promise<{
-    hits: Array<Record<string, unknown>>;
+    hits: InstitutionSearchHit[];
     totalHits: number;
     facets: InstitutionFacet[];
     currentPage: number;
@@ -225,7 +226,7 @@ export class InstitutionSearchService {
     return filterConditions;
   }
 
-  private normalizeDocument(doc: RawInstitutionDocument, locale: string): Record<string, unknown> {
+  private normalizeDocument(doc: RawInstitutionDocument, locale: string): InstitutionSearchHit {
     // Pick the locale-appropriate name/short_name, falling back to the other locale
     const name = (locale === 'en' ? doc.name_en || doc.name_lt : doc.name_lt || doc.name_en) || '';
     const short_name = (locale === 'en' ? doc.short_name_en || doc.short_name_lt : doc.short_name_lt || doc.short_name_en) || null;

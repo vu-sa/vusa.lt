@@ -175,7 +175,7 @@
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs uppercase tracking-wider text-muted-foreground">
             <span role="status">
               <template v-if="!isSearching">
-                {{ $t('Rasta :count dokumentų', { count: totalHits || 0 }) }}
+                {{ $t('Rasta :count dokumentų', { count: String(totalHits || 0) }) }}
               </template>
             </span>
             <template v-if="!isSearching">

@@ -123,11 +123,11 @@ const props = withDefaults(defineProps<{
   /** Offer showing a link as a button. */
   buttonLinks?: boolean;
 }>(), {
-  // eslint-disable-next-line vue/no-boolean-default -- most editors want the selection bubble.
+   
   textBubble: true,
   imageMenu: false,
   hideTableMenu: false,
-  // eslint-disable-next-line vue/no-boolean-default -- true for every caller but a bold-styled field.
+   
   showBold: true,
   disableLinks: false,
   wikiOnly: false,

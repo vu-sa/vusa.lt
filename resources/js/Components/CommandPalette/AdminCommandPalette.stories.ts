@@ -7,8 +7,6 @@ import { phoneStory } from '@/mocks/phoneStory';
 
 import AdminCommandPalette from './AdminCommandPalette.vue';
 
-const page = (routeName: string, title: string, href: string) => ({ routeName, title, href });
-
 /** Search over pages, actions, records and wiki articles, opened from the top bar or with Ctrl K. */
 const meta = preview.meta({
   ...adminPage({

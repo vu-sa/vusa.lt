@@ -313,7 +313,7 @@ export function useBaseSearch<
 
           const delay = ErrorUtils.getRetryDelay(attempt);
           setTimeout(() => {
-            if (generation === searchGeneration) performSearch(isLoadMore, attempt + 1);
+            if (generation === searchGeneration) void performSearch(isLoadMore, attempt + 1);
           }, delay);
           return;
         }
@@ -324,7 +324,7 @@ export function useBaseSearch<
 
   // Debounced search
   const debouncedSearch = useDebounceFn(() => {
-    performSearch(false);
+    void performSearch(false);
   }, debounceDelay);
 
   const search = (newQuery: string, immediate = false) => {
@@ -341,21 +341,21 @@ export function useBaseSearch<
     }
 
     if (immediate) {
-      performSearch(false);
+      void performSearch(false);
     }
     else {
-      debouncedSearch();
+      void debouncedSearch();
     }
   };
 
   const loadMore = () => {
     if (status.value === 'idle' && hasMoreResults.value) {
-      performSearch(true);
+      void performSearch(true);
     }
   };
 
   const refresh = () => {
-    performSearch(false);
+    void performSearch(false);
   };
 
   // ============================================================================
@@ -364,7 +364,7 @@ export function useBaseSearch<
 
   const setFilter = <K extends keyof TFilters>(key: K, value: TFilters[K]) => {
     filters.value = { ...filters.value, [key]: value };
-    debouncedSearch();
+    void debouncedSearch();
   };
 
   const toggleFilter = (field: string, value: string | number) => {
@@ -382,12 +382,12 @@ export function useBaseSearch<
       };
     }
 
-    debouncedSearch();
+    void debouncedSearch();
   };
 
   const clearFilters = () => {
     filters.value = FilterUtils.clearFilters(filters.value, defaultFilters);
-    debouncedSearch();
+    void debouncedSearch();
   };
 
   // ============================================================================
@@ -397,7 +397,7 @@ export function useBaseSearch<
   const retrySearch = () => {
     if (error.value?.retryable) {
       clearError();
-      performSearch(false, 1);
+      void performSearch(false, 1);
     }
   };
 

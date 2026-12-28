@@ -463,7 +463,7 @@ const props = withDefaults(defineProps<{
   assignableTenantUsers: () => ({}),
   exOfficioMembers: () => [],
   actingAssignableTenantIds: () => [],
-  // eslint-disable-next-line vue/no-boolean-default
+   
   canEditDuty: true,
   rememberKey: undefined,
   backHref: undefined,

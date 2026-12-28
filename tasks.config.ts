@@ -12,9 +12,10 @@ export const run: UserConfig['run'] = {
     'test:storybook': 'vp test run --project storybook',
     'coverage': 'vp test run --coverage --project unit --project component --reporter=default --reporter=junit --outputFile=test-results.junit.xml --coverage.reporter=text-summary --coverage.reporter=lcov --coverage.reporter=clover',
     'typecheck': 'node scripts/typecheck-ratchet.mjs',
-    'typecheck:all': 'tsc --runExternalCode --noEmit',
+    'typecheck:all': 'tsc -p tsconfig.vue.json --runExternalCode --noEmit',
     'typecheck:baseline': 'node scripts/typecheck-ratchet.mjs --update',
-    'lint': 'eslint resources/js',
+    // One command, so paths and `--fix` reach both linters.
+    'lint': `sh -c 'vp lint "$@" && eslint --no-warn-ignored "$@"' lint`,
     'storybook': 'STORYBOOK=true storybook dev -p 6006 --host 0.0.0.0',
     'storybook:build': 'STORYBOOK=true storybook build',
     'docs:dev': 'vitepress dev docs --port 8081',

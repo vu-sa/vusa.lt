@@ -1,7 +1,7 @@
 /**
  * Deep merge two objects
  */
-export function mergeObjects(target: Record<string, any>, source: Record<string, any>): Record<string, any> {
+export function mergeObjects(target: Record<string, unknown>, source: Record<string, unknown>): Record<string, unknown> {
   const merged = { ...target };
   
   for (const key in source) {
@@ -15,6 +15,6 @@ export function mergeObjects(target: Record<string, any>, source: Record<string,
   return merged;
 }
 
-function isObject(item: any): boolean {
-  return item && typeof item === 'object' && !Array.isArray(item);
+function isObject(item: unknown): item is Record<string, unknown> {
+  return !!item && typeof item === 'object' && !Array.isArray(item);
 }

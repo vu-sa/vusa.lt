@@ -43,7 +43,7 @@ interface Props {
   class?: HTMLAttributes['class'];
 }
 
-/* eslint-disable vue/no-boolean-default */
+ 
 const props = withDefaults(defineProps<Props>(), {
   indeterminate: true,
   active: true,
@@ -51,7 +51,7 @@ const props = withDefaults(defineProps<Props>(), {
   label: undefined,
   class: undefined,
 });
-/* eslint-enable vue/no-boolean-default */
+ 
 
 const isIndeterminate = computed(() => props.indeterminate);
 const isActive = computed(() => props.active);

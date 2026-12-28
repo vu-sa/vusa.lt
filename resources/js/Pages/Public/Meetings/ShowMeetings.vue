@@ -276,7 +276,7 @@ const tenantOptions = computed<FilterOption[]>(() => {
   const facet = tenantFacet.value;
   if (!facet?.values) return [];
   return [...facet.values]
-    .sort((a, b) => b.count - a.count)
+    .sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
     .map(v => ({
       value: String(v.value),
       label: String(v.value),

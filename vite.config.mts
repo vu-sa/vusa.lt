@@ -17,6 +17,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 import { codecovVitePlugin } from '@codecov/vite-plugin';
 
+import { lint } from './lint.config.ts';
 import { run } from './tasks.config.ts';
 
 export default defineConfig(({ command, isSsrBuild }) => {
@@ -244,6 +245,7 @@ export default defineConfig(({ command, isSsrBuild }) => {
   });
 
   return {
+    lint,
     run,
     // Laravel's plugin already defaults to this; Storybook reads it here and would copy all of public/, uploads included.
     publicDir: false,

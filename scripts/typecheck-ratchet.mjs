@@ -92,7 +92,7 @@ export async function main(args = process.argv.slice(2)) {
     throw new Error('Usage: typecheck-ratchet.mjs [--update [--allow-increase]] [--strict-baseline]');
   }
   const result = await new Promise((resolve) => {
-    exec(process.env.TYPECHECK_COMMAND ?? 'npx tsc --runExternalCode --noEmit --pretty false', {
+    exec(process.env.TYPECHECK_COMMAND ?? 'npx tsc -p tsconfig.vue.json --runExternalCode --noEmit --pretty false', {
       cwd: repoRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
       env: { ...process.env, npm_config_yes: 'false', npm_config_offline: 'true' },
     }, (error, stdout, stderr) => resolve({

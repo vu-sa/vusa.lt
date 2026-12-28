@@ -74,7 +74,7 @@ export function useFileListing(initialPath = 'public/files', extensions?: string
   }
 
   // Initial fetch
-  fetchListing(initialPath);
+  void fetchListing(initialPath);
 
   return {
     filesRaw,

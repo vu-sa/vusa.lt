@@ -295,6 +295,7 @@
           as="a"
           :href="row.edit_url"
           target="_blank"
+          rel="noopener"
           size="icon-sm"
           variant="outline"
           class="ml-auto"

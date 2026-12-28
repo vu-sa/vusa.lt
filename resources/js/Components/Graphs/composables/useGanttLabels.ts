@@ -69,7 +69,7 @@ export function useGanttLabels(
     const result: Record<string | number, string> = {};
 
     // First, add from global tenants (as base)
-    const globalTenants = (page.props.tenants as any[]) ?? [];
+    const globalTenants = (page.props.tenants as { id?: string | number; shortname?: string }[]) ?? [];
     for (const tenant of globalTenants) {
       if (tenant?.id && tenant?.shortname) {
         result[tenant.id] = tenant.shortname;

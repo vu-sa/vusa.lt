@@ -52,13 +52,6 @@
     // Enforce using `import type` instead of `import` for types
     "allowImportingTsExtensions": true
   },
-  "contentMappers": [
-    {
-      "package": "@vue/content-mapper",
-      "extensions": [".vue"],
-      "include": ["resources/js/**/*", ".storybook/**/*", "docs/.vitepress/**/*"]
-    }
-  ],
   "exclude": [
     "./node_modules/**/*",
     "./public/**/*",

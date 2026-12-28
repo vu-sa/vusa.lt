@@ -15,7 +15,7 @@ export async function getFilesJson<T>(url: string): Promise<{ data: T | null; me
 
 /** @throws Error carrying the server message. */
 export async function getFilesArchive(paths: string[]): Promise<{ blob: Blob; name: string }> {
-  // eslint-disable-next-line no-restricted-globals -- the answer is a file, not JSON
+  // oxlint-disable-next-line no-restricted-globals -- the answer is a file, not JSON
   const response = await fetch(route('api.v1.admin.files.archive'), {
     method: 'POST',
     credentials: 'same-origin',

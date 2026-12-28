@@ -62,7 +62,7 @@ export const useAdminSearch = () => {
     }
 
     // Try without prefix (collection name might include prefix from Typesense)
-    for (const [key, collectionConfig] of Object.entries(config.value.collections)) {
+    for (const collectionConfig of Object.values(config.value.collections)) {
       if (collectionConfig.name === collection) {
         const apiKey = collectionConfig.key;
 

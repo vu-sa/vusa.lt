@@ -61,14 +61,14 @@ import RCSectionOptionsFields from './RCSectionOptionsFields.vue';
 // Default-true is intentional: every editor using this wants collapse-by-default,
 // and only SectionEditor opts out via `:collapsible="false"`. Vue coerces an absent
 // boolean prop to false, so the default must be explicit — hence the lint exception.
-/* eslint-disable vue/no-boolean-default */
+ 
 withDefaults(defineProps<{
   collapsible?: boolean;
   fixedAlign?: boolean;
   /** Whether the header line shows while the author has not chosen (`separatorDefault()`). */
   separatorDefault?: boolean;
 }>(), { collapsible: true, separatorDefault: true });
-/* eslint-enable vue/no-boolean-default */
+ 
 
 const options = defineModel<SectionOptions>({ required: true });
 

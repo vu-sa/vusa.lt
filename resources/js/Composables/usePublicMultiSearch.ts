@@ -382,7 +382,7 @@ export const usePublicMultiSearch = ({ perPage, filteredPerPage }: { perPage: nu
       void performSearch(q).then(() => searchReporter.flush());
     }
     else {
-      debouncedSearch(q);
+      void debouncedSearch(q);
     }
   };
 

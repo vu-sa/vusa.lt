@@ -27,7 +27,7 @@ const props = withDefaults(defineProps<{
   showBold?: boolean;
   marks?: ('bold' | 'italic' | 'underline' | 'strike')[];
 }>(), {
-  // eslint-disable-next-line vue/no-boolean-default -- existing editor fields offer bold by default.
+   
   showBold: true,
   marks: () => ['bold', 'italic', 'underline'],
 });

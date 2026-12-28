@@ -171,7 +171,7 @@ export function useListingSearch<TDocument, TItem>(options: ListingSearchOptions
 
   watch(query, () => {
     invalidateResults();
-    debouncedSearch();
+    void debouncedSearch();
   }, { flush: 'sync' });
 
   const filterSources = [sortBy, ...Object.values(options.filters), ...(options.additionalFilterSources ?? [])];
@@ -188,10 +188,10 @@ export function useListingSearch<TDocument, TItem>(options: ListingSearchOptions
     if (!hasMore.value) return;
     // Retry the first page rather than leave "show more" dead after a failed refresh.
     if (replaceFailed && !activeRequest) {
-      performSearch(false);
+      void performSearch(false);
       return;
     }
-    performSearch(true);
+    void performSearch(true);
   };
 
   return { query, sortBy, items, totalHits, currentPage, isLoading, isLoadingMore, hasMore, error, loadMore, performSearch };

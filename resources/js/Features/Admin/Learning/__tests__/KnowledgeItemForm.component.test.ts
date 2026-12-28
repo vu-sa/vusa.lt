@@ -3,14 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 
-import LearningAudienceSheet from '../LearningAudienceSheet.vue';
 
-import { audience, editStep, editKnowledge } from './fixtures';
+import { audience, editKnowledge } from './fixtures';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 import KnowledgeItemForm from '@/Features/Admin/Learning/KnowledgeItemForm.vue';
-import { KnowledgeItemKind, DocumentStatus, LearningAudienceType, LearningImportance, LearningStage, LearningStepKind } from '@/Types/enums';
+import { KnowledgeItemKind, DocumentStatus } from '@/Types/enums';
 import { commonStubs } from '@/tests/stubs';
 
 const stubs = {

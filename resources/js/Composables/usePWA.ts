@@ -285,7 +285,7 @@ export function usePWA() {
   const promptInstall = async (): Promise<boolean> => {
     if (!deferredPrompt.value) return false;
 
-    deferredPrompt.value.prompt();
+    await deferredPrompt.value.prompt();
     const { outcome } = await deferredPrompt.value.userChoice;
 
     if (outcome === 'accepted') {
@@ -734,7 +734,7 @@ export async function initPWA() {
       setInterval(checkForUpdate, 60 * 60 * 1000);
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
-          checkForUpdate();
+          void checkForUpdate();
         }
       });
     },

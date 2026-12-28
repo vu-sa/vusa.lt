@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { innerPages, menuItems, resolveActive, sectionHref, type AdminSection, type AdminWorkspace } from '@/Composables/useAdminNavigation';
+import { innerPages, menuItems, resolveActive, type AdminSection, type AdminWorkspace } from '@/Composables/useAdminNavigation';
 
 const section = (key: string, routeName: string, extra: Partial<AdminSection> = {}): AdminSection => ({
   key,

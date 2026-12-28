@@ -16,7 +16,7 @@ import { mountTranslatedApp } from './Utils/mountTranslatedApp';
 import { createTranslationResolver, type TranslationModule } from './Utils/resolveTranslations';
 import { wantsViewTransition } from './Utils/viewTransition';
 
-initPWA();
+void initPWA();
 
 // iOS Safari applies :active to touched links only when the page listens for touches.
 document.addEventListener('touchstart', () => {}, { passive: true });
@@ -40,7 +40,7 @@ const metaTitle
 // get title from appTitle by removing the suffix
 const pageTitle = metaTitle.replace(' - VU SA', '');
 
-createInertiaApp({
+void createInertiaApp({
   live: createLiveTransport(),
   title: (title) => {
     return title ? `${title} - VU SA` : pageTitle;
@@ -56,7 +56,7 @@ createInertiaApp({
       import.meta.glob('./Pages/Admin/**/*.vue'),
     ) as Promise<DefineComponent>;
 
-    page.then((module) => {
+    void page.then((module) => {
       // A page that declares its own layout (even `null`, for a full-screen page) keeps it.
       if (name.startsWith('Admin/') && name !== 'Admin/LoginForm' && !('layout' in module.default)) {
         module.default.layout = AdminLayout;

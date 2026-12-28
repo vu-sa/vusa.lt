@@ -6,7 +6,7 @@ import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import { commonStubs } from '@/tests/stubs';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
-const { stubGlobal, stubProperty, restoreGlobals } = scopedGlobals();
+const { stubProperty, restoreGlobals } = scopedGlobals();
 
 const compression = vi.hoisted(() => ({
   compressImage: vi.fn(async (file: File) => ({

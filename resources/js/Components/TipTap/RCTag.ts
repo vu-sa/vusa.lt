@@ -16,7 +16,7 @@ export type RCTagVariant = 'filled' | 'plain';
 export type RCTagColor = 'zinc' | 'red' | 'yellow' | 'green';
 
 export interface RCTagOptions {
-  HTMLAttributes: Record<string, any>;
+  HTMLAttributes: Record<string, unknown>;
 }
 
 declare module '@tiptap/core' {

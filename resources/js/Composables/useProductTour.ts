@@ -183,7 +183,7 @@ export function useProductTour(options: ProductTourOptions) {
         // Users don't want to see tours again if they've dismissed them
         if (!hasMarkedComplete) {
           hasMarkedComplete = true;
-          markCompleted();
+          void markCompleted();
           onComplete?.();
         }
 
@@ -218,7 +218,7 @@ export function useProductTour(options: ProductTourOptions) {
     if (!hasCompleted.value) {
       // Small delay to ensure DOM is ready
       requestAnimationFrame(() => {
-        startTour();
+        void startTour();
       });
     }
   }
@@ -260,7 +260,7 @@ export function useProductTour(options: ProductTourOptions) {
       // This handles the case where user navigates away mid-tour
       if (isActive.value && !hasMarkedComplete) {
         hasMarkedComplete = true;
-        markCompleted();
+        void markCompleted();
         onComplete?.();
       }
 

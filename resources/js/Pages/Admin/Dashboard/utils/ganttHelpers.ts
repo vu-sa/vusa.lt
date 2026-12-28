@@ -7,7 +7,6 @@ import type {
   AtstovavimasInstitution,
   GanttDutyMember,
   InactivePeriod,
-  GanttMeeting,
   GanttInstitution,
   GanttInstitutionType,
 } from '../types';

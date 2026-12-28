@@ -81,8 +81,6 @@ export function renderHoverEffects(ctx: HoverEffectsRenderContext): void {
     meetings,
     gaps,
     colors,
-    rowTop,
-    rowHeightFor,
     rowCenter,
     labelFor,
     fmtDateWithYear,
@@ -159,7 +157,7 @@ export function renderHoverEffects(ctx: HoverEffectsRenderContext): void {
 
   // Single mousemove handler: snap to nearest meeting dot in row (within threshold), else center of day
   g.on('mousemove', function (event) {
-    const [mx, my] = d3.pointer(event, this as any);
+    const [mx, my] = d3.pointer(event, this);
     const dayStart = d3.timeDay.floor(x.invert(mx));
 
     // Hide create circle if hovering over interactive elements (meetings, avatars)
@@ -263,7 +261,7 @@ export function renderHoverEffects(ctx: HoverEffectsRenderContext): void {
       return;
     }
 
-    const [mx, my] = d3.pointer(event, this as any);
+    const [mx, my] = d3.pointer(event, this);
     if (my < 0 || my > innerHeight || layoutRows.length === 0) return;
 
     const day = d3.timeDay.floor(x.invert(mx));

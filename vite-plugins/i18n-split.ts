@@ -265,7 +265,6 @@ export function generateI18nTranslationFiles(rootDir: string, options: I18nSplit
 
 export default function i18nSplit(options: I18nSplitOptions = {}): Plugin {
   const langPath = options.langPath || 'lang';
-  const languages = options.languages || ['lt', 'en'];
 
   let rootDir: string;
   let isBuild = false;

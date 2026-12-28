@@ -273,7 +273,7 @@ export function useCalendarFetch(options?: { allTenants?: boolean; skipInitialFe
 
   // Execute initial fetch only if not skipping
   if (!options?.skipInitialFetch) {
-    fetchInitial();
+    void fetchInitial();
   }
 
   return {

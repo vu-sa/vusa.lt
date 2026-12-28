@@ -1,4 +1,3 @@
-import { fn } from 'storybook/test';
 
 import type { FilterOption } from '@/Components/Public/Base/PublicFilterPopover.vue';
 import type { RegistrationDefinition } from '@/Components/Public/Registrations/types';
@@ -70,11 +69,6 @@ export function tiptapDoc(paragraphs: string[]): { type: 'doc'; content: TiptapN
     })),
   };
 }
-
-type MockFunction<T extends (...args: never[]) => unknown> = T & {
-  getMockImplementation: () => T | undefined;
-  mockImplementation: (implementation: T) => unknown;
-};
 
 const defaultUseForm = useForm.getMockImplementation();
 

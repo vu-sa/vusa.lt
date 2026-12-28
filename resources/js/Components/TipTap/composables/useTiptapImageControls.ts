@@ -3,7 +3,7 @@
  *
  * Handles image alignment, resizing, and accessibility editing.
  */
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import type { Editor } from '@tiptap/vue-3';
 
 export interface ImageData {

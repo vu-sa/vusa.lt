@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { flushPromises, mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
-import * as i18n from 'laravel-vue-i18n';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import ShowAgendaItem from '@/Pages/Admin/Representation/ShowAgendaItem.vue';

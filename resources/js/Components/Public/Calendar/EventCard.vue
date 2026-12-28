@@ -151,9 +151,9 @@ const props = withDefaults(defineProps<{
   inertia?: boolean;
 }>(), {
   variant: 'upcoming',
-  // eslint-disable-next-line vue/no-boolean-default
+   
   showBadges: true,
-  // eslint-disable-next-line vue/no-boolean-default
+   
   inertia: true,
 });
 

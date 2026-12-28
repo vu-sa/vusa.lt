@@ -1,8 +1,9 @@
 import { quoteFilterValue } from '@/Search/core/services/FilterUtils';
 import type { RawFacet } from '@/Search/core/facets';
 import type { TypesenseClient } from '@/Search/core/services/SearchClientFactory';
+import type { DocumentDisplayItem } from '@/Composables/useDocumentDisplay';
 import { apiRequest } from '@/Composables/apiRequest';
-import type { DocumentSearchFilters, DocumentFacet, SearchError } from '@/Types/DocumentSearchTypes';
+import type { DocumentSearchFilters, DocumentFacet } from '@/Types/DocumentSearchTypes';
 
 import {
   DOCUMENT_ACTIVE_FILTER,
@@ -37,7 +38,7 @@ interface SearchParams extends Record<string, unknown> {
   drop_tokens_threshold?: number;
 }
 
-type SearchClient = Pick<TypesenseClient, 'search'>;
+type SearchClient = Pick<TypesenseClient<DocumentDisplayItem>, 'search'>;
 
 export interface DocumentSearchCuration {
   importantContentTypes?: string[];
@@ -71,7 +72,7 @@ export class DocumentSearchService {
     isLoadMore = false,
     currentPage = 0,
   ): Promise<{
-    hits: Record<string, unknown>[];
+    hits: DocumentDisplayItem[];
     totalHits: number;
     facets: DocumentFacet[];
     currentPage: number;

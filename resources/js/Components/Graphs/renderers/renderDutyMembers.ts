@@ -11,7 +11,6 @@ import {
   getActivityRingColor,
   getActivityLabel,
   isDutyCurrentlyActive,
-  type ActivityLevel,
 } from '@/Components/Graphs/composables/useActivityStatus';
 import type { RepresentativeActivityCategory } from '@/Components/Graphs/types';
 import { initials } from '@/Utils/String';

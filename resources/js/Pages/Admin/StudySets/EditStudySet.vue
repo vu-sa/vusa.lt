@@ -16,7 +16,7 @@ import StudySetForm from '@/Components/AdminForms/StudySetForm.vue';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 
 const props = defineProps<{
-  studySet: any;
+  studySet: InstanceType<typeof StudySetForm>['$props']['studySet'];
   assignableTenants: Array<{ id: number; shortname: string }>;
 }>();
 

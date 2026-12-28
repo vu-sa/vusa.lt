@@ -114,7 +114,7 @@ const props = withDefaults(defineProps<{
   mode: 'checkbox',
   voice: 'brand',
   // Absent must stay undefined, not Vue's boolean false, so the fill can follow the count.
-  // eslint-disable-next-line vue/no-boolean-default
+   
   active: undefined,
   count: undefined,
   triggerClass: undefined,

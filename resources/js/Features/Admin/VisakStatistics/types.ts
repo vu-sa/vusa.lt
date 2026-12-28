@@ -1,5 +1,4 @@
 import type { ChartTone, TooltipEntry } from '@/Components/Statistics/types';
-import type { StatusRole } from '@/Constants/statuses';
 
 export type { ChartLegendItem, ChartTone, TooltipEntry } from '@/Components/Statistics/types';
 

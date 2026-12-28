@@ -190,7 +190,6 @@
           <div class="mt-3 flex items-start gap-2 border-l-2 border-border bg-(--inset) p-2.5 text-xs text-muted-foreground">
             <Info class="h-4 w-4 shrink-0 mt-0.5" />
             <span class="leading-relaxed">
-              <!-- eslint-disable-next-line max-len -->
               {{ $t('Viešesnis matomumas (atsakomybėms arba visiems nariams) leidžia kitiems matyti žinomas problemas, išvengti pasikartojančių pranešimų ir numatyti galimus sistemos sutrikimus (regresijas).') }}
             </span>
           </div>

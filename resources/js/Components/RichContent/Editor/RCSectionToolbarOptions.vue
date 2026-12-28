@@ -60,7 +60,7 @@ withDefaults(defineProps<{
   fixedAlign?: boolean;
   /** Whether the header line shows while the author has not chosen (`separatorDefault()`). */
   separatorDefault?: boolean;
-  // eslint-disable-next-line vue/no-boolean-default -- an absent prop would read as "off"
+   
 }>(), { separatorDefault: true });
 
 const options = defineModel<SectionOptions>({ required: true });

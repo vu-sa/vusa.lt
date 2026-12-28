@@ -1,5 +1,4 @@
 import { computed, isRef, ref, toValue, type MaybeRefOrGetter, type Ref } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 
 import { useCollectionFilterMemory } from '@/Composables/collectionFilterMemory';
 

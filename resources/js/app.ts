@@ -14,8 +14,8 @@ globalThis.route = route;
 initThemeColor();
 
 if (initialPage.component.startsWith('Admin/')) {
-  import('./admin');
+  void import('./admin');
 }
 else if (initialPage.component.startsWith('Public/')) {
-  import('./public');
+  void import('./public');
 }

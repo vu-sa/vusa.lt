@@ -25,7 +25,7 @@ export interface CadenceBandContext {
  * across the whole chart read as a single wash, which is exactly the wrong reading.
  */
 export function renderCadenceBands(ctx: CadenceBandContext): void {
-  const { g, x, innerHeight, colors, timelineColors, cadences } = ctx;
+  const { g, x, innerHeight, timelineColors, cadences } = ctx;
   const highlighted = ctx.highlightedIds ?? new Set<string>();
   const filtering = highlighted.size > 0;
 

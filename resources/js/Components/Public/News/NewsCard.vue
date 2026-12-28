@@ -94,7 +94,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   size: 'sm',
   headingTag: 'h3',
-  // eslint-disable-next-line vue/no-boolean-default
+   
   inertia: true,
 });
 

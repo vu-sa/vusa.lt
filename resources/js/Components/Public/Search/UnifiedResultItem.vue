@@ -60,7 +60,7 @@ import IFluentArrowUpRight16Regular from '~icons/fluent/arrow-up-right-16-regula
 
 interface Props {
   collection: SearchCollectionId;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- every collection has its own fields
+  // oxlint-disable-next-line typescript/no-explicit-any -- every collection has its own fields
   doc: Record<string, any>;
   icon: Component;
 }

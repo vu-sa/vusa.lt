@@ -8,7 +8,7 @@
 import { ref, computed, watch, onMounted, onUnmounted, shallowRef, toValue, type MaybeRefOrGetter } from 'vue';
 import { trans } from 'laravel-vue-i18n';
 import { usePage, useRemember } from '@inertiajs/vue3';
-import { useUrlSearchParams, useDebounceFn } from '@vueuse/core';
+import { useDebounceFn } from '@vueuse/core';
 
 import { provideFacetSearch } from '@/Search/core/facets';
 import { useAdminSearch } from '@/Composables/useAdminSearch';
@@ -97,8 +97,6 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
   // Get the base admin search composable
   const adminSearch = useAdminSearch();
 
-  // URL params for state persistence
-  const urlParams = syncToUrl ? useUrlSearchParams('history') : ref({});
   const filterMemory = syncToUrl
     ? useCollectionFilterMemory([...facetConfig.fields.map(field => field.field), 'sort'], ['q', ...explicitFilterKeys])
     : null;
@@ -316,7 +314,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
 
   // Debounced search for user typing
   const debouncedSearch = useDebounceFn(() => {
-    performSearch(false);
+    void performSearch(false);
   }, debounceMs);
 
   /**
@@ -333,10 +331,10 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
     }
 
     if (immediate) {
-      performSearch(false);
+      void performSearch(false);
     }
     else {
-      debouncedSearch();
+      void debouncedSearch();
     }
   };
 
@@ -345,7 +343,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
    */
   const setFilter = (field: string, value: unknown) => {
     filters.value[field] = value as string | string[] | number | number[];
-    debouncedSearch();
+    void debouncedSearch();
   };
 
   /**
@@ -370,7 +368,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
       );
     }
 
-    debouncedSearch();
+    void debouncedSearch();
   };
 
   /**
@@ -378,7 +376,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
    */
   const clearFilters = () => {
     filters.value = clearAllFilters(filters.value, facetConfig);
-    debouncedSearch();
+    void debouncedSearch();
   };
 
   /**
@@ -390,7 +388,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
     // Return to date-based browse ordering once the query is gone.
     isSortUserSelected.value = false;
     sortBy.value = facetConfig.defaultSortBy;
-    debouncedSearch();
+    void debouncedSearch();
   };
 
   /**
@@ -408,7 +406,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
   const setSortBy = (newSortBy: string) => {
     sortBy.value = newSortBy;
     isSortUserSelected.value = true;
-    performSearch(false);
+    void performSearch(false);
   };
 
   /**

@@ -4,7 +4,6 @@ export type MeetingSearchSort = 'relevance' | 'date_desc' | 'date_asc';
 
 // Core search interfaces
 // A type, not an interface: only a type satisfies BaseSearchFilters' index signature without loosening its keys.
-// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 export type MeetingSearchFilters = {
   query: string;
   tenants: string[];
@@ -41,56 +40,24 @@ export interface MeetingSearchPreferences {
 
 // Meeting search result processing
 export interface ProcessedMeetingSearchResult {
-  hits: Record<string, unknown>[];
+  hits: MeetingSearchDocument[];
   totalHits: number;
   facets: MeetingFacet[];
   currentPage: number;
   totalPages: number;
 }
 
-// Composable return type
-export interface MeetingSearchController {
-  // State
-  searchState: any;
-  isSearching: any;
-  isLoadingFacets: any;
-  isLoadingMore: any;
-  hasResults: any;
-  hasActiveFilters: any;
-  hasMoreResults: any;
-  totalHits: any;
-  results: any;
-  facets: any;
-  filters: any;
-  viewMode: any;
-  recentSearches: any;
-
-  // Error handling
-  searchError: any;
-  isOnline: any;
-  retryCount: any;
-  maxRetries: number;
-
-  // Actions
-  search: (query: string, immediate?: boolean) => void;
-  setFilter: <K extends keyof MeetingSearchFilters>(key: K, value: MeetingSearchFilters[K]) => void;
-  toggleTenant: (tenantShortname: string) => void;
-  toggleInstitutionType: (type: string) => void;
-  toggleYear: (year: number) => void;
-  toggleSuccessRate: (range: string) => void;
-  setDateRange: (dateRange: any) => void;
-  setSortBy: (sort: MeetingSearchSort) => void;
-  setViewMode: (mode: 'list' | 'compact') => void;
-  clearFilters: () => void;
-  clearRecentSearches: () => void;
-  removeRecentSearch: (search: string) => void;
-  loadMore: () => void;
-  retrySearch: () => void;
-  clearError: () => void;
-  loadInitialFacets: () => Promise<void>;
-
-  // Internal
-  searchClient: any;
-  initializeSearchClient: () => any;
-  cancelPendingSearch?: () => void;
+export interface MeetingSearchDocument {
+  id: string | number;
+  /** Unix timestamp in seconds. */
+  start_time: number;
+  institution_id?: string | number;
+  institution_name_lt?: string;
+  institution_name_en?: string;
+  agenda_items_count?: number;
+  vote_matches?: number;
+  vote_mismatches?: number;
+  outcome_mixed?: number;
+  vote_alignment_status?: 'all_match' | 'mixed' | 'all_mismatch' | 'neutral';
+  [key: string]: unknown;
 }

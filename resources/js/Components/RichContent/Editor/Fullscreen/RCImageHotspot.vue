@@ -94,7 +94,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   alt: undefined,
   objectPosition: undefined,
-  // eslint-disable-next-line vue/no-boolean-default
+   
   canDelete: true,
 });
 const emit = defineEmits<{

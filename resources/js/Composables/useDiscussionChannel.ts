@@ -39,7 +39,7 @@ export function useDiscussionChannel(
   const isConnected = ref(false);
 
   let echo: Echo<'reverb'> | null = null;
-  let channel: any = null;
+  let channel: ReturnType<Echo<'reverb'>['join']> | null = null;
   const channelName = `comments.${commentableType}.${commentableId}`;
 
   async function connect() {

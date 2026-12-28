@@ -13,7 +13,7 @@ import { mountTranslatedApp } from './Utils/mountTranslatedApp';
 import { createTranslationResolver, type TranslationModule } from './Utils/resolveTranslations';
 import { isReducedMotionActive } from './Composables/useAccessibilityPreferences';
 
-createInertiaApp({
+void createInertiaApp({
   // Title is owned server-side by Laravel Head (see PublicController::applyPageHead()
   // and app.blade.php's @head directive) — no client-side title callback needed.
   serverHead: true,
@@ -23,7 +23,7 @@ createInertiaApp({
       import.meta.glob('./Pages/Public/**/*.vue'),
     ) as Promise<DefineComponent>;
 
-    page.then((module) => {
+    void page.then((module) => {
       if (name.startsWith('Public/')) {
         module.default.layout = PublicLayout;
       }

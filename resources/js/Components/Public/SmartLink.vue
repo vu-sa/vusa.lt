@@ -26,7 +26,7 @@ const props = defineProps<{
 const page = usePage();
 const safeUrl = computed(() => safeHref(props.href));
 const useInertiaRouter = computed(() => {
-  // eslint-disable-next-line no-control-regex -- browsers ignore these characters in a scheme
+   
   if (!safeUrl.value || /^(mailto|tel):/i.test(safeUrl.value.replace(/[\u0000-\u0020\u007f]/g, ''))) return false;
 
   try {

@@ -1,16 +1,16 @@
-import { flushPromises, mount } from '@vue/test-utils';
+import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 
 import LearningAudienceSheet from '../LearningAudienceSheet.vue';
 
-import { audience, editStep, editKnowledge } from './fixtures';
+import { audience, editStep } from './fixtures';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 import LearningStepForm from '@/Features/Admin/Learning/LearningStepForm.vue';
-import { DocumentStatus, LearningAudienceType, LearningImportance, LearningStage, LearningStepArea, LearningStepKind } from '@/Types/enums';
+import { LearningAudienceType, LearningImportance, LearningStage, LearningStepArea, LearningStepKind } from '@/Types/enums';
 import { commonStubs } from '@/tests/stubs';
 
 const stubs = {

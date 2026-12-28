@@ -20,7 +20,6 @@ vi.mock('@vueuse/core', async (importOriginal) => {
 });
 
 vi.mock('@/Search/public/InstitutionSearchService', () => ({
-  // eslint-disable-next-line prefer-arrow-callback
   InstitutionSearchService: vi.fn().mockImplementation(function () {
     return {
       performSearch: vi.fn(() => Promise.resolve({

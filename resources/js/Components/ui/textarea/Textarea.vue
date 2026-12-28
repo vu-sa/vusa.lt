@@ -45,7 +45,7 @@ const props = withDefaults(defineProps<{
   defaultValue: undefined,
   modelValue: undefined,
   variant: 'default',
-  // eslint-disable-next-line vue/no-boolean-default
+   
   resizable: true,
   class: undefined,
 });

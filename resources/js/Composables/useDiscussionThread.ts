@@ -120,7 +120,7 @@ export function useDiscussionThread(commentableType: string, commentableId: stri
       loading.value = false;
     }
 
-    connect();
+    void connect();
   }
 
   async function reloadMentionables(): Promise<void> {

@@ -152,7 +152,7 @@ describe('START FM playback', () => {
 
   it('detects browsers that require device volume controls', () => {
     context.attachAudio(null);
-    Object.defineProperty(audio, 'volume', { get: () => 1, set: () => undefined });
+    Object.defineProperty(audio, 'volume', { get: () => 1, set() {} });
     context.attachAudio(audio);
     expect(context.volumeSupported.value).toBe(false);
   });

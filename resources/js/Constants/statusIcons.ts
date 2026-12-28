@@ -2,7 +2,6 @@ import type { LucideIcon } from '@lucide/vue';
 import {
   Archive,
   Ban,
-  BookOpen,
   CalendarCheck,
   CalendarClock,
   Circle,

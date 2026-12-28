@@ -79,7 +79,7 @@ export function renderGaps(ctx: GapRenderContext): void {
     .attr('stroke', colors.checkInStroke)
     .attr('stroke-width', 1)
     .style('cursor', onCreateMeeting ? 'pointer' : 'default')
-    .on('click', (event, d: any) => {
+    .on('click', (event, d) => {
       if (onCreateMeeting) {
         // Suggest meeting at midpoint of check-in period, with time set to 12:00 noon
         const midTime = new Date((d.fromDate.getTime() + d.untilDate.getTime()) / 2);

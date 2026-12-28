@@ -269,7 +269,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
 
   const carry = (rest: { x: number; y: number }) => {
     if (!switchingAlias) {
-      channel.whisperCarry({ ...draft, user: hand.value, x: rest.x, y: rest.y });
+      void channel.whisperCarry({ ...draft, user: hand.value, x: rest.x, y: rest.y });
     }
   };
   const dropCarry = () => {
@@ -384,7 +384,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
       }
       armLockTimer();
     }
-    channel.connect(asTurtle.value);
+    void channel.connect(asTurtle.value);
   });
 
   onBeforeUnmount(() => {

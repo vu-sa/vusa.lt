@@ -76,7 +76,7 @@ export function useCityWeather(enabled: () => boolean) {
       document.addEventListener('visibilitychange', onVisibilityChange);
       listening = true;
     }
-    load();
+    void load();
   });
 
   onBeforeUnmount(() => {
