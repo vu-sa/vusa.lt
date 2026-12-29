@@ -264,6 +264,7 @@ Route::post('files/compress', [FilesController::class, 'compressImage'])->name('
 
 // No destroy: SharePoint is the source, a deleted record would be rediscovered as a new one. Hide instead.
 Route::resource('documents', DocumentController::class)->only('index', 'show', 'edit');
+Route::get('documents/{document}/thumbnail', [DocumentController::class, 'thumbnail'])->name('documents.thumbnail');
 Route::post('documents/{document}/refresh', [DocumentController::class, 'refresh'])->name('documents.refresh');
 Route::post('documents/status', [DocumentController::class, 'updateStatus'])->name('documents.status');
 Route::post('documents/discover', [DocumentController::class, 'discover'])->name('documents.discover');

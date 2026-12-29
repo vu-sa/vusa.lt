@@ -12,8 +12,11 @@ use App\Jobs\SyncDocumentFromSharePointJob;
 use App\Models\Document;
 use App\Models\DocumentContent;
 use App\Models\Institution;
+use App\Models\KnowledgeItem;
 use App\Models\Tenant;
+use App\Services\Documents\DocumentPreviewService;
 use App\Services\Documents\DocumentTextService;
+use App\Services\Documents\ThumbnailStore;
 use App\Services\Media\PdfTextExtractor;
 use App\Services\Sharepoint\DocumentSharepointSyncService;
 use App\Services\Sharepoint\SharepointGraphService;
@@ -31,13 +34,17 @@ use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Sleep;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Engines\NullEngine;
 use Microsoft\Graph\Core\GraphClientFactory;
 use Microsoft\Graph\Generated\Models\DriveItem;
+use Microsoft\Graph\Generated\Models\Thumbnail;
+use Microsoft\Graph\Generated\Models\ThumbnailSet;
 use Microsoft\Graph\GraphServiceClient;
 use Microsoft\Kiota\Abstractions\Authentication\AnonymousAuthenticationProvider;
 use Microsoft\Kiota\Http\GuzzleRequestAdapter;
@@ -813,5 +820,240 @@ describe('SearchProfiles num_typos for documents.body', function (): void {
             ->and($numTyposFor('public_news', 'body'))->toBe('2')
             ->and($numTyposFor('pages', 'body'))->toBe('2')
             ->and($numTyposFor('public_pages', 'body'))->toBe('2');
+    });
+});
+
+function makeThumbnailDriveItem(?string $url): DriveItem
+{
+    $item = new DriveItem;
+
+    if ($url !== null) {
+        $thumb = new Thumbnail;
+        $thumb->setUrl($url);
+
+        $set = new ThumbnailSet;
+        $set->setLarge($thumb);
+
+        $item->setThumbnails([$set]);
+    } else {
+        $item->setThumbnails([]);
+    }
+
+    return $item;
+}
+
+function mockDocumentPreviewService(SharepointGraphService $graph): DocumentPreviewService
+{
+    $service = Mockery::mock(DocumentPreviewService::class)
+        ->makePartial()
+        ->shouldAllowMockingProtectedMethods();
+
+    $service->shouldReceive('graphFor')->andReturn($graph);
+
+    return $service;
+}
+
+describe('DocumentPreviewService::refreshThumbnail search sync', function (): void {
+    test('updates Typesense when a published document gains or loses a thumbnail, and skips hidden documents', function (): void {
+        Storage::fake();
+        $engine = installRecordingTypesenseEngine();
+
+        $store = Mockery::mock(ThumbnailStore::class);
+        $store->shouldReceive('put')->andReturnUsing(function (string $path, string $bytes): void {
+            Storage::put($path, $bytes);
+        });
+        $this->app->instance(ThumbnailStore::class, $store);
+
+        Http::fake(['https://graph.test/thumb.png' => Http::response('fake-image', 200, ['Content-Type' => 'image/png'])]);
+
+        $published = Document::factory()->for($this->institution)->create(['eTag' => 'etag-1', 'thumbnail_path' => null]);
+        $hidden = Document::factory()->for($this->institution)->inactive()->create(['eTag' => 'etag-h', 'thumbnail_path' => null]);
+        $engine->writes = [];
+
+        $graph = Mockery::mock(SharepointGraphService::class);
+        $graph->shouldReceive('getDriveItemByListItem')->once()
+            ->with($published->sharepoint_site_id, $published->sharepoint_list_id, $published->sharepoint_id)
+            ->andReturn(makeThumbnailDriveItem('https://graph.test/thumb.png'));
+        $graph->shouldReceive('getDriveItemByListItem')->once()
+            ->with($hidden->sharepoint_site_id, $hidden->sharepoint_list_id, $hidden->sharepoint_id)
+            ->andReturn(makeThumbnailDriveItem('https://graph.test/thumb.png'));
+
+        $service = mockDocumentPreviewService($graph);
+        $service->refreshThumbnail($published);
+        $service->refreshThumbnail($hidden);
+
+        expect($published->fresh()->thumbnail_path)->toBe("document-thumbnails/{$published->id}.webp")
+            ->and($published->fresh()->thumbnail_etag)->toBe('etag-1')
+            ->and($published->fresh()->toSearchableArray()['has_thumbnail'])->toBeTrue()
+            ->and($hidden->fresh()->thumbnail_path)->toBe("document-thumbnails/{$hidden->id}.webp")
+            ->and($engine->writes)->toBe([['update', $published->searchableAs(), (string) $published->id]]);
+
+        // Removing the thumbnail clears has_thumbnail and re-syncs the published document.
+        $engine->writes = [];
+        $removeGraph = Mockery::mock(SharepointGraphService::class);
+        $removeGraph->shouldReceive('getDriveItemByListItem')->once()
+            ->with($published->sharepoint_site_id, $published->sharepoint_list_id, $published->sharepoint_id)
+            ->andReturn(makeThumbnailDriveItem(null));
+
+        mockDocumentPreviewService($removeGraph)->refreshThumbnail($published->fresh());
+
+        expect($published->fresh()->thumbnail_path)->toBeNull()
+            ->and($published->fresh()->toSearchableArray()['has_thumbnail'])->toBeFalse()
+            ->and($engine->writes)->toBe([['update', $published->searchableAs(), (string) $published->id]]);
+    });
+});
+
+describe('SyncDocumentFromSharePointJob thumbnail refresh', function (): void {
+    test('queues thumbnail refresh for published documents and wiki sources, never for unrelated hidden or pending ones', function (): void {
+        Queue::fake([ExtractDocumentTextJob::class, RefreshDocumentThumbnailJob::class]);
+
+        // 1. Published document with stale thumbnail -> queued.
+        $published = Document::factory()->for($this->institution)->create(['eTag' => 'v1', 'thumbnail_etag' => null]);
+        $sync = Mockery::mock(DocumentSharepointSyncService::class);
+        $sync->shouldReceive('sync')->once()->andReturn($published);
+        $this->app->instance(DocumentSharepointSyncService::class, $sync);
+
+        new SyncDocumentFromSharePointJob($published)->handle();
+        Queue::assertPushed(RefreshDocumentThumbnailJob::class, fn (RefreshDocumentThumbnailJob $job): bool => $job->document->is($published));
+
+        // 2. Hidden wiki source -> queued.
+        Queue::fake([ExtractDocumentTextJob::class, RefreshDocumentThumbnailJob::class]);
+        $wikiDoc = Document::factory()->for($this->institution)->inactive()->create(['eTag' => 'v2', 'thumbnail_etag' => null]);
+        KnowledgeItem::factory()->create()->sources()->create(['locale' => 'lt', 'document_id' => $wikiDoc->id]);
+        $syncWiki = Mockery::mock(DocumentSharepointSyncService::class);
+        $syncWiki->shouldReceive('sync')->once()->andReturn($wikiDoc);
+        $this->app->instance(DocumentSharepointSyncService::class, $syncWiki);
+
+        new SyncDocumentFromSharePointJob($wikiDoc)->handle();
+        Queue::assertPushed(RefreshDocumentThumbnailJob::class, fn (RefreshDocumentThumbnailJob $job): bool => $job->document->is($wikiDoc));
+
+        // 3. Hidden document that is NOT a wiki source -> NOT queued.
+        Queue::fake([ExtractDocumentTextJob::class, RefreshDocumentThumbnailJob::class]);
+        $hidden = Document::factory()->for($this->institution)->inactive()->create(['eTag' => 'v3', 'thumbnail_etag' => null]);
+        $syncHidden = Mockery::mock(DocumentSharepointSyncService::class);
+        $syncHidden->shouldReceive('sync')->once()->andReturn($hidden);
+        $this->app->instance(DocumentSharepointSyncService::class, $syncHidden);
+
+        new SyncDocumentFromSharePointJob($hidden)->handle();
+        Queue::assertNotPushed(RefreshDocumentThumbnailJob::class);
+
+        // 4. Up-to-date published document -> NOT queued.
+        Queue::fake([ExtractDocumentTextJob::class, RefreshDocumentThumbnailJob::class]);
+        $upToDate = Document::factory()->for($this->institution)->create(['eTag' => 'v4', 'thumbnail_etag' => 'v4']);
+        $syncUpToDate = Mockery::mock(DocumentSharepointSyncService::class);
+        $syncUpToDate->shouldReceive('sync')->once()->andReturn(null);
+        $this->app->instance(DocumentSharepointSyncService::class, $syncUpToDate);
+
+        new SyncDocumentFromSharePointJob($upToDate)->handle();
+        Queue::assertNotPushed(RefreshDocumentThumbnailJob::class);
+
+        // 5. Failed sync -> NOT queued.
+        Queue::fake([ExtractDocumentTextJob::class, RefreshDocumentThumbnailJob::class]);
+        $failed = Document::factory()->for($this->institution)->create([
+            'eTag' => 'v5',
+            'thumbnail_etag' => null,
+            'sync_status' => Document::SYNC_STATUS_FAILED,
+        ]);
+        $syncFailed = Mockery::mock(DocumentSharepointSyncService::class);
+        $syncFailed->shouldReceive('sync')->once()->andReturn(null);
+        $this->app->instance(DocumentSharepointSyncService::class, $syncFailed);
+
+        new SyncDocumentFromSharePointJob($failed)->handle();
+        Queue::assertNotPushed(RefreshDocumentThumbnailJob::class);
+    });
+});
+
+describe('RefreshDocumentThumbnailJob', function (): void {
+    test('skips up-to-date documents unless forced and respects batch cancellation', function (): void {
+        $document = Document::factory()->for($this->institution)->create(['eTag' => 'same', 'thumbnail_etag' => 'same']);
+
+        $previews = Mockery::mock(DocumentPreviewService::class);
+        $previews->shouldReceive('needsThumbnail')->once()->andReturn(false);
+        $previews->shouldNotReceive('refreshThumbnail');
+        new RefreshDocumentThumbnailJob($document, force: false)->handle($previews);
+
+        $forcedPreviews = Mockery::mock(DocumentPreviewService::class);
+        $forcedPreviews->shouldReceive('refreshThumbnail')->once()->withArgs(fn (Document $arg): bool => $arg->is($document));
+        new RefreshDocumentThumbnailJob($document, force: true)->handle($forcedPreviews);
+    });
+});
+
+describe('sharepoint:refresh-thumbnails command', function (): void {
+    test('queues published and wiki-linked stale documents, routes missing eTag through SharePoint sync, and respects --force', function (): void {
+        $publishedStale = Document::factory()->for($this->institution)->create(['eTag' => 'etag-1', 'thumbnail_etag' => null]);
+        $publishedUpToDate = Document::factory()->for($this->institution)->create(['eTag' => 'etag-2', 'thumbnail_etag' => 'etag-2']);
+        $publishedNoEtag = Document::factory()->for($this->institution)->create(['eTag' => null, 'thumbnail_etag' => null]);
+
+        $hiddenWikiStale = Document::factory()->for($this->institution)->inactive()->create(['eTag' => 'etag-w', 'thumbnail_etag' => 'old']);
+        KnowledgeItem::factory()->create()->sources()->create(['locale' => 'lt', 'document_id' => $hiddenWikiStale->id]);
+
+        $hiddenWikiNoEtag = Document::factory()->for($this->institution)->inactive()->create(['eTag' => null, 'thumbnail_etag' => null]);
+        KnowledgeItem::factory()->create()->sources()->create(['locale' => 'lt', 'document_id' => $hiddenWikiNoEtag->id]);
+
+        // Must never be queued: unrelated hidden, pending, and removed documents.
+        Document::factory()->for($this->institution)->inactive()->create(['eTag' => 'etag-hidden', 'thumbnail_etag' => null]);
+        Document::factory()->for($this->institution)->pending()->create(['eTag' => 'etag-pending', 'thumbnail_etag' => null]);
+        Document::factory()->for($this->institution)->removedFromSharepoint()->create(['eTag' => 'etag-removed', 'thumbnail_etag' => null]);
+
+        Bus::fake();
+        $this->artisan('sharepoint:refresh-thumbnails --detach')->assertSuccessful();
+
+        Bus::assertBatched(function (PendingBatch $batch) use ($publishedStale, $publishedNoEtag, $hiddenWikiStale, $hiddenWikiNoEtag): bool {
+            $jobs = $batch->jobs->values();
+
+            $refreshIds = $jobs->filter(fn ($job): bool => $job instanceof RefreshDocumentThumbnailJob)
+                ->map(fn (RefreshDocumentThumbnailJob $job): int => $job->document->id)->values()->all();
+            $syncIds = $jobs->filter(fn ($job): bool => $job instanceof SyncDocumentFromSharePointJob)
+                ->map(fn (SyncDocumentFromSharePointJob $job): int => $job->document->id)->values()->all();
+
+            return $batch->connection() === 'long-running'
+                && $batch->allowsFailures()
+                && $jobs->count() === 4
+                && $jobs[0]->delay === null
+                && $jobs[1]->delay !== null
+                && $refreshIds === [$publishedStale->id, $hiddenWikiStale->id]
+                && $syncIds === [$publishedNoEtag->id, $hiddenWikiNoEtag->id];
+        });
+
+        // With --force, the up-to-date published document is queued too with force: true.
+        Bus::fake();
+        $this->artisan('sharepoint:refresh-thumbnails --force --detach')->assertSuccessful();
+
+        Bus::assertBatched(function (PendingBatch $batch) use ($publishedStale, $publishedUpToDate, $publishedNoEtag, $hiddenWikiStale, $hiddenWikiNoEtag): bool {
+            $refreshJobs = $batch->jobs->filter(fn ($job): bool => $job instanceof RefreshDocumentThumbnailJob)->values();
+            $syncJobs = $batch->jobs->filter(fn ($job): bool => $job instanceof SyncDocumentFromSharePointJob)->values();
+
+            return $refreshJobs->map(fn (RefreshDocumentThumbnailJob $job): int => $job->document->id)->all()
+                === [$publishedStale->id, $publishedUpToDate->id, $hiddenWikiStale->id]
+                && $refreshJobs->every(fn (RefreshDocumentThumbnailJob $job): bool => $job->force)
+                && $syncJobs->map(fn (SyncDocumentFromSharePointJob $job): int => $job->document->id)->all()
+                === [$publishedNoEtag->id, $hiddenWikiNoEtag->id];
+        });
+    });
+
+    test('exits cleanly without dispatching a batch when every thumbnail is up to date', function (): void {
+        Document::factory()->for($this->institution)->create(['eTag' => 'ok', 'thumbnail_etag' => 'ok']);
+
+        Bus::fake();
+        $this->artisan('sharepoint:refresh-thumbnails --detach')
+            ->expectsOutputToContain('No documents need thumbnail refresh.')
+            ->assertSuccessful();
+
+        Bus::assertNothingBatched();
+    });
+
+    test('follows batch progress and fails the exit code when a thumbnail job fails', function (): void {
+        Queue::fake();
+        Sleep::fake();
+        Document::factory()->for($this->institution)->create(['eTag' => 'etag-fail', 'thumbnail_etag' => null]);
+
+        $waits = 0;
+        Sleep::whenFakingSleep(function () use (&$waits): void {
+            throw_if(++$waits > 3, new RuntimeException('Still waiting for a failed job'));
+            Bus::findBatch(DB::table('job_batches')->value('id'))->recordFailedJob('job-1', new RuntimeException('Graph error'));
+        });
+
+        $this->artisan('sharepoint:refresh-thumbnails')->expectsOutputToContain('1 failed')->assertFailed();
+        expect($waits)->toBe(1);
     });
 });

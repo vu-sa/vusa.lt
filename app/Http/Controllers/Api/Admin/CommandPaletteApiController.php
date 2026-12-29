@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Actions\CommandPalette\BuildCommandPaletteRecords;
 use App\Actions\GetFollowedInstitutions;
 use App\Http\Controllers\Api\ApiController;
 use App\Models\Duty;
@@ -42,5 +43,12 @@ class CommandPaletteApiController extends ApiController
             ]);
 
         return $this->jsonSuccess($institutions->concat($duties)->values()->all());
+    }
+
+    public function records(Request $request, BuildCommandPaletteRecords $records): JsonResponse
+    {
+        return $this->jsonSuccess([
+            'groups' => $records->execute($this->requireAuth($request), app()->getLocale()),
+        ]);
     }
 }
