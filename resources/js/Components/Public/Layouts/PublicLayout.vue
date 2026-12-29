@@ -77,6 +77,7 @@ import { useDark, useElementSize } from '@vueuse/core';
  * PublicLayout - Main layout component for public pages
  */
 import { computed, h, defineAsyncComponent, onMounted, ref, watch, nextTick } from 'vue';
+import IFluentLive24Regular from '~icons/fluent/live-24-regular';
 
 import MainNavigation from '@/Components/Public/Layouts/MainNavigation.vue';
 import FadeTransition from '@/Components/Shared/FadeTransition.vue';
@@ -91,6 +92,7 @@ import { usePublicEditLinkToast } from '@/Composables/usePublicEditLinkToast';
 import { useSecondMenu } from '@/Composables/useSecondMenu';
 import { publicStagingToast, useStagingToast } from '@/Composables/useStagingToast';
 import { createStartFmProvider } from '@/Composables/useStartFm';
+import { useStartFmResumeToast } from '@/Composables/useStartFmResumeToast';
 import { useToasts } from '@/Composables/useToasts';
 
 import SiteFooter from '../FullWidth/SiteFooter.vue';
@@ -171,6 +173,7 @@ const toasts = useToasts();
 // the backend never shares the link for them)
 usePublicEditLinkToast(() => usePage().props.publicEditLink);
 useStagingToast(() => publicStagingToast(usePage().props.staging), publicToastAppearance);
+useStartFmResumeToast(radio, { icon: IFluentLive24Regular, appearance: publicToastAppearance });
 
 onMounted(() => {
   mounted.value = true;

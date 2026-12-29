@@ -3,6 +3,8 @@
 return [
     'player' => 'START FM player',
     'listen' => 'Listen to START FM',
+    'play' => 'Listen',
+    'resume' => 'Keep listening to START FM?',
     'pause' => 'Pause START FM',
     'close' => 'Stop and close START FM',
     'device_volume' => 'Use your device buttons to adjust volume.',

@@ -1,8 +1,14 @@
-import { expect, userEvent, within } from 'storybook/test';
-import { computed, onMounted, ref, watch } from 'vue';
+import { Radio } from '@lucide/vue';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { toast } from 'vue-sonner';
+
+import 'vue-sonner/style.css';
 
 import preview from '#storybook/preview';
+import { Toaster } from '@/Components/ui/sonner';
 import { createStartFmProvider, type StartFmStatus } from '@/Composables/useStartFm';
+import { useStartFmResumeToast } from '@/Composables/useStartFmResumeToast';
 import { phoneStory } from '@/mocks/phoneStory';
 
 import { pradzia } from '../Layouts/Shell/__tests__/fixtures';
@@ -103,6 +109,39 @@ export const AdminWithSaveBarPhone = meta.story({
 
 export const ConnectionError = meta.story({
   args: { status: 'error' },
+});
+
+/** After a reload cut the radio off. */
+export const OffersToResume = meta.story({
+  globals: { surface: 'admin' },
+  render: () => ({
+    components: { StartFmPlayer, Toaster },
+    setup() {
+      sessionStorage.setItem('start-fm-was-playing', '1');
+      const host = ref<HTMLElement | null>(null);
+      useStartFmResumeToast(createStartFmProvider(), { icon: Radio });
+      onMounted(() => {
+        const audio = host.value?.querySelector('audio');
+        if (audio) audio.play = () => Promise.resolve();
+      });
+      onUnmounted(() => {
+        toast.dismiss();
+        sessionStorage.removeItem('start-fm-was-playing');
+      });
+      return { host };
+    },
+    template:
+      '<div ref="host" class="min-h-screen bg-background"><StartFmPlayer surface="admin" /><Toaster rich-colors /></div>',
+  }),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Klausyti' }));
+    await expect(
+      await within(canvasElement).findByRole('complementary', { name: 'START FM grotuvas' }),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(screen.queryByText('Toliau klausyti START FM?')).not.toBeInTheDocument(),
+    );
+  },
 });
 
 export const PlaybackControls = meta.story({

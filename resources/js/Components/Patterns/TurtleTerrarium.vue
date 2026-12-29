@@ -65,10 +65,13 @@
       data-slot="turtle-switch"
       @click.stop="lampOn = !lampOn"
     >
-      <svg viewBox="0 0 96 44" class="h-11 w-24 overflow-visible" focusable="false">
+      <svg viewBox="0 0 96 52" class="h-auto w-16 overflow-visible" focusable="false">
         <g class="switch-body">
-          <path class="switch-cable" d="M0 38 C10 41 14 35 23 34.6 M73 30.4 C83 29 85 38 96 37" />
-          <g transform="rotate(-5 48 32)">
+          <path
+            class="switch-cable"
+            d="M0 40 C10 43 14 39 23.5 38.6 M72.5 26.4 C84 23 84 40 96 39"
+          />
+          <g transform="rotate(-14 48 32)">
             <path class="switch-sleeve" d="M22 30.5 h8 v4 h-8 Z M66 30.5 h8 v4 h-8 Z" />
             <path class="switch-side" d="M28 32 V36 Q29 41 36 41.5 H60 Q67 41 68 36 V32 Z" />
             <path
@@ -356,7 +359,7 @@ function dropLeaf(event: MouseEvent) {
 
   position: absolute;
   bottom: 0;
-  left: calc(50% + 92px);
+  left: calc(50% + 86px);
   pointer-events: none;
   cursor: pointer;
   transform: translateX(-50%);
@@ -371,7 +374,7 @@ function dropLeaf(event: MouseEvent) {
 }
 .switch[data-side='left'] {
   --away: left;
-  left: calc(50% - 92px);
+  left: calc(50% - 86px);
 }
 @property --reveal {
   syntax: '<length>';

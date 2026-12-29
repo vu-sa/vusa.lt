@@ -3,6 +3,8 @@
 return [
     'player' => 'START FM grotuvas',
     'listen' => 'Klausyti START FM',
+    'play' => 'Klausyti',
+    'resume' => 'Toliau klausyti START FM?',
     'pause' => 'Pristabdyti START FM',
     'close' => 'Sustabdyti ir užverti START FM',
     'device_volume' => 'Garsumą keisk įrenginio mygtukais.',

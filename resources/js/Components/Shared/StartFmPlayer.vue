@@ -27,6 +27,7 @@
       voice="sentence"
       size="icon"
       class="col-start-1 row-start-2 size-11 md:row-start-1"
+      data-slot="start-fm-play"
       :aria-label="playLabel"
       @click="player.toggle"
     >
@@ -54,7 +55,7 @@
         class="flex min-h-11 flex-col justify-center underline-offset-4 hover:text-brand focus-visible:outline-ring"
       >
         <span class="flex items-center gap-2 text-sm font-semibold">
-          START FM
+          <span data-slot="start-fm-title">START FM</span>
           <RadioBars v-if="isAudible" />
         </span>
         <span role="status" class="text-xs text-muted-foreground">{{ $t(`radio.${status}`) }}</span>

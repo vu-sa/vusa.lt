@@ -1,3 +1,4 @@
+import { UserCog } from '@lucide/vue';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { onUnmounted } from 'vue';
 import { toast } from 'vue-sonner';
@@ -6,6 +7,7 @@ import 'vue-sonner/style.css';
 
 import preview from '#storybook/preview';
 import { Button } from '@/Components/ui/button';
+import { usePersistentToast } from '@/Composables/usePersistentToast';
 import { inDocsFrame } from '@/mocks/overlayStory';
 
 import Toaster from './Sonner.vue';
@@ -161,4 +163,23 @@ export const ActionToast = meta.story({
     await waitFor(() => expect(screen.getByText('Įrašas perkeltas į šiukšliadėžę')).toBeVisible());
     await expect(screen.getByRole('button', { name: 'Atšaukti' })).toBeVisible();
   },
+});
+
+/** Waits to be closed by hand (`usePersistentToast`). */
+export const Persistent = meta.story({
+  render: () => ({
+    components: { Toaster },
+    setup() {
+      onUnmounted(() => toast.dismiss());
+      usePersistentToast({
+        id: 'story-persistent',
+        content: () => ({
+          title: 'Apsimesti nariu',
+          icon: UserCog,
+          action: { label: 'Pasirinkti', onClick: () => undefined },
+        }),
+      });
+    },
+    template: '<Toaster rich-colors />',
+  }),
 });

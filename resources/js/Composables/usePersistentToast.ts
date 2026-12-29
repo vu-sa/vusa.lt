@@ -1,11 +1,12 @@
-import { onMounted, watch } from 'vue';
+import { h, onMounted, watch, type Component } from 'vue';
 import { toast, type ExternalToast } from 'vue-sonner';
 
 export interface PersistentToastContent {
   title: string;
   description?: string;
+  icon?: Component;
   /** Runs without closing the toast. */
-  action?: { label: string; onClick: () => void };
+  action?: { label: string; onClick: (event: MouseEvent) => void };
 }
 
 interface PersistentToastOptions {
@@ -14,6 +15,8 @@ interface PersistentToastOptions {
   content: () => PersistentToastContent | null;
   type?: 'warning';
   appearance?: Pick<ExternalToast, 'class'>;
+  /** Closed by hand. */
+  onClose?: () => void;
 }
 
 /** A toast that waits to be closed and then stays closed while the person moves between pages; a reload brings it back. */
@@ -22,6 +25,7 @@ export function usePersistentToast({
   content,
   type,
   appearance,
+  onClose,
 }: PersistentToastOptions): void {
   let shown = false;
   let closed = false;
@@ -42,19 +46,20 @@ export function usePersistentToast({
       return;
     }
 
-    const { title, description, action } = next;
+    const { title, description, icon, action } = next;
     shown = true;
     const show = type ? toast[type] : toast;
     show(title, {
       id,
       description,
+      icon: icon && (() => h(icon, { class: 'size-4', 'aria-hidden': true })),
       duration: Infinity,
       closeButton: true,
       action: action && {
         label: action.label,
         onClick: (event: MouseEvent) => {
           event.preventDefault();
-          action.onClick();
+          action.onClick(event);
         },
       },
       onDismiss: () => {
@@ -63,6 +68,7 @@ export function usePersistentToast({
         }
         shown = false;
         closed = true;
+        onClose?.();
       },
       ...appearance,
     });

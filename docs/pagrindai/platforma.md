@@ -433,6 +433,7 @@ komandų paletėje (viešoje svetainėje – mygtuku **Start FM** apačioje). Te
 valdikliai išskleidžiami garsiakalbio mygtuku; jei naršyklė neleidžia keisti garsumo, naudok
 įrenginio mygtukus. Kol radijas groja, tuščių sąrašų vėžliukas užsideda ausines ir linksi į ritmą.
 
-Pereinant tarp tos pačios svetainės puslapių klausymas tęsiasi; perkrovus puslapį arba perėjus tarp
-viešos svetainės ir Mano VU SA, radiją reikia įjungti iš naujo. Nepavykus prisijungti, grotuve
-galima bandyti dar kartą.
+Pereinant tarp tos pačios svetainės puslapių klausymas tęsiasi. Perkrovus puslapį arba perėjus tarp
+viešos svetainės ir Mano VU SA radijas sustoja, o pranešimas paklausia, ar nori klausyti toliau.
+Jį uždarius, kitą kartą paklausiama tik tada, kai radiją vėl įsijungi. Nepavykus prisijungti,
+grotuve galima bandyti dar kartą.

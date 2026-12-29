@@ -49,6 +49,66 @@ html.season-dusk::view-transition-new(root) {
   animation-duration: 0s !important;
 }
 
+/* The toast that offers START FM turns into its player (`startFmHandoff.ts`). */
+html.start-fm-handoff {
+  [data-handoff],
+  [data-slot='start-fm-player'] {
+    view-transition-name: start-fm;
+  }
+  [data-handoff] [data-icon],
+  [data-slot='start-fm-play'] {
+    view-transition-name: start-fm-icon;
+  }
+  [data-handoff] [data-title],
+  [data-slot='start-fm-title'] {
+    view-transition-name: start-fm-title;
+  }
+
+  /* The rest of the page goes on as it is. */
+  &::view-transition-old(root) {
+    display: none;
+  }
+  &::view-transition-new(root) {
+    animation: none;
+  }
+
+  &::view-transition-group(start-fm),
+  &::view-transition-group(start-fm-icon),
+  &::view-transition-group(start-fm-title) {
+    animation-duration: 420ms;
+  }
+  &::view-transition-old(start-fm),
+  &::view-transition-new(start-fm) {
+    height: 100%;
+    animation-duration: 420ms;
+  }
+  /* Text and icons travel at their own size. */
+  &::view-transition-old(start-fm-icon),
+  &::view-transition-new(start-fm-icon),
+  &::view-transition-old(start-fm-title),
+  &::view-transition-new(start-fm-title) {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    object-fit: none;
+    animation-duration: 420ms;
+  }
+  &::view-transition-old(start-fm-title),
+  &::view-transition-new(start-fm-title) {
+    object-position: left;
+  }
+  /* One after the other, or the two titles would be read through each other. */
+  &::view-transition-old(start-fm-icon),
+  &::view-transition-old(start-fm-title) {
+    animation-duration: 160ms;
+  }
+  &::view-transition-new(start-fm-icon),
+  &::view-transition-new(start-fm-title) {
+    animation-duration: 260ms;
+    animation-delay: 140ms;
+  }
+}
+
 /* Admin chrome persists across visits: show only its live state, so a tab marker that started
    animating on tap is not cross-faded from a mid-animation snapshot and seen to play twice. */
 html[data-surface='admin']::view-transition-old(admin-chrome),

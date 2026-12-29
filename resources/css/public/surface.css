@@ -31,10 +31,41 @@ html.a11y-underline a {
   --border-radius: 0px;
 }
 
+/* Rises and sinks with the START FM player instead of jumping. */
+:root [data-sonner-toaster] {
+  transition:
+    bottom 400ms ease,
+    transform 400ms ease;
+}
+
+/* Sonner measures a new toast at once, and one behind another would be measured scaled down and stay too short. */
+:root [data-sonner-toast][data-mounted='false'][data-expanded='false'][data-front='false'] {
+  --y: translateY(100%);
+}
+
+/* Without a transition to start from, it must not shrink at all. */
+@media (prefers-reduced-motion: reduce) {
+  :root [data-sonner-toast][data-expanded='false'][data-front='false'] {
+    --y: translateY(calc(var(--lift-amount) * var(--toasts-before)));
+  }
+}
+html.reduce-motion [data-sonner-toast][data-expanded='false'][data-front='false'] {
+  --y: translateY(calc(var(--lift-amount) * var(--toasts-before)));
+}
+
 :root [data-sonner-toast][data-styled='true'] {
   border-radius: 0;
   box-shadow: none;
   font-family: var(--font-sans);
+}
+
+/* As far from the edge as the button on the other side; Sonner pulls it outwards. */
+:root [data-sonner-toast][data-styled='true'] [data-icon] {
+  margin-inline: 2px 4px;
+
+  svg {
+    margin-inline: 0;
+  }
 }
 
 :root [data-sonner-toast][data-styled='true'] [data-description] {
