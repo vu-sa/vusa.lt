@@ -42,7 +42,20 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
             ? []
             : [{ id: 'institution-1', name: 'VU Senatas' }],
       modelOptions: [],
-      responsibilityGrants: [],
+      responsibilityGrants:
+        args.state === 'dutyType'
+          ? [
+              {
+                id: 'grant-1',
+                title: 'Atstovauti studentams savo darinyje',
+                description: 'Fiksuoja posėdžius ir darbotvarkės klausimus.',
+                href: '/mano/responsibilities/1',
+                scope_type: 'own_tenant',
+                scope_name: null,
+                needs_scope: false,
+              },
+            ]
+          : [],
       responsibleDuties: [],
       typeLinks: [],
       relationKinds: [],

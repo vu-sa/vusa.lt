@@ -1,21 +1,25 @@
 /** What the empty-state turtle does when left alone. */
-export type TurtleMood = 'awake' | 'yawning' | 'drowsy' | 'asleep' | 'basking';
+export type TurtleMood = 'awake' | 'asleep' | 'lounging' | 'basking';
 
 /** `pausing`: standing awake between the other two. */
 export type TurtleErrand = 'walking' | 'eating' | 'pausing';
 
-/** Its lamp wins over the dark, and the dark over the hour. */
+/**
+ * The dark theme lays it down: asleep, or lounging with its eyes closed while the radio plays. Its lamp wins.
+ * In quiet mode it closes its eyes in the light theme too, standing as it does under the lamp.
+ */
 export function turtleMood({
   lampOn,
   dark,
-  hour,
+  listening,
+  quiet = false,
 }: {
   lampOn: boolean;
   dark: boolean;
-  hour: number;
+  listening: boolean;
+  quiet?: boolean;
 }): TurtleMood {
   if (lampOn) return 'basking';
-  if (dark) return 'asleep';
-  if (hour >= 22 || hour < 6) return 'drowsy';
-  return hour < 9 ? 'yawning' : 'awake';
+  if (!dark) return quiet ? 'basking' : 'awake';
+  return listening ? 'lounging' : 'asleep';
 }

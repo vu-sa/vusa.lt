@@ -1,6 +1,6 @@
 import { mount, flushPromises } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import { defineComponent, h } from 'vue';
+import { defineComponent, effectScope, h } from 'vue';
 
 import { createStartFmProvider, useStartFm, type StartFmContext } from '../useStartFm';
 
@@ -53,6 +53,43 @@ describe('START FM playback', () => {
     await flushPromises();
     expect(audio.src).toBe('https://eteris.startfm.lt/startfm.mp3');
     expect(audio.play).toHaveBeenCalledTimes(2);
+  });
+
+  it('names the radio to the media keys, which resume the live stream and let go on close', async () => {
+    const keys = new Map<string, (() => void) | null>();
+    const session = {
+      metadata: null as { title: string } | null,
+      setActionHandler: (key: string, handler: (() => void) | null) => keys.set(key, handler),
+    };
+    vi.stubGlobal(
+      'MediaMetadata',
+      class {
+        constructor(init: object) {
+          Object.assign(this, init);
+        }
+      },
+    );
+    Object.defineProperty(navigator, 'mediaSession', { configurable: true, value: session });
+    const radio = effectScope();
+    const player = radio.run(() => useStartFm())!;
+    player.attachAudio(document.createElement('audio'));
+
+    player.open();
+    await flushPromises();
+    expect(session.metadata?.title).toBe('START FM');
+    keys.get('pause')?.();
+    expect(player.status.value).toBe('paused');
+    keys.get('play')?.();
+    await flushPromises();
+    expect(player.status.value).toBe('playing');
+    player.close();
+    await flushPromises();
+    expect(session.metadata).toBeNull();
+    expect(keys.get('play')).toBeNull();
+
+    radio.stop();
+    Reflect.deleteProperty(navigator, 'mediaSession');
+    vi.unstubAllGlobals();
   });
 
   it('releases the stream on close and preserves volume on reopening', async () => {
@@ -142,6 +179,15 @@ describe('START FM playback', () => {
     await flushPromises();
     expect(audio.src).toBe('https://eteris.startfm.lt/startfm.m4a');
     expect(context.status.value).toBe('playing');
+  });
+
+  it('tries the alternate format when a stream ends, which pauses it first', async () => {
+    context.open();
+    await flushPromises();
+    Object.defineProperty(audio, 'ended', { configurable: true, value: true });
+    context.onPause();
+    context.onError();
+    expect(audio.src).toBe('https://eteris.startfm.lt/startfm.m4a');
   });
 
   it('reflects buffering and playback events but ignores errors after closing', async () => {

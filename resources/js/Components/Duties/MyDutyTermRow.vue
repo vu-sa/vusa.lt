@@ -86,25 +86,7 @@
         <p class="text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
           {{ $t('access.term.responsibilities') }}
         </p>
-        <ul class="mt-2 space-y-3 border-l-2 border-border pl-4">
-          <li
-            v-for="role in term.roles"
-            :key="role.title"
-            class="text-sm"
-            data-testid="term-responsibility"
-          >
-            <p class="font-medium text-foreground">
-              {{ $t(role.title) }}
-            </p>
-            <p
-              v-if="role.description"
-              class="mt-0.5 text-sm whitespace-pre-line text-muted-foreground"
-              data-testid="term-responsibility-description"
-            >
-              {{ role.description }}
-            </p>
-          </li>
-        </ul>
+        <ResponsibilityList class="mt-2" :items="responsibilities" />
       </div>
     </CollapsibleContent>
   </component>
@@ -123,6 +105,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Component
 import { changeDutyNameEndings } from '@/Utils/String';
 
 import InflectedDutyName from './InflectedDutyName.vue';
+import ResponsibilityList from './ResponsibilityList.vue';
 
 export interface MyDutyTerm {
   id: string | number;
@@ -148,6 +131,9 @@ const props = defineProps<{
 const page = usePage();
 const holder = computed(() => page.props.auth?.user ?? {});
 const hasRoles = computed(() => props.term.roles.length > 0);
+const responsibilities = computed(() =>
+  props.term.roles.map((role) => ({ ...role, title: $t(role.title) })),
+);
 const hasSubline = computed(() =>
   Boolean(props.term.institutionName || props.term.tenant || props.term.representsTenant),
 );

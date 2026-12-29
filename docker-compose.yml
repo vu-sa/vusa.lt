@@ -27,6 +27,16 @@ services:
       args:
         WWWGROUP: '${WWWGROUP}'
     image: sail-8.5/app
+    # Sail's image has no pdftotext (document search) or pdftoppm (thumbnails), and a new container starts without them.
+    post_start:
+      - user: root
+        command:
+          - sh
+          - -c
+          - >-
+            command -v pdftotext >/dev/null ||
+            { apt-get update -q && apt-get install -y -q --no-install-recommends poppler-utils; } ||
+            echo 'Could not install poppler-utils: PDF text and thumbnails will not work.' >&2
     extra_hosts:
       - 'host.docker.internal:host-gateway'
       - 'www.vusa.test:127.0.0.1'

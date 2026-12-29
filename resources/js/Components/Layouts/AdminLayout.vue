@@ -32,6 +32,7 @@
 
 <script setup lang="ts">
 import { Head, usePage } from '@inertiajs/vue3';
+import { Radio, UserCog } from '@lucide/vue';
 import { useDebounceFn, useEventListener, useOnline } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { defineAsyncComponent, onMounted, watch, ref, nextTick, computed } from 'vue';
@@ -54,10 +55,12 @@ import { createCommandPaletteProvider } from '@/Composables/useCommandPalette';
 import { useImpersonation } from '@/Composables/useImpersonation';
 import { usePersistentToast } from '@/Composables/usePersistentToast';
 import { usePWA } from '@/Composables/usePWA';
+import { useQuietMode } from '@/Composables/useQuietMode';
 import { createShellFocusProvider } from '@/Composables/useShellFocus';
 import { useStaging } from '@/Composables/useStaging';
 import { useStagingToast } from '@/Composables/useStagingToast';
 import { createStartFmProvider } from '@/Composables/useStartFm';
+import { useStartFmResumeToast } from '@/Composables/useStartFmResumeToast';
 import { useToasts } from '@/Composables/useToasts';
 import { createTourProvider } from '@/Composables/useTourProvider';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
@@ -112,8 +115,9 @@ onMounted(() => {
   else setTimeout(preload, 1000);
 });
 const radio = createStartFmProvider();
+useQuietMode(radio);
 const bottomChromeStyle = computed(() => ({
-  '--bottom-chrome-height': `${radio.bottomInset.value}px`,
+  '--bottom-chrome-height': `${radio.bottomInset.value + radio.floatingHeight.value}px`,
   '--start-fm-clearance': `${radio.desktopHeight.value}px`,
 }));
 
@@ -256,11 +260,11 @@ useStagingToast(() =>
 const { canImpersonate, pickerOpen: impersonatePickerOpen } = useImpersonation();
 usePersistentToast({
   id: 'impersonate',
-  appearance: { class: 'impersonation-toast' },
   content: () =>
     canImpersonate.value
       ? {
           title: $t('Apsimesti nariu'),
+          icon: UserCog,
           action: {
             label: $t('common.select'),
             onClick: () => {
@@ -270,6 +274,9 @@ usePersistentToast({
         }
       : null,
 });
+
+// Last, so it opens in front of the others.
+useStartFmResumeToast(radio, { icon: Radio });
 
 // Handle online/offline status with Sonner
 const handleOnlineStatus = (isOnline: boolean) => {

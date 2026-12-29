@@ -408,6 +408,21 @@ test('image-only saves return the current version for subsequent saves', functio
     'page removal' => ['pages', 'removal'],
 ]);
 
+test('a content-only save moves the record date and returns the current version', function (string $kind): void {
+    $this->freezeSecond();
+    $record = ($kind === 'news' ? News::factory() : Page::factory())->for($this->tenant)->create(['lang' => 'lt']);
+    $snapshot = app(ContentEditorService::class)->snapshot($record->fresh());
+    $snapshot['content']['parts'][] = ['type' => 'tiptap', 'json_content' => ['type' => 'doc', 'content' => []]];
+    $url = route('api.v1.admin.contentEditor.'.$kind.'.update', $record);
+    $this->travel(5)->seconds();
+
+    $saved = $this->actingAs($this->admin)->patchJson($url, $snapshot)->assertOk()
+        ->assertJsonPath('data.updated_at', now()->toISOString())
+        ->json('data');
+
+    $this->patchJson($url, $saved)->assertOk();
+})->with(['pages', 'news']);
+
 test('a draft keeps the upload it points at from being pruned', function (): void {
     Storage::fake('spatieMediaLibrary');
     $staged = stageImage($this->admin);

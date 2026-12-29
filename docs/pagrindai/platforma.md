@@ -24,6 +24,7 @@ tests:
   - resources/js/Components/Patterns/__tests__/RecordActionMenu.component.test.ts
   - resources/js/Composables/__tests__/useStartFm.test.ts
   - resources/js/Components/Shared/__tests__/StartFmPlayer.component.test.ts
+  - resources/js/Components/Patterns/__tests__/TurtleTerrarium.component.test.ts
   - resources/js/Components/Layouts/__tests__/FormPage.component.test.ts
   - resources/js/Components/Patterns/__tests__/ModelTimestamps.component.test.ts
   - resources/js/Components/Patterns/__tests__/SheetForm.component.test.ts
@@ -430,8 +431,15 @@ Jei nepavyko išsaugoti darbotvarkės klausimo pastabų, tuo pačiu įrenginiu i
 Studentų radijo gali klausytis pasirinkęs **Klausyti START FM** paskyros meniu, telefono meniu arba
 komandų paletėje (viešoje svetainėje – mygtuku **Start FM** apačioje). Telefone garsumo
 valdikliai išskleidžiami garsiakalbio mygtuku; jei naršyklė neleidžia keisti garsumo, naudok
-įrenginio mygtukus.
+įrenginio mygtukus. Paspaudus judančius stulpelius grotuvas susitraukia iki jų, o paspaudus dar kartą
+vėl atsiveria. Grotuve matyti, kas
+dabar groja. Kol radijas groja, tuščių sąrašų vėžliukas užsideda ausines ir linksi į ritmą.
 
-Pereinant tarp tos pačios svetainės puslapių klausymas tęsiasi; perkrovus puslapį arba perėjus tarp
-viešos svetainės ir Mano VU SA, radiją reikia įjungti iš naujo. Nepavykus prisijungti, grotuve
-galima bandyti dar kartą.
+Jei Mano VU SA įjungtas fonas, groja radijas, matai vėžliuką ir 20 sekundžių nieko nespaudi, meniu ir
+puslapis pamažu išnyksta – lieka tik fonas, vėžliukas ir grotuvo stulpeliai. Viskas sugrįžta paspaudus
+vėžliuką ar bet kurį klavišą arba sustabdžius radiją. Pranešimai palaukia, kol sugrįši.
+
+Pereinant tarp tos pačios svetainės puslapių klausymas tęsiasi. Perkrovus puslapį arba perėjus tarp
+viešos svetainės ir Mano VU SA radijas sustoja, o pranešimas paklausia, ar nori klausyti toliau.
+Jį uždarius, kitą kartą paklausiama tik tada, kai radiją vėl įsijungi. Nepavykus prisijungti,
+grotuve galima bandyti dar kartą.

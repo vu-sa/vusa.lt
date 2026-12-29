@@ -51,7 +51,7 @@ describe('CollectionResults', () => {
     expect(wrapper.findAll('th').at(-1)?.text()).toBe('common.actions');
   });
 
-  it('freezes columns without their own width while another column is resized', async () => {
+  it('takes the space a widened column needs from a column with room to spare', async () => {
     localStorage.clear();
     const wrapper = mountResults('rows');
     await wrapper.setProps({
@@ -69,12 +69,12 @@ describe('CollectionResults', () => {
     await fixed!.get('[role="separator"]').trigger('keydown', { key: 'ArrowRight' });
 
     expect(JSON.parse(localStorage.getItem('admin-collection-widths:resources') ?? '{}')).toEqual({
-      name: 320,
+      name: 304,
       id: 176,
     });
   });
 
-  it('freezes every column when only fixed ones share the spare width', async () => {
+  it('gives the spare width to the first column when every column is fixed', async () => {
     localStorage.clear();
     const wrapper = mountResults('rows');
     await wrapper.setProps({
@@ -86,6 +86,7 @@ describe('CollectionResults', () => {
       ],
     } as never);
     const heads = wrapper.findAll('th');
+    expect(heads.map((head) => head.element.style.width)).toEqual(['auto', '']);
     heads.forEach((head) =>
       vi.spyOn(head.element, 'getBoundingClientRect').mockReturnValue({ width: 400 } as DOMRect),
     );
@@ -93,9 +94,10 @@ describe('CollectionResults', () => {
     await heads[1]!.get('[role="separator"]').trigger('keydown', { key: 'ArrowRight' });
 
     expect(JSON.parse(localStorage.getItem('admin-collection-widths:resources') ?? '{}')).toEqual({
-      name: 400,
+      name: 384,
       id: 416,
     });
+    expect(heads.map((head) => head.element.style.width)).toEqual(['auto', '416px']);
   });
 
   it('forwards a table link navigation with its row and key', async () => {

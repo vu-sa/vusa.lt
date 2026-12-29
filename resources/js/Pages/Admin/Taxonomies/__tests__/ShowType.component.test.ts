@@ -56,6 +56,7 @@ describe('duty type grant management', () => {
         {
           id: 'grant-1',
           title: 'Koordinavimas',
+          description: 'Padeda atstovams.',
           href: '/mano/responsibilities/role-1',
           scope_name: 'VU SA MIF',
           needs_scope: false,
@@ -63,6 +64,7 @@ describe('duty type grant management', () => {
         {
           id: 'grant-2',
           title: 'Registracija',
+          description: null,
           href: '/mano/responsibilities/role-2',
           scope_name: null,
           needs_scope: true,
@@ -73,6 +75,7 @@ describe('duty type grant management', () => {
 
     const grants = wrapper.get('[data-testid="type-responsibility-grants"]');
     expect(grants.get('a[href="/mano/responsibilities/role-1"]').text()).toBe('Koordinavimas');
+    expect(grants.text()).toContain('Padeda atstovams.');
     expect(grants.text()).toContain('VU SA MIF');
     expect(grants.get('[data-testid="type-grant-needs-scope"]').text()).toBe(
       'types.grant_needs_scope',
@@ -85,7 +88,14 @@ describe('duty type grant management', () => {
   it('keeps grant names readable without links or management for viewers', () => {
     const wrapper = render('dutyType', false, {
       responsibilityGrants: [
-        { id: 'grant-1', title: 'Komunikacija', href: null, scope_name: null, needs_scope: false },
+        {
+          id: 'grant-1',
+          title: 'Komunikacija',
+          description: null,
+          href: null,
+          scope_name: null,
+          needs_scope: false,
+        },
       ],
     });
 

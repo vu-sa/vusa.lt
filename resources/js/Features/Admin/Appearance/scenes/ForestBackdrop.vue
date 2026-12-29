@@ -26,7 +26,13 @@
       </linearGradient>
     </defs>
 
-    <rect width="1600" height="900" :fill="`url(#${uid}-sky)`" />
+    <rect
+      width="1600"
+      height="900"
+      :fill="`url(#${uid}-sky)`"
+      class="forest-sky"
+      :style="{ '--night-sky': skyColor, '--night-sky-opacity': 0.3 * skyFade }"
+    />
 
     <!-- A few faint stars, only at night. -->
     <g class="hidden dark:inline" style="fill: var(--season-snowflake)">
@@ -41,13 +47,20 @@
     </g>
 
     <!-- Rows of firs, the farthest palest; the whole forest stays a whisper behind the tree. -->
-    <path
+    <g
       v-for="row in rows"
       :key="row.depth"
-      :d="row.path"
-      style="fill: var(--season-fir-mid)"
-      :fill-opacity="row.opacity * fade"
-    />
+      class="fir"
+      :data-depth="row.depth"
+      :opacity="row.opacity * fade"
+    >
+      <path
+        v-for="(path, group) in row.paths"
+        :key="group"
+        :d="path"
+        :transform="lean(row, group)"
+      />
+    </g>
 
     <!-- Snow under a night sky only catches a little light. -->
     <rect y="780" width="1600" height="120" :fill="`url(#${uid}-ground)`" class="dark:opacity-50" />
@@ -55,17 +68,25 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useId } from 'vue';
+import { useRafFn } from '@vueuse/core';
+import { computed, ref, useId, watch } from 'vue';
 
+import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import { quietPhase } from '@/Composables/useQuietMode';
 import { seededRandom } from '@/Utils/seededRandom';
+
+import { tipShift } from './firSway';
 
 const props = withDefaults(
   defineProps<{
     /** `ambient` behind working pages, where the sky must never compete with the content. */
     strength?: 'full' | 'ambient';
+    /** In m/s: how far the firs sway in quiet mode. */
+    wind?: number;
   }>(),
   {
     strength: 'full',
+    wind: 0,
   },
 );
 
@@ -101,12 +122,15 @@ const row = (
   spacing: number,
   opacity: number,
 ) => {
-  const parts: string[] = [];
+  // Every other fir: the two groups sway apart.
+  const paths: [string, string] = ['', ''];
+  let group: 0 | 1 = 0;
   for (let x = -40 + random() * spacing; x < 1640; x += spacing * (0.6 + random() * 0.8)) {
     const height = minHeight + random() * (maxHeight - minHeight);
-    parts.push(fir(x, base + random() * 10, height));
+    paths[group] += `${fir(x, base + random() * 10, height)} `;
+    group = group === 0 ? 1 : 0;
   }
-  return { depth, path: parts.join(' '), opacity };
+  return { depth, paths, opacity, base, height: maxHeight };
 };
 
 const rows = [
@@ -121,4 +145,72 @@ const stars = Array.from({ length: 40 }, () => ({
   r: 0.8 + random() * 1.4,
   opacity: 0.25 + random() * 0.45,
 }));
+
+const { isReducedMotion } = useAccessibilityPreferences();
+const isAway = computed(() => quietPhase.value === 'leaving' || quietPhase.value === 'quiet');
+const quietTime = ref(0);
+/** 1 while it is quiet, back to 0 as the page returns, so no fir jumps upright. */
+const hold = ref(0);
+
+// So slow a sway needs no more frames, and each one repaints the forest.
+const { pause, resume } = useRafFn(
+  ({ delta }) => {
+    if (isAway.value) {
+      quietTime.value += delta;
+      return;
+    }
+    hold.value = Math.max(0, hold.value - delta / 600);
+    if (hold.value === 0) pause();
+  },
+  { immediate: false, fpsLimit: 20 },
+);
+watch(
+  () => isAway.value && !isReducedMotion.value,
+  (sways) => {
+    if (!sways) return;
+    quietTime.value = 0;
+    hold.value = 1;
+    resume();
+  },
+  { immediate: true },
+);
+
+/** Leans a group from its base, so the trunks stay where they are. */
+function lean(row: (typeof rows)[number], group: number): string | undefined {
+  if (hold.value === 0) return undefined;
+  const slope = (tipShift(row.depth, group, quietTime.value, props.wind) * hold.value) / row.height;
+  if (slope === 0) return undefined;
+  return `matrix(1 0 ${(-slope).toFixed(5)} 1 ${(slope * row.base).toFixed(3)} 0)`;
+}
 </script>
+
+<style scoped>
+/* One even colour at night: so dark a sky has only a few shades, and a gradient shows each as a band. */
+:global(.dark .forest-sky) {
+  fill: var(--night-sky);
+  fill-opacity: var(--night-sky-opacity);
+}
+.fir {
+  fill: var(--season-fir-mid);
+  transition:
+    fill 600ms ease-out,
+    opacity 600ms ease-out;
+}
+
+/* Quiet mode leaves nothing to read over the forest, so at night it steps forward: the farthest row in haze, the nearest black. */
+:global(html.dark:is([data-quiet='leaving'], [data-quiet='quiet']) .fir[data-depth]) {
+  fill: var(--night-fir);
+  opacity: 1;
+  transition: 9s ease-in-out 3s;
+  transition-property: fill, opacity;
+}
+.fir[data-depth='3'] {
+  --night-fir: oklch(0.225 0.02 250);
+}
+.fir[data-depth='2'] {
+  --night-fir: oklch(0.175 0.018 250);
+}
+.fir[data-depth='1'] {
+  --night-fir: oklch(0.11 0.012 250);
+}
+</style>

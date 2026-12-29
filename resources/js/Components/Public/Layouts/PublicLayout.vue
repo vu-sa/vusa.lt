@@ -77,6 +77,7 @@ import { useDark, useElementSize } from '@vueuse/core';
  * PublicLayout - Main layout component for public pages
  */
 import { computed, h, defineAsyncComponent, onMounted, ref, watch, nextTick } from 'vue';
+import IFluentLive24Regular from '~icons/fluent/live-24-regular';
 
 import MainNavigation from '@/Components/Public/Layouts/MainNavigation.vue';
 import FadeTransition from '@/Components/Shared/FadeTransition.vue';
@@ -91,6 +92,7 @@ import { usePublicEditLinkToast } from '@/Composables/usePublicEditLinkToast';
 import { useSecondMenu } from '@/Composables/useSecondMenu';
 import { publicStagingToast, useStagingToast } from '@/Composables/useStagingToast';
 import { createStartFmProvider } from '@/Composables/useStartFm';
+import { useStartFmResumeToast } from '@/Composables/useStartFmResumeToast';
 import { useToasts } from '@/Composables/useToasts';
 
 import SiteFooter from '../FullWidth/SiteFooter.vue';
@@ -121,8 +123,8 @@ const radio = createStartFmProvider();
 const bottomPlayer = ref<HTMLElement | null>(null);
 const { height: bottomHeight } = useElementSize(bottomPlayer, undefined, { box: 'border-box' });
 const bottomChromeStyle = computed(() => ({
-  '--bottom-chrome-height': `${bottomHeight.value}px`,
-  '--start-fm-clearance': `${Math.max(bottomHeight.value, radio.desktopHeight.value)}px`,
+  '--bottom-chrome-height': `${bottomHeight.value + radio.floatingHeight.value}px`,
+  '--start-fm-clearance': `${Math.max(bottomHeight.value + radio.floatingHeight.value, radio.desktopHeight.value)}px`,
 }));
 
 useDark(); // Puts the saved theme on <html>.
@@ -171,6 +173,7 @@ const toasts = useToasts();
 // the backend never shares the link for them)
 usePublicEditLinkToast(() => usePage().props.publicEditLink);
 useStagingToast(() => publicStagingToast(usePage().props.staging), publicToastAppearance);
+useStartFmResumeToast(radio, { icon: IFluentLive24Regular, appearance: publicToastAppearance });
 
 onMounted(() => {
   mounted.value = true;

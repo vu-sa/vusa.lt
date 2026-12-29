@@ -363,10 +363,10 @@ export const ResizeColumns = WideTable.extend({
     await userEvent.keyboard('{ArrowRight}');
     await expect(handle).toHaveAttribute('aria-valuenow', String(before + 16));
     const head = handle.closest('th')!;
-    await expect(head).toHaveStyle({ width: `${before + 16}px` });
+    await expect(Math.round(head.getBoundingClientRect().width)).toBe(before + 16);
 
     await userEvent.dblClick(handle);
-    await expect(head.style.width).toBe('');
+    await expect(head.style.width).toBe('auto');
   },
 });
 

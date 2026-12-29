@@ -4,6 +4,7 @@ import { ref } from 'vue';
 
 import preview from '#storybook/preview';
 import { Button } from '@/Components/ui/button';
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/Components/ui/hover-card';
 import {
   Popover,
   PopoverContent,
@@ -30,7 +31,7 @@ import {
 const meta = preview.meta({
   title: 'Admin UI/Overlays/Menus and popovers',
   component: DropdownMenuContent,
-  subcomponents: { PopoverContent, PopoverFooterAction, TooltipContent },
+  subcomponents: { PopoverContent, PopoverFooterAction, HoverCardContent, TooltipContent },
   globals: { surface: 'admin' },
   parameters: { controls: { disable: true } },
 });
@@ -133,6 +134,34 @@ export const PopoverPanel = meta.story({
       within(canvasElement).getByRole('button', { name: 'Posėdžio santrauka' }),
     );
     await waitFor(() => expect(screen.getByText('MIF tarybos posėdis')).toBeVisible());
+  },
+});
+
+/** Extra detail about a link. Touch has no hover, so the link itself must lead to everything the card says. */
+export const HoverCardDetails = meta.story({
+  render: () => ({
+    components: { Button, HoverCard, HoverCardContent, HoverCardTrigger },
+    template: `
+      <div class="bg-background p-8">
+        <HoverCard :open-delay="0">
+          <HoverCardTrigger as-child>
+            <Button as="a" href="#" variant="link">Ieva Petrauskaitė</Button>
+          </HoverCardTrigger>
+          <HoverCardContent align="start">
+            <p class="text-sm font-semibold text-foreground">Ieva Petrauskaitė</p>
+            <p class="text-sm text-muted-foreground">MIF tarybos narys (-ė)</p>
+          </HoverCardContent>
+        </HoverCard>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    await userEvent.hover(within(canvasElement).getByRole('link', { name: 'Ieva Petrauskaitė' }));
+    await waitFor(() => expect(screen.getByText('MIF tarybos narys (-ė)')).toBeVisible());
   },
 });
 

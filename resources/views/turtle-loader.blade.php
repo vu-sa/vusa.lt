@@ -39,7 +39,7 @@
 
         <ellipse class="turtle-loader__shadow" cx="36" cy="34.9" rx="20" ry="1.4" />
 
-        <g transform="translate(29.6 27.9) scale(0.92)">
+        <g transform="translate(29.6 27.1) scale(0.92)">
             <g class="turtle-loader__leg turtle-loader__leg--far-front">
                 <use href="#turtle-loader-leg" />
                 <g transform="translate(0 4.4)">
@@ -47,13 +47,19 @@
                 </g>
             </g>
         </g>
-        <g transform="translate(43 27.9) scale(0.92)">
+        <g transform="translate(43 27.1) scale(0.92)">
             <g class="turtle-loader__leg turtle-loader__leg--far-hind">
                 <use href="#turtle-loader-leg" />
                 <g transform="translate(0 4.4)">
                     <use class="turtle-loader__foot" href="#turtle-loader-foot" />
                 </g>
             </g>
+        </g>
+        {{-- The far legs stay behind the belly, the near ones come out in front of it. --}}
+        <g class="turtle-loader__body">
+            <path class="turtle-loader__tail" d="M50 25 C53.6 25.4 57 26.6 59.6 28.9 C56 29.7 53 29.4 50 28.8 Z" />
+            <path class="turtle-loader__plastron" d="M21 25.6 C21.4 29.1 27 30.5 36 30.5 C45 30.5 50 29.1 50.4 25.6 Z" />
+            <ellipse class="turtle-loader__blotch" cx="29" cy="28.95" rx="1.9" ry=".6" /><ellipse class="turtle-loader__blotch" cx="36" cy="29.35" rx="1.9" ry=".6" /><ellipse class="turtle-loader__blotch" cx="43" cy="28.95" rx="1.9" ry=".6" />
         </g>
         <g transform="translate(24.8 27.5)">
             <g class="turtle-loader__leg turtle-loader__leg--front">
@@ -73,8 +79,6 @@
         </g>
 
         <g class="turtle-loader__body">
-            <path class="turtle-loader__tail" d="M50 25 C53.6 25.4 57 26.6 59.6 28.9 C56 29.7 53 29.4 50 28.8 Z" />
-
             <g class="turtle-loader__head">
                 <g transform="rotate(12 22 23.5)">
                     <path d="M24 18.6 C20.5 19 18 18 16.2 16 C14.2 13.6 11.3 12.6 8.5 13 C4.6 13.5 1.9 16.6 1.9 20.2 C1.9 23.9 4.7 26.2 8.6 26.5 C11.2 26.7 13.4 26.2 15.4 26 C18.4 25.8 21 27.2 24 28.4 Z" />
@@ -99,8 +103,6 @@
                 </g>
             </g>
 
-            <path class="turtle-loader__plastron" d="M21 25.6 C21.4 29.1 27 30.5 36 30.5 C45 30.5 50 29.1 50.4 25.6 Z" />
-            <ellipse class="turtle-loader__blotch" cx="29" cy="28.95" rx="1.9" ry=".6" /><ellipse class="turtle-loader__blotch" cx="36" cy="29.35" rx="1.9" ry=".6" /><ellipse class="turtle-loader__blotch" cx="43" cy="28.95" rx="1.9" ry=".6" />
             <path class="turtle-loader__shell" d="M16 25 C16.6 14.6 24.6 7.4 36 7.4 C47.4 7.4 55.6 14.4 57.4 24.6 C57.7 26 56.8 26.7 55.6 26.9 C43 28.7 30 28.7 17.4 27.1 C16.2 26.9 15.9 26.1 16 25 Z" />
             <path class="turtle-loader__shell-light" d="M20.8 15.4 C24.4 10.6 29.6 8 36 8 C42.6 8 48 10.6 52 15.2 L48 14.4 L42 15.6 L36 14.4 L30 15.6 L24.2 14.4 Z" />
             <path class="turtle-loader__rim" d="M16.4 22.2 C27 24.9 46 24.9 56.8 22 C57 22.8 57.2 23.7 57.4 24.6 C57.7 26 56.8 26.7 55.6 26.9 C43 28.7 30 28.7 17.4 27.1 C16.2 26.9 15.9 26.1 16 25 C16 24 16.2 23.1 16.4 22.2 Z" />

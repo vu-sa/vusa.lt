@@ -8,7 +8,7 @@ Storybook is the **catalogue** for both VU SA surfaces (`vusa.lt` public and Man
 
 ## Which stories to write
 
-**Required** for every component in `Patterns/`, `Shared/`, `Brand/` and `Public/Base/`, every form, and every page with its own layout. Not for thin Create/Edit wrappers around a form that has stories, or parts only ever seen inside one parent.
+**Required** for every component in `Patterns/`, `Shared/`, `Brand/`, `Public/Base/` and `ui/`, every form, and every page with its own layout. A `ui/` part shown in another file, or with one or two users, goes on a list in `storyConventions.test.ts` instead. Not for thin Create/Edit wrappers around a form that has stories, or parts only ever seen inside one parent.
 
 **Add a story when** the layout, the available actions or the interaction differ. When only a value differs, offer a control. When it guards contrast, overflow or one odd state, add it and tag it `variant`.
 

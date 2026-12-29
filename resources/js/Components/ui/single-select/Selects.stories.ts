@@ -54,7 +54,7 @@ const manyOptions: SelectOption[] = [
  * virtualized rendering automatically.
  */
 const meta = preview.meta({
-  title: 'Admin UI/Form fields/Selects',
+  title: 'Admin UI/Controls/Selects',
   component: SingleSelect as unknown as ConcreteComponent,
   subcomponents: { MultiSelect: MultiSelect as unknown as ConcreteComponent },
   globals: { surface: 'admin' },

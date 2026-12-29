@@ -21,6 +21,7 @@ import { ref, computed, onUnmounted, watch, markRaw, h } from 'vue';
 import { toast } from 'vue-sonner';
 
 import type { Notification } from '@/Composables/useNotificationFormatting';
+import { afterQuietMode } from '@/Composables/useQuietMode';
 
 // Types for broadcast notification events
 // Laravel may broadcast fields flat (at root) or nested under 'data' property
@@ -148,7 +149,7 @@ export function useRealtimeNotifications() {
     triggerNewNotificationAnimation();
 
     // Show toast notification
-    void showNotificationToast(notification);
+    afterQuietMode(() => void showNotificationToast(notification));
 
     // Soft-refresh Inertia shared props to update notification count
     // This updates the bell icon badge without full page reload

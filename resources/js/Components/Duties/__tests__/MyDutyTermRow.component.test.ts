@@ -64,21 +64,21 @@ describe('MyDutyTermRow', () => {
     const toggle = wrapper.get('[data-testid="term-toggle"]');
     expect(toggle.element.tagName).toBe('BUTTON');
     expect(toggle.attributes('aria-expanded')).toBe('false');
-    expect(wrapper.find('[data-testid="term-responsibility"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="responsibility-row"]').exists()).toBe(false);
 
     await toggle.trigger('click');
 
     expect(toggle.attributes('aria-expanded')).toBe('true');
     expect(toggle.find('svg').classes()).toContain('rotate-180');
-    expect(wrapper.findAll('[data-testid="term-responsibility"]')).toHaveLength(2);
-    expect(wrapper.get('[data-testid="term-responsibility-description"]').text()).toBe(
+    expect(wrapper.findAll('[data-testid="responsibility-row"]')).toHaveLength(2);
+    expect(wrapper.get('[data-testid="responsibility-description"]').text()).toBe(
       'Padėk atstovams ir koordinuok posėdžius.',
     );
 
     await toggle.trigger('click');
 
     expect(toggle.attributes('aria-expanded')).toBe('false');
-    expect(wrapper.find('[data-testid="term-responsibility"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="responsibility-row"]').exists()).toBe(false);
     wrapper.unmount();
   });
 
@@ -88,7 +88,7 @@ describe('MyDutyTermRow', () => {
     });
 
     expect(wrapper.get('[data-testid="term-toggle"]').attributes('aria-expanded')).toBe('true');
-    expect(wrapper.findAll('[data-testid="term-responsibility"]')).toHaveLength(2);
+    expect(wrapper.findAll('[data-testid="responsibility-row"]')).toHaveLength(2);
     wrapper.unmount();
   });
 

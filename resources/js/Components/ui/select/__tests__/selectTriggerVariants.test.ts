@@ -31,4 +31,10 @@ describe('selectTriggerVariants', () => {
 
     expect(classes).toContain('h-8');
   });
+
+  it('mutes the placeholder through the attribute reka sets, as the trigger is a button', () => {
+    expect(selectTriggerVariants({}).split(' ')).toContain(
+      'data-[placeholder]:text-muted-foreground',
+    );
+  });
 });
