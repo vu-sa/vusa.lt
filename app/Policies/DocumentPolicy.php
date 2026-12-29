@@ -43,6 +43,12 @@ class DocumentPolicy extends ModelPolicy
         return parent::view($user, $model);
     }
 
+    /** Search shows published documents to every member, so their first page may be seen without opening the record. */
+    public function viewThumbnail(User $user, Document $document): bool
+    {
+        return $document->isPublished() || $this->view($user, $document);
+    }
+
     /**
      * Publishing or hiding is an edit of the document within the manager's padaliniai.
      */

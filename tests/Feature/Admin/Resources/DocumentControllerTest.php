@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\DocumentStatus;
 use App\Jobs\SyncDocumentFromSharePointJob;
 use App\Models\Document;
 use App\Models\Institution;
@@ -7,6 +8,7 @@ use App\Models\Tenant;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 
 pest()->use(RefreshDatabase::class);
 
@@ -149,5 +151,80 @@ describe('document edit entry point', function (): void {
 
         asUser($this->documentManager)->get(route('documents.edit', $document))
             ->assertRedirect(route('documents.index'))->assertSessionHas('info', __('messages.document.edit_unavailable'));
+    });
+});
+
+describe('document thumbnail', function (): void {
+    test('serves a published document thumbnail with private caching to any signed-in member', function (): void {
+        Storage::fake();
+        $document = Document::factory()->create([
+            'institution_id' => $this->institution->id,
+            'thumbnail_path' => 'document-thumbnails/published.webp',
+        ]);
+        Storage::put('document-thumbnails/published.webp', 'RIFFwebp');
+
+        $otherManager = makeTenantUserWithRole(
+            ResponsibilitySeeder::UNIT_MEETINGS,
+            Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail(),
+        );
+
+        foreach ([$this->regularUser, $this->documentManager, $otherManager] as $viewer) {
+            $response = asUser($viewer)->get(route('documents.thumbnail', $document))
+                ->assertOk()
+                ->assertHeader('Content-Type', 'image/webp');
+
+            $cacheControl = (string) $response->headers->get('Cache-Control');
+            expect($cacheControl)->toContain('private')
+                ->and($cacheControl)->toContain('max-age=604800');
+        }
+    });
+
+    test('returns 404 when the thumbnail path is unset or missing from disk', function (): void {
+        Storage::fake();
+        $withoutPath = Document::factory()->create([
+            'institution_id' => $this->institution->id,
+            'thumbnail_path' => null,
+        ]);
+        $missingFile = Document::factory()->create([
+            'institution_id' => $this->institution->id,
+            'thumbnail_path' => 'document-thumbnails/missing.webp',
+        ]);
+
+        asUser($this->regularUser)->get(route('documents.thumbnail', $withoutPath))->assertNotFound();
+        asUser($this->regularUser)->get(route('documents.thumbnail', $missingFile))->assertNotFound();
+    });
+
+    test('refuses a hidden, pending or removed document thumbnail to callers without edit access even when the file stays on disk', function (array $state): void {
+        Storage::fake();
+        $document = Document::factory()->create([
+            'institution_id' => $this->institution->id,
+            'thumbnail_path' => 'document-thumbnails/private.webp',
+            ...$state,
+        ]);
+        Storage::put('document-thumbnails/private.webp', 'RIFFwebp');
+
+        $otherManager = makeTenantUserWithRole(
+            ResponsibilitySeeder::UNIT_MEETINGS,
+            Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail(),
+        );
+
+        asUser($this->regularUser)->get(route('documents.thumbnail', $document))->assertForbidden();
+        asUser($otherManager)->get(route('documents.thumbnail', $document))->assertForbidden();
+        asUser($this->documentManager)->get(route('documents.thumbnail', $document))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/webp');
+    })->with([
+        'hidden' => [['status' => DocumentStatus::Hidden, 'anonymous_url' => null]],
+        'pending' => [['status' => DocumentStatus::Pending, 'anonymous_url' => null]],
+        'removed' => [['removed_from_sharepoint_at' => now()]],
+    ]);
+
+    test('redirects guests trying to fetch a document thumbnail', function (): void {
+        $document = Document::factory()->create([
+            'institution_id' => $this->institution->id,
+            'thumbnail_path' => 'document-thumbnails/guest.webp',
+        ]);
+
+        $this->get(route('documents.thumbnail', $document))->assertRedirect(route('login'));
     });
 });

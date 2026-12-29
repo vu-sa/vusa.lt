@@ -41,6 +41,7 @@ class DocumentPreviewService
 
     public function refreshThumbnail(Document $document): void
     {
+        $hadThumbnail = filled($document->thumbnail_path);
         $url = (($this->driveItem($document)->getThumbnails() ?? [])[0] ?? null)?->getLarge()?->getUrl();
         $path = $url === null ? null : $this->storeThumbnail($document, $url);
 
@@ -49,6 +50,14 @@ class DocumentPreviewService
         }
 
         $document->forceFill(['thumbnail_path' => $path, 'thumbnail_etag' => $document->eTag])->saveQuietly();
+
+        if (filled($path) !== $hadThumbnail) {
+            $fresh = $document->fresh();
+
+            if ($fresh !== null && $fresh->shouldBeSearchable()) {
+                $fresh->searchable();
+            }
+        }
     }
 
     /**

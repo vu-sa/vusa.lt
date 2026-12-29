@@ -215,6 +215,7 @@ class Document extends Model
             'calendar_event_public_url' => $calendarEvent?->is_draft === false ? $calendarEvent->publicUrl(app()->getLocale()) : null,
             // Public search filters on `is_active`; only published rows are ever indexed.
             'is_active' => $this->isPublished(),
+            'has_thumbnail' => filled($this->thumbnail_path),
             'sync_status' => $this->sync_status,
             'checked_at' => $this->checked_at ? $this->checked_at->timestamp : null,
             'is_in_effect' => $this->calculateIsInEffect(),

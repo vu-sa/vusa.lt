@@ -2,14 +2,17 @@
 
 namespace App\Jobs;
 
+use App\Exceptions\SharepointThrottledException;
 use App\Models\Document;
 use App\Services\Documents\DocumentPreviewService;
+use App\Services\Sharepoint\SharepointGraphService;
+use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
 class RefreshDocumentThumbnailJob implements ShouldQueue
 {
-    use Queueable;
+    use Batchable, Queueable;
 
     /**
      * Waiting for the document's lock releases the job, which counts as an attempt.
@@ -40,8 +43,27 @@ class RefreshDocumentThumbnailJob implements ShouldQueue
 
     public function handle(DocumentPreviewService $previews): void
     {
-        if ($this->force || $previews->needsThumbnail($this->document)) {
-            $previews->refreshThumbnail($this->document);
+        if ($this->batch()?->cancelled()) {
+            return;
+        }
+
+        $document = $this->document->fresh();
+
+        if ($document === null || (! $this->force && ! $previews->needsThumbnail($document))) {
+            return;
+        }
+
+        try {
+            $previews->refreshThumbnail($document);
+        } catch (SharepointThrottledException $e) {
+            if ($this->job !== null && $this->attempts() < $this->tries) {
+                $delay = max(1, min($e->retryAfterSeconds, SharepointGraphService::MAX_THROTTLE_WAIT_SECONDS * 5));
+                $this->release($delay);
+
+                return;
+            }
+
+            throw $e;
         }
     }
 }
