@@ -155,6 +155,10 @@ return [
                 'label' => 'Mentors',
                 'drives' => 'The /kontaktai/kuratoriai page and the study programme field when you assign a member to a mentor duty.',
             ],
+            'integration_coordinator' => [
+                'label' => 'Integration coordinators',
+                'drives' => 'People holding duties of this type or its subtypes are shown above the mentors on /kontaktai/kuratoriai.',
+            ],
             'delete_blocked' => 'This type cannot be deleted: it is used as :parts (Settings → System purposes).',
         ],
         'board' => [

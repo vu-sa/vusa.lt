@@ -466,6 +466,7 @@ export enum SupportRequestVisibility {
 export enum SystemDutyType {
     Coordinator = 'coordinator',
     Curator = 'curator',
+    IntegrationCoordinator = 'integration_coordinator',
 }
 export enum SystemMaintenanceAction {
     RefreshPublicContent = 'refresh-public-content',

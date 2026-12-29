@@ -49,7 +49,21 @@
             class="flex items-center gap-1 text-sm leading-relaxed text-muted-foreground"
           >
             <span class="min-w-0">
-              <span class="relative min-w-0">{{ inflectedDutyName(duty) }}</span>
+              <span
+                v-if="mentoringLabels(duty).length > 0"
+                data-testid="contact-duty-mentoring"
+                class="inline-flex flex-wrap items-center gap-x-3 align-middle"
+              >
+                <span
+                  v-for="label in mentoringLabels(duty)"
+                  :key="label.language"
+                  class="inline-flex items-center gap-1.5"
+                >
+                  <LocaleFlag :locale="label.language" />
+                  {{ label.text }}
+                </span>
+              </span>
+              <span v-else class="relative min-w-0">{{ inflectedDutyName(duty) }}</span>
               <span
                 v-if="duty.contact_tenant"
                 data-testid="contact-duty-tenant"
@@ -59,16 +73,6 @@
               </span>
               <span v-if="showAdditionalInfo(duty)" class="text-muted-foreground">
                 {{ ` ${showAdditionalInfo(duty)}` }}
-              </span>
-              <span
-                v-if="duty.languages?.some((language) => language !== usePage().props.app.locale)"
-                data-testid="contact-duty-languages"
-                class="ml-1 inline-flex items-center gap-1 align-middle"
-              >
-                <LocaleFlag v-for="language in duty.languages" :key="language" :locale="language" />
-                <span class="sr-only"
-                  >{{ $t('Kuravimo kalba') }}: {{ studyLanguagesLabel(duty.languages) }}</span
-                >
               </span>
             </span>
             <InfoPopover v-if="hasDutyDescription(duty)" compact>
@@ -183,7 +187,7 @@ import type { ImageData } from '@/Types/media';
 import { stripHtml } from '@/Utils/html';
 import { safeHref } from '@/Utils/safeHref';
 import { changeDutyNameEndings, type DutyPronouns } from '@/Utils/String';
-import { studyLanguagesLabel } from '@/Utils/studyLanguages';
+import { MENTORING_LANGUAGES, type MentoringLanguage } from '@/Utils/studyLanguages';
 import { wholeLevelLabel } from '@/Utils/studyLevels';
 
 import InfoPopover from '../Shared/InfoPopover.vue';
@@ -201,6 +205,8 @@ const props = defineProps<{
   compact?: boolean;
   /** The section the card stands in; its heading already names this programme or level. */
   section?: CuratorSection;
+  /** Among curators the unit's duty names all repeat, so a flag with Kuratorius or Mentor replaces them. */
+  mentoring?: boolean;
 }>();
 
 const photoFrameClass = computed(() =>
@@ -234,14 +240,38 @@ const hasDutyDescription = (duty: ContactDuty): boolean => {
   return stripHtml(desc).trim().length > 0;
 };
 
-const inflectedDutyName = (duty: ContactDuty) =>
+const inflect = (name: string, locale: string, useOriginal?: boolean | null) =>
   changeDutyNameEndings(
     dutyHolder.value,
-    duty.name,
-    usePage().props.app.locale,
+    name,
+    locale,
     dutyHolder.value.pronouns,
+    useOriginal ?? false,
+  );
+
+const inflectedDutyName = (duty: ContactDuty) =>
+  inflect(
+    String(duty.name),
+    duty.name_locale ?? usePage().props.app.locale,
     duty.pivot?.use_original_duty_name,
   );
+
+const mentoringLabel = (duty: ContactDuty, language: MentoringLanguage): string => {
+  switch (language) {
+    case 'lt':
+      // Lithuanian on the English page too, so its ending always follows the holder.
+      return inflect($t('contacts.curator'), 'lt', duty.pivot?.use_original_duty_name);
+    case 'en':
+      return $t('contacts.mentor');
+  }
+};
+
+const mentoringLabels = (duty: ContactDuty) =>
+  props.mentoring
+    ? MENTORING_LANGUAGES.filter((language) => duty.languages?.includes(language)).map(
+        (language) => ({ language, text: mentoringLabel(duty, language) }),
+      )
+    : [];
 
 // Some users have multiple duties, so we need to show all of their emails AND duty name
 // alongside the email

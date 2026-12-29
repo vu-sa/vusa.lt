@@ -76,7 +76,8 @@ Adresas: `/mano/settings/purposes`. Puslapis turi dvi dalis:
   registracijas ir pranešimus. Viena atsakomybė gali atlikti tik vieną paskirtį. Kaip tai veikia,
   aprašyta [Atsakomybėse](/pagrindai/atsakomybes#paskirtys).
 - **Viešieji kontaktai**: kurie pareigybių tipai rodomi kaip _Koordinatoriai_ ir _Kuratoriai_
-  padalinių kontaktų puslapiuose. Mentoriai yra kuratoriai, kuruojantys
+  padalinių kontaktų puslapiuose, ir kuris yra [integracijos koordinatoriaus](/organizacija/pareigybes#integracijos-koordinatorius)
+  tipas. Mentoriai yra kuratoriai, kuruojantys
   [anglų kalba](/organizacija/pareigybes#kuravimo-kalba), todėl atskiro tipo jiems nereikia. Nuorodos (`/kontaktai/koordinatoriai` ir kt.)
   nesikeičia. Kol tipas nepasirinktas, naudojamas tipas su ta pačia nuoroda.
 

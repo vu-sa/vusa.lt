@@ -16,16 +16,24 @@ use Illuminate\Support\Collection;
 
 class ContactPresentationService
 {
+    private const array ENGLISH_ONLY = [StudyLanguage::English->value];
+
     /**
      * One card per person, in duty order. `contacts_grouping` orders a duty's holders and, for
-     * `tenant`, labels each card with the represented tenant — it never splits the page.
+     * `tenant`, labels each card with the represented tenant — it never splits the page. People who
+     * only mentor in English close the list.
      *
      * @param  Collection<int, Duty>  $duties  with `current_users` loaded
      * @return list<array<string, mixed>>
      */
     public function contactsFor(Institution $institution, Collection $duties): array
     {
-        return $this->buildContacts($institution, $duties, false)['contacts'];
+        $contacts = $this->buildContacts($institution, $duties, false)['contacts'];
+        [$englishMentors, $others] = collect($contacts)->partition(
+            fn (array $contact): bool => array_all($contact['duties'], fn (array $duty): bool => $duty['languages'] === self::ENGLISH_ONLY),
+        );
+
+        return [...$others->values()->all(), ...$englishMentors->values()->all()];
     }
 
     /**
@@ -78,14 +86,33 @@ class ContactPresentationService
             }
         }
 
+        $dutiesById = $duties->keyBy('id');
         $contacts = array_map(fn (array $contact): array => [
-            ...$contact, 'duties' => array_values($contact['duties']),
+            ...$contact,
+            'duties' => array_map(
+                fn (array $entry): array => $this->inMentoringLanguage($entry, $dutiesById[$entry['id']]),
+                array_values($contact['duties']),
+            ),
         ], $contacts);
 
         return [
             'contacts' => array_values($contacts),
             'sections' => $includeSections ? self::curatorSections($memberships, app()->getLocale()) : null,
         ];
+    }
+
+    /**
+     * An English-only mentor's duty keeps its English name on the Lithuanian page too. Needs the
+     * merged languages, so it runs once all of a person's terms are in.
+     *
+     * @param  array<string, mixed>  $entry
+     * @return array<string, mixed>
+     */
+    private function inMentoringLanguage(array $entry, Duty $duty): array
+    {
+        $english = $entry['languages'] === self::ENGLISH_ONLY ? $duty->getTranslation('name', 'en', false) : null;
+
+        return filled($english) ? [...$entry, 'name' => $english, 'name_locale' => 'en'] : $entry;
     }
 
     /**
@@ -183,7 +210,7 @@ class ContactPresentationService
     }
 
     /**
-     * On a padalinys, leaders and coordinators come first, then curators, then everyone else.
+     * On a padalinys, leaders come first, then integration and other coordinators, then curators, then everyone else.
      *
      * @param  Collection<int, Duty>  $duties
      * @param  Collection<int, int>  $curatorIds
@@ -199,14 +226,17 @@ class ContactPresentationService
         $coordinatorRoot = $systemTypes->type(SystemDutyType::Coordinator);
         $coordinatorIds = collect($systemTypes->idsWithDescendants(SystemDutyType::Coordinator));
 
-        $rank = function (Duty $duty) use ($coordinatorRoot, $coordinatorIds, $curatorIds): int {
+        $integrationIds = $systemTypes->idsWithDescendants(SystemDutyType::IntegrationCoordinator);
+
+        $rank = function (Duty $duty) use ($coordinatorRoot, $coordinatorIds, $integrationIds, $curatorIds): int {
             $typeIds = $duty->types->pluck('id');
 
             return match (true) {
-                $typeIds->intersect($coordinatorIds)->diff([$coordinatorRoot?->id])->isNotEmpty() => 0,
-                $typeIds->intersect($coordinatorIds)->isNotEmpty() => 1,
-                $typeIds->intersect($curatorIds)->isNotEmpty() => 2,
-                default => 3,
+                $typeIds->intersect($coordinatorIds)->diff([$coordinatorRoot?->id, ...$integrationIds])->isNotEmpty() => 0,
+                $typeIds->intersect($integrationIds)->isNotEmpty() => 1,
+                $typeIds->intersect($coordinatorIds)->isNotEmpty() => 2,
+                $typeIds->intersect($curatorIds)->isNotEmpty() => 3,
+                default => 4,
             };
         };
 
@@ -288,6 +318,7 @@ class ContactPresentationService
         return [
             'id' => $duty->id,
             'name' => $duty->name,
+            'name_locale' => null,
             'description' => $duty->description,
             'email' => $duty->email,
             'languages' => $isCurator ? $dutiable->effectiveLanguages() : null,

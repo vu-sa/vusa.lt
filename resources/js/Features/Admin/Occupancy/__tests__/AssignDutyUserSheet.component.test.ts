@@ -535,9 +535,8 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(publicWrapper.attributes('inert')).toBeDefined();
       expect(publicWrapper.find('[data-slot="public-contact-card"]').exists()).toBe(true);
       expect(publicWrapper.text()).toContain('Ieva Petrauskaitė');
-      expect(publicWrapper.text()).toContain('Studentų atstovė');
+      expect(publicWrapper.text()).toMatch(/contacts\.curator\s*contacts\.mentor/);
       expect(publicWrapper.text()).toContain('Ekonomika, 1 grupė');
-      expect(publicWrapper.text()).toContain('Lietuvių ir anglų');
       expect(publicWrapper.text()).toContain('duty@vusa.lt');
       expect(preview.get('[data-testid="assign-preview-description"]').text()).toContain(
         'Pareigybės aprašymas',
@@ -545,9 +544,24 @@ describe('AssignDutyUserSheet.vue', () => {
 
       await wrapper.get('#additional_email').setValue('ieva@vusa.lt');
       expect(publicWrapper.text()).toContain('ieva@vusa.lt');
+    });
+
+    it('previews the inflected or the original duty name outside mentoring', async () => {
+      const wrapper = mountSheet({
+        duty: { ...duty, name: 'Studentų atstovas', types: [{ id: 6 }] },
+        dutiable: {
+          id: 'term-1',
+          duty_id: 'duty-1',
+          dutiable_id: 'user-1',
+          start_date: '2026-07-01',
+          user: { id: 'user-1', name: 'Ieva Petrauskaitė', email: 'ieva.stud@vu.lt' },
+        },
+      });
+      const preview = wrapper.get('[data-testid="assign-public-preview"]');
+      expect(preview.text()).toContain('Studentų atstovė');
 
       await wrapper.get('#use_original_duty_name').trigger('click');
-      expect(publicWrapper.text()).toContain('Studentų atstovas');
+      expect(preview.text()).toContain('Studentų atstovas');
     });
 
     it('fills missing duty email and description in the preview from the cadences response meta', async () => {

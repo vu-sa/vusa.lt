@@ -155,6 +155,10 @@ return [
                 'label' => 'Kuratoriai',
                 'drives' => 'Puslapis /kontaktai/kuratoriai ir studijų programos laukelis, kai priskiri narį kuratoriaus pareigybei.',
             ],
+            'integration_coordinator' => [
+                'label' => 'Integracijos koordinatoriai',
+                'drives' => 'Padalinio kuratorių puslapyje /kontaktai/kuratoriai šio tipo ir jo potipių pareigas einantys žmonės rodomi virš kuratorių.',
+            ],
             'delete_blocked' => 'Šio tipo ištrinti negalima: jis naudojamas kaip :parts (Nustatymai → Sistemos paskirtys).',
         ],
         'board' => [

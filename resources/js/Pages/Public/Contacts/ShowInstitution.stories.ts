@@ -6,6 +6,7 @@ import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import {
   curatorContacts,
+  curatorLeads,
   curatorSections,
   dutyTypeTabs,
   longInstitutionDescription,
@@ -22,6 +23,7 @@ import ShowInstitution from './ShowInstitution.vue';
 const states = [
   'full',
   'curators',
+  'curatorsWithoutProgrammes',
   'board',
   'noContacts',
   'longDescription',
@@ -85,8 +87,14 @@ const meta = preview.type<{ args: { state: State } }>().meta({
           }[state as string] ?? curatorContacts,
         dutyTypeTabs: isBody ? [] : dutyTypeTabs,
         activeDutyTypeTab:
-          state === 'curators' ? 'kuratoriai' : state === 'board' ? 'valdyba' : 'all',
+          state === 'curators' || state === 'curatorsWithoutProgrammes'
+            ? 'kuratoriai'
+            : state === 'board'
+              ? 'valdyba'
+              : 'all',
         curatorSections: state === 'curators' ? curatorSections : null,
+        curatorLeads:
+          state === 'curators' || state === 'curatorsWithoutProgrammes' ? curatorLeads : [],
         meetingYears:
           state === 'noContacts'
             ? []
@@ -105,7 +113,24 @@ const meta = preview.type<{ args: { state: State } }>().meta({
 export default meta;
 
 export const Full = meta.story();
-export const Curators = meta.story({ args: { state: 'curators' } });
+/** The integration coordinator stays while the curators are narrowed to one language. */
+export const Curators = meta.story({
+  args: { state: 'curators' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Mentors' }));
+    await expect(canvas.getByRole('heading', { name: /Ula Žalienė/ })).toBeVisible();
+    await expect(canvas.queryByRole('heading', { name: /Matas Šilinis/ })).toBeNull();
+    await expect(canvas.getByRole('heading', { name: /Jorė Gintarė/ })).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Visi' }));
+  },
+});
+export const CuratorsWithoutProgrammes = meta.story({
+  tags: ['variant'],
+  args: { state: 'curatorsWithoutProgrammes' },
+});
 export const Board = meta.story({ args: { state: 'board' } });
 export const NoContacts = meta.story({ args: { state: 'noContacts' } });
 export const LongDescription = meta.story({ args: { state: 'longDescription' } });

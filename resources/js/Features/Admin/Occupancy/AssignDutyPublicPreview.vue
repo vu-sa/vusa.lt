@@ -9,7 +9,7 @@
       inert
       class="pointer-events-none bg-background text-foreground select-none"
     >
-      <ContactWithPhoto :contact="previewContact" :duties="previewDuties" />
+      <ContactWithPhoto :contact="previewContact" :duties="previewDuties" mentoring />
     </div>
 
     <p

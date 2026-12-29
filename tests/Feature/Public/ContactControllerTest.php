@@ -425,6 +425,79 @@ test('the curator page lists both mentoring languages in every locale', function
         }));
 })->with(['lt', 'en']);
 
+describe('integration coordinators and English mentors', function (): void {
+    beforeEach(function (): void {
+        $tenant = Tenant::where('alias', 'mif')->firstOrFail();
+        $this->institution = Institution::firstOrCreate(['alias' => $tenant->alias], [
+            'tenant_id' => $tenant->id, 'name' => ['lt' => 'Padalinys', 'en' => 'Unit'], 'is_active' => true,
+        ]);
+        $this->institution->forceFill(['archived_at' => null])->save();
+        $this->institution->duties()->get()->each->delete();
+
+        $this->coordinator = DutyType::factory()->create();
+        $this->leader = DutyType::factory()->create(['parent_id' => $this->coordinator->id]);
+        $this->integration = DutyType::factory()->create(['parent_id' => $this->coordinator->id]);
+        $this->curator = DutyType::factory()->create();
+        app(DutyTypeSettings::class)->fill([
+            'coordinator_type_id' => $this->coordinator->id,
+            'curator_type_id' => $this->curator->id,
+            'integration_coordinator_type_id' => $this->integration->id,
+        ])->save();
+        app(SystemDutyTypes::class)->flush();
+
+        $this->holder = function (DutyType $type, int $order, array $name, ?array $languages = null): string {
+            $duty = Duty::factory()->for($this->institution)->create(['name' => $name, 'order' => $order]);
+            $duty->types()->attach($type);
+
+            return Dutiable::factory()->forDuty($duty)->active()->create(['languages' => $languages, 'study_program_ids' => []])->dutiable_id;
+        };
+    });
+
+    test('the integration coordinator leads the curators page and the leader still opens the full list', function (): void {
+        $english = ($this->holder)($this->curator, 0, ['lt' => 'Mentorius', 'en' => 'VU SR Mentor'], ['en']);
+        $curator = ($this->holder)($this->curator, 1, ['lt' => 'Kuratorius', 'en' => 'Curator'], ['lt']);
+        $both = ($this->holder)($this->curator, 2, ['lt' => 'Kuratorius', 'en' => 'Curator'], ['lt', 'en']);
+        $coordinator = ($this->holder)($this->coordinator, 3, ['lt' => 'Koordinatorius', 'en' => 'Coordinator']);
+        $lead = ($this->holder)($this->integration, 4, ['lt' => 'Integracijos koordinatorius', 'en' => 'Integration coordinator']);
+        $leader = ($this->holder)($this->leader, 5, ['lt' => 'Pirmininkas', 'en' => 'Chair']);
+
+        $this->get(LocalizedRouteSlugs::route('contacts.dutyType', ['subdomain' => 'mif', 'type' => 'kuratoriai'], 'lt'))
+            ->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->has('curatorLeads', 1)
+            ->where('curatorLeads.0.id', $lead)
+            ->has('contacts', 3)
+            ->where('activeDutyTypeTab', 'kuratoriai'));
+
+        $this->get(LocalizedRouteSlugs::route('contacts.dutyType', ['subdomain' => 'mif', 'type' => 'koordinatoriai'], 'lt'))
+            ->assertInertia(fn (Assert $page) => $page->where('curatorLeads', [])->has('contacts', 3));
+
+        $this->get(route('contacts.institution', ['subdomain' => 'www', 'lang' => 'lt', 'institution' => $this->institution->id]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('contacts', fn ($contacts): bool => collect($contacts)->pluck('id')->all() === [$leader, $lead, $coordinator, $curator, $both, $english])
+                ->where('contacts.3.duties.0.name', 'Kuratorius')
+                ->where('contacts.5.duties.0.name', 'VU SR Mentor')
+                ->where('contacts.5.duties.0.name_locale', 'en'));
+    });
+
+    test('an English mentor without an English duty name keeps the stored one', function (): void {
+        ($this->holder)($this->curator, 0, ['lt' => 'Kuratorius'], ['en']);
+
+        $this->get(route('contacts.institution', ['subdomain' => 'www', 'lang' => 'lt', 'institution' => $this->institution->id]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('contacts.0.duties.0.name', 'Kuratorius')
+                ->where('contacts.0.duties.0.name_locale', null));
+    });
+
+    test('an integration coordinator alone opens no curators tab or page of their own', function (): void {
+        ($this->holder)($this->integration, 0, ['lt' => 'Integracijos koordinatorius']);
+
+        $this->get(route('contacts.institution', ['subdomain' => 'www', 'lang' => 'lt', 'institution' => $this->institution->id]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('dutyTypeTabs', fn ($tabs): bool => ! collect($tabs)->pluck('slug')->contains('kuratoriai')));
+        $this->get('https://mif.'.config('vusa.domain', 'vusa.test').'/lt/kontaktai/integration_coordinator')->assertNotFound();
+    });
+});
+
 test('legacy mentor contact links permanently redirect to curators', function (string $subdomain, string $locale, string $segment): void {
     $canonical = LocalizedRouteSlugs::route('contacts.dutyType', ['subdomain' => $subdomain, 'type' => 'kuratoriai'], $locale);
     $path = '/'.LocalizedRouteSlugs::slug('contactsString', $locale).'/kuratoriai';

@@ -136,7 +136,7 @@ class ContactController extends PublicController
 
         Inertia::share('otherLangURL', LocalizedRouteSlugs::route('contacts.dutyType', [
             'subdomain' => $this->subdomain,
-            'type' => $part->publicSegment(),
+            'type' => $type,
         ], $this->getOtherLang()));
 
         $types = $dutyType->getDescendantsAndSelf();
@@ -161,9 +161,27 @@ class ContactController extends PublicController
             $institution,
             $curators['contacts'] ?? $this->presentationService->contactsFor($institution, $duties),
             ($part === SystemDutyType::Coordinator ? __('Koordinatoriai') : __('Kuratoriai')).': '.$institution->name,
-            activeDutyTypeTab: $part->publicSegment(),
+            activeDutyTypeTab: $type,
             curatorSections: $curators['sections'] ?? null,
+            curatorLeads: $curators === null ? [] : $this->curatorLeads($institution),
         );
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function curatorLeads(Institution $institution): array
+    {
+        $typeIds = app(SystemDutyTypes::class)->idsWithDescendants(SystemDutyType::IntegrationCoordinator);
+
+        if ($typeIds === []) {
+            return [];
+        }
+
+        $duties = $institution->duties()
+            ->whereHas('types', fn (Builder $query) => $query->whereIn('id', $typeIds))
+            ->with(['current_users', 'types'])
+            ->get();
+
+        return $this->presentationService->contactsFor($institution, $duties);
     }
 
     /** The padalinys's own page with its board's people, so the tab opens in place. */
@@ -227,6 +245,7 @@ class ContactController extends PublicController
     /**
      * @param  list<array<string, mixed>>  $contacts
      * @param  list<array{key: string, kind: 'program'|'level'|'other', name: string|null, degree: string|null, people: list<array{contact_id: string, languages: list<string>}>}>|null  $curatorSections
+     * @param  list<array<string, mixed>>  $curatorLeads
      */
     private function renderInstitutionPage(
         Institution $institution,
@@ -236,6 +255,7 @@ class ContactController extends PublicController
         ?string $canonicalUrl = null,
         ?Institution $board = null,
         ?array $curatorSections = null,
+        array $curatorLeads = [],
     ) {
         abort_unless($institution->isPubliclyVisible(), 404);
 
@@ -268,6 +288,7 @@ class ContactController extends PublicController
             'activeDutyTypeTab' => $activeDutyTypeTab,
             'contacts' => $contacts,
             'curatorSections' => $curatorSections,
+            'curatorLeads' => $curatorLeads,
             'board' => $board === null ? null : [
                 'name' => $board->name,
                 'url' => $board->publicUrl(app()->getLocale())
@@ -305,7 +326,7 @@ class ContactController extends PublicController
             if ($hasDuties) {
                 $tabs[] = [
                     'label' => $part === SystemDutyType::Coordinator ? __('Koordinatoriai') : __('Kuratoriai'),
-                    'slug' => $part->publicSegment(),
+                    'slug' => (string) $part->publicSegment(),
                     'href' => $url('contacts.dutyType', ['type' => $part->publicSegment()]),
                 ];
             }

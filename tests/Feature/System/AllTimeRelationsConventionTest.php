@@ -223,7 +223,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Reservation participants come from reservation_user.
     'app/Services/CommentableMentionResolver.php' => ['->users' => 1],
     // Contact payload groups duties already loaded with current holders.
-    'app/Services/ContactPresentationService.php' => ["'duties" => 4],
+    'app/Services/ContactPresentationService.php' => ["'duties" => 5],
     // Refreshes search documents for past and present holders and their duties.
     'app/Services/ContactSearchIndexSynchronizer.php' => ['->users' => 1, '->duties' => 1],
     // Institution duty catalog; holders come from current_users.
