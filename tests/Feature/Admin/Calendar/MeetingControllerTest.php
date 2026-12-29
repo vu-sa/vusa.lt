@@ -1242,6 +1242,27 @@ test('suggests a start near the shared date and records it only when requested',
     expect($start->fresh()->date->toDateString())->toBe('2026-05-20');
 });
 
+test('a beginning stays on its day when it is unlinked in the same save or the institution leaves the meeting', function (): void {
+    $cadence = Cadence::factory()->forYear(2026)->create();
+    $this->admin->givePermissionTo('institutions.update.padalinys');
+    $partner = Institution::factory()->for($this->tenant)->create();
+    $meeting = Meeting::factory()->create(['start_time' => '2026-05-18 15:00:00']);
+    $meeting->institutions()->attach([$partner->id, $this->institution->id]);
+    $start = $this->institution->cadenceStarts()->create([
+        'cadence_id' => $cadence->id, 'date' => '2026-05-18', 'meeting_id' => $meeting->id,
+    ]);
+
+    asUser($this->admin)->patch(route('meetings.update', $meeting), [
+        'start_time' => '2026-05-25 15:00:00', 'starts_cadence_id' => null,
+    ])->assertRedirect()->assertSessionHasNoErrors();
+    expect($start->fresh())->meeting_id->toBeNull()->date->toDateString()->toBe('2026-05-18');
+
+    $start->update(['meeting_id' => $meeting->id]);
+    asUser($this->admin)->delete(route('meetings.institutions.detach', [$meeting, $this->institution]))->assertRedirect();
+    expect($meeting->institutions()->count())->toBe(1)
+        ->and($start->fresh()->meeting_id)->toBeNull();
+});
+
 test('meeting creation permission alone cannot mark a cadence start', function (): void {
     $recorder = makeUser($this->tenant);
     $recorder->givePermissionTo('meetings.create.padalinys');

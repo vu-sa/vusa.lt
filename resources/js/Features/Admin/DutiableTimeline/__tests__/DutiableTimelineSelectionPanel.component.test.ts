@@ -20,7 +20,6 @@ function makeRow(overrides: Partial<ParsedRow> = {}): ParsedRow {
     institution_name: 'Parlamentas',
     cadence_ids: [],
     cadence_windows: [cadence],
-    cadence_threshold_days: 45,
     holder_id: 'u1',
     holder_name: 'Vardas Pavardė',
     holder_photo: null,
@@ -48,6 +47,8 @@ const cadence: ParsedCadence = {
   start_date: '2025-07-01',
   end_date: '2026-06-30',
   projected: false,
+  shifted: false,
+  threshold_days: 45,
   startDate: new Date(2025, 6, 1, 12),
   endDate: new Date(2026, 5, 30, 12),
 };

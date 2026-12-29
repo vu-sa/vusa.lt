@@ -9,22 +9,21 @@ return new class extends Migration
 {
     public function up(): void
     {
-        $shared = DB::table('cadences')->whereNull('institution_id')->orderBy('start_date')->orderBy('id')->get()
-            ->groupBy(fn (object $row): string => substr($row->start_date, 0, 4));
+        $shared = DB::table('cadences')->whereNull('institution_id')->orderBy('start_date')->orderBy('id')->get();
         $own = DB::table('cadences')->whereNotNull('institution_id')->orderBy('start_date')->get();
         $targets = [];
         $seen = [];
 
         foreach ($own as $row) {
-            $year = substr($row->start_date, 0, 4);
-            $matches = $shared->get($year, collect());
-            if ($matches->count() !== 1) {
-                throw new RuntimeException("Cadence {$row->id} requires exactly one shared cadence starting in {$year}. Found {$matches->count()}.");
+            // By overlap, not by year: a cadence that began late, in January, still belongs to the July before.
+            $target = $shared->sortByDesc(fn (object $cadence): int => $this->overlapDays($cadence, $row))->first();
+            if ($target === null || $this->overlapDays($target, $row) <= 0) {
+                throw new RuntimeException("Cadence {$row->id} overlaps no shared cadence. Add one for {$row->start_date} first.");
             }
 
-            $target = $matches->first()->id;
+            $target = $target->id;
             if (isset($seen[$row->institution_id][$target])) {
-                throw new RuntimeException("Institution {$row->institution_id} has multiple cadence starts for {$year}.");
+                throw new RuntimeException("Institution {$row->institution_id} has several own cadences within shared cadence {$target}.");
             }
 
             $seen[$row->institution_id][$target] = true;
@@ -63,18 +62,11 @@ return new class extends Migration
                     'updated_at' => $row->updated_at,
                 ]);
 
-                foreach (DB::table('institution_secretaries')->where('cadence_id', $row->id)->get() as $secretary) {
-                    $duplicate = DB::table('institution_secretaries')->where([
-                        'cadence_id' => $target,
-                        'institution_id' => $secretary->institution_id,
-                        'user_id' => $secretary->user_id,
-                    ])->exists();
-
-                    if (! $duplicate) {
-                        DB::table('institution_secretaries')->where('id', $secretary->id)
-                            ->update(['cadence_id' => $target, 'updated_at' => DB::raw('updated_at')]);
-                    }
-                }
+                // The own cadence was the one in force, so leftovers on the shared one would let replaced secretaries back in.
+                DB::table('institution_secretaries')
+                    ->where(['cadence_id' => $target, 'institution_id' => $row->institution_id])->delete();
+                DB::table('institution_secretaries')->where('cadence_id', $row->id)
+                    ->update(['cadence_id' => $target, 'updated_at' => DB::raw('updated_at')]);
 
                 DB::table('goals')->where('cadence_id', $row->id)
                     ->update(['cadence_id' => $target, 'updated_at' => DB::raw('updated_at')]);
@@ -90,6 +82,14 @@ return new class extends Migration
             $table->dropUnique(['institution_id', 'start_date']);
             $table->dropColumn($columns);
         });
+    }
+
+    private function overlapDays(object $first, object $second): int
+    {
+        $start = max(substr($first->start_date, 0, 10), substr($second->start_date, 0, 10));
+        $end = min(substr($first->end_date, 0, 10), substr($second->end_date, 0, 10));
+
+        return intdiv(strtotime($end) - strtotime($start), 86400) + 1;
     }
 
     public function down(): void

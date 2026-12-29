@@ -56,16 +56,6 @@ function makePayload(overrides: Partial<TimelinePayload> = {}): TimelinePayload 
         tenant_shortname: null,
         cadence_id: 'cad-1',
         cadence_ids: ['cad-1'],
-        cadence_windows: [
-          {
-            id: 'cad-1',
-            label: '2025–2026',
-            start_date: '2025-07-01',
-            end_date: '2026-06-30',
-            projected: false,
-          },
-        ],
-        cadence_threshold_days: 45,
         start_date: '2025-05-18',
         end_date: '2026-06-30',
         via_dutiable_id: null,
@@ -77,6 +67,19 @@ function makePayload(overrides: Partial<TimelinePayload> = {}): TimelinePayload 
         edit_url: '/mano/dutiables/row-1/edit',
       },
     ],
+    cadence_windows: {
+      'duty-1': [
+        {
+          id: 'cad-1',
+          label: '2025–2026',
+          start_date: '2025-07-01',
+          end_date: '2026-06-30',
+          projected: false,
+          shifted: false,
+          threshold_days: 45,
+        },
+      ],
+    },
     cadences: [
       {
         id: 'cad-1',
@@ -84,6 +87,8 @@ function makePayload(overrides: Partial<TimelinePayload> = {}): TimelinePayload 
         start_date: '2025-07-01',
         end_date: '2026-06-30',
         projected: false,
+        shifted: false,
+        threshold_days: 45,
       },
     ],
     diagnostics: [],
@@ -164,14 +169,9 @@ describe('DutiableTimelineEditor', () => {
     const base = makePayload();
     payload.value = makePayload({
       scope: { type: 'institution', id: 'inst-1', label: 'Parlamentas', institution_id: 'inst-1' },
-      rows: [
-        {
-          ...base.rows[0]!,
-          cadence_windows: [
-            { ...base.cadences[0]!, start_date: '2025-05-18', end_date: '2026-05-17' },
-          ],
-        },
-      ],
+      cadence_windows: {
+        'duty-1': [{ ...base.cadences[0]!, start_date: '2025-05-18', end_date: '2026-05-17' }],
+      },
     });
 
     const gantt = mountEditor().findComponent({ name: 'DutiableGantt' });

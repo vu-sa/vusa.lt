@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Cadences\RecordCadenceStart;
+use App\Actions\Cadences\ResolveCadenceWindows;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\Cadences\CadenceStartRequest;
 use App\Models\CadenceStart;
@@ -13,6 +14,7 @@ use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class InstitutionCadenceStartController extends AdminController
 {
@@ -35,10 +37,20 @@ class InstitutionCadenceStartController extends AdminController
     #[Authorize('delete', 'cadenceStart')]
     public function destroy(Institution $institution, CadenceStart $cadenceStart): RedirectResponse
     {
-        DB::transaction(function () use ($institution, $cadenceStart): void {
-            Institution::query()->lockForUpdate()->findOrFail($institution->id);
-            $institution->cadenceStarts()->findOrFail($cadenceStart->id)->delete();
-        });
+        try {
+            DB::transaction(function () use ($institution, $cadenceStart): void {
+                Institution::query()->lockForUpdate()->findOrFail($institution->id);
+                $starts = $institution->cadenceStarts()->get();
+                ResolveCadenceWindows::ensureStartsOrdered(
+                    ResolveCadenceWindows::shared(),
+                    $starts->where('id', '!==', $cadenceStart->id),
+                    'date',
+                );
+                $starts->findOrFail($cadenceStart->id)->delete();
+            });
+        } catch (ValidationException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
 
         return back()->with('success', $this->entityMessage('updated', 'institution'));
     }
@@ -53,7 +65,14 @@ class InstitutionCadenceStartController extends AdminController
                 Gate::authorize('view', $meeting);
             }
 
-            RecordCadenceStart::execute($institution, $data['cadence_id'], $meeting->start_time ?? Carbon::parse($data['date']), $meeting, $start);
+            RecordCadenceStart::execute(
+                $institution,
+                $data['cadence_id'],
+                $meeting->start_time ?? (isset($data['date']) ? Carbon::parse($data['date']) : null),
+                $meeting,
+                $start,
+                preserveMeeting: ! array_key_exists('meeting_id', $data),
+            );
         });
     }
 }

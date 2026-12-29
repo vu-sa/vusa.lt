@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
 /**
  * @phpstan-type CadenceRow array{id: string, start_date: string, end_date: string, label: string}
  * @phpstan-type MeetingLabel array{id: string, title: string, institution: array{id: string, name: string}|null}
- * @phpstan-type StartRow array{id: string, cadence_id: string, date: string, start_meeting: MeetingLabel|null}
+ * @phpstan-type StartRow array{id: string, cadence_id: string, date: string, has_meeting: bool, start_meeting: MeetingLabel|null}
  */
 class CadencePresenter
 {
@@ -45,6 +45,7 @@ class CadencePresenter
             'id' => $start->id,
             'cadence_id' => $start->cadence_id,
             'date' => $start->date->toDateString(),
+            'has_meeting' => $start->meeting_id !== null,
             'start_meeting' => $meetings->get($start->meeting_id),
         ])->all();
     }

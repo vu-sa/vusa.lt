@@ -31,7 +31,9 @@ class DutyCadenceApiController extends ApiController
                     'is_current' => $cadence->contains($today),
                     'projected' => $cadence->projected,
                     'start_meeting' => $meetings->get($cadence->startMeetingId),
-                    'follows_other' => $cadence->fromInstitutionStarts && $cadence->sourceInstitutionId !== $duty->institution_id,
+                    // Stays true for a meeting the viewer may not open, so everyone is offered the same date.
+                    'begins_together' => $cadence->startMeetingId !== null
+                        || ($cadence->startRecorded && $cadence->sourceInstitutionId !== $duty->institution_id),
                 ])
                 ->values(),
             meta: [

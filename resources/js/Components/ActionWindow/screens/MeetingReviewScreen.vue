@@ -75,7 +75,7 @@
       data-testid="starts-cadence"
       @update:model-value="
         (on) => {
-          startDeclined = !on;
+          draft.declinedCadenceStart = on ? undefined : offeredStart;
           updateMeeting({ starts_cadence_id: on ? suggestedCadence?.id : undefined });
         }
       "
@@ -147,8 +147,7 @@ const canAnnounce = computed(() => {
 
 const suggestedCadence = ref<{ id: string; label: string } | null>(null);
 const checkingCadence = ref(false);
-// Kept when a step back unmounts this screen.
-const startDeclined = useScreenState('startDeclined', () => false);
+const offeredStart = computed(() => `${draft.institution?.id}:${suggestedCadence.value?.id}`);
 
 // Offered by the server only for an institution somebody's cadence follows, near a cadence's start.
 watch(
@@ -176,7 +175,9 @@ watch(
     checkingCadence.value = false;
     if (!data?.suggested_cadence) return;
     suggestedCadence.value = data.suggested_cadence;
-    if (!startDeclined.value) updateMeeting({ starts_cadence_id: data.suggested_cadence.id });
+    if (draft.declinedCadenceStart !== offeredStart.value) {
+      updateMeeting({ starts_cadence_id: data.suggested_cadence.id });
+    }
   },
   { immediate: true },
 );

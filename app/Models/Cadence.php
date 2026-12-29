@@ -37,6 +37,8 @@ class Cadence extends Model
 
     public bool $fromInstitutionStarts = false;
 
+    public bool $startRecorded = false;
+
     public ?string $startMeetingId = null;
 
     /** @var list<string> */
@@ -75,15 +77,16 @@ class Cadence extends Model
             ?? implode('–', array_unique([$this->start_date->year, $this->end_date->year])));
     }
 
-    public function withResolvedDates(Carbon $start, Carbon $end, ?string $source, bool $projected, ?string $meetingId, bool $fromStarts): self
+    public function withResolvedDates(Carbon $startDate, Carbon $end, ?string $source, bool $projected, ?CadenceStart $start, bool $fromStarts): self
     {
         $copy = clone $this;
         $copy->sharedLabel = $this->label;
-        $copy->start_date = $start;
+        $copy->start_date = $startDate;
         $copy->end_date = $end;
         $copy->sourceInstitutionId = $source;
         $copy->projected = $projected;
-        $copy->startMeetingId = $meetingId;
+        $copy->startRecorded = $start !== null;
+        $copy->startMeetingId = $start?->meeting_id;
         $copy->fromInstitutionStarts = $fromStarts;
 
         return $copy;

@@ -334,7 +334,7 @@ watch(cadences, (list) => {
 
   wizard.setCadences(list);
   const start = currentCadence.value && cadenceStartFor(currentCadence.value, todayIso());
-  if (start && wizard.state.sharedDates.startDate === todayIso()) {
+  if (start && !wizard.state.sharedDates.startDateEdited) {
     wizard.setSharedDates({ startDate: start });
   }
 });

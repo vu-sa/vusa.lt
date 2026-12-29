@@ -194,6 +194,19 @@ class DutyAssignmentService
         AuthorizeDutyAssignment::execute($actor, $source, $row->dutiable_id);
         AuthorizeDutyAssignment::execute($actor, $target, $row->dutiable_id);
 
+        $tenantId = $this->movedTenant($target, $member, $actor, $tenantId, $explicitTenant);
+
+        $this->validateTermEdit($row, $startDate, $endDate, $tenantId, 'duty_id', $target->id);
+        AssignBaseTerm::requireCoverageForMove($row, $target, $startDate ?? $row->start_date->toDateString(), $endDate);
+        AssignBaseTerm::requireNestedCoverageWithout($row);
+
+        return $tenantId;
+    }
+
+    /** The term keeps its padalinys when the target duty offers it, else takes one the actor may assign there. */
+    private function movedTenant(Duty $target, ?User $member, User $actor, ?int $tenantId, bool $explicitTenant): ?int
+    {
+        $policy = app(DutyPolicy::class);
         $ownsTarget = $actor->can('update', $target);
         $sharedTenants = $ownsTarget ? collect() : $policy->sharedAssignableTenantIds($actor, $target);
         $memberTenants = $ownsTarget ? collect() : ($member?->current_or_upcoming_tenants()->pluck('tenants.id') ?? collect());
@@ -209,9 +222,6 @@ class DutyAssignmentService
             $tenantId = $delegateTenant === null ? null : (int) $delegateTenant;
         }
         abort_unless($ownsTarget || ($tenantId !== null && $eligibleTenants->contains($tenantId)), 403);
-
-        $this->validateTermEdit($row, $startDate, $endDate, $tenantId, 'duty_id', $target->id);
-        AssignBaseTerm::requireCoverageForMove($row, $target, $startDate ?? $row->start_date->toDateString(), $endDate);
 
         return $tenantId;
     }

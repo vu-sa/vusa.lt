@@ -38,7 +38,7 @@ class PlanDutiableTimelineChanges
             app(DutyAssignmentService::class)->lockDuties(Duty::withTrashed()->whereIn('id', $dutyIds)->get());
         }
         $rows = self::loadRows($rowIds, $lockRows);
-        $cadences = ResolveCadenceWindows::forRecords($rows->pluck('duty')->filter()->unique('id'));
+        $cadences = ResolveCadenceWindows::forTerms($rows);
 
         /** @var array<string, array{start_date: string, end_date: string|null}> $state */
         $state = [];
@@ -117,7 +117,7 @@ class PlanDutiableTimelineChanges
     private static function alignToCadence(array $operation, array $current, Collection $cadences): array
     {
         $edges = $operation['edges'] ?? 'both';
-        $threshold = $operation['threshold_days'] ?? AnalyzeDutiableTimeline::cadenceThreshold($cadences);
+        $threshold = fn (Cadence $cadence): int => $operation['threshold_days'] ?? AnalyzeDutiableTimeline::cadenceThreshold($cadence);
         $named = isset($operation['cadence_id']) ? $cadences->firstWhere('id', $operation['cadence_id']) : null;
 
         // A term can span more than one cadence, in which case measuring both edges
@@ -130,7 +130,7 @@ class PlanDutiableTimelineChanges
 
         if (($edges === 'start' || $edges === 'both') && $startCadence !== null) {
             $current['start_date'] = self::alignedOr(
-                $current['start_date'], $startCadence->start_date->toDateString(), $threshold
+                $current['start_date'], $startCadence->start_date->toDateString(), $threshold($startCadence)
             );
         }
 
@@ -138,7 +138,7 @@ class PlanDutiableTimelineChanges
         // is about drift on a date that already exists.
         if (($edges === 'end' || $edges === 'both') && $current['end_date'] !== null && $endCadence !== null) {
             $current['end_date'] = self::alignedOr(
-                $current['end_date'], $endCadence->end_date->toDateString(), $threshold
+                $current['end_date'], $endCadence->end_date->toDateString(), $threshold($endCadence)
             );
         }
 
@@ -146,23 +146,16 @@ class PlanDutiableTimelineChanges
     }
 
     /**
-     * The cadence whose window contains the date, else the one whose start sits closest
-     * to it.
+     * The cadence the date is measured against, else the one whose start sits closest to it.
      *
      * @param  Collection<int, Cadence>  $cadences
      */
     private static function nearest(Collection $cadences, string $date, bool $isStart): ?Cadence
     {
-        if ($cadences->isEmpty()) {
-            return null;
-        }
-
         $at = Carbon::parse($date);
 
-        return CadenceMatcher::containingEdge($cadences, $at, $isStart)
-            ?? $cadences->sortBy(
-                fn (Cadence $cadence) => $cadence->start_date->diffInDays($at, absolute: true)
-            )->first();
+        return CadenceMatcher::nearestEdge($cadences, $at, $isStart)
+            ?? $cadences->sortBy(fn (Cadence $cadence) => $cadence->start_date->diffInDays($at, absolute: true))->first();
     }
 
     /**

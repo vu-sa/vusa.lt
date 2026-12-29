@@ -277,7 +277,7 @@ describe('Step3UserAssignment.vue', () => {
           end_date: '2099-04-17',
           is_current: true,
           projected: false,
-          follows_other: true,
+          begins_together: true,
           start_meeting: { id: 'm-1', title: 'VU SA konferencija', institution: null },
         },
       ],

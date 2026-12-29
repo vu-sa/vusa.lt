@@ -26,21 +26,23 @@
       <FormFieldWrapper
         id="cadence-start-date"
         :label="$t('Pradžios data')"
-        :hint="meeting ? $t('cadences.institution.meeting_hint') : undefined"
+        :hint="linked ? $t('cadences.institution.meeting_hint') : undefined"
         :error="form.errors.date || form.errors.meeting_id"
         required
       >
         <DatePicker
           id="cadence-start-date"
           :model-value="form.date"
-          :disabled="meeting !== null"
+          :disabled="linked"
           @update:model-value="(date) => (form.date = toIsoDay(date) ?? '')"
         />
       </FormFieldWrapper>
 
-      <div v-if="meeting" class="flex items-center gap-3 u-inset border border-border p-3">
+      <div v-if="linked" class="flex items-center gap-3 u-inset border border-border p-3">
         <CalendarClock class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <p class="min-w-0 flex-1 truncate text-sm font-semibold">{{ meeting.title }}</p>
+        <p class="min-w-0 flex-1 truncate text-sm font-semibold first-letter:uppercase">
+          {{ meeting?.title ?? $tChoice('entities.meeting.model', 1) }}
+        </p>
         <Button type="button" variant="outline" size="sm" class="u-touch" @click="unlink">
           {{ $t('cadences.actions.unlink_meeting') }}
         </Button>
@@ -67,7 +69,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { CalendarClock } from '@lucide/vue';
-import { trans as $t } from 'laravel-vue-i18n';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
@@ -92,6 +94,9 @@ const emit = defineEmits<{ 'update:open': [open: boolean] }>();
 
 const form = useForm({ cadence_id: '', date: '', meeting_id: null as string | null });
 const meeting = ref<{ id: string; title: string } | null>(null);
+/** Linked to a meeting this person may not see: the link stays unless they remove it. */
+const hiddenMeeting = ref(false);
+const linked = computed(() => meeting.value !== null || hiddenMeeting.value);
 const picking = ref(false);
 
 const cadenceOptions = computed(() =>
@@ -122,13 +127,14 @@ watch(
     form.reset();
     form.clearErrors();
     meeting.value = props.start?.start_meeting ?? null;
+    hiddenMeeting.value = Boolean(props.start?.has_meeting) && !meeting.value;
   },
   { immediate: true },
 );
 
 function chooseCadence(id: string | number | null | undefined): void {
   form.cadence_id = String(id ?? '');
-  if (!meeting.value) {
+  if (!linked.value) {
     form.date = props.cadences.find((cadence) => cadence.id === form.cadence_id)?.start_date ?? '';
   }
 }
@@ -140,6 +146,7 @@ function link(hits: NormalizedSearchHit[]): void {
 
   const { start_time: startTime } = hit.raw as { start_time?: number };
   meeting.value = { id: hit.recordId, title: hit.title };
+  hiddenMeeting.value = false;
   form.meeting_id = hit.recordId;
   // Typesense keeps seconds; the server takes the day from the meeting anyway.
   if (startTime) form.date = formatDate(startTime * 1000);
@@ -147,6 +154,7 @@ function link(hits: NormalizedSearchHit[]): void {
 
 function unlink(): void {
   meeting.value = null;
+  hiddenMeeting.value = false;
   form.meeting_id = null;
 }
 
@@ -159,11 +167,15 @@ function save(): void {
   };
 
   if (props.start) {
+    form.transform(({ meeting_id: meetingId, ...data }) =>
+      hiddenMeeting.value ? data : { ...data, meeting_id: meetingId },
+    );
     form.patch(
       route('institutions.cadenceStarts.update', [props.institutionId, props.start.id]),
       options,
     );
   } else {
+    form.transform((data) => data);
     form.post(route('institutions.cadenceStarts.store', props.institutionId), options);
   }
 }

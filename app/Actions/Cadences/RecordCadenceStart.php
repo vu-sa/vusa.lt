@@ -15,12 +15,13 @@ final class RecordCadenceStart
     public static function execute(
         Institution $institution,
         string $cadenceId,
-        Carbon $date,
+        ?Carbon $date,
         ?Meeting $meeting = null,
         ?CadenceStart $existing = null,
         string $cadenceField = 'cadence_id',
+        bool $preserveMeeting = false,
     ): CadenceStart {
-        return DB::transaction(function () use ($institution, $cadenceId, $date, $meeting, $existing, $cadenceField): CadenceStart {
+        return DB::transaction(function () use ($institution, $cadenceId, $date, $meeting, $existing, $cadenceField, $preserveMeeting): CadenceStart {
             $institution = Institution::query()->lockForUpdate()->findOrFail($institution->id);
             ArchiveLock::authorize($institution);
             $starts = $institution->cadenceStarts()->get();
@@ -29,6 +30,15 @@ final class RecordCadenceStart
                 throw ValidationException::withMessages([$cadenceField => __('cadences.validation.start_exists')]);
             }
 
+            $meetingId = $preserveMeeting ? $existing?->meeting_id : $meeting?->id;
+            if ($preserveMeeting && $meetingId !== null) {
+                $date = $existing->date;
+            }
+            if ($date === null) {
+                throw ValidationException::withMessages(['date' => __('validation.required', ['attribute' => __('cadences.fields.start_date')])]);
+            }
+
+            $date = $date->copy()->startOfDay();
             $shared = ResolveCadenceWindows::shared();
             abort_unless($shared->contains('id', $cadenceId), 404);
 
@@ -39,7 +49,7 @@ final class RecordCadenceStart
             }
 
             $start = $existing ?? new CadenceStart(['institution_id' => $institution->id]);
-            $start->fill(['cadence_id' => $cadenceId, 'date' => $date, 'meeting_id' => $meeting?->id])->save();
+            $start->fill(['cadence_id' => $cadenceId, 'date' => $date, 'meeting_id' => $meetingId])->save();
 
             return $start;
         });

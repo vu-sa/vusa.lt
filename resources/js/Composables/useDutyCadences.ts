@@ -23,16 +23,13 @@ export interface DutyCadence {
     title: string;
     institution: { id: string; name: string } | null;
   } | null;
-  /** The dates come from another institution's meetings. */
-  follows_other?: boolean;
+  /** Everyone began on this day, with a meeting or with the institution they follow. */
+  begins_together?: boolean;
 }
 
 /** Whoever begins with a conference began on that day; anyone else joining mid-term starts today. */
 export function cadenceStartFor(cadence: DutyCadence, today: string): string {
-  const beginsWithMeeting =
-    !cadence.projected && Boolean(cadence.follows_other || cadence.start_meeting);
-
-  return cadence.is_current && cadence.start_date < today && !beginsWithMeeting
+  return cadence.is_current && cadence.start_date < today && !cadence.begins_together
     ? today
     : cadence.start_date;
 }

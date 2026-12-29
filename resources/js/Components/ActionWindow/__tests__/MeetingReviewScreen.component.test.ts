@@ -154,6 +154,11 @@ describe('MeetingReviewScreen.vue', () => {
 
     await wrapper.get('[data-testid="starts-cadence"] button[role="switch"]').trigger('click');
     expect(window.draft.meeting.starts_cadence_id).toBeUndefined();
+
+    // Stepping back and changing the time asks the server again.
+    window.updateMeeting({ start_time: '2027-04-18T10:00:00' });
+    await flushPromises();
+    expect(window.draft.meeting.starts_cadence_id).toBeUndefined();
   });
 
   it('offers no cadence when the server suggests none', async () => {

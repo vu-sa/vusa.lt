@@ -48,6 +48,21 @@ describe('cadence resolution', function (): void {
             ->toBe($shared->only(range(2018, 2023))->pluck('id')->all());
     });
 
+    it('repeats the last beginning over a skipped year and leaves gaps between shared cadences alone', function (): void {
+        $institution = Institution::factory()->create();
+        $duty = Duty::factory()->for($institution)->create();
+        $shared = collect([2020, 2022, 2023, 2024, 2025])->mapWithKeys(fn (int $year): array => [$year => Cadence::factory()->forYear($year)->create()]);
+        $institution->cadenceStarts()->create(['cadence_id' => $shared[2023]->id, 'date' => '2023-05-15']);
+        $institution->cadenceStarts()->create(['cadence_id' => $shared[2025]->id, 'date' => '2025-04-20']);
+
+        $windows = ResolveCadenceForDuty::applicableFor($duty)->keyBy('id');
+        expect($windows[$shared[2020]->id]->end_date->toDateString())->toBe('2021-06-30')
+            ->and($windows[$shared[2022]->id]->end_date->toDateString())->toBe('2023-05-14')
+            ->and($windows[$shared[2024]->id]->start_date->toDateString())->toBe('2024-05-15')
+            ->and($windows[$shared[2024]->id]->projected)->toBeTrue()
+            ->and($windows[$shared[2024]->id]->end_date->toDateString())->toBe('2025-04-19');
+    });
+
     it('falls back to the global ladder when the institution has no cadences', function (): void {
         $duty = Duty::factory()->for(Institution::factory())->create();
         $global = Cadence::factory()->forYear(2025)->create();

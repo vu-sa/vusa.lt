@@ -31,6 +31,22 @@ final class CadenceMatcher
     }
 
     /**
+     * The cadence whose boundary a date is measured against. Where an institution began on its own day,
+     * a date just across that boundary drifted from it, not from the far side of the window it fell into.
+     *
+     * @param  Collection<int, Cadence>  $pool
+     */
+    public static function nearestEdge(Collection $pool, Carbon $date, bool $isStart): ?Cadence
+    {
+        $containing = self::containingEdge($pool, $date, $isStart);
+
+        return $pool
+            ->filter(fn (Cadence $cadence) => $cadence->fromInstitutionStarts || $cadence->is($containing))
+            ->sortBy(fn (Cadence $cadence) => ($isStart ? $cadence->start_date : $cadence->end_date)->diffInDays($date, absolute: true))
+            ->first();
+    }
+
+    /**
      * Every term the period touches. An open end runs forever, so it reaches every later
      * term too — a sitting member must show up under the current one, not only the one
      * they started in.

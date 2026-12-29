@@ -107,93 +107,14 @@ class DutiableController extends AdminController
         $sourceId = $dutiable->duty_id;
         $targetId = $data['duty_id'] ?? $sourceId;
         $moving = strcasecmp($sourceId, $targetId) !== 0;
-        if (! $moving) {
-            unset($data['duty_id']);
-        }
+        unset($data['duty_id']);
 
         $actor = $request->user();
-        $mutation = fn () => DB::transaction(function () use ($dutiable, $assignments, $actor, $data, $sourceId, $targetId, $moving): void {
-            $source = Duty::withTrashed()->findOrFail($sourceId);
-            $duty = $moving ? Duty::withTrashed()->find($targetId) : $source;
-            if ($duty === null) {
-                throw ValidationException::withMessages(['duty_id' => __('dutiables.assign.duty_deleted')]);
-            }
+        $mutation = fn () => DB::transaction(fn () => $this->persistTermUpdate(
+            $dutiable, $assignments, $actor, $data, $sourceId, $moving ? $targetId : null,
+        ));
 
-            $affectedDuties = $moving
-                ? $this->lockMoveDuties($dutiable, $source, $duty, $assignments)
-                : collect([$source]);
-            if (! $moving) {
-                $assignments->lockDuty($source);
-            }
-            $dutiable->refreshForUpdate();
-            if ($dutiable->duty_id !== $sourceId) {
-                throw ValidationException::withMessages(['duty_id' => __('dutiables.assign.move_stale')]);
-            }
-            $this->authorize('manageDutiable', $dutiable);
-
-            $storedStart = $dutiable->start_date->toDateString();
-            $storedEnd = $dutiable->end_date?->toDateString();
-            $storedTenant = $dutiable->tenant_id;
-
-            if ($dutiable->via_dutiable_id !== null) {
-                unset($data['start_date'], $data['end_date'], $data['tenant_id']);
-            } else {
-                if (isset($data['tenant_id'])) {
-                    $data['tenant_id'] = (int) $data['tenant_id'];
-                }
-                if (($data['start_date'] ?? $storedStart) === $storedStart) {
-                    unset($data['start_date']);
-                }
-                if (array_key_exists('end_date', $data) && $data['end_date'] === $storedEnd) {
-                    unset($data['end_date']);
-                }
-                if (! $moving && array_key_exists('tenant_id', $data) && $data['tenant_id'] === $storedTenant) {
-                    unset($data['tenant_id']);
-                }
-            }
-
-            $endDate = array_key_exists('end_date', $data) ? $data['end_date'] : $storedEnd;
-            $tenantId = array_key_exists('tenant_id', $data) ? $data['tenant_id'] : $storedTenant;
-            $attribute = $moving ? 'duty_id' : (array_key_exists('tenant_id', $data) ? 'tenant_id' : 'end_date');
-            $termChanged = Arr::hasAny($data, ['start_date', 'end_date', 'tenant_id']);
-            if ($moving) {
-                $tenantId = $assignments->validateTermMove($dutiable, $source, $duty, $data['start_date'] ?? null, $endDate, $tenantId, $actor,
-                    explicitTenant: array_key_exists('tenant_id', $data));
-                $data['duty_id'] = $duty->id;
-                $data['tenant_id'] = $tenantId;
-                if (! isset($data['start_date'])) {
-                    unset($data['start_date']);
-                }
-            } elseif ($termChanged) {
-                $assignments->validateTermEdit($dutiable, $data['start_date'] ?? null, $endDate, $tenantId, $attribute);
-            }
-            $windows = $assignments->addedSeatPeriods($dutiable, $data['start_date'] ?? null, $endDate, $tenantId, $moving ? $duty->id : null);
-
-            $affectedDuties = $affectedDuties->concat($duty->exOfficioTargetDuties);
-            $members = collect([$dutiable->user])->filter()->values();
-            $assignments->auditMemberships($affectedDuties, $members, function () use ($dutiable, $duty, $data, $actor, $assignments, $tenantId, $attribute, $windows, $moving): void {
-                if ($moving) {
-                    $assignments->endTerms($dutiable->derivedDutiables()->getQuery()->notEnded()
-                        ->where('ended_by_institution_deactivation', false)
-                        ->whereNotIn('duty_id', $duty->exOfficioTargetDuties->modelKeys()), actor: $actor);
-                    $dutiable->setRelation('duty', $duty);
-                }
-                $dutiable->fill(Arr::except($data, ['photo_media']))->save();
-                $assignments->enforceTenantQuota($duty, $tenantId, $actor, $attribute, $windows);
-
-                if ($moving) {
-                    if (array_key_exists('photo_media', $data)) {
-                        DB::afterCommit(fn () => app(SyncImageMedia::class)->fromValidated($dutiable, 'photo', $data, 'photo_media', $actor));
-                    }
-                } else {
-                    app(SyncImageMedia::class)->fromValidated($dutiable, 'photo', $data, 'photo_media', $actor);
-                }
-            }, actor: $actor);
-        });
-
-        $couldAffectSelf = $this->affectsActingUser($dutiable, $request);
-
-        if ($warning = $this->guardSelfLockout($actor, $couldAffectSelf, $request, $mutation)) {
+        if ($warning = $this->guardSelfLockout($actor, $this->affectsActingUser($dutiable, $request), $request, $mutation)) {
             return $warning;
         }
 
@@ -206,6 +127,99 @@ class DutiableController extends AdminController
         }
 
         return $response;
+    }
+
+    /** @param array<string, mixed> $data */
+    private function persistTermUpdate(Dutiable $term, DutyAssignmentService $assignments, User $actor, array $data, string $sourceId, ?string $targetId): void
+    {
+        $source = Duty::withTrashed()->findOrFail($sourceId);
+        $moving = $targetId !== null;
+        $duty = $moving ? Duty::withTrashed()->find($targetId) : $source;
+        if ($duty === null) {
+            throw ValidationException::withMessages(['duty_id' => __('dutiables.assign.duty_deleted')]);
+        }
+
+        if ($moving) {
+            $affectedDuties = $this->lockMoveDuties($term, $source, $duty, $assignments);
+        } else {
+            $assignments->lockDuty($source);
+            $affectedDuties = collect([$source]);
+        }
+
+        $term->refreshForUpdate();
+        if ($term->duty_id !== $sourceId) {
+            throw ValidationException::withMessages(['duty_id' => __('dutiables.assign.move_stale')]);
+        }
+        $this->authorize('manageDutiable', $term);
+
+        $data = $this->changedTermAttributes($term, $data, $moving);
+        $endDate = array_key_exists('end_date', $data) ? $data['end_date'] : $term->end_date?->toDateString();
+        $tenantId = array_key_exists('tenant_id', $data) ? $data['tenant_id'] : $term->tenant_id;
+        $attribute = $moving ? 'duty_id' : (array_key_exists('tenant_id', $data) ? 'tenant_id' : 'end_date');
+        if ($moving) {
+            $tenantId = $assignments->validateTermMove($term, $source, $duty, $data['start_date'] ?? null, $endDate, $tenantId, $actor,
+                explicitTenant: array_key_exists('tenant_id', $data));
+            $data['duty_id'] = $duty->id;
+            $data['tenant_id'] = $tenantId;
+        } elseif (Arr::hasAny($data, ['start_date', 'end_date', 'tenant_id'])) {
+            $assignments->validateTermEdit($term, $data['start_date'] ?? null, $endDate, $tenantId, $attribute);
+        }
+        $windows = $assignments->addedSeatPeriods($term, $data['start_date'] ?? null, $endDate, $tenantId, $moving ? $duty->id : null);
+
+        $affectedDuties = $affectedDuties->concat($duty->exOfficioTargetDuties);
+        $members = collect([$term->user])->filter()->values();
+        $assignments->auditMemberships($affectedDuties, $members, function () use ($term, $duty, $data, $actor, $assignments, $tenantId, $attribute, $windows, $moving): void {
+            if ($moving) {
+                $assignments->endTerms($term->derivedDutiables()->getQuery()->notEnded()
+                    ->where('ended_by_institution_deactivation', false)
+                    ->whereNotIn('duty_id', $duty->exOfficioTargetDuties->modelKeys()), actor: $actor);
+                $term->setRelation('duty', $duty);
+            }
+            $term->fill(Arr::except($data, ['photo_media']))->save();
+            $assignments->enforceTenantQuota($duty, $tenantId, $actor, $attribute, $windows);
+            $this->syncTermPhoto($term, $data, $actor, $moving);
+        }, actor: $actor);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function changedTermAttributes(Dutiable $term, array $data, bool $moving): array
+    {
+        if ($term->via_dutiable_id !== null) {
+            return Arr::except($data, ['start_date', 'end_date', 'tenant_id']);
+        }
+
+        if (isset($data['tenant_id'])) {
+            $data['tenant_id'] = (int) $data['tenant_id'];
+        }
+        if (($data['start_date'] ?? $term->start_date->toDateString()) === $term->start_date->toDateString()) {
+            unset($data['start_date']);
+        }
+        if (array_key_exists('end_date', $data) && $data['end_date'] === $term->end_date?->toDateString()) {
+            unset($data['end_date']);
+        }
+        if (! $moving && array_key_exists('tenant_id', $data) && $data['tenant_id'] === $term->tenant_id) {
+            unset($data['tenant_id']);
+        }
+
+        return $data;
+    }
+
+    /** @param array<string, mixed> $data */
+    private function syncTermPhoto(Dutiable $term, array $data, User $actor, bool $moving): void
+    {
+        if (! array_key_exists('photo_media', $data)) {
+            return;
+        }
+
+        $sync = fn () => app(SyncImageMedia::class)->fromValidated($term, 'photo', $data, 'photo_media', $actor);
+        if ($moving) {
+            DB::afterCommit($sync);
+        } else {
+            $sync();
+        }
     }
 
     /** @return Collection<int, Duty> */

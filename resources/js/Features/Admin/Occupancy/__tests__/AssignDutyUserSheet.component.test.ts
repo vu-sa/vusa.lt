@@ -147,7 +147,7 @@ describe('AssignDutyUserSheet.vue', () => {
         ...cadences[0]!,
         start_date: '2026-04-18',
         end_date: '2027-04-17',
-        follows_other: true,
+        begins_together: true,
         start_meeting: { id: 'm-1', title: 'VU SA konferencija', institution: null },
       };
       respondWithCadences([conference]);
@@ -158,7 +158,9 @@ describe('AssignDutyUserSheet.vue', () => {
         'cadences.begins_with',
       );
 
-      respondWithCadences([{ ...conference, projected: true, start_meeting: null }]);
+      respondWithCadences([
+        { ...conference, projected: true, begins_together: false, start_meeting: null },
+      ]);
       mountSheet();
       await flushPromises();
       expect(lastForm().start_date).toBe('2026-09-20');

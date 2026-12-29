@@ -13,6 +13,7 @@ return [
         'base_term_missing' => 'The selected dates are not fully covered by a term in “:duty”.',
         'base_term_unavailable' => 'The base term can no longer be added for these dates. Check the dates and try again.',
         'base_term_required' => 'A period in the base duty must cover these dates.',
+        'move_leaves_nested' => 'The member was also chosen for “:duty”, which needs this period. Change that one first.',
     ],
 
     'next_holders' => 'From :date – :names',

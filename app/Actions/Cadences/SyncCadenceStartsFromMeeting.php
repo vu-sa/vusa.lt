@@ -23,6 +23,10 @@ final class SyncCadenceStartsFromMeeting
             $date = $meeting->start_time->copy()->startOfDay();
 
             foreach ($institutions as $institution) {
+                if ($institution->trashed() || $institution->isArchived()) {
+                    continue;
+                }
+
                 $changed = $institution->cadenceStarts->where('meeting_id', $meeting->id)
                     ->reject(fn (CadenceStart $start): bool => $start->date->isSameDay($date));
                 if ($changed->isEmpty()) {

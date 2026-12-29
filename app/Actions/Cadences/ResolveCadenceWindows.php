@@ -7,8 +7,10 @@ use App\Models\CadenceStart;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\InstitutionSecretary;
+use App\Models\Pivots\Dutiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 
 final class ResolveCadenceWindows
 {
@@ -31,6 +33,21 @@ final class ResolveCadenceWindows
                 ? ($institutions->get($record->institution_id)->cadence_institution_id ?? $record->institution_id)
                 : $record->id),
         ]));
+    }
+
+    /**
+     * Keyed by duty; a term whose duty was deleted is measured against the shared cadences.
+     *
+     * @param  Collection<array-key, Dutiable>  $terms
+     * @param  Collection<int, covariant Duty|Institution>|null  $also
+     * @return Collection<string, Collection<int, Cadence>>
+     */
+    public static function forTerms(Collection $terms, ?Collection $also = null): Collection
+    {
+        $windows = self::forRecords(collect($terms->pluck('duty')->whereInstanceOf(Duty::class))->concat($also ?? [])->unique('id')->values());
+        $missing = $terms->pluck('duty_id')->unique()->diff($windows->keys());
+
+        return $missing->isEmpty() ? $windows : $windows->union($missing->mapWithKeys(fn (string $id): array => [$id => self::shared()]));
     }
 
     /**
@@ -125,35 +142,61 @@ final class ResolveCadenceWindows
 
     /**
      * @param  Collection<int, Cadence>  $shared
+     * @param  Collection<array-key, CadenceStart>  $starts
+     */
+    public static function ensureStartsOrdered(Collection $shared, Collection $starts, string $field): void
+    {
+        $shared = $shared->sortBy(fn (Cadence $cadence): array => [$cadence->start_date->toDateString(), $cadence->id])->values();
+        foreach ($starts->groupBy('institution_id') as $source => $rows) {
+            if (! self::startsAreOrdered($shared, $rows, $source)) {
+                throw ValidationException::withMessages([$field => __('cadences.validation.start_order')]);
+            }
+        }
+    }
+
+    /**
+     * @param  Collection<int, Cadence>  $shared
      * @param  Collection<string, CadenceStart>  $starts
      * @return Collection<int, Cadence>
      */
     private static function shift(Collection $shared, Collection $starts, string $source): Collection
     {
-        $lastRecorded = $shared->last(fn (Cadence $row): bool => $starts->has($row->id));
-        if ($lastRecorded === null) {
+        if (! $shared->contains(fn (Cadence $cadence): bool => $starts->has($cadence->id))) {
             return $shared;
         }
 
-        $latest = $starts->get($lastRecorded->id);
-        $edges = $shared->map(function (Cadence $cadence) use ($starts, $lastRecorded, $latest): array {
+        $recorded = null;
+        $edges = [];
+        foreach ($shared as $cadence) {
             $start = $starts->get($cadence->id);
-            $projected = $cadence->start_date->gt($lastRecorded->start_date);
-            $date = $start->date ?? ($projected
-                ? $latest->date->copy()->addYearsNoOverflow($cadence->start_date->year - $lastRecorded->start_date->year)
-                : $cadence->start_date);
+            if ($start !== null) {
+                $recorded = ['date' => $start->date, 'year' => $cadence->start_date->year];
+            }
 
-            return [$date, $projected, $start?->meeting_id, $projected || $start !== null];
-        });
+            $repeat = fn (int $years): Carbon => $recorded['date']->copy()
+                ->addYearsNoOverflow($cadence->start_date->year - $recorded['year'] + $years);
+            $edges[] = [
+                'date' => $recorded === null ? $cadence->start_date : $repeat(0),
+                'following' => $recorded === null ? null : $repeat(1),
+                'start' => $start,
+                'shifted' => $recorded !== null,
+            ];
+        }
 
-        return $shared->map(function (Cadence $cadence, int $index) use ($edges, $starts, $source): Cadence {
-            [$date, $projected, $meetingId, $fromStarts] = $edges[$index];
-            $next = $edges->get($index + 1);
-            $end = $next !== null ? $next[0]->copy()->subDay() : (
-                $projected || $starts->has($cadence->id) ? $date->copy()->addYearNoOverflow()->subDay() : $cadence->end_date
+        return $shared->values()->map(function (Cadence $cadence, int $index) use ($edges, $source): Cadence {
+            $edge = $edges[$index];
+            $next = $edges[$index + 1] ?? null;
+            $shifted = $edge['shifted'] || ($next['shifted'] ?? false);
+            $following = $next === null ? $edge['following'] : ($shifted ? $next['date'] : null);
+
+            return $cadence->withResolvedDates(
+                $edge['date'],
+                $following?->copy()->subDay() ?? $cadence->end_date,
+                $source,
+                projected: $edge['shifted'] && $edge['start'] === null,
+                start: $edge['start'],
+                fromStarts: $shifted,
             );
-
-            return $cadence->withResolvedDates($date, $end, $source, $projected, $meetingId, $fromStarts || ($next[3] ?? false));
         });
     }
 }

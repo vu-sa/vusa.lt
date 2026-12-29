@@ -54,12 +54,10 @@ class BuildDutiableTimeline
             'institution' => Institution::find($scopeId),
             default => null,
         };
-        $records = $scopeRecord === null ? $duties : $duties->concat([$scopeRecord])->unique('id');
-        $cadences = ResolveCadenceWindows::forRecords($records);
+        $cadences = ResolveCadenceWindows::forTerms($rows, collect([$scopeRecord])->filter()->values());
         $bands = $scopeRecord === null ? ResolveCadenceWindows::shared() : $cadences[$scopeId];
         $today = today();
         $cadenceByDuty = $cadences->map(fn (Collection $windows): ?Cadence => ResolveCadenceForDuty::pick($windows, $today))->all();
-        $rowWindows = $cadences->map(fn (Collection $windows): array => $windows->map(self::cadencePayload(...))->all());
 
         $editable = self::editabilityMap($rows, $actor);
         $rulePairs = DB::table('ex_officio_duties')
@@ -85,12 +83,12 @@ class BuildDutiableTimeline
             'rows' => self::sortRows($rows, $cadenceByRow)
                 ->map(fn (Dutiable $row) => self::row(
                     $row, $scope, $editable, $derivedBySource, $cadenceByRow, $cadenceIdsByRow, $reviewSources, $rulePairs,
-                    $rowWindows->get($row->duty_id, []),
-                    AnalyzeDutiableTimeline::cadenceThreshold($cadences->get($row->duty_id, collect())),
                 ))
                 ->values()
                 ->all(),
             'cadences' => $bands->map(self::cadencePayload(...))->all(),
+            'cadence_windows' => (object) $cadences->only($rows->pluck('duty_id')->unique()->all())
+                ->map(fn (Collection $windows): array => $windows->map(self::cadencePayload(...))->all())->all(),
             'diagnostics' => AnalyzeDutiableTimeline::execute($rows, $cadences),
             'meta' => [
                 'row_count' => $rows->count(),
@@ -134,7 +132,8 @@ class BuildDutiableTimeline
             $query->notEnded();
         }
 
-        return $query->orderBy('start_date')->get();
+        // One over the cap, so the caller can tell the list was cut.
+        return $query->orderBy('start_date')->orderBy('id')->limit(self::MAX_ROWS + 1)->get();
     }
 
     /**
@@ -218,7 +217,6 @@ class BuildDutiableTimeline
      * @param  array<string, list<string>>  $cadenceIdsByRow
      * @param  Collection<int, Dutiable>  $reviewSources
      * @param  array<string, bool>  $rulePairs
-     * @param  list<array{id: string, start_date: string, end_date: string, label: string, projected: bool}>  $cadenceWindows
      * @return array<string, mixed>
      */
     private static function row(
@@ -230,8 +228,6 @@ class BuildDutiableTimeline
         array $cadenceIdsByRow,
         Collection $reviewSources,
         array $rulePairs,
-        array $cadenceWindows,
-        int $cadenceThreshold,
     ): array {
         $isDerived = $row->via_dutiable_id !== null;
 
@@ -251,8 +247,6 @@ class BuildDutiableTimeline
             'tenant_shortname' => $row->tenant?->shortname,
             'cadence_id' => $cadenceByRow[$row->id]?->id,
             'cadence_ids' => $cadenceIdsByRow[$row->id] ?? [],
-            'cadence_windows' => $cadenceWindows,
-            'cadence_threshold_days' => $cadenceThreshold,
             'start_date' => $row->start_date->toDateString(),
             'end_date' => $row->end_date?->toDateString(),
             'via_dutiable_id' => $row->via_dutiable_id,
@@ -389,7 +383,12 @@ class BuildDutiableTimeline
     /** @return array{id: string, start_date: string, end_date: string, label: string, projected: bool} */
     private static function cadencePayload(Cadence $cadence): array
     {
-        return [...CadencePresenter::row($cadence), 'projected' => $cadence->projected];
+        return [
+            ...CadencePresenter::row($cadence),
+            'projected' => $cadence->projected,
+            'shifted' => $cadence->fromInstitutionStarts,
+            'threshold_days' => AnalyzeDutiableTimeline::cadenceThreshold($cadence),
+        ];
     }
 
     /**

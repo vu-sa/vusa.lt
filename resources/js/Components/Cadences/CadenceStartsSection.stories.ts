@@ -24,13 +24,20 @@ const meta = preview.meta({
         id: 's-26',
         cadence_id: 'c-26',
         date: '2026-04-18',
+        has_meeting: true,
         start_meeting: {
           id: 'm-1',
           title: '2026-04-18 VU SA konferencija',
           institution: { id: 'inst-1', name: 'VU SA konferencija' },
         },
       },
-      { id: 's-25', cadence_id: 'c-25', date: '2025-04-12', start_meeting: null },
+      {
+        id: 's-25',
+        cadence_id: 'c-25',
+        date: '2025-04-12',
+        has_meeting: false,
+        start_meeting: null,
+      },
     ],
     followers: {
       institutions: [

@@ -792,6 +792,22 @@ test('a move into a nested duty requires coverage after removing the old period'
     expect($this->dutiable->fresh()->duty_id)->toBe($nested->id);
 });
 
+test('a base term cannot move away while the member holds a duty chosen from it', function (): void {
+    $base = $this->dutyManagerDuty;
+    [$nested, $target] = Duty::factory()->count(2)->for($base->institution)->create();
+    $nested->update(['base_duty_id' => $base->id]);
+    $this->dutiable->update(['start_date' => today()->subMonth(), 'end_date' => null]);
+    Dutiable::factory()->forDuty($nested)->forUser($this->regularUser)->create(['start_date' => today()->subWeek(), 'end_date' => null]);
+    $url = route('dutiables.update', $this->dutiable);
+
+    asUser($this->dutyManager)->patchJson($url, ['duty_id' => $target->id])->assertUnprocessable()
+        ->assertJsonValidationErrors(['duty_id' => __('dutiables.nesting.move_leaves_nested', ['duty' => (string) $nested->name])]);
+
+    Dutiable::factory()->forDuty($base)->forUser($this->regularUser)->create(['start_date' => today()->subMonth(), 'end_date' => null]);
+    asUser($this->dutyManager)->patch($url, ['duty_id' => $target->id])->assertSessionHasNoErrors();
+    expect($this->dutiable->fresh()->duty_id)->toBe($target->id);
+});
+
 test('retires old derived seats even when the new duty has no ex officio targets', function (bool $future): void {
     [$oldSeatDuty, $target] = Duty::factory()->count(2)->for($this->dutyManagerDuty->institution)->create();
     $this->dutyManagerDuty->exOfficioTargetDuties()->attach($oldSeatDuty);

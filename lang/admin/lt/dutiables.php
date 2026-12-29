@@ -13,6 +13,7 @@ return [
         'base_term_missing' => 'Pareigybės „:duty“ laikotarpis neapima visų pasirinktų datų.',
         'base_term_unavailable' => 'Pagrindinės pareigybės laikotarpio šiomis datomis pridėti nebegalima. Patikrink datas ir bandyk dar kartą.',
         'base_term_required' => 'Šias datas turi apimti pagrindinės pareigybės laikotarpis.',
+        'move_leaves_nested' => 'Narys renkamas ir į pareigybę „:duty“, kuriai reikia šio laikotarpio. Pirma pakeisk ją.',
     ],
 
     'next_holders' => 'Nuo :date – :names',

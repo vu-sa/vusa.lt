@@ -193,6 +193,49 @@ describe('institution starts', function (): void {
             ->assertOk()->assertJsonPath('data.0.start_meeting', null);
     });
 
+    test('keeps the meeting link unless it is removed on purpose', function (): void {
+        $other = Institution::factory()->for(Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail())->create();
+        $meeting = Meeting::factory()->hasAttached($other)->create(['start_time' => '2025-05-18 10:00']);
+        $start = $this->institution->cadenceStarts()->create([
+            'cadence_id' => $this->cadence->id, 'date' => '2025-05-18', 'meeting_id' => $meeting->id,
+        ]);
+        $url = route('institutions.cadenceStarts.update', [$this->institution, $start]);
+
+        asUser($this->editor)->getJson(route('api.v1.admin.institutions.cadenceStarts.index', $this->institution))
+            ->assertOk()->assertJsonPath('data.0.start_meeting', null)->assertJsonPath('data.0.has_meeting', true);
+        asUser($this->editor)->patch($url, ['cadence_id' => $this->cadence->id, 'date' => '2025-06-01'])->assertSessionHasNoErrors();
+        expect($start->fresh())->meeting_id->toBe($meeting->id)->date->toDateString()->toBe('2025-05-18');
+
+        asUser($this->editor)->patch($url, ['cadence_id' => $this->cadence->id, 'date' => '2025-06-01', 'meeting_id' => null])->assertSessionHasNoErrors();
+        expect($start->fresh())->meeting_id->toBeNull()->date->toDateString()->toBe('2025-06-01');
+    });
+
+    test('refuses to leave the starts out of order when one goes or the shared dates change', function (): void {
+        $next = Cadence::factory()->forYear(2026)->create();
+        $first = $this->institution->cadenceStarts()->create(['cadence_id' => $this->cadence->id, 'date' => '2025-05-01']);
+        $this->institution->cadenceStarts()->create(['cadence_id' => $next->id, 'date' => '2025-06-01']);
+
+        asUser($this->editor)->delete(route('institutions.cadenceStarts.destroy', [$this->institution, $first]))
+            ->assertRedirect()->assertSessionHas('error', __('cadences.validation.start_order'));
+        expect($first->fresh())->not->toBeNull();
+
+        $earlier = Cadence::factory()->forYear(2024)->create();
+        asUser(makeAdminUser())->patch(route('settings.cadences.update', $earlier), ['start_date' => '2025-05-20', 'end_date' => '2025-06-30'])
+            ->assertSessionHasErrors('start_date');
+        expect($earlier->fresh()->start_date->toDateString())->toBe('2024-07-01');
+    });
+
+    test('an archived institution keeps its start when the meeting moves', function (): void {
+        $meeting = Meeting::factory()->hasAttached($this->institution)->create(['start_time' => '2025-05-18 10:00']);
+        $start = $this->institution->cadenceStarts()->create([
+            'cadence_id' => $this->cadence->id, 'date' => '2025-05-18', 'meeting_id' => $meeting->id,
+        ]);
+        DB::table('institutions')->where('id', $this->institution->id)->update(['archived_at' => now()]);
+
+        $meeting->fresh()->update(['start_time' => '2025-06-02 10:00']);
+        expect($start->fresh()->date->toDateString())->toBe('2025-05-18');
+    });
+
     test('cannot attach a meeting the source editor cannot view', function (): void {
         $other = Institution::factory()->for(Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail())->create();
         $meeting = Meeting::factory()->hasAttached($other)->create(['start_time' => '2025-05-18 10:00']);
@@ -241,7 +284,7 @@ test('replaces editable followers while preserving omitted followers the actor c
         ->and($locked->fresh()->cadence_institution_id)->toBe($source->id);
 });
 
-test('migration preflights missing years and preserves starts, meetings and distinct secretary nominations', function (): void {
+test('migration refuses uncovered cadences, follows the overlap and keeps only the secretaries that were in force', function (): void {
     $default = DB::getDefaultConnection();
     $connection = 'cadence_migration_test';
     config(["database.connections.{$connection}" => [
@@ -277,23 +320,28 @@ test('migration preflights missing years and preserves starts, meetings and dist
             $table->timestamps();
         });
 
-        [$institution, $meeting, $shared, $own, $user, $other] = array_map(fn (): string => (string) Str::ulid(), range(1, 6));
+        [$institution, $meeting, $shared, $own, $user, $other, $replaced, $late] = array_map(fn (): string => (string) Str::ulid(), range(1, 8));
         DB::table('institutions')->insert(['id' => $institution]);
         DB::table('meetings')->insert(['id' => $meeting]);
-        DB::table('users')->insert([['id' => $user], ['id' => $other]]);
+        DB::table('users')->insert([['id' => $user], ['id' => $other], ['id' => $replaced]]);
         DB::table('cadences')->insert([
             'id' => $own, 'institution_id' => $institution, 'start_meeting_id' => $meeting,
             'start_date' => '2025-05-18', 'end_date' => '2026-05-17',
         ]);
         $migration = require database_path('migrations/2026_12_29_000000_move_institution_cadences_to_starts.php');
 
-        expect(fn () => $migration->up())->toThrow(RuntimeException::class, 'shared cadence starting in 2025')
+        expect(fn () => $migration->up())->toThrow(RuntimeException::class, 'overlaps no shared cadence')
             ->and(Schema::hasTable('cadence_starts'))->toBeFalse()
             ->and(Schema::hasColumn('duties', 'cadence_institution_id'))->toBeFalse()
             ->and(DB::table('cadences')->count())->toBe(1);
 
-        DB::table('cadences')->insert(['id' => $shared, 'start_date' => '2025-07-01', 'end_date' => '2026-06-30']);
-        foreach ([[$shared, $user], [$own, $user], [$own, $other]] as [$cadenceId, $userId]) {
+        $earlier = (string) Str::ulid();
+        DB::table('cadences')->insert([
+            ['id' => $shared, 'institution_id' => null, 'start_date' => '2025-07-01', 'end_date' => '2026-06-30'],
+            ['id' => $earlier, 'institution_id' => null, 'start_date' => '2024-07-01', 'end_date' => '2025-06-30'],
+            ['id' => $late, 'institution_id' => $institution, 'start_date' => '2025-01-15', 'end_date' => '2025-05-17'],
+        ]);
+        foreach ([[$shared, $user], [$shared, $replaced], [$own, $user], [$own, $other]] as [$cadenceId, $userId]) {
             DB::table('institution_secretaries')->insert([
                 'id' => (string) Str::ulid(), 'institution_id' => $institution, 'cadence_id' => $cadenceId, 'user_id' => $userId,
             ]);
@@ -301,16 +349,17 @@ test('migration preflights missing years and preserves starts, meetings and dist
 
         $migration->up();
 
-        expect(DB::table('cadences')->pluck('id')->all())->toBe([$shared])
+        expect(DB::table('cadences')->orderBy('start_date')->pluck('id')->all())->toBe([$earlier, $shared])
+            ->and(DB::table('cadence_starts')->where(['cadence_id' => $earlier, 'date' => '2025-01-15'])->exists())->toBeTrue()
             ->and(Schema::hasColumn('cadences', 'institution_id'))->toBeFalse()
             ->and(DB::table('cadence_starts')->where([
                 'cadence_id' => $shared, 'institution_id' => $institution, 'date' => '2025-05-18', 'meeting_id' => $meeting,
             ])->exists())->toBeTrue()
-            ->and(DB::table('institution_secretaries')->where('cadence_id', $shared)->count())->toBe(2);
+            ->and(DB::table('institution_secretaries')->where('cadence_id', $shared)->orderBy('user_id')->pluck('user_id')->all())->toBe(collect([$user, $other])->sort()->values()->all());
 
         DB::table('meetings')->where('id', $meeting)->delete();
-        expect(DB::table('cadence_starts')->sole()->meeting_id)->toBeNull()
-            ->and(DB::table('cadence_starts')->sole()->date)->toBe('2025-05-18');
+        expect(DB::table('cadence_starts')->where('cadence_id', $shared)->sole()->meeting_id)->toBeNull()
+            ->and(DB::table('cadence_starts')->where('cadence_id', $shared)->sole()->date)->toBe('2025-05-18');
 
         $migration->down();
 

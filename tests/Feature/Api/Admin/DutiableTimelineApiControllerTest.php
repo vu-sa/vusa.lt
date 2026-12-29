@@ -112,9 +112,8 @@ describe('authorized access', function (): void {
 
         expect($response->json('data.cadences.0.id'))->toBe($cadence->id)
             ->and($response->json('data.cadences.0.start_date'))->toBe('2025-07-01')
-            ->and($response->json('data.rows.0.cadence_windows.0.id'))->toBe($cadence->id)
-            ->and($response->json('data.rows.0.cadence_windows.0.start_date'))->toBe('2025-05-18')
-            ->and($response->json('data.rows.0.cadence_threshold_days'))->toBe(90);
+            ->and($response->json("data.cadence_windows.{$this->dutyManagerDuty->id}.0"))
+            ->toMatchArray(['id' => $cadence->id, 'start_date' => '2025-05-18', 'shifted' => true, 'threshold_days' => 90]);
 
         asUser($this->dutyManager)->getJson(timelineUrl('duty', $this->dutyManagerDuty->id))
             ->assertOk()->assertJsonPath('data.cadences.0.start_date', '2025-05-18');

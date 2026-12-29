@@ -2,6 +2,7 @@
 
 namespace App\Actions\Institutions;
 
+use App\Actions\Cadences\ResolveCadenceWindows;
 use App\Actions\Dutiables\ReconcileExOfficioSeats;
 use App\Actions\ForgetUserAccess;
 use App\Actions\ProjectDutyResponsibilities;
@@ -11,6 +12,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Jobs\CleanMergedInstitutionMedia;
 use App\Listeners\QueueMailingListSync;
 use App\Models\AgendaItemHandoff;
+use App\Models\CadenceStart;
 use App\Models\Document;
 use App\Models\Duty;
 use App\Models\Institution;
@@ -321,6 +323,12 @@ final class MergeInstitutions
         foreach ($sources as $source) {
             MergeRepointer::deduped('cadence_starts', 'institution_id', ['cadence_id'], $target, $source);
         }
+
+        ResolveCadenceWindows::ensureStartsOrdered(
+            ResolveCadenceWindows::shared(),
+            CadenceStart::query()->where('institution_id', $target)->get(),
+            'source_institution_ids',
+        );
 
         DB::table('institutions')->where('id', $target)->whereIn('cadence_institution_id', $ids)
             ->update(['cadence_institution_id' => null, 'updated_at' => DB::raw('updated_at')]);

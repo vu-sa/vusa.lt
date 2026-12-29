@@ -13,7 +13,6 @@ function makeRow(overrides: Partial<ParsedRow> = {}): ParsedRow {
     institution_id: 'inst-1',
     institution_name: 'Parlamentas',
     cadence_windows: [],
-    cadence_threshold_days: 45,
     cadence_id: null,
     cadence_ids: [],
     extras: null,

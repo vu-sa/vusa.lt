@@ -59,7 +59,7 @@ test('a duty following a conference exposes recorded and projected windows', fun
         ->assertJsonPath('data.0.start_meeting', null)
         ->assertJsonPath('data.1.id', $shared->id)
         ->assertJsonPath('data.1.label', '2026–2027')
-        ->assertJsonPath('data.1.follows_other', true)
+        ->assertJsonPath('data.1.begins_together', true)
         ->assertJsonPath('data.1.start_meeting.id', $meeting->id)
         ->assertJsonPath('data.1.start_meeting.institution.id', $conference->id);
 });

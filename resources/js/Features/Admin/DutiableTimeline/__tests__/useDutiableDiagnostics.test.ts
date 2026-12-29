@@ -26,7 +26,6 @@ function makeRow(overrides: Partial<ParsedRow> = {}): ParsedRow {
     cadence_ids: [],
     extras: null,
     cadence_windows: [],
-    cadence_threshold_days: 45,
     holder_id: 'u1',
     holder_name: 'Vardas',
     holder_photo: null,
@@ -54,6 +53,8 @@ function makeCadence(overrides: Partial<ParsedCadence> = {}): ParsedCadence {
     id: 'cad-1',
     label: '2024–2025',
     projected: false,
+    shifted: false,
+    threshold_days: 45,
     ...overrides,
     start_date: start,
     end_date: end,
@@ -204,6 +205,23 @@ describe('useDutiableDiagnostics', () => {
     expect(codes(analyze([makeRow({ start_date: '2024-01-15' })]).findings.value)).not.toContain(
       'off_cadence',
     );
+  });
+
+  it('measures each end against the institution’s own beginning it sits next to', () => {
+    const own = { shifted: true, threshold_days: 90 };
+    const windows = [
+      makeCadence({ ...own, start_date: '2024-05-15', end_date: '2025-05-14' }),
+      makeCadence({ ...own, id: 'cad-2', start_date: '2025-05-15', end_date: '2026-05-14' }),
+    ];
+    const { findings } = analyze(
+      [makeRow({ start_date: '2024-07-01', end_date: '2025-06-30' })],
+      windows,
+    );
+
+    expect(findings.value.find((finding) => finding.code === 'off_cadence')?.detail).toMatchObject({
+      cadence_ids: { start: 'cad-1', end: 'cad-1' },
+      drift_days: { start: 47, end: 47 },
+    });
   });
 
   it('recomputes over staged state, which is what makes the panel live during a drag', () => {

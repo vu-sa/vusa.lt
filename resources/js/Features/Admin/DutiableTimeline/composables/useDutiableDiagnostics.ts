@@ -28,6 +28,23 @@ export function resolveCadenceFor(
   );
 }
 
+/** The cadence whose boundary a date is measured against, as `CadenceMatcher::nearestEdge` picks it. */
+function nearestEdge(
+  row: Pick<ParsedRow, 'cadence_windows'>,
+  date: string,
+  boundary: 'start_date' | 'end_date',
+): ParsedCadence | null {
+  const at = parseTimelineDate(date);
+  const holds = (cadence: ParsedCadence) => at >= cadence.startDate && at <= cadence.endDate;
+  const inside = row.cadence_windows.some(holds);
+
+  return (
+    row.cadence_windows
+      .filter((cadence) => !inside || cadence.shifted || holds(cadence))
+      .sort((a, b) => daysBetween(date, a[boundary]) - daysBetween(date, b[boundary]))[0] ?? null
+  );
+}
+
 /** Dated links and closure history are resolved by the server planner. */
 const SERVER_ONLY_CODES = new Set([
   'orphan_derived_suspect',
@@ -105,21 +122,22 @@ export function useDutiableDiagnostics(
       // otherwise report its end as a year adrift from the start's term.
       const drift: Record<string, number> = {};
       const cadenceIds: Record<string, string> = {};
-      const endCadence = period.end === null ? null : resolveCadenceFor(row, period.end);
+      const startCadence = nearestEdge(row, period.start, 'start_date');
+      const endCadence = period.end === null ? null : nearestEdge(row, period.end, 'end_date');
 
-      if (cadence !== null) {
-        const startDrift = daysBetween(period.start, cadence.start_date);
+      if (startCadence !== null) {
+        const startDrift = daysBetween(period.start, startCadence.start_date);
 
-        if (startDrift > 0 && startDrift <= row.cadence_threshold_days) {
+        if (startDrift > 0 && startDrift <= startCadence.threshold_days) {
           drift.start = startDrift;
-          cadenceIds.start = cadence.id;
+          cadenceIds.start = startCadence.id;
         }
       }
 
       if (period.end !== null && endCadence !== null) {
         const endDrift = daysBetween(period.end, endCadence.end_date);
 
-        if (endDrift > 0 && endDrift <= row.cadence_threshold_days) {
+        if (endDrift > 0 && endDrift <= endCadence.threshold_days) {
           drift.end = endDrift;
           cadenceIds.end = endCadence.id;
         }

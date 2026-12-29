@@ -71,7 +71,7 @@ class InstitutionApiController extends ApiController
 
         if ($request->user()->can('update', $institution)) {
             $starts = $institution->cadenceStarts()->get();
-            if ($starts->isNotEmpty() || $institution->cadenceDutyFollowers()->exists() || $institution->cadenceInstitutionFollowers()->exists()) {
+            if (($institution->cadence_institution_id === null && $starts->isNotEmpty()) || $institution->cadenceDutyFollowers()->exists() || $institution->cadenceInstitutionFollowers()->exists()) {
                 $date = Carbon::parse($request->validated('start_time'))->startOfDay();
                 $distance = fn (Cadence $cadence): float => $date->diffInDays($cadence->start_date, absolute: true);
                 $shared = ResolveCadenceWindows::shared();

@@ -52,10 +52,20 @@ export function useDutiableTimelineData(
     refetch: true,
   });
 
+  const windowsByDuty = computed(
+    () =>
+      new Map(
+        Object.entries(data.value?.cadence_windows ?? {}).map(([dutyId, windows]) => [
+          dutyId,
+          windows.map(parseCadence),
+        ]),
+      ),
+  );
+
   const rows = computed<ParsedRow[]>(() =>
     (data.value?.rows ?? []).map((row) => ({
       ...row,
-      cadence_windows: row.cadence_windows.map(parseCadence),
+      cadence_windows: windowsByDuty.value.get(row.duty_id) ?? [],
       startDate: parseTimelineDate(row.start_date),
       endDate: row.end_date ? parseTimelineDate(row.end_date) : null,
     })),

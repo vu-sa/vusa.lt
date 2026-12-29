@@ -20,7 +20,6 @@ function makeRow(id: string, groupKey: string, overrides: Partial<ParsedRow> = {
     cadence_id: null,
     cadence_ids: [],
     cadence_windows: [],
-    cadence_threshold_days: 45,
     holder_id: 'user-1',
     holder_name: 'Vardas Pavardė',
     holder_photo: null,

@@ -401,15 +401,29 @@ class MeetingController extends AdminController
 
         DB::transaction(function () use ($meeting, $validated): void {
             $meeting = Meeting::query()->lockForUpdate()->findOrFail($meeting->id);
-            $meeting->update(Arr::except($validated, ['starts_cadence_id']));
+            $attributes = Arr::except($validated, ['starts_cadence_id']);
+            if (! array_key_exists('starts_cadence_id', $validated)) {
+                $meeting->update($attributes);
 
-            if (array_key_exists('starts_cadence_id', $validated)) {
-                $institution = $meeting->institutions()->first();
-                if ($institution !== null) {
-                    SetMeetingCadenceStart::execute($meeting, $institution, $validated['starts_cadence_id']);
-                } elseif ($validated['starts_cadence_id'] !== null) {
-                    throw ValidationException::withMessages(['starts_cadence_id' => __('messages.meeting.institution_required')]);
-                }
+                return;
+            }
+
+            $cadenceId = $validated['starts_cadence_id'];
+            // On a joint meeting the institution whose cadence it already begins comes first.
+            $institution = $meeting->institutions()
+                ->withExists(['cadenceStarts as begins_here' => fn ($starts) => $starts->where('meeting_id', $meeting->id)])
+                ->get()->sortByDesc('begins_here')->first();
+            if ($institution === null && $cadenceId !== null) {
+                throw ValidationException::withMessages(['starts_cadence_id' => __('messages.meeting.institution_required')]);
+            }
+
+            // Unlinked before the move, or the beginning would follow the meeting to its new day.
+            if ($institution !== null && $cadenceId === null) {
+                SetMeetingCadenceStart::execute($meeting, $institution, null);
+            }
+            $meeting->update($attributes);
+            if ($institution !== null && $cadenceId !== null) {
+                SetMeetingCadenceStart::execute($meeting, $institution, $cadenceId);
             }
         });
 
@@ -487,6 +501,7 @@ class MeetingController extends AdminController
 
             $this->authorize('detachInstitution', [$locked, $institution]);
             $locked->detachAudited('institutions', $institution->id);
+            $institution->cadenceStarts()->where('meeting_id', $locked->id)->update(['meeting_id' => null]);
 
             return true;
         });

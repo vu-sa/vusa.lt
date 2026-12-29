@@ -20,10 +20,9 @@ class AnalyzeDutiableTimeline
     /** Beyond this an off-boundary date reads as deliberate rather than as drift. */
     public const int OFF_CADENCE_MAX_DAYS = 45;
 
-    /** @param Collection<int, Cadence> $windows */
-    public static function cadenceThreshold(Collection $windows): int
+    public static function cadenceThreshold(Cadence $cadence): int
     {
-        return $windows->first()?->sourceInstitutionId === null ? self::OFF_CADENCE_MAX_DAYS : 90;
+        return $cadence->fromInstitutionStarts ? 90 : self::OFF_CADENCE_MAX_DAYS;
     }
 
     /**
@@ -319,7 +318,6 @@ class AnalyzeDutiableTimeline
 
         foreach ($rows as $row) {
             $period = $periods[$row->id];
-            $threshold = self::cadenceThreshold($cadences->get($row->duty_id, collect()));
             $drift = [];
             $cadenceIds = [];
 
@@ -330,7 +328,7 @@ class AnalyzeDutiableTimeline
                     continue;
                 }
 
-                $cadence = self::cadenceContaining($cadences, $row, $value, isStart: $edge === 'start');
+                $cadence = CadenceMatcher::nearestEdge($cadences->get($row->duty_id, collect()), Carbon::parse($value), $edge === 'start');
 
                 if ($cadence === null) {
                     continue;
@@ -339,7 +337,7 @@ class AnalyzeDutiableTimeline
                 $boundary = $edge === 'start' ? $cadence->start_date : $cadence->end_date;
                 $days = (int) Carbon::parse($value)->diffInDays($boundary, absolute: true);
 
-                if ($days > 0 && $days <= $threshold) {
+                if ($days > 0 && $days <= self::cadenceThreshold($cadence)) {
                     $drift[$edge] = $days;
                     $cadenceIds[$edge] = $cadence->id;
                 }

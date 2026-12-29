@@ -224,7 +224,13 @@ const cadence = (id: number, offset: number) => ({
 
 const management: InstitutionManagement = {
   cadenceStarts: [
-    { id: 'start-1', cadence_id: 'cadence-1', date: dayAt(-220), start_meeting: null },
+    {
+      id: 'start-1',
+      cadence_id: 'cadence-1',
+      date: dayAt(-220),
+      has_meeting: false,
+      start_meeting: null,
+    },
   ],
   globalCadences: [cadence(1, -150), cadence(2, -515)],
   cadenceFollowers: {

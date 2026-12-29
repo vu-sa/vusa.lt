@@ -224,6 +224,8 @@ export interface InstitutionCadenceStart {
   id: string;
   cadence_id: string;
   date: string;
+  /** Linked to a meeting, which `start_meeting` leaves out when the viewer cannot open it. */
+  has_meeting: boolean;
   start_meeting: {
     id: string;
     title: string;
