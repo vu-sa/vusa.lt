@@ -12,6 +12,7 @@ return [
         'add_base_term' => 'Also add to “:duty”',
         'base_term_missing' => 'The selected dates are not fully covered by a term in “:duty”.',
         'base_term_unavailable' => 'The base term can no longer be added for these dates. Check the dates and try again.',
+        'base_term_required' => 'A period in the base duty must cover these dates.',
     ],
 
     'next_holders' => 'From :date – :names',
@@ -246,6 +247,8 @@ return [
         'self_responsibility' => 'You can assign yourself only to duties whose responsibilities you can grant.',
         'already_assigned' => 'This member already holds this duty during that period.',
         'duty_deleted' => 'This duty has been deleted, so members cannot be assigned to it.',
+        'move_ex_officio' => 'An ex officio duty period follows its source and cannot be moved.',
+        'move_stale' => 'The duty changed while you were editing. Reload the page and try again.',
         'finish_terms_before_retiring' => 'End the members’ duty periods before archiving the duty.',
         'no_manual_term' => 'This member has no duty period to end here. An ex officio seat ends with its source duty.',
         'term_changed' => 'The duty details of :name have just changed, so nothing was saved. Reload the page and hand the duty over again.',

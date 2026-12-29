@@ -75,6 +75,20 @@ final class AssignBaseTerm
             && app(DutyPolicy::class)->managePeople($actor, $base, $member);
     }
 
+    public static function requireCoverageForMove(Dutiable $term, Duty $duty, string $start, ?string $end): void
+    {
+        if ($duty->base_duty_id === null) {
+            return;
+        }
+
+        $terms = self::overlappingTerms($duty->baseDuty()->first(), $term->user, $start, $end, lock: true)
+            ->where('id', '!=', $term->id)->where('via_dutiable_id', '!=', $term->id);
+
+        if (! self::covers($terms, $start, $end)) {
+            throw ValidationException::withMessages(['duty_id' => __('dutiables.nesting.base_term_required')]);
+        }
+    }
+
     /** @return Collection<int, Dutiable> */
     private static function overlappingTerms(?Duty $base, ?User $member, string $start, ?string $end, bool $lock = false): Collection
     {
@@ -85,7 +99,7 @@ final class AssignBaseTerm
         return $base->dutiables()->where('dutiable_type', MorphMap::alias(User::class))
             ->where('dutiable_id', $member->id)->overlapping($start, $end)
             ->orderBy('id')->when($lock, fn ($query) => $query->lockForUpdate())
-            ->get(['id', 'start_date', 'end_date']);
+            ->get(['id', 'start_date', 'end_date', 'via_dutiable_id']);
     }
 
     /** @param Collection<int, Dutiable> $terms */

@@ -2,23 +2,35 @@
 
 use App\Actions\Duties\CreateDuty;
 use App\Actions\Institutions\MergeInstitutions;
+use App\Enums\AgendaItemType;
+use App\Enums\InstitutionScope;
+use App\Jobs\CleanMergedInstitutionMedia;
 use App\Models\Cadence;
 use App\Models\Document;
 use App\Models\Duty;
+use App\Models\FileableFile;
 use App\Models\Institution;
 use App\Models\InstitutionFollow;
 use App\Models\InstitutionLink;
+use App\Models\InstitutionType;
 use App\Models\KnowledgeItem;
 use App\Models\Meeting;
+use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\Dutiable;
 use App\Models\ResponsibilityExemption;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
+use App\Models\Task;
 use App\Models\Tenant;
+use App\Models\Vote;
 use App\Services\PublicUrlService;
+use App\Settings\MeetingSettings;
+use App\Tasks\Enums\ActionType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 pest()->use(RefreshDatabase::class);
@@ -125,17 +137,113 @@ test('rejects duplicate ids, self merges and trashed institutions', function ():
     asUser($this->admin)->post($url, $this->payload)->assertSessionHasErrors('source_institution_ids.0');
 });
 
-test('rejects an archived institution on either side', function (string $side): void {
-    $this->{$side}->forceFill(['archived_at' => now()])->saveQuietly();
+test('rejects an archived target', function (): void {
+    $this->target->forceFill(['archived_at' => now()])->saveQuietly();
     $duty = Duty::factory()->for($this->source)->createQuietly();
 
     asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)
-        ->assertSessionHasErrors($side === 'target' ? 'target_institution_id' : 'source_institution_ids.0');
+        ->assertSessionHasErrors('target_institution_id');
     expect(fn () => MergeInstitutions::execute($this->target->id, [$this->source->id], $this->admin))
-        ->toThrow(ValidationException::class, __('institutions.merge.archived'))
+        ->toThrow(ValidationException::class, __('institutions.merge.target_archived'))
         ->and($duty->fresh()->institution_id)->toBe($this->source->id)
         ->and($this->source->fresh())->not->toBeNull();
-})->with(['target', 'source']);
+});
+
+test('a restored archived institution without types merges into the live VU SA primary institution', function (): void {
+    $tenant = Tenant::query()->where('alias', 'vusa')->firstOrFail();
+    $type = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
+    $target = Institution::factory()->for($tenant)->create(['name' => 'VU SA', 'is_public' => true]);
+    $target->types()->attach($type);
+    $tenant->update(['primary_institution_id' => $target->id]);
+    app(MeetingSettings::class)->fill(['public_meeting_institution_type_ids' => [$type->id]])->save();
+    $source = Institution::factory()->for($tenant)->archived()->create(['name' => 'VU SA (ankstesnė)', 'is_public' => false]);
+    $source->delete();
+    $source->restore();
+    expect($source->isArchived())->toBeTrue()
+        ->and($source->types()->count())->toBe(0);
+
+    Bus::fake([CleanMergedInstitutionMedia::class]);
+    Storage::fake('spatieMediaLibrary');
+    $photo = stageImage($this->admin);
+    $photo->model()->associate($source);
+    $photo->collection_name = 'logo';
+    $photo->save();
+    $file = FileableFile::factory()->for($source, 'fileable')->create();
+    $meeting = Meeting::factory()->create(['start_time' => today()->subWeek()]);
+    $meeting->institutions()->attach($source);
+    $item = AgendaItem::factory()->for($meeting)->create(['type' => AgendaItemType::Voting]);
+    Vote::factory()->for($item)->create(['decision' => 'positive']);
+    $task = $meeting->tasks()->save(Task::factory()->make([
+        'action_type' => ActionType::AgendaCompletion,
+        'completed_at' => null,
+    ]));
+    $url = route('publicMeetings.show', [
+        'subdomain' => 'www', 'lang' => 'lt', 'meetingsString' => 'posedziai', 'meeting' => $meeting->id,
+    ]);
+    $this->get($url)->assertNotFound();
+
+    asUser($this->admin)->patch(route('institutions.update', $source), [])->assertForbidden();
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), [
+        'target_institution_id' => $target->id, 'source_institution_ids' => [$source->id],
+    ])->assertRedirect(route('institutions.show', $target))->assertSessionHasNoErrors();
+
+    expect(Institution::withTrashed()->find($source->id))->toBeNull()
+        ->and($target->fresh()->isArchived())->toBeFalse()
+        ->and($target->types()->pluck('institution_types.id')->all())->toBe([$type->id])
+        ->and($tenant->fresh()->primary_institution_id)->toBe($target->id)
+        ->and($file->fresh()->fileable_id)->toBe($target->id)
+        ->and($file->fresh()->sharepoint_id)->toBe($file->sharepoint_id)
+        ->and($task->fresh()->completed_at)->not->toBeNull();
+    Bus::assertDispatched(CleanMergedInstitutionMedia::class, fn (CleanMergedInstitutionMedia $job): bool => $job->sourceId === $source->id && $job->mediaIds === [$photo->id]);
+    $this->get($url)->assertOk();
+});
+
+test('a public meeting becomes hidden after merging into a tenantless target', function (): void {
+    $this->target->update(['tenant_id' => null, 'is_public' => false]);
+    $type = InstitutionType::factory()->create();
+    $this->source->types()->attach($type);
+    app(MeetingSettings::class)->fill(['public_meeting_institution_type_ids' => [$type->id]])->save();
+    $meeting = Meeting::factory()->create();
+    $meeting->institutions()->attach($this->source);
+    $jointMeeting = Meeting::factory()->create();
+    $joint = Institution::factory()->for($this->tenant)->create();
+    $joint->types()->attach($type);
+    $jointMeeting->institutions()->attach([$this->source->id, $joint->id]);
+    $url = route('publicMeetings.show', [
+        'subdomain' => 'www', 'lang' => 'lt', 'meetingsString' => 'posedziai', 'meeting' => $meeting->id,
+    ]);
+    $this->get($url)->assertOk();
+
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)
+        ->assertRedirect(route('institutions.show', $this->target))->assertSessionHasNoErrors();
+
+    $this->get($url)->assertNotFound();
+    expect($this->target->fresh()->isPubliclyVisible())->toBeFalse()
+        ->and($jointMeeting->fresh()->isPubliclyVisible())->toBeTrue();
+});
+
+test('a tenantless source requires global merge access', function (): void {
+    $this->source->update(['tenant_id' => null]);
+    $localAdmin = makeUser($this->tenant);
+    $localAdmin->givePermissionTo(['institutions.update.padalinys', 'institutions.forceDelete.padalinys']);
+
+    asUser($localAdmin)->post(route('institutions.mergeInstitutions'), $this->payload)->assertForbidden();
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)
+        ->assertRedirect(route('institutions.show', $this->target))->assertSessionHasNoErrors();
+
+    expect(Institution::withTrashed()->find($this->source->id))->toBeNull();
+});
+
+test('a tenantless target cannot merge sources from two different tenants', function (): void {
+    $this->target->update(['tenant_id' => null]);
+    $outside = Institution::factory()->create();
+
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), [
+        ...$this->payload, 'source_institution_ids' => [$this->source->id, $outside->id],
+    ])->assertSessionHasErrors(['source_institution_ids' => __('institutions.merge.tenant')]);
+
+    expect($this->source->fresh())->not->toBeNull()->and($outside->fresh())->not->toBeNull();
+});
 
 test('rejects conflicting access links and rolls back preceding changes', function (): void {
     $third = Institution::factory()->for($this->tenant)->create();

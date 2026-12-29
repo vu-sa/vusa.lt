@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
 use App\Models\Role;
 use App\Models\Tenant;
@@ -46,6 +47,17 @@ test('acknowledged destroy proceeds', function (): void {
         ->assertSessionHas('success');
 
     expect(Dutiable::find($this->adminDutiable->id))->toBeNull();
+});
+
+test('moving an own duty period cannot take away a responsibility even if acknowledged', function (): void {
+    $target = Duty::factory()->for($this->adminDuty->institution)->create();
+
+    asUserWithInertia($this->admin)->patch(route('dutiables.update', $this->adminDutiable), [
+        'duty_id' => $target->id,
+        'acknowledge_access_change' => true,
+    ])->assertSessionHas('access_change_warning');
+
+    expect($this->adminDutiable->fresh()->duty_id)->toBe($this->adminDuty->id);
 });
 
 test('destroying another users dutiable is not guarded', function (): void {

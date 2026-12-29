@@ -168,16 +168,27 @@ describe('IndexInstitution following', () => {
     mixed.unmount();
   });
 
-  it('explains why a selection with an archived institution cannot be merged, and waits for a second one', () => {
+  it('allows archived and tenantless sources when there is a live target', async () => {
     mergePermission.allowed = true;
     typesense.rows = [
       { id: 'i1', name_lt: 'Senatas', tenant_id: 1 },
-      { id: 'i2', name_lt: 'Taryba', tenant_id: 1, is_active: false },
+      { id: 'i2', name_lt: 'Taryba', is_active: false },
     ];
     const archived = mountPage([]);
-    expect(archived.get('[data-testid="bulk"] button').attributes('disabled')).toBeDefined();
-    expect(archived.get('[data-slot="merge-blocked"]').text()).toBe('institutions.merge.archived');
+    const merge = archived.get('[data-testid="bulk"] button');
+    expect(merge.attributes('disabled')).toBeUndefined();
+    await merge.trigger('click');
+    expect(archived.getComponent({ name: 'MergeRecordsDialog' }).props('keepableIds')).toEqual(['i1']);
     archived.unmount();
+
+    typesense.rows = [
+      { id: 'i1', name_lt: 'Senatas', tenant_id: 1, is_active: false },
+      { id: 'i2', name_lt: 'Taryba', tenant_id: 1, is_active: false },
+    ];
+    const allArchived = mountPage([]);
+    expect(allArchived.get('[data-testid="bulk"] button').attributes('disabled')).toBeDefined();
+    expect(allArchived.get('[data-slot="merge-blocked"]').text()).toBe('institutions.merge.target_archived');
+    allArchived.unmount();
 
     typesense.rows = [{ id: 'i1', name_lt: 'Senatas', tenant_id: 1 }];
     const single = mountPage([]);

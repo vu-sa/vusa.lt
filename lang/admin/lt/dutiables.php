@@ -12,6 +12,7 @@ return [
         'add_base_term' => 'Pridėti ir į pareigybę „:duty“',
         'base_term_missing' => 'Pareigybės „:duty“ laikotarpis neapima visų pasirinktų datų.',
         'base_term_unavailable' => 'Pagrindinės pareigybės laikotarpio šiomis datomis pridėti nebegalima. Patikrink datas ir bandyk dar kartą.',
+        'base_term_required' => 'Šias datas turi apimti pagrindinės pareigybės laikotarpis.',
     ],
 
     'next_holders' => 'Nuo :date – :names',
@@ -246,6 +247,8 @@ return [
         'self_responsibility' => 'Save gali paskirti tik į pareigas, kurių atsakomybes gali suteikti.',
         'already_assigned' => 'Šis narys tuo laikotarpiu jau eina šias pareigas.',
         'duty_deleted' => 'Ši pareigybė ištrinta, todėl narių priskirti negalima.',
+        'move_ex_officio' => 'Ex officio pareigybės laikotarpis priklauso nuo pirminio laikotarpio, todėl jo perkelti negalima.',
+        'move_stale' => 'Kol redagavai, pareigybė pasikeitė. Atnaujink puslapį ir bandyk dar kartą.',
         'finish_terms_before_retiring' => 'Pirmiau užbaik narių pareigas, tada archyvuok pareigybę.',
         'no_manual_term' => 'Šis narys neturi pareigų, kurias čia galima užbaigti. Ex officio vieta baigiasi kartu su šaltinio pareigybe.',
         'term_changed' => ':name pareigų informacija ką tik pasikeitė, todėl niekas neišsaugota. Įkelk puslapį iš naujo ir perduok pareigas dar kartą.',

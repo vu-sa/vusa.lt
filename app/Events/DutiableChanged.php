@@ -24,6 +24,8 @@ class DutiableChanged
 
     public readonly string $dutyId;
 
+    public readonly ?string $previousDutyId;
+
     /** The morph type of the holder: User, Contact, etc. */
     public readonly string $dutiableType;
 
@@ -47,6 +49,7 @@ class DutiableChanged
     {
         $this->dutiableRowId = (string) $dutiable->id;
         $this->dutyId = $dutiable->duty_id;
+        $this->previousDutyId = $dutiable->exists && $dutiable->isDirty('duty_id') ? $dutiable->getOriginal('duty_id') : null;
         $this->dutiableType = $dutiable->dutiable_type;
         $this->modelId = (string) $dutiable->dutiable_id;
         $this->viaDutiableId = $dutiable->via_dutiable_id;
