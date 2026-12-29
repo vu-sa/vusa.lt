@@ -121,8 +121,6 @@ export function useQuietMode(radio: Pick<StartFmContext, 'isListening' | 'status
   let hintTimer: ReturnType<typeof setTimeout> | undefined;
   let unmarkPath: (() => void) | null = null;
   let stayed: HTMLElement | null = null;
-  /** Someone asked for the page back, so it stays until they open another one or restart the radio. */
-  let dismissed = false;
   let pointer = { x: 0, y: 0 };
 
   const isAway = () => phase.value === 'leaving' || phase.value === 'quiet';
@@ -177,7 +175,7 @@ export function useQuietMode(radio: Pick<StartFmContext, 'isListening' | 'status
 
   function waitForIdle() {
     clearTimeout(idleTimer);
-    if (phase.value !== 'off' || dismissed || !radio.isListening.value || turtles.size === 0) {
+    if (phase.value !== 'off' || !radio.isListening.value || turtles.size === 0) {
       return;
     }
     idleTimer = setTimeout(start, QUIET_TIMES.idle);
@@ -212,7 +210,6 @@ export function useQuietMode(radio: Pick<StartFmContext, 'isListening' | 'status
       event.preventDefault();
       event.stopImmediatePropagation();
     }
-    dismissed = phase.value === 'quiet';
     end();
   }
 
@@ -238,7 +235,6 @@ export function useQuietMode(radio: Pick<StartFmContext, 'isListening' | 'status
   watch(radio.isListening, (listening) => {
     clearTimeout(dropoutTimer);
     if (listening) {
-      if (phase.value === 'off') dismissed = false;
       waitForIdle();
       return;
     }
@@ -253,23 +249,17 @@ export function useQuietMode(radio: Pick<StartFmContext, 'isListening' | 'status
   });
   watch(
     () => [...turtles],
-    (now, before) => {
+    () => {
       if (stayed && !turtles.has(stayed)) end();
-      if (now.some((turtle) => !before.includes(turtle))) dismissed = false;
       waitForIdle();
     },
   );
 
-  endQuiet = () => {
-    if (!isAway()) return;
-    dismissed = true;
-    end();
-  };
+  endQuiet = end;
   onScopeDispose(() => {
     endQuiet = null;
-    [idleTimer, dropoutTimer, hintTimer].forEach(clearTimeout);
-    dismissed = true;
     hinting.value = false;
     finish();
+    [idleTimer, dropoutTimer, hintTimer].forEach(clearTimeout);
   });
 }
