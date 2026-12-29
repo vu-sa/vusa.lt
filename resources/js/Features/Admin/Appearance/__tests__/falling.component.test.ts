@@ -14,7 +14,7 @@ it.each([
   ['snow', SnowFall],
   ['rain', RainFall],
 ])('schedules %s only while the canvas has a visible size', async (_, Falling) => {
-  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+  vi.useFakeTimers();
   let resize: ResizeObserverCallback | undefined;
   vi.stubGlobal(
     'ResizeObserver',
@@ -51,7 +51,7 @@ it.each([
 });
 
 it('paints at most 30 times a second, with several canvases on the same frames', async () => {
-  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+  vi.useFakeTimers();
   const resizes: ResizeObserverCallback[] = [];
   vi.stubGlobal(
     'ResizeObserver',

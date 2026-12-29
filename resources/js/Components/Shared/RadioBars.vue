@@ -1,5 +1,6 @@
 <template>
   <span
+    ref="root"
     class="inline-flex h-3 items-end gap-0.5"
     :data-motion="motion"
     data-slot="radio-bars"
@@ -15,12 +16,13 @@
 </template>
 
 <script setup lang="ts">
-import { useRafFn } from '@vueuse/core';
 import { computed, useTemplateRef, watch } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 import { BAR_COUNT } from '@/Composables/useAudioLevels';
+import { useEffectFrames } from '@/Composables/useEffectFrames';
 import { useStartFm } from '@/Composables/useStartFm';
+import { useSteppedAnimations } from '@/Composables/useSteppedAnimations';
 
 /**
  * Small bars that move with START FM. Where the sound cannot be read, as on phones, they move by
@@ -36,15 +38,17 @@ const motion = computed(() => {
   return hasLevels.value ? 'levels' : 'loop';
 });
 
-const { pause, resume } = useRafFn(
-  () => {
-    const levels = readLevels();
-    bars.value?.forEach((bar, index) => {
-      bar.style.setProperty('--level', (levels?.bars[index] ?? 0).toFixed(3));
-    });
-  },
-  { immediate: false },
-);
+useSteppedAnimations(useTemplateRef<HTMLElement>('root'), {
+  every: 1,
+  active: () => motion.value === 'loop',
+});
+
+const { pause, resume } = useEffectFrames(() => {
+  const levels = readLevels();
+  bars.value?.forEach((bar, index) => {
+    bar.style.setProperty('--level', (levels?.bars[index] ?? 0).toFixed(2));
+  });
+});
 watch(motion, (now) => (now === 'levels' ? resume() : pause()), { immediate: true });
 </script>
 

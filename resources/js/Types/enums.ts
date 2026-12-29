@@ -49,6 +49,10 @@ export enum AllowedFileablesEnum {
     MEETING = 'Meeting',
     TRAINING = 'Training',
 }
+export enum AnimationPace {
+    SAVING = 'saving',
+    SMOOTH = 'smooth',
+}
 export enum AppBackground {
     AUTO = 'auto',
     PLAIN = 'plain',

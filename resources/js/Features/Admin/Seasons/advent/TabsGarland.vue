@@ -69,6 +69,9 @@
 import { useElementSize } from '@vueuse/core';
 import { computed, ref, useId } from 'vue';
 
+import { quietPhase } from '@/Composables/useQuietMode';
+import { useSteppedAnimations } from '@/Composables/useSteppedAnimations';
+
 import DecorOrnament from './DecorOrnament.vue';
 import { garlandLayout } from './garlandLayout';
 import SnowEggButton from './SnowEggButton.vue';
@@ -76,6 +79,7 @@ import { useSparkle } from './useSparkle';
 
 const root = ref<HTMLElement | null>(null);
 const { width } = useElementSize(root);
+useSteppedAnimations(root, { active: () => quietPhase.value !== 'quiet' });
 
 const garland = computed(() => garlandLayout(Math.round(width.value)));
 /** The easter egg hangs from the middle of the bar. */

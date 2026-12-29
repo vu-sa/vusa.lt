@@ -10,12 +10,34 @@ import {
   type InjectionKey,
 } from 'vue';
 
+import { type Beat, createBeatTracker, type SoundStep, STEP } from './beatTracker';
+import { createTurtleNod, type TurtleNod } from './turtleNod';
 import { createAudioLevels } from './useAudioLevels';
 import { createStartFmTrack, splitTrack } from './useStartFmTrack';
 
 export type StartFmStatus = 'idle' | 'connecting' | 'playing' | 'paused' | 'error';
 
 const STREAMS = ['https://eteris.startfm.lt/startfm.mp3', 'https://eteris.startfm.lt/startfm.m4a'];
+
+/** Missing more than this of the music, in ms, the turtle listens for the beat anew. */
+const LONGEST_GAP = 1000;
+
+export interface Sound {
+  /** In ms, on the music's own clock. */
+  at: number;
+  /** In decibels. */
+  levels: SoundStep;
+  /** 0–1: how hard each band hits. */
+  hits: SoundStep;
+}
+
+/** What is heard in this frame. */
+export interface MusicFrame extends TurtleNod {
+  now: number;
+  /** Since the last frame, oldest first. */
+  sounds: Sound[];
+  beat: Beat | null;
+}
 
 function createStartFmContext() {
   const isOpen = ref(false);
@@ -29,6 +51,12 @@ function createStartFmContext() {
   const floatingHeight = ref(0);
   const audio = shallowRef<HTMLAudioElement | null>(null);
   const levels = createAudioLevels(() => void playWithoutLevels());
+  const beats = createBeatTracker();
+  let nextNod = createTurtleNod();
+  let lastFrame: MusicFrame | null = null;
+  let readAt = 0;
+  /** Measured, but not at the ear yet. */
+  let coming: Sound[] = [];
   /** Renders a new `<audio>` when it changes. */
   const elementKey = ref(0);
   let replacing = false;
@@ -207,9 +235,38 @@ function createStartFmContext() {
     (now) => {
       if (now === 'playing' && audio.value) levels.connect(audio.value);
       else if (now !== 'connecting') levels.rest();
+      if (now !== 'playing') beats.reset();
     },
     { flush: 'sync' },
   );
+
+  /** The music as the turtle and the sky follow it, one for all of them. `null` where the sound can't be read. */
+  function readMusic(): MusicFrame | null {
+    const time = performance.now();
+    if (lastFrame && time - readAt < 4) return lastFrame;
+
+    const sound = levels.readSteps();
+    if (!sound) return null;
+    if (sound.missed * STEP > LONGEST_GAP) {
+      beats.reset();
+      nextNod = createTurtleNod();
+      coming = [];
+    } else {
+      for (let step = 0; step < sound.missed; step++) beats.push(null);
+    }
+    for (const step of sound.steps) {
+      const hits = beats.push(step);
+      coming.push({ at: beats.heard, levels: step, hits });
+    }
+
+    const now = beats.heard + sound.since;
+    const later = coming.findIndex(({ at }) => at > now);
+    const sounds = coming.splice(0, later < 0 ? coming.length : later);
+    const beat = beats.beat();
+    lastFrame = { ...nextNod(beat, now, Math.min(time - readAt, 100)), now, sounds, beat };
+    readAt = time;
+    return lastFrame;
+  }
 
   /** The lock screen and the media keys. They'd resume an old buffer by themselves, so they go through the player. */
   const session = typeof navigator === 'undefined' ? undefined : navigator.mediaSession;
@@ -251,6 +308,7 @@ function createStartFmContext() {
     track,
     hasLevels: levels.available,
     readLevels: levels.read,
+    readMusic,
     elementKey,
     open,
     close,

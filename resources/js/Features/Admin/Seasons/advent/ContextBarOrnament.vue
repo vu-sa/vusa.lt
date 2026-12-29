@@ -63,11 +63,15 @@
 import { useElementSize } from '@vueuse/core';
 import { computed, ref, useId } from 'vue';
 
+import { quietPhase } from '@/Composables/useQuietMode';
+import { useSteppedAnimations } from '@/Composables/useSteppedAnimations';
+
 import DecorOrnament from './DecorOrnament.vue';
 import { garlandLayout } from './garlandLayout';
 
 const root = ref<HTMLElement | null>(null);
 const { width } = useElementSize(root);
+useSteppedAnimations(root, { active: () => quietPhase.value !== 'quiet' });
 const garland = computed(() =>
   garlandLayout(Math.round(width.value), { swag: 95, sag: 3.5, lightsPerSwag: 5 }),
 );

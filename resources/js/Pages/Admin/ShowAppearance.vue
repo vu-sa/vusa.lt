@@ -45,6 +45,26 @@
           />
         </OverviewSection>
 
+        <!-- The turtle and the sound bars move without a background as well; reduced motion stops them all. -->
+        <OverviewSection
+          v-if="!isReducedMotion"
+          :title="$t('appearance.animations.title')"
+          data-section="animations"
+        >
+          <template #actions>
+            <InfoHint
+              :title="$t('appearance.animations.title')"
+              :text="$t('appearance.animations.hint')"
+            />
+          </template>
+          <FormSegmentedControl
+            v-model="pace"
+            :options="paces"
+            :label="$t('appearance.animations.title')"
+            test-id-prefix="animations"
+          />
+        </OverviewSection>
+
         <OverviewSection :title="$t('appearance.weather.title')" data-section="weather">
           <template #actions>
             <WeatherSource />
@@ -89,7 +109,7 @@
 </template>
 
 <script setup lang="ts">
-import { CloudRain, CloudOff, Monitor, Moon, Snowflake, Sun } from '@lucide/vue';
+import { CloudRain, CloudOff, Leaf, Monitor, Moon, Snowflake, Sun, Waves } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onMounted } from 'vue';
 
@@ -124,13 +144,21 @@ onMounted(dismissNewTag);
 
 const { scheme } = useColorScheme();
 const { background, precipitation } = useAppearance();
-const { setPrecipitation, heroWeather, setHeroWeather, heroHeight, setHeroHeight } =
-  useUIPreferences();
+const {
+  setPrecipitation,
+  animations,
+  setAnimations,
+  heroWeather,
+  setHeroWeather,
+  heroHeight,
+  setHeroHeight,
+} = useUIPreferences();
 const { isReducedMotion, contrast } = useAccessibilityPreferences();
 // Only the city is set here; the background asks for its weather itself.
 const { city: weatherCity, choose } = useCityWeather(() => false);
 
 const falling = computed({ get: () => precipitation.value, set: setPrecipitation });
+const pace = computed({ get: () => animations.value, set: setAnimations });
 const weatherOnHero = computed({ get: () => heroWeather.value, set: setHeroWeather });
 const photoHeight = computed({ get: () => heroHeight.value, set: setHeroHeight });
 const city = computed({ get: () => weatherCity.value, set: choose });
@@ -147,6 +175,11 @@ const precipitations = computed(() => [
   ...(background.value.constantSnow
     ? [{ value: 'snow' as const, label: $t('appearance.precipitation.snow'), icon: Snowflake }]
     : []),
+]);
+
+const paces = computed(() => [
+  { value: 'saving' as const, label: $t('appearance.animations.saving'), icon: Leaf },
+  { value: 'smooth' as const, label: $t('appearance.animations.smooth'), icon: Waves },
 ]);
 
 const photoHeights = computed(() =>

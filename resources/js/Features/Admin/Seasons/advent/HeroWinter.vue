@@ -1,7 +1,7 @@
 <template>
   <!-- Fills the hero. No z-index of its own, so each layer finds its depth in the hero:
        the sky things go behind the greeting, the snowdrift in front of the tree's trunk. -->
-  <div class="pointer-events-none absolute inset-0" data-slot="hero-winter">
+  <div ref="hero" class="pointer-events-none absolute inset-0" data-slot="hero-winter">
     <!-- At night, a few warm lights out of focus behind everything. -->
     <svg
       class="season-enter-fade absolute inset-0 -z-5 hidden size-full dark:block"
@@ -34,7 +34,8 @@
       data-slot="hero-snow"
     >
       <div class="hero-tree-snow relative -mr-4 ml-auto h-full w-80 sm:-mr-6 lg:-mr-8">
-        <SnowFall :intensity="snow" :wind :density="0.5" />
+        <!-- Faded away in quiet mode, it would go on drawing. -->
+        <SnowFall v-if="quietPhase !== 'quiet'" :intensity="snow" :wind :density="0.5" />
       </div>
     </div>
 
@@ -110,8 +111,10 @@
 </template>
 
 <script setup lang="ts">
-import { useId } from 'vue';
+import { useId, useTemplateRef } from 'vue';
 
+import { quietPhase } from '@/Composables/useQuietMode';
+import { useSteppedAnimations } from '@/Composables/useSteppedAnimations';
 import SnowFall from '@/Features/Admin/Appearance/falling/SnowFall.vue';
 import { useBackgroundWeather } from '@/Features/Admin/Appearance/useAppearance';
 import { seededRandom } from '@/Utils/seededRandom';
@@ -174,6 +177,9 @@ const BOKEH = Array.from({ length: 11 }, () => ({
 }));
 
 const uid = useId();
+useSteppedAnimations(useTemplateRef<HTMLElement>('hero'), {
+  active: () => quietPhase.value !== 'quiet',
+});
 const { snow, wind } = useBackgroundWeather();
 const { sparkling, sparkle } = useSparkle();
 </script>

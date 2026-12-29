@@ -1,12 +1,22 @@
 import { shallowRef } from 'vue';
 
+import { type SoundStep, STEP } from './beatTracker';
+
 export interface AudioLevels {
   /** Low to high, each 0–1. */
   bars: number[];
-  bass: number;
 }
 
-/** FFT bins of about 47 Hz each, low to high; the first band is the bass. */
+/** Sound since the last time it was asked for. */
+export interface SoundSteps {
+  steps: SoundStep[];
+  /** How many steps before them were missed. */
+  missed: number;
+  /** In ms: what has been played since the last whole step, less what is still on its way to the ear. */
+  since: number;
+}
+
+/** FFT bins of about 47 Hz each, low to high. */
 const BANDS = [
   [1, 4],
   [5, 14],
@@ -19,6 +29,22 @@ export const BAR_COUNT = BANDS.length;
 const RANGE = 0.35;
 const QUIET = 0.3;
 const PEAK_FADE_PER_SECOND = 0.03;
+
+/** The analyser's own smoothing works per read, so the frame rate would decide how much the levels blur. */
+const BLUR = 33;
+
+/** The kick and the bass, voices and snares, hi-hats: see `SoundStep`. */
+const FILTERS = [
+  { type: 'lowpass', frequency: 120, Q: 0 },
+  { type: 'bandpass', frequency: 1000, Q: 0.5 },
+  { type: 'highpass', frequency: 5000, Q: 0 },
+] as const;
+
+/** Samples kept for the steps, about 85 ms: enough for a late frame. */
+const KEPT = 4096;
+
+/** A headset may say it lags by more, but then the number is wrong. */
+const MOST_LATENCY = 0.5;
 
 /** How long a stopped context may take to come back before the sound leaves it, in ms. */
 const RECOVERY = 2000;
@@ -36,7 +62,14 @@ export function createAudioLevels(onLost: () => void) {
   const available = shallowRef(false);
   let context: AudioContext | undefined;
   let analyser: AnalyserNode | undefined;
+  let ears: AnalyserNode[] = [];
+  /** Up to when the steps have been read, in seconds of the context. */
+  let steppedTo = 0;
+  const samples = new Float32Array(KEPT);
   let bins = new Uint8Array(0);
+  let decibels = new Float32Array(0);
+  /** Smoothed, as amplitudes. */
+  let spectrum = new Float32Array(0);
   let peaks: number[] = BANDS.map(() => QUIET);
   let latest: AudioLevels | null = null;
   let lastRead = 0;
@@ -84,12 +117,27 @@ export function createAudioLevels(onLost: () => void) {
   function attach(element: HTMLAudioElement) {
     if (!wanted || analyser || context?.state !== 'running') return;
     try {
-      const node = context.createAnalyser();
+      const created = context;
+      const node = created.createAnalyser();
       node.fftSize = 1024;
-      node.smoothingTimeConstant = 0.6;
+      node.smoothingTimeConstant = 0;
       node.connect(context.destination);
-      context.createMediaElementSource(element).connect(node);
+      const source = context.createMediaElementSource(element);
+      source.connect(node);
+      ears = FILTERS.map(({ type, frequency, Q }) => {
+        const filter = created.createBiquadFilter();
+        filter.type = type;
+        filter.frequency.value = frequency;
+        filter.Q.value = Q;
+        const ear = created.createAnalyser();
+        ear.fftSize = KEPT;
+        source.connect(filter).connect(ear);
+        return ear;
+      });
+      steppedTo = context.currentTime;
       bins = new Uint8Array(node.frequencyBinCount);
+      decibels = new Float32Array(node.frequencyBinCount);
+      spectrum = new Float32Array(node.frequencyBinCount);
       analyser = node;
       listen();
     } catch {
@@ -131,6 +179,7 @@ export function createAudioLevels(onLost: () => void) {
     const old = context;
     context = undefined;
     analyser = undefined;
+    ears = [];
     available.value = false;
     latest = null;
     peaks = BANDS.map(() => QUIET);
@@ -153,22 +202,59 @@ export function createAudioLevels(onLost: () => void) {
     const now = performance.now();
     if (latest && now - lastRead < 4) return latest;
 
-    analyser.getByteFrequencyData(bins);
+    analyser.getFloatFrequencyData(decibels);
+    const { minDecibels, maxDecibels } = analyser;
+    const kept = Math.exp(-(now - lastRead) / BLUR);
     const fade = (Math.min(now - lastRead, 1000) / 1000) * PEAK_FADE_PER_SECOND;
     lastRead = now;
+    const loudness = (bin: number) => {
+      const amplitude = 10 ** ((decibels[bin] ?? -Infinity) / 20);
+      const smooth = (spectrum[bin] ?? 0) * kept + amplitude * (1 - kept);
+      spectrum[bin] = smooth;
+      const share = (20 * Math.log10(smooth) - minDecibels) / (maxDecibels - minDecibels);
+      return Math.min(1, Math.max(0, share));
+    };
 
     const bars = BANDS.map(([from, to], index) => {
       let sum = 0;
-      for (let bin = from; bin <= to; bin++) sum += bins[bin] ?? 0;
-      const level = sum / (to - from + 1) / 255;
+      for (let bin = from; bin <= to; bin++) sum += loudness(bin);
+      const level = sum / (to - from + 1);
       const peak = Math.max(level, QUIET, (peaks[index] ?? QUIET) - fade);
       peaks[index] = peak;
       return Math.min(1, Math.max(0, (level - peak + RANGE) / RANGE));
     });
 
-    latest = { bars, bass: bars[0] ?? 0 };
+    latest = { bars };
     return latest;
   }
 
-  return { available, prepare, connect, abandon, rest, dispose, read };
+  /** The loudness of every step since the last call, however many frames went by. */
+  function readSteps(): SoundSteps | null {
+    if (!context || ears.length === 0) return null;
+
+    const { currentTime, sampleRate } = context;
+    const size = Math.round((sampleRate * STEP) / 1000);
+    const due = Math.floor(((currentTime - steppedTo) * sampleRate) / size + 1e-6);
+    steppedTo += (due * size) / sampleRate;
+    const rest = Math.round((currentTime - steppedTo) * sampleRate);
+    const count = Math.min(due, Math.floor((KEPT - rest) / size));
+
+    const loudness = ears.map((ear) => {
+      ear.getFloatTimeDomainData(samples);
+      return Array.from({ length: count }, (_, step) => {
+        const from = KEPT - rest - (count - step) * size;
+        let power = 0;
+        for (let i = from; i < from + size; i++) power += samples[i]! ** 2;
+        return 10 * Math.log10(power / size + 1e-10);
+      });
+    });
+    const [low = [], mid = [], high = []] = loudness;
+    return {
+      steps: low.map((level, step) => [level, mid[step]!, high[step]!] as const),
+      missed: due - count,
+      since: (rest / sampleRate - Math.min(context.outputLatency || 0, MOST_LATENCY)) * 1000,
+    };
+  }
+
+  return { available, prepare, connect, abandon, rest, dispose, read, readSteps };
 }

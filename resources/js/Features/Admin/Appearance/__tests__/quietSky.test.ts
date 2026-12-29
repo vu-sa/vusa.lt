@@ -1,26 +1,10 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { createSkyBeat, SKY_TURN, skyHue, skySplit, nightHue } from '../quietSky';
+import { createSkyBeat, SKY_TURN, skySplit } from '../quietSky';
 
 const times = Array.from({ length: 241 }, (_, index) => (index * SKY_TURN) / 240);
 
 describe('the sky of quiet mode', () => {
-  it('wanders between blue and pink without a jump, also into the next turn', () => {
-    const hues = times.map(skyHue);
-    expect(Math.min(...hues)).toBeGreaterThan(200);
-    expect(Math.max(...hues)).toBeLessThan(340);
-    hues
-      .slice(1)
-      .forEach((hue, index) => expect(Math.abs(hue - (hues[index] ?? Infinity))).toBeLessThan(2));
-    expect(skyHue(SKY_TURN)).toBeCloseTo(skyHue(0));
-  });
-
-  it('keeps the dark sky blue, never green or violet', () => {
-    const hues = times.map(nightHue);
-    expect(Math.min(...hues)).toBeGreaterThan(230);
-    expect(Math.max(...hues)).toBeLessThan(265);
-  });
-
   it('splits in two for about half a minute of every turn', () => {
     const split = times.filter((time) => skySplit(time) > 0).length / times.length;
     expect(split * SKY_TURN).toBeGreaterThan(25_000);

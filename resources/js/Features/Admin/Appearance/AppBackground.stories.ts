@@ -1,19 +1,26 @@
-import { defineComponent, onBeforeUnmount } from 'vue';
+import { expect, waitFor } from 'storybook/test';
+import { computed, defineComponent, onBeforeUnmount } from 'vue';
 
 import preview from '#storybook/preview';
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
+import { QUIET_TIMES, useQuietMode } from '@/Composables/useQuietMode';
+import { createStartFmProvider } from '@/Composables/useStartFm';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { stubApi } from '@/mocks/emptyApi';
 import { usePage } from '@/mocks/inertia.storybook';
+import { mockMusic } from '@/mocks/music';
 
 import AppBackground from './AppBackground.vue';
 
 interface BackgroundArgs {
   background: 'auto' | 'plain' | 'winter';
   precipitation: 'off' | 'weather' | 'snow';
+  animations: 'saving' | 'smooth';
   condition: 'clear' | 'cloudy' | 'rain' | 'snow';
   strength: 1 | 2 | 3;
   cloudCover: number;
   wind: number;
+  song: string;
 }
 
 const defaults = usePage().props as Record<string, unknown> & {
@@ -24,13 +31,13 @@ const Host = defineComponent({
   components: { AppBackground },
   props: { args: { type: Object as () => BackgroundArgs, required: true } },
   setup({ args }) {
-    const { background, precipitation, condition, strength, cloudCover, wind } = args;
+    const { background, precipitation, animations, condition, strength, cloudCover, wind } = args;
     const props = {
       ...defaults,
       season: null,
       auth: {
         ...defaults.auth,
-        user: { ...defaults.auth.user, ui_preferences: { background, precipitation } },
+        user: { ...defaults.auth.user, ui_preferences: { background, precipitation, animations } },
       },
     };
     usePage.mockImplementation(() => ({ props }));
@@ -80,14 +87,17 @@ const meta = preview.type<{ args: BackgroundArgs }>().meta({
   args: {
     background: 'winter',
     precipitation: 'weather',
+    animations: 'saving',
     condition: 'snow',
     strength: 2,
     cloudCover: 60,
     wind: 4,
+    song: 'Wu-Tang Clan - Tearz',
   },
   argTypes: {
     background: { control: 'inline-radio', options: ['auto', 'plain', 'winter'] },
     precipitation: { control: 'inline-radio', options: ['off', 'weather', 'snow'] },
+    animations: { control: 'inline-radio', options: ['saving', 'smooth'] },
     condition: {
       control: 'inline-radio',
       options: ['clear', 'cloudy', 'rain', 'snow'],
@@ -103,6 +113,10 @@ const meta = preview.type<{ args: BackgroundArgs }>().meta({
       description: '% of the sky',
     },
     wind: { control: { type: 'range', min: 0, max: 15, step: 0.5 }, description: 'm/s' },
+    song: {
+      control: 'text',
+      description: 'Playing on START FM: each has its colour in quiet mode',
+    },
   },
   render: (args) => ({
     components: { Host },
@@ -131,3 +145,39 @@ export const AlwaysSnowing = meta.story({
 
 /** Nothing falls on plain paper, even while it snows outside. */
 export const Plain = meta.story({ args: { background: 'plain' } });
+
+/** With START FM on and nobody there, only the turtle stays and the sky takes its colour from the beat. */
+export const QuietMode = meta.story({
+  render: (args) => ({
+    components: { Host, EmptyState },
+    setup() {
+      const times = { ...QUIET_TIMES };
+      Object.assign(QUIET_TIMES, { idle: 600, leave: 1200 });
+      const radio = createStartFmProvider();
+      radio.status.value = 'playing';
+      radio.hasLevels.value = true;
+      radio.readLevels = () => ({ bars: [] });
+      radio.readMusic = mockMusic();
+      Object.assign(radio, { track: computed(() => args.song) });
+      useQuietMode(radio);
+      onBeforeUnmount(() => Object.assign(QUIET_TIMES, times));
+      return { args };
+    },
+    template: `
+      <div data-slot="admin-shell" class="isolate min-h-svh bg-background text-foreground">
+        <Host :args />
+        <main class="p-8"><EmptyState title="Viskas atlikta" heading-tag="h2" /></main>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement, globals }) => {
+    await waitFor(() => expect(document.documentElement.dataset.quiet).toBe('quiet'), {
+      timeout: 8000,
+    });
+    await expect(document.documentElement.style.getPropertyValue('--song-hue')).not.toBe('');
+    const sky = globals.theme === 'dark' ? 'quiet-night' : 'quiet-glow';
+    await waitFor(() =>
+      expect(canvasElement.querySelector(`[data-slot="${sky}"]`)).toBeInTheDocument(),
+    );
+  },
+});
