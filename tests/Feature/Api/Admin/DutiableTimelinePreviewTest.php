@@ -65,7 +65,7 @@ test('it reports the concrete before and after', function (): void {
 
 test('a row the operations leave alone is listed as unchanged, not as a change', function (): void {
     $cadence = Cadence::factory()->create([
-        'institution_id' => null, 'start_date' => '2024-07-01', 'end_date' => '2025-06-30',
+        'start_date' => '2024-07-01', 'end_date' => '2025-06-30',
     ]);
 
     $response = previewTimeline([[

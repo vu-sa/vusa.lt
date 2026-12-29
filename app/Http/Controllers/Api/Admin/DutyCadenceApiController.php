@@ -6,6 +6,7 @@ use App\Actions\Cadences\ResolveCadenceForDuty;
 use App\Http\Controllers\Api\ApiController;
 use App\Models\Cadence;
 use App\Models\Duty;
+use App\Services\Cadences\CadencePresenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Carbon;
@@ -17,16 +18,20 @@ class DutyCadenceApiController extends ApiController
     public function index(Duty $duty): JsonResponse
     {
         $today = Carbon::today();
+        $cadences = ResolveCadenceForDuty::applicableFor($duty);
+        $meetings = CadencePresenter::meetings($cadences->map(fn (Cadence $cadence): ?string => $cadence->startMeetingId), request()->user());
 
         return $this->jsonSuccess(
-            ResolveCadenceForDuty::applicableFor($duty)
-                ->sortByDesc(fn (Cadence $cadence) => $cadence->start_date)
+            $cadences->sortByDesc(fn (Cadence $cadence) => $cadence->start_date)
                 ->map(fn (Cadence $cadence) => [
                     'id' => $cadence->id,
                     'label' => $cadence->label,
                     'start_date' => $cadence->start_date->toDateString(),
                     'end_date' => $cadence->end_date->toDateString(),
                     'is_current' => $cadence->contains($today),
+                    'projected' => $cadence->projected,
+                    'start_meeting' => $meetings->get($cadence->startMeetingId),
+                    'follows_other' => $cadence->fromInstitutionStarts && $cadence->sourceInstitutionId !== $duty->institution_id,
                 ])
                 ->values(),
             meta: [

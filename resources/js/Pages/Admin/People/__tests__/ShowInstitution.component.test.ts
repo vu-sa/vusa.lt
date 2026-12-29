@@ -101,7 +101,6 @@ const stubs = {
   UserAvatar: true,
   UsersAvatarGroup: true,
   InstitutionScopeBadge: true,
-  CadenceSection: { template: '<div data-testid="cadences" />' },
   SecretariesSection: { template: '<div data-testid="secretaries" />' },
   AssignDutyUserSheet: {
     name: 'AssignDutyUserSheet',
@@ -845,16 +844,17 @@ describe('ShowInstitution.vue', () => {
     const before = createWrapper();
     const after = createWrapper({
       management: {
-        cadences: [],
+        cadenceStarts: [],
         globalCadences: [],
-        cadenceDefaults: { default_start_month_day: '07-01', default_end_month_day: '06-30' },
+        cadenceFollowers: { duties: [], institutions: [] },
+        cadenceInstitution: null,
         secretaryRosters: [],
         studyPrograms: [],
       },
     });
 
-    expect(before.find('[data-testid="cadences"]').exists()).toBe(false);
-    expect(after.find('[data-testid="cadences"]').exists()).toBe(true);
+    expect(before.find('[data-testid="secretaries"]').exists()).toBe(false);
+    expect(after.find('[data-testid="secretaries"]').exists()).toBe(true);
     expect(after.find('[data-testid="secretaries"]').exists()).toBe(true);
   });
 

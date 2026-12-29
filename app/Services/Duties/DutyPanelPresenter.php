@@ -14,6 +14,7 @@ use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Policies\DutyPolicy;
+use App\Services\Cadences\CadencePresenter;
 use App\Services\FileableFilePresenter;
 use App\Services\UserPresenter;
 use Illuminate\Support\Collection;
@@ -108,12 +109,7 @@ class DutyPanelPresenter
     /** @return array{id: string, label: string, start_date: string, end_date: string} */
     public static function cadence(Cadence $cadence): array
     {
-        return [
-            'id' => $cadence->id,
-            'label' => $cadence->label,
-            'start_date' => $cadence->start_date->toDateString(),
-            'end_date' => $cadence->end_date->toDateString(),
-        ];
+        return CadencePresenter::row($cadence);
     }
 
     /** @return array{events: list<array{kind: 'rename', date: string, name: string|null}|array{kind: 'took_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null, can_fold: bool, fold_blocked_reason: string|null}>}|array{kind: 'handed_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null}>}>, predecessorTerms: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null}, duty_name: string|null, via_duty_id: string, cadences: list<array{id: string, ordinal: int}>}>, predecessorCadences: list<array{id: string, label: string, start_date: string, end_date: string}>, suggestedLinkDate: string} */

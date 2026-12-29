@@ -38,6 +38,8 @@ export interface TimelineRow {
    * "did they serve in 2024–2025" is a membership test, not an equality one.
    */
   cadence_ids: string[];
+  cadence_windows: TimelineCadence[];
+  cadence_threshold_days: number;
   start_date: string;
   end_date: string | null;
   via_dutiable_id: string | null;
@@ -69,8 +71,7 @@ export interface TimelineCadence {
   label: string;
   start_date: string;
   end_date: string;
-  institution_id: string | null;
-  is_global: boolean;
+  projected: boolean;
 }
 
 /**
@@ -138,13 +139,13 @@ export interface TimelinePayload {
   groups: TimelineGroup[];
   rows: TimelineRow[];
   cadences: TimelineCadence[];
-  cadence_defaults: { start_month_day: string; end_month_day: string };
   diagnostics: TimelineDiagnostic[];
   meta: { row_count: number; truncated: boolean; max_rows: number };
 }
 
 /** A row with its dates parsed once, so renderers never re-parse per frame. */
-export interface ParsedRow extends TimelineRow {
+export interface ParsedRow extends Omit<TimelineRow, 'cadence_windows'> {
+  cadence_windows: ParsedCadence[];
   startDate: Date;
   /** `null` means open-ended — the bar runs to the right edge with an arrow. */
   endDate: Date | null;

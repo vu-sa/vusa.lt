@@ -2,87 +2,82 @@
 
 namespace App\Services\Cadences;
 
+use App\Actions\Cadences\ResolveCadenceWindows;
 use App\Models\Cadence;
+use App\Models\CadenceStart;
+use App\Models\Institution;
 use App\Models\Meeting;
-use Illuminate\Database\Eloquent\Builder;
+use App\Models\User;
+use App\Services\MeetingAccessService;
+use Illuminate\Support\Collection;
 
 /**
- * @phpstan-type Anchor array{id: string, title: string, start_time: string, institution_id: string|null, institution_name: string|null}
- * @phpstan-type CadenceRow array{id: string, institution_id: string|null, institution_name: string|null, start_date: string, end_date: string, start_meeting: Anchor|null, end_meeting: Anchor|null, label: string}
+ * @phpstan-type CadenceRow array{id: string, start_date: string, end_date: string, label: string}
+ * @phpstan-type MeetingLabel array{id: string, title: string, institution: array{id: string, name: string}|null}
+ * @phpstan-type StartRow array{id: string, cadence_id: string, date: string, start_meeting: MeetingLabel|null}
  */
 class CadencePresenter
 {
     /** @return list<CadenceRow> */
     public static function all(): array
     {
-        return self::rows(Cadence::query());
+        return ResolveCadenceWindows::shared()->map(self::row(...))->all();
     }
 
-    /** @return list<CadenceRow> */
-    public static function globalLadder(): array
+    /** @return CadenceRow */
+    public static function row(Cadence $cadence): array
     {
-        return self::rows(Cadence::query()->globalLadder());
+        return [
+            'id' => $cadence->id,
+            'start_date' => $cadence->start_date->toDateString(),
+            'end_date' => $cadence->end_date->toDateString(),
+            'label' => $cadence->label,
+        ];
     }
 
-    /** @return list<CadenceRow> */
-    public static function forInstitution(string $institutionId): array
+    /** @return list<StartRow> */
+    public static function starts(Institution $institution, User $viewer): array
     {
-        return self::rows(Cadence::query()->forInstitution($institutionId));
-    }
+        $starts = $institution->cadenceStarts()->get();
+        $meetings = self::meetings($starts->pluck('meeting_id'), $viewer);
 
-    /**
-     * @param  Builder<Cadence>  $query
-     * @return list<CadenceRow>
-     */
-    private static function rows(Builder $query): array
-    {
-        return $query
-            ->with([
-                'institution:id,name,alias',
-                'startMeeting:id,title,start_time',
-                'startMeeting.institutions:id,name',
-                'endMeeting:id,title,start_time',
-                'endMeeting.institutions:id,name',
-            ])
-            ->orderByRaw('institution_id IS NOT NULL')
-            ->orderBy('institution_id')
-            ->orderBy('start_date')
-            ->get()
-            ->map(fn (Cadence $cadence) => [
-                'id' => $cadence->id,
-                'institution_id' => $cadence->institution_id,
-                'institution_name' => $cadence->institution?->name,
-                'start_date' => $cadence->start_date->toDateString(),
-                'end_date' => $cadence->end_date->toDateString(),
-                'start_meeting' => self::anchorPayload($cadence->startMeeting),
-                'end_meeting' => self::anchorPayload($cadence->endMeeting),
-                'label' => $cadence->label,
-            ])
-            ->values()
-            ->all();
+        return $starts->map(fn (CadenceStart $start): array => [
+            'id' => $start->id,
+            'cadence_id' => $start->cadence_id,
+            'date' => $start->date->toDateString(),
+            'start_meeting' => $meetings->get($start->meeting_id),
+        ])->all();
     }
 
     /**
-     * Enough to name the sitting a boundary came from and link back to it. The institution
-     * comes along because a term may open at another body's sitting — the form only labels
-     * the anchor when that institution is not the one owning the term.
-     *
-     * @return Anchor|null
+     * @param  Collection<int, string|null>  $ids
+     * @return Collection<string, MeetingLabel>
      */
-    private static function anchorPayload(?Meeting $meeting): ?array
+    public static function meetings(Collection $ids, User $viewer): Collection
     {
-        if ($meeting === null) {
-            return null;
+        $ids = $ids->filter()->unique()->values();
+        if ($ids->isEmpty()) {
+            return collect();
         }
 
-        $institution = $meeting->institutions->first();
+        $query = Meeting::query()->whereKey($ids->all())->with('institutions:id,name');
+        if (! $viewer->isSuperAdmin()) {
+            app(MeetingAccessService::class)->visibleMeetings($query, $viewer, includePublic: false);
+        }
 
-        return [
-            'id' => $meeting->id,
-            'title' => $meeting->title,
-            'start_time' => $meeting->start_time->toIso8601String(),
-            'institution_id' => $institution?->id,
-            'institution_name' => $institution?->name,
-        ];
+        $meetings = [];
+        foreach ($query->get() as $meeting) {
+            $institution = $meeting->institutions->first();
+            $meetings[$meeting->id] = [
+                'id' => $meeting->id,
+                'title' => $meeting->title,
+                'institution' => $institution === null ? null : [
+                    'id' => $institution->id,
+                    'name' => (string) $institution->getTranslation('name', app()->getLocale()),
+                ],
+            ];
+        }
+
+        return collect($meetings);
     }
 }

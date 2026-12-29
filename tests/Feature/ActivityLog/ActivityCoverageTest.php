@@ -72,15 +72,16 @@ describe('records', function (): void {
             ->and($entry->root_subject_id)->toBe($this->institution->id);
     });
 
-    test('a cadence change is logged under its institution', function (): void {
-        $cadence = Cadence::factory()->forYear(2025)->create(['institution_id' => $this->institution->id]);
+    test('a cadence start change is logged under its institution', function (): void {
+        $cadence = Cadence::factory()->forYear(2025)->create();
+        $start = $this->institution->cadenceStarts()->create(['cadence_id' => $cadence->id, 'date' => '2025-05-01']);
         $this->actingAs($this->admin);
 
-        $cadence->update(['end_date' => $cadence->end_date->subDay()]);
+        $start->update(['date' => '2025-05-02']);
 
-        $entry = Activity::query()->where('subject_type', $cadence->getMorphClass())->where('event', 'updated')->sole();
+        $entry = Activity::query()->where('subject_type', $start->getMorphClass())->where('event', 'updated')->sole();
         expect($entry->root_subject_id)->toBe($this->institution->id)
-            ->and($entry->attribute_changes['attributes'])->toHaveKey('end_date');
+            ->and($entry->attribute_changes['attributes'])->toHaveKey('date');
     });
 
     test('a changed reservation item is logged under its reservation, without its state', function (): void {
@@ -111,7 +112,7 @@ describe('records', function (): void {
 
 describe('links between records', function (): void {
     test('secretaries are logged with their cadence', function (): void {
-        $cadence = Cadence::factory()->forYear(2025)->create(['institution_id' => $this->institution->id]);
+        $cadence = Cadence::factory()->forYear(2025)->create();
         $secretary = User::factory()->create(['name' => 'Vardė Pavardė']);
 
         asUser($this->admin)->put(route('institutions.secretaries.update', $this->institution), [

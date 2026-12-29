@@ -20,9 +20,15 @@ class AnalyzeDutiableTimeline
     /** Beyond this an off-boundary date reads as deliberate rather than as drift. */
     public const int OFF_CADENCE_MAX_DAYS = 45;
 
+    /** @param Collection<int, Cadence> $windows */
+    public static function cadenceThreshold(Collection $windows): int
+    {
+        return $windows->first()?->sourceInstitutionId === null ? self::OFF_CADENCE_MAX_DAYS : 90;
+    }
+
     /**
      * @param  Collection<int, Dutiable>  $rows
-     * @param  Collection<int, Cadence>  $cadences
+     * @param  Collection<string, Collection<int, Cadence>>  $cadences
      * @param  array<string, array{start_date: string, end_date: string|null}>  $overrides
      *                                                                                      projected state, so the preview can diff "before" against "after"
      * @param  list<string>  $includeNestedOf
@@ -216,7 +222,7 @@ class AnalyzeDutiableTimeline
      *
      * @param  Collection<int, Dutiable>  $rows
      * @param  array<string, array{start: string, end: string|null}>  $periods
-     * @param  Collection<int, Cadence>  $cadences
+     * @param  Collection<string, Collection<int, Cadence>>  $cadences
      * @return list<DutiableDiagnostic>
      */
     private static function openEndedStale(Collection $rows, array $periods, Collection $cadences): array
@@ -304,7 +310,7 @@ class AnalyzeDutiableTimeline
      *
      * @param  Collection<int, Dutiable>  $rows
      * @param  array<string, array{start: string, end: string|null}>  $periods
-     * @param  Collection<int, Cadence>  $cadences
+     * @param  Collection<string, Collection<int, Cadence>>  $cadences
      * @return list<DutiableDiagnostic>
      */
     private static function offCadence(Collection $rows, array $periods, Collection $cadences): array
@@ -313,6 +319,7 @@ class AnalyzeDutiableTimeline
 
         foreach ($rows as $row) {
             $period = $periods[$row->id];
+            $threshold = self::cadenceThreshold($cadences->get($row->duty_id, collect()));
             $drift = [];
             $cadenceIds = [];
 
@@ -332,7 +339,7 @@ class AnalyzeDutiableTimeline
                 $boundary = $edge === 'start' ? $cadence->start_date : $cadence->end_date;
                 $days = (int) Carbon::parse($value)->diffInDays($boundary, absolute: true);
 
-                if ($days > 0 && $days <= self::OFF_CADENCE_MAX_DAYS) {
+                if ($days > 0 && $days <= $threshold) {
                     $drift[$edge] = $days;
                     $cadenceIds[$edge] = $cadence->id;
                 }
@@ -364,7 +371,7 @@ class AnalyzeDutiableTimeline
      *
      * @param  Collection<int, Dutiable>  $rows
      * @param  array<string, array{start: string, end: string|null}>  $periods
-     * @param  Collection<int, Cadence>  $cadences
+     * @param  Collection<string, Collection<int, Cadence>>  $cadences
      * @return list<DutiableDiagnostic>
      */
     private static function spansCadences(Collection $rows, array $periods, Collection $cadences): array
@@ -381,7 +388,7 @@ class AnalyzeDutiableTimeline
             $start = Carbon::parse($period['start']);
             $end = Carbon::parse($period['end']);
 
-            $covered = CadenceMatcher::overlapping(self::applicable($cadences, $row), $start, $end);
+            $covered = CadenceMatcher::overlapping($cadences->get($row->duty_id, collect()), $start, $end);
 
             if ($covered->count() < 2) {
                 continue;
@@ -431,22 +438,10 @@ class AnalyzeDutiableTimeline
     }
 
     /**
-     * An institution that defines its own cadences never falls back to the global ladder —
-     * same rule as ResolveCadenceForDuty, or Parlamentas would be measured against a July
-     * boundary it does not use.
-     *
-     * @param  Collection<int, Cadence>  $cadences
-     */
-    private static function applicable(Collection $cadences, Dutiable $row): Collection
-    {
-        return CadenceMatcher::applicable($cadences, $row->duty?->institution_id);
-    }
-
-    /**
-     * @param  Collection<int, Cadence>  $cadences
+     * @param  Collection<string, Collection<int, Cadence>>  $cadences
      */
     private static function cadenceContaining(Collection $cadences, Dutiable $row, string $date, bool $isStart): ?Cadence
     {
-        return CadenceMatcher::containingEdge(self::applicable($cadences, $row), Carbon::parse($date), $isStart);
+        return CadenceMatcher::containingEdge($cadences->get($row->duty_id, collect()), Carbon::parse($date), $isStart);
     }
 }

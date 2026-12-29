@@ -13,7 +13,6 @@ use App\Models\InstitutionSecretary;
 use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\News;
-use App\Models\Page;
 use App\Models\ReservationDraft;
 use App\Models\ReservationDraftItem;
 use App\Models\Resource;
@@ -555,7 +554,7 @@ describe('institutions needing attention', function (): void {
     test('includes a current secretary without a duty in the institution', function (): void {
         $this->travelTo('2025-11-15');
         [, $institution] = institutionForUserWithMeeting('2025-10-01 10:00:00');
-        $cadence = Cadence::factory()->for($institution)->create(['start_date' => '2025-09-01', 'end_date' => '2026-06-30']);
+        $cadence = Cadence::factory()->create(['start_date' => '2025-09-01', 'end_date' => '2026-06-30']);
         InstitutionSecretary::create(['institution_id' => $institution->id, 'cadence_id' => $cadence->id, 'user_id' => $this->user->id]);
 
         asUserWithInertia($this->user)->get(route('dashboard'))

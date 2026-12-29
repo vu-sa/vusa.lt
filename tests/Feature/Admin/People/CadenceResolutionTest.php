@@ -6,26 +6,46 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
+use App\Support\Dutiables\ServedCadences;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 
 pest()->use(RefreshDatabase::class);
 
 describe('cadence resolution', function (): void {
-    it('prefers an institution override over the global ladder', function (): void {
-        $institution = Institution::factory()->create();
+    it('uses the duty source before the institution source and never writes a resolved copy', function (): void {
+        [$institution, $conference, $other] = Institution::factory()->count(3)->create();
+        $institution->update(['cadence_institution_id' => $conference->id]);
         $duty = Duty::factory()->for($institution)->create();
-
-        Cadence::factory()->forYear(2025)->create();
-        $override = Cadence::factory()->forYear(2025)->create([
-            'institution_id' => $institution->id,
-            'start_date' => '2025-05-18',
-            'end_date' => '2026-05-17',
-        ]);
+        $shared = Cadence::factory()->forYear(2025)->create();
+        $conference->cadenceStarts()->create(['cadence_id' => $shared->id, 'date' => '2025-05-18']);
+        $other->cadenceStarts()->create(['cadence_id' => $shared->id, 'date' => '2025-06-02']);
 
         $resolved = ResolveCadenceForDuty::execute($duty, Carbon::parse('2025-09-01'));
+        expect($resolved?->id)->toBe($shared->id)
+            ->and($resolved?->start_date->toDateString())->toBe('2025-05-18')
+            ->and($resolved?->label)->toBe('2025–2026');
+        expect(fn () => $resolved->saveQuietly())->toThrow(LogicException::class, 'read-only');
+        expect($shared->fresh()->start_date->toDateString())->toBe('2025-07-01');
 
-        expect($resolved?->id)->toBe($override->id);
+        $duty->cadence_institution_id = $other->id;
+        expect(ResolveCadenceForDuty::applicableFor($duty)->sole()->start_date->toDateString())->toBe('2025-06-02');
+    });
+
+    it('keeps early years and projects a leap-day start without overflow', function (): void {
+        $institution = Institution::factory()->create();
+        $duty = Duty::factory()->for($institution)->create();
+        $shared = collect(range(2018, 2025))->mapWithKeys(fn (int $year): array => [$year => Cadence::factory()->forYear($year)->create()]);
+        $institution->cadenceStarts()->create(['cadence_id' => $shared[2024]->id, 'date' => '2024-02-29']);
+
+        $windows = ResolveCadenceForDuty::applicableFor($duty)->keyBy('id');
+        expect($windows[$shared[2018]->id]->start_date->toDateString())->toBe('2018-07-01')
+            ->and($windows[$shared[2023]->id]->end_date->toDateString())->toBe('2024-02-28')
+            ->and($windows[$shared[2024]->id]->end_date->toDateString())->toBe('2025-02-27')
+            ->and($windows[$shared[2025]->id]->start_date->toDateString())->toBe('2025-02-28')
+            ->and($windows[$shared[2025]->id]->projected)->toBeTrue();
+        expect(ServedCadences::forTerm($windows, '2018-07-01', '2023-12-31', '2026-01-01')->pluck('id')->all())
+            ->toBe($shared->only(range(2018, 2023))->pluck('id')->all());
     });
 
     it('falls back to the global ladder when the institution has no cadences', function (): void {
@@ -84,18 +104,24 @@ describe('cadence resolution', function (): void {
         expect($resolved?->id)->toBe($latest->id);
     });
 
-    it('resolves a batch of duties in a single cadence query', function (): void {
-        $institution = Institution::factory()->create();
-        $duties = Duty::factory()->count(3)->for($institution)->create();
+    it('resolves duties across institutions in a fixed batch of three queries', function (): void {
+        $duties = Institution::factory()->count(3)->create()
+            ->map(fn (Institution $institution): Duty => Duty::factory()->for($institution)->create());
         Cadence::factory()->forYear(2025)->create();
 
         DB::enableQueryLog();
-        $resolved = ResolveCadenceForDuty::forDuties($duties, Carbon::parse('2025-09-01'));
-        $queries = DB::getQueryLog();
-        DB::disableQueryLog();
+        try {
+            foreach ([$duties->take(1), $duties] as $batch) {
+                DB::flushQueryLog();
+                $resolved = ResolveCadenceForDuty::forDuties($batch, Carbon::parse('2025-09-01'));
 
-        expect($resolved)->toHaveCount(3)
-            ->and($queries)->toHaveCount(1);
+                expect($resolved)->toHaveCount($batch->count())
+                    ->and(DB::getQueryLog())->toHaveCount(3);
+            }
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
     });
 });
 

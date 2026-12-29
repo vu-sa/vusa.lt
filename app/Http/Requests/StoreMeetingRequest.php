@@ -6,6 +6,7 @@ use App\Actions\Meetings\CreateAgendaItems;
 use App\Enums\AgendaItemTemplate;
 use App\Enums\MeetingType;
 use App\Http\Requests\Concerns\NormalizesTranslatableInput;
+use App\Models\Cadence;
 use App\Models\Calendar;
 use App\Models\Institution;
 use App\Models\Meeting;
@@ -35,6 +36,11 @@ class StoreMeetingRequest extends FormRequest
     public function authorize()
     {
         if (! $this->user()->can('create', Meeting::class)) {
+            return false;
+        }
+
+        if ($this->filled('starts_cadence_id') && ($institution = $this->selectedInstitution()) !== null
+            && $this->user()->cannot('update', $institution)) {
             return false;
         }
 
@@ -90,6 +96,7 @@ class StoreMeetingRequest extends FormRequest
 
         return [
             'start_time' => 'required|date',
+            'starts_cadence_id' => ['nullable', 'ulid', Rule::exists(Cadence::class, 'id')],
             'institution_id' => $institutionRules,
             'type' => ['nullable', new Enum(MeetingType::class)],
             'description' => 'nullable|array',

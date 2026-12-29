@@ -72,7 +72,7 @@ class GoalController extends AdminController
             ...$this->formOptions($tenants),
             'goal' => [
                 'tenant_id' => $tenants->count() === 1 ? $tenants->first()['id'] : null,
-                'cadence_id' => Cadence::query()->globalLadder()->containing(now()->toDateString())->value('id'),
+                'cadence_id' => Cadence::query()->containing(now()->toDateString())->value('id'),
             ],
         ]);
     }
@@ -190,7 +190,7 @@ class GoalController extends AdminController
     {
         return [
             'tenants' => $tenants,
-            'cadences' => Cadence::query()->globalLadder()->orderByDesc('start_date')->get()
+            'cadences' => Cadence::query()->orderByDesc('start_date')->get()
                 ->map(fn (Cadence $cadence): array => $cadence->only(['id', 'label'])),
             'statuses' => collect(GoalStatus::cases())->map(fn (GoalStatus $status): array => [
                 'value' => $status->value,

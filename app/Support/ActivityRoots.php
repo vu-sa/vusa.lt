@@ -3,7 +3,7 @@
 namespace App\Support;
 
 use App\Models\AgendaItemNote;
-use App\Models\Cadence;
+use App\Models\CadenceStart;
 use App\Models\Content;
 use App\Models\ContentPart;
 use App\Models\Duty;
@@ -29,7 +29,7 @@ class ActivityRoots
      */
     public const PARENTS = [
         Dutiable::class => 'duty',
-        Cadence::class => 'institution',
+        CadenceStart::class => 'institution',
         ReservationResource::class => 'reservation',
         Vote::class => 'agendaItem',
         AgendaItem::class => 'meeting',

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class GanttTimelineBounds
 {
-    public const string CACHE_KEY = 'visak:gantt:timeline-bounds:v1';
+    public const string CACHE_KEY = 'visak:gantt:timeline-bounds:v2';
 
     private const int CACHE_TTL_SECONDS = 86400;
 

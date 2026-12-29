@@ -91,7 +91,7 @@ class TenantStatisticsPresenter
     /** @return list<array{id: string, label: string, start_date: string, end_date: string}> */
     public static function cadenceOptions(): array
     {
-        return Cadence::query()->globalLadder()->latest('start_date')->get()
+        return Cadence::query()->latest('start_date')->get()
             ->map(fn (Cadence $cadence): array => [
                 'id' => $cadence->id,
                 'label' => $cadence->label,

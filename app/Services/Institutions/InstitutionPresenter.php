@@ -29,12 +29,12 @@ use App\Services\Cadences\CadencePresenter;
 use App\Services\Duties\DutyPanelPresenter;
 use App\Services\Duties\DutyPresenter;
 use App\Services\Duties\LastDutyMembers;
+use App\Services\DutyAccessService;
 use App\Services\FileableFilePresenter;
 use App\Services\InstitutionRelationService;
 use App\Services\Meetings\MeetingPanelPresenter;
 use App\Services\RepStatisticsScope;
 use App\Services\Sharepoint\SharepointFileService;
-use App\Settings\CadenceSettings;
 use App\Support\MorphMap;
 use App\Tasks\Enums\ActionType;
 use App\ValueObjects\InstitutionActivityStatusData;
@@ -42,6 +42,12 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * @phpstan-import-type CadenceRow from CadencePresenter
+ * @phpstan-import-type StartRow from CadencePresenter
+ *
+ * @phpstan-type CadenceFollower array{id: string, name: string, context: string|null, can_update: bool}
+ */
 class InstitutionPresenter
 {
     /** Up to this many duties show in the overview instead of a tab (`DUTIES_IN_OVERVIEW` in ShowInstitution.vue). */
@@ -495,8 +501,8 @@ class InstitutionPresenter
         return $rows;
     }
 
-    /** @return array{cadences: list<array{id: string, institution_id: string|null, institution_name: string|null, start_date: string, end_date: string, start_meeting: array{id: string, title: string, start_time: string, institution_id: string|null, institution_name: string|null}|null, end_meeting: array{id: string, title: string, start_time: string, institution_id: string|null, institution_name: string|null}|null, label: string}>, globalCadences: list<array{id: string, institution_id: string|null, institution_name: string|null, start_date: string, end_date: string, start_meeting: array{id: string, title: string, start_time: string, institution_id: string|null, institution_name: string|null}|null, end_meeting: array{id: string, title: string, start_time: string, institution_id: string|null, institution_name: string|null}|null, label: string}>, cadenceDefaults: array{default_start_month_day: string, default_end_month_day: string}, secretaryRosters: list<array{cadence_id: string, label: string, start_date: string, end_date: string, is_global: bool, is_current: bool, is_past: bool, secretaries: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>}>, studyPrograms: list<array{id: string, name: string, degree: string, languages: list<StudyLanguage>|null, tenant_id: int}>} */
-    public static function management(Institution $institution): array
+    /** @return array{cadenceStarts: list<StartRow>, globalCadences: list<CadenceRow>, cadenceFollowers: array{duties: list<CadenceFollower>, institutions: list<CadenceFollower>}, cadenceInstitution: array{id: string, name: string}|null, secretaryRosters: array, studyPrograms: list<array{id: string, name: string, degree: string, languages: list<StudyLanguage>|null, tenant_id: int}>} */
+    public static function management(Institution $institution, User $viewer): array
     {
         $programs = [];
         $assigned = Dutiable::query()->whereIn('duty_id', $institution->duties()->select('duties.id'))
@@ -511,14 +517,55 @@ class InstitutionPresenter
         }
 
         return [
-            'cadences' => CadencePresenter::forInstitution($institution->id),
-            'globalCadences' => CadencePresenter::globalLadder(),
-            'cadenceDefaults' => [
-                'default_start_month_day' => app(CadenceSettings::class)->default_start_month_day,
-                'default_end_month_day' => app(CadenceSettings::class)->default_end_month_day,
-            ],
+            'cadenceStarts' => CadencePresenter::starts($institution, $viewer),
+            'globalCadences' => CadencePresenter::all(),
+            ...self::cadenceFollowers($institution, $viewer),
             'secretaryRosters' => InstitutionSecretaryPresenter::rosters($institution),
             'studyPrograms' => $programs,
+        ];
+    }
+
+    /**
+     * @return array{cadenceFollowers: array{duties: list<CadenceFollower>, institutions: list<CadenceFollower>}, cadenceInstitution: array{id: string, name: string}|null}
+     */
+    public static function cadenceFollowers(Institution $institution, User $viewer): array
+    {
+        $source = $institution->cadenceInstitution()->first();
+        $dutyFollowers = $institution->cadenceDutyFollowers()->with('institution.tenant')->get();
+        $visibleDutyIds = app(DutyAccessService::class)
+            ->visibleDuties(Duty::query()->whereKey($dutyFollowers->modelKeys()), $viewer)->pluck('duties.id')->flip();
+        $duties = [];
+        foreach ($dutyFollowers as $duty) {
+            $canUpdate = $viewer->can('update', $duty);
+            if ($canUpdate || $visibleDutyIds->has($duty->id)) {
+                $home = $duty->institution;
+                $duties[] = [
+                    'id' => $duty->id,
+                    'name' => (string) $duty->getTranslation('name', app()->getLocale()),
+                    'context' => $home === null ? null : (string) $home->getTranslation('name', app()->getLocale()),
+                    'can_update' => $canUpdate,
+                ];
+            }
+        }
+
+        $institutions = [];
+        foreach ($institution->cadenceInstitutionFollowers()->with('tenant')->get() as $record) {
+            $canUpdate = $viewer->can('update', $record);
+            if ($canUpdate || $viewer->can('view', $record)) {
+                $institutions[] = [
+                    'id' => $record->id,
+                    'name' => (string) $record->getTranslation('name', app()->getLocale()),
+                    'context' => $record->tenant?->shortname,
+                    'can_update' => $canUpdate,
+                ];
+            }
+        }
+
+        return [
+            'cadenceFollowers' => ['duties' => $duties, 'institutions' => $institutions],
+            'cadenceInstitution' => $source !== null && $viewer->can('view', $source)
+                ? ['id' => $source->id, 'name' => (string) $source->name]
+                : null,
         ];
     }
 

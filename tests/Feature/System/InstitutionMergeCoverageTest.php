@@ -9,7 +9,7 @@ pest()->use(RefreshDatabase::class);
 test('institution merge accounts for every institution column', function (): void {
     $handled = collect(MergeInstitutions::REPOINT)->map(fn (array $pair): string => implode('.', $pair))
         ->concat(collect(array_keys(MergeInstitutions::PIVOTS))->map(fn (string $table): string => "{$table}.institution_id"))
-        ->concat(['cadences.institution_id', 'institution_institution_type.institution_id', 'agenda_item_handoffs.institution_id',
+        ->concat(['cadence_starts.institution_id', 'duties.cadence_institution_id', 'institutions.cadence_institution_id', 'institution_institution_type.institution_id', 'agenda_item_handoffs.institution_id',
             'institution_links.source_institution_id', 'institution_links.target_institution_id',
             'institution_successions.predecessor_id', 'institution_successions.successor_id']);
     $references = collect(Schema::getTableListing(schemaQualified: false))->flatMap(function (string $table): array {

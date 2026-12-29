@@ -275,8 +275,6 @@ const props = withDefaults(
     layoutRows: TimelineLayoutRow[];
     /** Every term in play. Drag snapping narrows this per row; the bands do not draw it. */
     cadences: ParsedCadence[];
-    /** The one ladder drawn behind the bars — see cadencePools.bandLadder(). */
-    bandCadences: ParsedCadence[];
     /** Terms the cadence filter selected; empty means unfiltered. */
     highlightedCadenceIds?: Set<string>;
     domain: [Date, Date];
@@ -469,7 +467,7 @@ function render(): void {
     innerHeight,
     colors: ganttColors,
     timelineColors,
-    cadences: props.bandCadences,
+    cadences: props.cadences,
     highlightedIds: props.highlightedCadenceIds,
   });
   renderMonthGrid({
@@ -539,7 +537,7 @@ function render(): void {
     g: hg,
     x,
     colors: ganttColors,
-    cadences: props.bandCadences,
+    cadences: props.cadences,
     highlightedIds: props.highlightedCadenceIds,
     y: 26,
   });
@@ -587,7 +585,7 @@ function requestRender(): void {
 watch(
   () => [
     props.layoutRows,
-    props.bandCadences,
+    props.cadences,
     props.highlightedCadenceIds,
     props.domain,
     props.monthWidthPx,
@@ -633,7 +631,6 @@ function drawGhost(state: BarDragState | null): void {
 }
 
 const rowsRef = computed(() => props.rows);
-const cadencesRef = computed(() => props.cadences);
 const stagedRef = computed(() => props.staged);
 const selectedRef = computed(() => props.selectedIds);
 const monthWidthRef = computed(() => props.monthWidthPx);
@@ -643,7 +640,6 @@ const drag = useBarDrag({
   scale,
   monthWidthPx: monthWidthRef,
   rows: rowsRef,
-  cadences: cadencesRef,
   staged: stagedRef,
   selectedIds: selectedRef,
   onUpdate: (state) => {

@@ -88,7 +88,6 @@
         :layout-rows
         :rows="visibleRows"
         :cadences
-        :band-cadences
         :highlighted-cadence-ids
         :domain
         :total-height
@@ -118,7 +117,6 @@
           <DutiableTimelineSelectionPanel
             data-tour="timeline-selection"
             :row="activeRow"
-            :cadences
             :staged
             :selected-rows
             @stage="stage"
@@ -180,7 +178,6 @@ import { Skeleton } from '@/Components/ui/skeleton';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { useBelow } from '@/Composables/useAtLeast';
 
-import { bandLadder } from './cadencePools';
 import { useDutiableDiagnostics } from './composables/useDutiableDiagnostics';
 import { useDutiableLayout, type RowSortMode } from './composables/useDutiableLayout';
 import { useDutiableStaging } from './composables/useDutiableStaging';
@@ -340,13 +337,6 @@ function clearFilters() {
   tenantFilter.value = [];
 }
 
-/**
- * The bands are one ladder, never two: the payload carries the global ladder *and* every
- * override so per-row matching works, but stacking both over the same domain paints the
- * whole chart flat green. Everything else here still gets the full list and narrows per row.
- */
-const bandCadences = computed(() => bandLadder(cadences.value, scope.value, visibleRows.value));
-
 /** Terms drawn as selected, so the chart says what the filter did. */
 const highlightedCadenceIds = computed(() => new Set(cadenceFilter.value));
 
@@ -384,7 +374,7 @@ watch(sortable, (canSort) => {
 const { staged, drawn, stage, stageMany, revertAll, settle, dirtyCount, isDirty, operations } =
   useDutiableStaging(rows);
 
-const { findings, counts } = useDutiableDiagnostics(visibleRows, cadences, drawn, diagnostics);
+const { findings, counts } = useDutiableDiagnostics(visibleRows, drawn, diagnostics);
 
 /** Worst severity per row, so the chart's gutter tick never contradicts the panel. */
 const diagnosticSeverityByRow = computed(() => {

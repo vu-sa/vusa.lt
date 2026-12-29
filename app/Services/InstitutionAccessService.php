@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Cadence;
 use App\Models\Institution;
 use App\Models\User;
 use App\Settings\AtstovavimasSettings;
@@ -105,9 +104,11 @@ class InstitutionAccessService
      */
     public function getSecretariedInstitutionIds(User $user): Collection
     {
-        return $user->secretariedInstitutions()
-            ->whereIn('institution_secretaries.cadence_id', Cadence::query()->whereDate('end_date', '>=', today())->select('id'))
-            ->pluck('institutions.id')
+        $today = today();
+
+        return app(AuthorityCacheExpiry::class)->secretaryWindows($user)
+            ->filter(fn (array $window): bool => $window['institution_exists'] && $window['cadence']->end_date->gte($today))
+            ->pluck('institution_id')
             ->unique()
             ->values();
     }

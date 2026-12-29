@@ -38,7 +38,7 @@ return [
         ],
         'cadences' => [
             'title' => 'Cadences',
-            'description' => 'Set the cadence start and end dates, and any institution overrides.',
+            'description' => 'Set the shared start and end dates for cadences.',
         ],
         'site' => [
             'title' => 'Site settings',

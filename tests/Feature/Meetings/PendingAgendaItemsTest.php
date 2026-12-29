@@ -66,7 +66,7 @@ function waitingEvaluation(Meeting $meeting, array $data, array $decisions = ['p
 function agendaHandoffSecretary(Institution $institution): User
 {
     $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $institution->tenant);
-    $term = Cadence::factory()->forYear(now()->year)->for($institution)->create();
+    $term = Cadence::factory()->forYear(now()->year)->create();
     InstitutionSecretary::create([
         'institution_id' => $institution->id,
         'cadence_id' => $term->id,

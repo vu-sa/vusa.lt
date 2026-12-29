@@ -38,7 +38,7 @@ return [
         ],
         'cadences' => [
             'title' => 'Kadencijos',
-            'description' => 'Nurodyk kadencijų pradžios ir pabaigos datas bei institucijų išimtis.',
+            'description' => 'Nurodyk bendras kadencijų pradžios ir pabaigos datas.',
         ],
         'site' => [
             'title' => 'Svetainės nustatymai',

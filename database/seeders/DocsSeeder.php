@@ -526,7 +526,6 @@ class DocsSeeder extends Seeder
 
         foreach ([$current - 2, $current - 1, $current] as $year) {
             Cadence::factory()->create([
-                'institution_id' => null,
                 'start_date' => sprintf('%d-07-01', $year),
                 'end_date' => sprintf('%d-06-30', $year + 1),
             ]);
