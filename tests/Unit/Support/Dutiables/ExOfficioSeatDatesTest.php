@@ -2,14 +2,13 @@
 
 use App\Models\Pivots\Dutiable;
 use App\Support\Dutiables\ExOfficioSeatDates;
-use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 function seatDatesRow(array $attributes = []): Dutiable
 {
     return (new Dutiable)->forceFill([
         'id' => 'term', 'duty_id' => 'target', 'start_date' => '2026-01-01',
         'end_date' => null, 'ended_by_institution_deactivation' => false, ...$attributes,
-    ])->setRelation('media', collect());
+    ]);
 }
 
 test('expected dates mirror the term including an open end', function (?string $end): void {
@@ -99,9 +98,9 @@ test('longest overlap wins before details then id breaks ties', function (): voi
         ->and(array_map(fn ($seat) => $seat->id, $result['duplicates']))->toBe(['d', 'b', 'a']);
 });
 
-test('loaded media counts as independent details without a query', function (): void {
+test('a chosen photo counts as independent details', function (string $slot): void {
     $plain = seatDatesRow(['id' => 'a']);
-    $photo = seatDatesRow(['id' => 'b'])->setRelation('media', collect([new Media]));
+    $photo = seatDatesRow(['id' => 'b', $slot => 7]);
 
     expect(ExOfficioSeatDates::forTarget(seatDatesRow(), 'target', [$plain, $photo], '2026-10-30')['seat'])->toBe($photo);
-});
+})->with(['photo_media_id', 'curators_photo_media_id']);

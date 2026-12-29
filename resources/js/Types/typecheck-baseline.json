@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1703,
+  "total": 1702,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -575,7 +575,6 @@
     "resources/js/Components/TipTap/ImageSelector.vue | TS2322 | Type 'number' is not assignable to type 'string'.": 2,
     "resources/js/Components/TipTap/ImageSelector.vue | TS2322 | Type 'string | boolean' is not assignable to type 'boolean'.": 1,
     "resources/js/Components/TipTap/ImageSelector.vue | TS2322 | Type 'string | number' is not assignable to type 'string'.": 2,
-    "resources/js/Components/TipTap/TiptapContextMenus.vue | TS2739 | Type 'import(\"node_modules/@tiptap/core/dist/index\").Editor' is missing the following properties from type 'import(\"node_modules/@tiptap/vue-3/dist/index\").Editor': reactiveState, reactiveExtensionStorage, contentComponent, appContext": 1,
     "resources/js/Components/TipTap/TiptapLinkButton.vue | TS2322 | Type 'StringOrNumber' is not assignable to type 'string'.": 1,
     "resources/js/Components/TipTap/TiptapLinkButton.vue | TS2322 | Type 'string | boolean' is not assignable to type 'boolean'.": 1,
     "resources/js/Components/TipTap/TiptapLinkButton.vue | TS2322 | Type 'string | number' is not assignable to type 'string'.": 3,
