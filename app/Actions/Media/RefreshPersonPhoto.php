@@ -15,7 +15,7 @@ class RefreshPersonPhoto
     public function execute(Media $media): void
     {
         DB::transaction(function () use ($media): void {
-            User::withTrashed()->lockForUpdate()->find($media->model_id);
+            User::withTrashed()->lockForUpdate()->find(Media::query()->whereKey($media->id)->value('model_id'));
             $current = Media::query()->lockForUpdate()->find($media->id);
             if ($current?->collection_name !== User::PHOTOS || $current->model_type !== (new User)->getMorphClass()) {
                 return;

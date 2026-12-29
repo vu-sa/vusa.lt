@@ -54,12 +54,16 @@ class ProfileController extends AdminController
             'user' => [...$user->append('has_password')->toFullArray(), 'profile_photo_media' => $user->imageData('profile_photo')],
             'photoTerms' => fn () => $user->dutiables()->notEnded()
                 ->with(['duty.institution', 'duty.types', 'photoMedia', 'curatorsPhotoMedia'])
-                ->orderBy('start_date')->orderBy('id')->get()->map(fn (Dutiable $term): array => [
+                ->orderBy('start_date')->orderBy('id')->get()
+                ->filter(fn (Dutiable $term): bool => $user->can('updateOwnPhotos', $term))->values()
+                ->map(fn (Dutiable $term): array => [
                     'id' => $term->id,
                     'duty_name' => $term->duty?->name,
                     'institution_name' => $term->duty?->institution?->name,
                     'start_date' => $term->start_date->toDateString(),
                     'end_date' => $term->end_date?->toDateString(),
+                    'additional_photo' => $term->additional_photo,
+                    'additional_photo_focal_point' => $term->additional_photo_focal_point,
                     'photo_media' => $term->imageData('photo'),
                     'curators_photo_media' => $term->imageData('curators_photo'),
                     'takes_curators_photo' => $photos->takesCuratorsPhoto($term->duty),

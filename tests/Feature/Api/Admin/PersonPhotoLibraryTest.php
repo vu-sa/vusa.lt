@@ -130,3 +130,29 @@ test('conversion refresh and deletion reach all three slots sharing one photo', 
     ]);
     $this->assertModelMissing($photo);
 });
+
+test('a deleted person’s library is closed to editors and to managers of unrelated duties', function (): void {
+    $photo = setPersonPhoto($this->person, 'profile_photo');
+    $outsider = makeTenantUserWithPermissions(['duties.update.padalinys'], Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail());
+    $this->person->delete();
+    $url = route('api.v1.admin.users.photos.index', $this->person);
+
+    asUser($outsider)->getJson($url)->assertForbidden();
+    asUser($this->manager)->getJson($url)->assertOk()->assertJsonPath('data.0.can_delete', false);
+    asUser($this->editor)->deleteJson(route('api.v1.admin.users.photos.destroy', [$this->person, $photo->id]))->assertNotFound();
+    $this->assertModelExists($photo);
+});
+
+test('moving a term off integration coordination drops its curators photo', function (): void {
+    $type = DutyType::factory()->create();
+    $this->duty->types()->attach($type);
+    app(DutyTypeSettings::class)->fill([SystemDutyType::IntegrationCoordinator->settingKey() => $type->id])->save();
+    app(SystemDutyTypes::class)->flush();
+    $photo = setPersonPhoto($this->term, 'curators_photo');
+    $target = Duty::factory()->for($this->duty->institution)->create();
+
+    asUser($this->manager)->patch(route('dutiables.update', $this->term), ['duty_id' => $target->id])->assertSessionHasNoErrors();
+
+    expect($this->term->fresh())->duty_id->toBe($target->id)->curators_photo_media_id->toBeNull();
+    $this->assertModelExists($photo);
+});

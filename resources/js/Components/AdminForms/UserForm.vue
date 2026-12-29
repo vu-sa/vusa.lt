@@ -259,7 +259,7 @@ import { Input, InputWithIcon } from '@/Components/ui/input';
 import { useDocsHref } from '@/Composables/useDocsHref';
 import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { ModelEnum } from '@/Types/enums';
-import type { ImageData } from '@/Types/media';
+import { imageFromCachedUrl, type ImageData } from '@/Types/media';
 
 import DuplicateUserWarning, { type DuplicateUserMatch } from './DuplicateUserWarning.vue';
 import FormFieldWrapper from './FormFieldWrapper.vue';
@@ -304,7 +304,10 @@ const initial = () => ({
   phone: (props.user.phone ?? null) as string | null,
   facebook_url: (props.user.facebook_url ?? null) as string | null,
   profile_photo_media: ((props.user as unknown as Record<string, unknown>).profile_photo_media ??
-    null) as ImageData | null,
+    imageFromCachedUrl(
+      props.user.profile_photo_path,
+      props.user.profile_photo_focal_point,
+    )) as ImageData | null,
   pronouns: (Array.isArray(props.user.pronouns) || !props.user.pronouns
     ? { lt: '', en: '' }
     : { lt: '', en: '', ...(props.user.pronouns as Record<string, string>) }) as Record<

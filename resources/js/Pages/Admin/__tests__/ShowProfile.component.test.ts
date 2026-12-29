@@ -27,7 +27,8 @@ vi.mock('@/Composables/useApi', () => ({
 vi.mock('@/Composables/usePersonPhotos', async () => {
   const { ref } = await import('vue');
   return {
-    usePersonPhotos: () => ({ photos: ref([]), refresh: vi.fn() }),
+    usePersonPhotos: () => ({ photos: ref([]) }),
+    refreshPersonPhotos: vi.fn(),
     photoUseLabels: () => [],
   };
 });
@@ -131,6 +132,14 @@ describe('ShowProfile.vue', () => {
     }) as typeof useForm);
 
     useAccessibilityPreferences().reset();
+  });
+
+  it('posts a photo known only by its cached URL as kept, not as cleared', () => {
+    mountProfile({ profile_photo_media: null });
+
+    expect((vi.mocked(useForm).mock.calls as unknown[][])[0]?.[0]).toMatchObject({
+      profile_photo_media: { id: null, url: '/photos/vardenis.jpg' },
+    });
   });
 
   afterEach(() => {

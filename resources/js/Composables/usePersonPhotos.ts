@@ -16,6 +16,13 @@ export const photoUseLabels = (photo: PersonPhoto): string[] =>
     }
   });
 
+const changes = ref(0);
+
+/** Reloads every open list, so a photo deleted in one is not offered in another. */
+export const refreshPersonPhotos = () => {
+  changes.value++;
+};
+
 /** The person's photos the viewer may use. An answer for a person no longer shown is dropped. */
 export function usePersonPhotos(userId: MaybeRefOrGetter<string | null>) {
   const loaded = ref<{ userId: string; photos: PersonPhoto[] } | null>(null);
@@ -36,7 +43,7 @@ export function usePersonPhotos(userId: MaybeRefOrGetter<string | null>) {
     }
   };
 
-  watch(() => toValue(userId), refresh, { immediate: true });
+  watch([() => toValue(userId), changes], refresh, { immediate: true });
 
-  return { photos, refresh };
+  return { photos };
 }

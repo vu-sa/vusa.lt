@@ -3,12 +3,13 @@
     <!-- ImageUpload keeps its own copy of the shown file, so a picked photo needs a fresh one. -->
     <ImageUpload
       :key="picks"
-      v-model:image="image"
+      :image
       mode="media"
       cropper
       :focal-point="mayEdit"
       preview-aspect="4/3"
       :full-width
+      @update:image="setFromUpload"
     >
       <template #actions>
         <Button
@@ -56,7 +57,7 @@
 <script setup lang="ts">
 import { Images } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, useId } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import { Button } from '@/Components/ui/button';
@@ -76,6 +77,18 @@ const picks = ref(0);
 const choosing = ref(false);
 
 const { photos } = usePersonPhotos(() => props.userId ?? null);
+
+let clearedByUpload = false;
+const setFromUpload = (value: ImageData | null) => {
+  clearedByUpload = value === null;
+  image.value = value;
+};
+
+// Cleared from outside (another person picked, the photo deleted): stop showing the old one.
+watch(image, (value) => {
+  if (value === null && !clearedByUpload) picks.value++;
+  clearedByUpload = false;
+});
 
 const choices = computed(() => photos.value.filter((photo) => photo.id !== image.value?.id));
 const mayEdit = computed(

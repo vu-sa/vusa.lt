@@ -13,6 +13,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
+use App\Services\Media\PersonPhotos;
 use App\Support\Dutiables\DutiablePeriods;
 use App\Support\MorphMap;
 use Illuminate\Http\RedirectResponse;
@@ -179,6 +180,9 @@ class DutiableController extends AdminController
                     ->where('ended_by_institution_deactivation', false)
                     ->whereNotIn('duty_id', $duty->exOfficioTargetDuties->modelKeys()), actor: $actor);
                 $term->setRelation('duty', $duty);
+                if (! app(PersonPhotos::class)->takesCuratorsPhoto($duty)) {
+                    $term->curators_photo_media_id = null;
+                }
             }
             $term->fill(Arr::except($data, ['photo_media', 'curators_photo_media']))->save();
             $assignments->enforceTenantQuota($duty, $tenantId, $actor, $attribute, $windows);

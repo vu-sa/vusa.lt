@@ -31,6 +31,8 @@ export interface PhotoTerm {
   institution_name: string | null;
   start_date: string | null;
   end_date: string | null;
+  additional_photo?: string | null;
+  additional_photo_focal_point?: string | null;
   photo_media: ImageData | null;
   curators_photo_media: ImageData | null;
   takes_curators_photo: boolean;

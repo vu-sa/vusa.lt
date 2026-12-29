@@ -45,7 +45,7 @@ class UserPolicy extends ModelPolicy
 
     public function managePhotos(User $actor, User $person): bool
     {
-        return $actor->is($person) || $actor->can('update', $person);
+        return ! $person->trashed() && ($actor->is($person) || $actor->can('update', $person));
     }
 
     public function viewPhotos(User $actor, User $person): bool
@@ -68,6 +68,10 @@ class UserPolicy extends ModelPolicy
             return $actor->can('manageDutiable', $term);
         })) {
             return true;
+        }
+
+        if ($person->trashed()) {
+            return false;
         }
 
         $delegatedIds = $tenantIds === [] ? [] : $person->current_or_upcoming_tenants()

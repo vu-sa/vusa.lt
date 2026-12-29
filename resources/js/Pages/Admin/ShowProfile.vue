@@ -318,10 +318,11 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/Components/
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { useApiMutation } from '@/Composables/useApi';
+import { refreshPersonPhotos } from '@/Composables/usePersonPhotos';
 import { resetInitialization } from '@/Composables/useTutorialProgress';
 import PersonPhotoLibrary from '@/Features/Admin/Photos/PersonPhotoLibrary.vue';
 import { ModelEnum } from '@/Types/enums';
-import type { ImageData, PhotoTerm } from '@/Types/media';
+import { imageFromCachedUrl, type ImageData, type PhotoTerm } from '@/Types/media';
 import { cn } from '@/Utils/Shadcn/utils';
 
 const props = defineProps<{
@@ -330,7 +331,11 @@ const props = defineProps<{
   photoTerms: PhotoTerm[];
 }>();
 
-const savedPhoto = computed(() => props.user.profile_photo_media ?? null);
+const savedPhoto = computed(
+  () =>
+    props.user.profile_photo_media ??
+    imageFromCachedUrl(props.user.profile_photo_path, props.user.profile_photo_focal_point),
+);
 
 const userTitle = computed(() => props.user.name || $t('Profilis'));
 const userHeadTitle = computed(() =>
@@ -366,7 +371,7 @@ const relatedPages = computed(() => [
 const form = useForm({
   phone: (props.user.phone ?? null) as string | null,
   facebook_url: (props.user.facebook_url ?? null) as string | null,
-  profile_photo_media: (props.user.profile_photo_media ?? null) as ImageData | null,
+  profile_photo_media: savedPhoto.value as ImageData | null,
   pronouns: (Array.isArray(props.user.pronouns) || !props.user.pronouns
     ? { lt: '', en: '' }
     : { lt: '', en: '', ...(props.user.pronouns as Record<string, string>) }) as Record<
@@ -430,6 +435,7 @@ watch(hasPronouns, (has) => {
 const handleSubmit = () => {
   form.patch(route('profile.update'), {
     preserveScroll: true,
+    onSuccess: refreshPersonPhotos,
   });
 };
 

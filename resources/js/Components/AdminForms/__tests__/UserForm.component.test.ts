@@ -16,7 +16,7 @@ vi.mock('@/Components/AdminForms/useDuplicateUserCheck', () => ({
 vi.mock('@/Composables/usePersonPhotos', async () => {
   const { ref } = await import('vue');
   return {
-    usePersonPhotos: () => ({ photos: ref([]), refresh: vi.fn() }),
+    usePersonPhotos: () => ({ photos: ref([]) }),
     photoUseLabels: () => [],
   };
 });

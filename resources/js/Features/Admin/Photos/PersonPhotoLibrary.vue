@@ -16,8 +16,8 @@
             class="flex aspect-[4/3] w-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-(--inset) text-muted-foreground"
           >
             <img
-              v-if="term.photo_media ?? profilePhoto"
-              :src="(term.photo_media ?? profilePhoto)!.thumb"
+              v-if="termPhoto(term) ?? profilePhoto"
+              :src="(termPhoto(term) ?? profilePhoto)!.thumb"
               alt=""
               class="size-full object-cover"
             />
@@ -133,8 +133,17 @@ import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import { Button } from '@/Components/ui/button';
 import { apiRequest } from '@/Composables/apiRequest';
-import { photoUseLabels, usePersonPhotos } from '@/Composables/usePersonPhotos';
-import type { ImageData, PersonPhoto, PhotoTerm } from '@/Types/media';
+import {
+  photoUseLabels,
+  refreshPersonPhotos,
+  usePersonPhotos,
+} from '@/Composables/usePersonPhotos';
+import {
+  imageFromCachedUrl,
+  type ImageData,
+  type PersonPhoto,
+  type PhotoTerm,
+} from '@/Types/media';
 import { cn } from '@/Utils/Shadcn/utils';
 
 const props = defineProps<{
@@ -146,7 +155,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ deleted: [id: number] }>();
 
-const { photos, refresh } = usePersonPhotos(() => props.userId);
+const { photos } = usePersonPhotos(() => props.userId);
 
 const editing = ref<PhotoTerm | null>(null);
 const form = useForm({
@@ -154,9 +163,13 @@ const form = useForm({
   curators_photo_media: null as ImageData | null,
 });
 
+/** Older photos exist only as a cached URL; without it a save would clear them. */
+const termPhoto = (term: PhotoTerm) =>
+  term.photo_media ?? imageFromCachedUrl(term.additional_photo, term.additional_photo_focal_point);
+
 const editTerm = (term: PhotoTerm) => {
   form.defaults({
-    photo_media: term.photo_media,
+    photo_media: termPhoto(term),
     curators_photo_media: term.curators_photo_media,
   });
   form.reset();
@@ -177,7 +190,7 @@ const saveTerm = () => {
       preserveScroll: true,
       onSuccess: () => {
         editing.value = null;
-        void refresh();
+        refreshPersonPhotos();
       },
     });
 };
@@ -194,7 +207,7 @@ const addPhoto = async (image: ImageData | null) => {
 
   if (result.ok) {
     adding.value = false;
-    await refresh();
+    refreshPersonPhotos();
   }
 };
 
@@ -232,7 +245,7 @@ const deletePhoto = async () => {
     deleting.value = null;
     emit('deleted', id);
     router.reload({ only: ['user', 'photoTerms'] });
-    await refresh();
+    refreshPersonPhotos();
   }
 };
 </script>

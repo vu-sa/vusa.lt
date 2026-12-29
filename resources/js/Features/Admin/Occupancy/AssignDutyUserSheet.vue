@@ -234,7 +234,7 @@
               id="photo_media"
               :label="$t('Papildoma nuotrauka')"
               :hint="$t('Rodoma vietoj nario profilio nuotraukos.')"
-              :error="form.errors['photo_media.id']"
+              :error="form.errors.photo_media ?? form.errors['photo_media.id']"
             >
               <PersonPhotoField v-model:image="form.photo_media" :user-id="form.user_id || null" />
             </FormFieldWrapper>
@@ -244,7 +244,10 @@
               id="curators_photo_media"
               :label="$t('person_photos.curators_photo')"
               :hint="$t('person_photos.curators_photo_hint')"
-              :error="form.errors['curators_photo_media.id' as 'curators_photo_media']"
+              :error="
+                form.errors.curators_photo_media ??
+                form.errors['curators_photo_media.id' as 'curators_photo_media']
+              "
             >
               <PersonPhotoField
                 v-model:image="form.curators_photo_media"

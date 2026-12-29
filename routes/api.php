@@ -346,9 +346,9 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             ->name('users.similar');
 
         Route::get('users/{user}/photos', [PersonPhotoApiController::class, 'index'])->withTrashed()->name('users.photos.index');
-        Route::post('users/{user}/photos', [PersonPhotoApiController::class, 'store'])->withTrashed()->name('users.photos.store');
+        Route::post('users/{user}/photos', [PersonPhotoApiController::class, 'store'])->name('users.photos.store');
         Route::delete('users/{user}/photos/{media}', [PersonPhotoApiController::class, 'destroy'])
-            ->withTrashed()->whereNumber('media')->name('users.photos.destroy');
+            ->whereNumber('media')->name('users.photos.destroy');
         Route::get('users/{user}/photo', [UserApiController::class, 'photo'])->withTrashed()->name('users.photo');
 
         // Attribution-line suggestions for the person-quote rich-content block —

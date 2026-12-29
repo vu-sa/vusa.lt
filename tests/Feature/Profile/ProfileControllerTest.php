@@ -196,3 +196,14 @@ test('profile and own term choices refuse a different person’s library photo',
         'photo_media' => ['id' => $foreign->id],
     ])->assertSessionHasErrors('photo_media.id');
 });
+
+test('a photo known only by its cached URL survives saving other settings', function (): void {
+    $this->user->forceFill(['profile_photo_path' => '/uploads/old.jpg'])->save();
+
+    asUser($this->user)->patch(route('profile.update'), [
+        'phone' => '+37060000000',
+        'profile_photo_media' => ['id' => null, 'focal_point' => null],
+    ])->assertSessionHasNoErrors();
+
+    expect($this->user->fresh())->phone->toBe('+37060000000')->profile_photo_path->toBe('/uploads/old.jpg');
+});

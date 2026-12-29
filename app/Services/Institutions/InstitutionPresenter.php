@@ -158,7 +158,7 @@ class InstitutionPresenter
     /** @return list<array{duty_id: string, dutiable_id: string, dutiable_type: string, id: string, via_dutiable_id: string|null, tenant_id: int|null, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null, additional_email: string|null, use_original_duty_name: bool, description: array{lt: string, en: string}|null, study_programs: list<array{id: string, name: string, degree: string, languages: list<StudyLanguage>|null}>, study_degrees: list<string>, languages: list<StudyLanguage>|null, study_program_note: array{lt: string, en: string}|null, created_at: string, updated_at: string}> */
     public static function assignmentTerms(Institution $institution, User $actor): array
     {
-        $duties = $institution->duties()->with('current_users:id')->get();
+        $duties = $institution->duties()->with(['current_users:id', 'assignableTenants'])->get();
         $institution->loadMissing('tenant');
         new EloquentCollection($duties->flatMap(fn (Duty $duty) => $duty->current_users->pluck('pivot'))->all())
             ->load(['studyPrograms', 'photoMedia', 'curatorsPhotoMedia']);

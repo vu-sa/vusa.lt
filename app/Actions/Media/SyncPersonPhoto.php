@@ -59,6 +59,9 @@ class SyncPersonPhoto
                     'updated_at' => DB::raw('updated_at'),
                 ]);
 
+                $record->setAttribute($column, $id)->syncOriginalAttribute($column)->setRelation($relation, $media);
+                $record->refreshImageCache($slot);
+
                 if ($id === null) {
                     DB::afterCommit(fn () => $this->refreshCleared($record, $column, $slot));
                 }
