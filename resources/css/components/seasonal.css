@@ -17,6 +17,9 @@ html.a11y-contrast [data-slot='app-background'] {
 html:has([data-slot='app-background'][data-background='winter']):not(.a11y-contrast) {
   --app-background-tint: color-mix(in oklab, var(--season-sky-ambient) 27%, var(--background));
 }
+html.dark:has([data-slot='app-background'][data-background='winter']):not(.a11y-contrast) {
+  --app-background-tint: color-mix(in oklab, var(--season-sky-ambient) 18%, var(--background));
+}
 
 /* Lazy pieces ease in instead of popping up when their chunk arrives. Reduced motion skips straight to the end. */
 @keyframes season-enter-fade {

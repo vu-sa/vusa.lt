@@ -6,7 +6,7 @@
       aria-hidden="true"
       data-slot="app-background-scene"
     >
-      <component :is="background.scene" :cloud-cover="shownCloudCover(weather)" />
+      <component :is="background.scene" :cloud-cover="shownCloudCover(weather)" :wind />
     </div>
 
     <!-- Between the scene and the page, thinned for working pages, never over what people read. -->
@@ -19,6 +19,9 @@
       <SnowFall :intensity="snow" :wind :density="DENSITY" />
       <RainFall :intensity="rain" :wind :density="DENSITY" />
     </div>
+
+    <QuietGlow />
+    <QuietNight />
   </div>
 </template>
 
@@ -27,6 +30,8 @@ import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPrefe
 
 import RainFall from './falling/RainFall.vue';
 import SnowFall from './falling/SnowFall.vue';
+import QuietGlow from './QuietGlow.vue';
+import QuietNight from './QuietNight.vue';
 import { useBackgroundWeather } from './useAppearance';
 import { shownCloudCover } from './weather/types';
 

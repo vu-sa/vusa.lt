@@ -14,3 +14,11 @@ describe('turtleMood', () => {
     expect(turtleMood(circumstances)).toBe(mood);
   });
 });
+
+describe('turtleMood in quiet mode', () => {
+  it('closes its eyes standing in the light theme and keeps lying down in the dark one', () => {
+    const quiet = { lampOn: false, listening: true, quiet: true };
+    expect(turtleMood({ ...quiet, dark: false })).toBe('basking');
+    expect(turtleMood({ ...quiet, dark: true })).toBe('lounging');
+  });
+});

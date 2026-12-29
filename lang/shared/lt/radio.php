@@ -15,5 +15,8 @@ return [
     'connecting' => 'Jungiamasi…',
     'playing' => 'Tiesiogiai',
     'paused' => 'Pristabdyta',
+    'show_bars' => 'Rodyti tik garso stulpelius',
+    'show_player' => 'Rodyti START FM grotuvą',
+    'quiet_hint' => 'Paspausk vėžliuką, kad grįžtum',
     'error' => 'Nepavyko prisijungti. Bandyk dar kartą.',
 ];

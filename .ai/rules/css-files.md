@@ -14,6 +14,7 @@ paths:
 - `base/reset.css` — Tailwind v3 border-color compat, base h1-h4, .icon-inline, base layer
 - `base/view-transitions.css` — View Transitions API rules
 - `admin/surface.css` — admin-only rules (table numerals, progress bar, form field height, radius scale, label variables, `u-caps`)
+- `admin/quiet.css` — quiet mode's fades (`useQuietMode`)
 - `public/surface.css` — reader preferences, toasts and reduced motion (all pages)
 - `public/typography.css` — .typography, .rc-prose(-editing), .rc-lead, `.rc-h-*`, `.rc-tag-*`
 - `public/canvas.css` — .band-masthead, .rc-canvas grid, .rc-shell/.rc-aside, .rc-viewport

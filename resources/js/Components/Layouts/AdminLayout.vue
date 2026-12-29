@@ -55,6 +55,7 @@ import { createCommandPaletteProvider } from '@/Composables/useCommandPalette';
 import { useImpersonation } from '@/Composables/useImpersonation';
 import { usePersistentToast } from '@/Composables/usePersistentToast';
 import { usePWA } from '@/Composables/usePWA';
+import { useQuietMode } from '@/Composables/useQuietMode';
 import { createShellFocusProvider } from '@/Composables/useShellFocus';
 import { useStaging } from '@/Composables/useStaging';
 import { useStagingToast } from '@/Composables/useStagingToast';
@@ -114,8 +115,9 @@ onMounted(() => {
   else setTimeout(preload, 1000);
 });
 const radio = createStartFmProvider();
+useQuietMode(radio);
 const bottomChromeStyle = computed(() => ({
-  '--bottom-chrome-height': `${radio.bottomInset.value}px`,
+  '--bottom-chrome-height': `${radio.bottomInset.value + radio.floatingHeight.value}px`,
   '--start-fm-clearance': `${radio.desktopHeight.value}px`,
 }));
 

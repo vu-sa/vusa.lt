@@ -123,8 +123,8 @@ const radio = createStartFmProvider();
 const bottomPlayer = ref<HTMLElement | null>(null);
 const { height: bottomHeight } = useElementSize(bottomPlayer, undefined, { box: 'border-box' });
 const bottomChromeStyle = computed(() => ({
-  '--bottom-chrome-height': `${bottomHeight.value}px`,
-  '--start-fm-clearance': `${Math.max(bottomHeight.value, radio.desktopHeight.value)}px`,
+  '--bottom-chrome-height': `${bottomHeight.value + radio.floatingHeight.value}px`,
+  '--start-fm-clearance': `${Math.max(bottomHeight.value + radio.floatingHeight.value, radio.desktopHeight.value)}px`,
 }));
 
 useDark(); // Puts the saved theme on <html>.

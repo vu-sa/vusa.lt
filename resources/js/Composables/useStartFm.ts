@@ -24,6 +24,8 @@ function createStartFmContext() {
   const volumeSupported = ref(true);
   const bottomInset = ref(0);
   const desktopHeight = ref(0);
+  /** On phones, what the folded player covers above the bottom bar. */
+  const floatingHeight = ref(0);
   const audio = shallowRef<HTMLAudioElement | null>(null);
   const levels = createAudioLevels(() => void playWithoutLevels());
   /** Renders a new `<audio>` when it changes. */
@@ -219,6 +221,7 @@ function createStartFmContext() {
     volumeSupported,
     bottomInset,
     desktopHeight,
+    floatingHeight,
     isAudible,
     isListening,
     hasLevels: levels.available,

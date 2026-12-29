@@ -1,5 +1,5 @@
 import { Radio } from '@lucide/vue';
-import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fireEvent, screen, userEvent, waitFor, within } from 'storybook/test';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 
@@ -7,12 +7,14 @@ import 'vue-sonner/style.css';
 
 import preview from '#storybook/preview';
 import { Toaster } from '@/Components/ui/sonner';
+import { QUIET_TIMES, useQuietMode } from '@/Composables/useQuietMode';
 import { createStartFmProvider, type StartFmStatus } from '@/Composables/useStartFm';
 import { useStartFmResumeToast } from '@/Composables/useStartFmResumeToast';
 import { phoneStory } from '@/mocks/phoneStory';
 
 import { pradzia } from '../Layouts/Shell/__tests__/fixtures';
 import MobileBottomBar from '../Layouts/Shell/MobileBottomBar.vue';
+import EmptyState from '../Patterns/EmptyState.vue';
 import StartFM from '../Public/Nav/StartFM.vue';
 import StartFmPlayer from './StartFmPlayer.vue';
 
@@ -107,6 +109,23 @@ export const AdminWithSaveBarPhone = meta.story({
   args: { saveBar: true },
 });
 
+/** Pressing the moving bars folds the player into them, and pressing them again opens it. */
+export const FoldsIntoBars = meta.story({
+  globals: { surface: 'admin' },
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Rodyti tik garso stulpelius' }),
+    );
+    const bars = await canvas.findByRole('button', { name: 'Rodyti START FM grotuvą' });
+    await waitFor(() => expect(bars).toHaveFocus());
+    await userEvent.click(bars);
+    await expect(
+      await canvas.findByRole('button', { name: 'Rodyti tik garso stulpelius' }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Rodyti tik garso stulpelius' }));
+  },
+});
+
 export const ConnectionError = meta.story({
   args: { status: 'error' },
 });
@@ -164,4 +183,43 @@ export const PublicDarkCheck = meta.story({
 export const AdminDarkCheck = meta.story({
   tags: ['dark-check'],
   globals: { theme: 'dark', surface: 'admin' },
+});
+
+/** While START FM plays over a background and nobody touches anything, the page fades away around the turtle. */
+export const QuietMode = meta.story({
+  globals: { surface: 'admin' },
+  render: () => ({
+    components: { EmptyState, StartFmPlayer },
+    setup() {
+      const times = { ...QUIET_TIMES };
+      Object.assign(QUIET_TIMES, { idle: 600, leave: 1200 });
+      const radio = createStartFmProvider();
+      useQuietMode(radio);
+      onMounted(() => {
+        radio.isOpen.value = true;
+        radio.status.value = 'playing';
+      });
+      onUnmounted(() => Object.assign(QUIET_TIMES, times));
+    },
+    template: `
+      <div data-slot="admin-shell" class="isolate min-h-[34rem]">
+        <div data-slot="app-background-scene" class="fixed inset-0 -z-10 bg-secondary" />
+        <main class="p-8">
+          <h1 class="mb-6 text-2xl font-semibold">Užduotys</h1>
+          <EmptyState title="Viskas atlikta" heading-tag="h2" />
+        </main>
+        <StartFmPlayer surface="admin" />
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const root = document.documentElement;
+    await waitFor(() => expect(root.dataset.quiet).toBe('quiet'), { timeout: 8000 });
+    await expect(canvasElement.querySelector('[data-slot="start-fm-player"]')).toHaveAttribute(
+      'data-bare',
+    );
+    await fireEvent.click(canvasElement.querySelector('[data-slot="turtle-shell"]')!);
+    await waitFor(() => expect(root.dataset.quiet).toBeUndefined(), { timeout: 3000 });
+    await waitFor(() => expect(within(canvasElement).getByText('Viskas atlikta')).toBeVisible());
+  },
 });

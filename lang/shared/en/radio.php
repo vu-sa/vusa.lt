@@ -15,5 +15,8 @@ return [
     'connecting' => 'Connecting…',
     'playing' => 'Live',
     'paused' => 'Paused',
+    'show_bars' => 'Show only the sound bars',
+    'show_player' => 'Show the START FM player',
+    'quiet_hint' => 'Press the turtle to come back',
     'error' => 'Unable to connect. Try again.',
 ];

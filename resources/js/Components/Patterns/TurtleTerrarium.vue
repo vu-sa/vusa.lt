@@ -9,8 +9,8 @@
         props.class,
       )
     "
-    :data-lamp="lampOn ? 'on' : 'off'"
-    :data-switch="switchState"
+    :data-lamp="lit ? 'on' : 'off'"
+    :data-switch="isQuiet ? 'hidden' : switchState"
     :data-feedable="!isReducedMotion"
     aria-hidden="true"
     data-slot="turtle-terrarium"
@@ -104,15 +104,32 @@
         @eaten="finish"
       />
     </div>
+
+    <p
+      :class="[
+        'pointer-events-none absolute top-full mt-5 text-xs text-muted-foreground transition-opacity duration-700',
+        quietHint ? 'opacity-80' : 'opacity-0',
+      ]"
+      data-slot="quiet-hint"
+    >
+      <template v-if="quietPhase === 'quiet'">{{ $t('radio.quiet_hint') }}</template>
+    </p>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useDark, useRafFn } from '@vueuse/core';
+import { trans as $t } from 'laravel-vue-i18n';
 import type { HTMLAttributes } from 'vue';
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import {
+  leaveQuietMode,
+  offerQuietTurtle,
+  quietHint,
+  quietPhase,
+} from '@/Composables/useQuietMode';
 import { useStartFm } from '@/Composables/useStartFm';
 import { cn } from '@/Utils/Shadcn/utils';
 
@@ -140,6 +157,9 @@ const dark = useDark();
 const { isListening, hasLevels, readLevels } = useStartFm();
 
 const lampOn = ref(false);
+/** Quiet mode has no lamp: a lit one goes up, and comes back with the page. */
+const isQuiet = computed(() => quietPhase.value === 'leaving' || quietPhase.value === 'quiet');
+const lit = computed(() => lampOn.value && !isQuiet.value);
 const { switchState, move, leave, tap } = useTurtleVisitor();
 
 const lampSwitch = useTemplateRef<HTMLElement>('lampSwitch');
@@ -167,8 +187,17 @@ function look(event: PointerEvent) {
 }
 const hidden = ref(false);
 
+let withdraw: (() => void) | undefined;
+onMounted(() => {
+  if (scene.value) withdraw = offerQuietTurtle(scene.value);
+});
+onBeforeUnmount(() => withdraw?.());
+watch(hidden, (now) => {
+  if (now) leaveQuietMode();
+});
+
 /** Unlit in the dark theme, the turtle keeps to the dusk. */
-const dusk = computed(() => dark.value && !lampOn.value);
+const dusk = computed(() => dark.value && !lit.value);
 watch(dusk, async () => {
   if (isReducedMotion.value) return;
 
@@ -179,9 +208,10 @@ watch(dusk, async () => {
 
 const mood = computed(() =>
   turtleMood({
-    lampOn: lampOn.value,
+    lampOn: lit.value,
     dark: dark.value,
     listening: isListening.value,
+    quiet: isQuiet.value,
   }),
 );
 

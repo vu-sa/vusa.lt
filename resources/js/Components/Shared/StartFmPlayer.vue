@@ -17,84 +17,80 @@
     data-slot="start-fm-player"
     data-nosnippet
     :aria-label="$t('radio.player')"
-    :class="[
-      'grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem_2.75rem] items-center gap-x-2 border-t border-border bg-popover p-2 text-popover-foreground',
-      'md:fixed md:right-6 md:bottom-6 md:z-40 md:w-[25rem] md:grid-cols-[2.75rem_minmax(0,1fr)_auto_2.75rem] md:rounded-lg md:border',
-    ]"
+    :data-bare="bare || undefined"
+    :data-folded="folded || undefined"
+    :data-slow="quietPhase === 'leaving' || undefined"
+    :data-calm="isReducedMotion || undefined"
+    class="player relative max-md:grid md:fixed md:right-6 md:bottom-6 md:z-40 md:w-[25rem]"
   >
-    <Button
-      variant="ghost"
-      voice="sentence"
-      size="icon"
-      class="col-start-1 row-start-2 size-11 md:row-start-1"
-      data-slot="start-fm-play"
-      :aria-label="playLabel"
-      @click="player.toggle"
-    >
-      <Spinner v-if="status === 'connecting'" class="size-4 motion-reduce:animate-none" />
-      <component
-        :is="icons.pause"
-        v-else-if="status === 'playing'"
-        class="size-4"
-        aria-hidden="true"
-      />
-      <component
-        :is="icons.retry"
-        v-else-if="status === 'error'"
-        class="size-4"
-        aria-hidden="true"
-      />
-      <component :is="icons.play" v-else class="size-4" aria-hidden="true" />
-    </Button>
-
-    <div class="col-start-2 row-start-2 min-w-0 md:row-start-1">
-      <a
-        href="https://startfm.lt"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="flex min-h-11 flex-col justify-center underline-offset-4 hover:text-brand focus-visible:outline-ring"
-      >
-        <span class="flex items-center gap-2 text-sm font-semibold">
-          <span data-slot="start-fm-title">START FM</span>
-          <RadioBars v-if="isAudible" />
-        </span>
-        <span role="status" class="text-xs text-muted-foreground">{{ $t(`radio.${status}`) }}</span>
-      </a>
-    </div>
-
-    <Button
-      variant="ghost"
-      voice="sentence"
-      size="icon"
-      class="col-start-3 row-start-2 size-11 md:hidden"
-      :aria-label="$t('radio.volume')"
-      :aria-expanded="volumeExpanded"
-      :aria-controls="volumeId"
-      @click="volumeExpanded = !volumeExpanded"
-    >
-      <component
-        :is="muted || volume === 0 ? icons.muted : icons.volume"
-        class="size-4"
-        aria-hidden="true"
-      />
-    </Button>
-
     <div
-      :id="volumeId"
+      :inert="bare || undefined"
       :class="[
-        volumeExpanded ? 'flex' : 'hidden',
-        'col-span-4 col-start-1 row-start-1 items-center justify-end gap-2 border-b border-border pb-2',
-        'md:col-span-1 md:col-start-3 md:flex md:border-0 md:p-0',
+        'face grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem_2.75rem] items-center gap-x-2 border-t border-border bg-popover p-2 text-popover-foreground',
+        'md:grid-cols-[2.75rem_minmax(0,1fr)_auto_2.75rem] md:rounded-lg md:border',
       ]"
     >
       <Button
         variant="ghost"
         voice="sentence"
         size="icon"
-        class="size-11"
-        :aria-label="$t(muted ? 'radio.unmute' : 'radio.mute')"
-        :aria-pressed="muted"
-        @click="player.toggleMute"
+        class="col-start-1 row-start-2 size-11 md:row-start-1"
+        data-slot="start-fm-play"
+        :aria-label="playLabel"
+        @click="player.toggle"
+      >
+        <Spinner v-if="status === 'connecting'" class="size-4 motion-reduce:animate-none" />
+        <component
+          :is="icons.pause"
+          v-else-if="status === 'playing'"
+          class="size-4"
+          aria-hidden="true"
+        />
+        <component
+          :is="icons.retry"
+          v-else-if="status === 'error'"
+          class="size-4"
+          aria-hidden="true"
+        />
+        <component :is="icons.play" v-else class="size-4" aria-hidden="true" />
+      </Button>
+
+      <div
+        class="relative col-start-2 row-start-2 flex min-h-11 min-w-0 flex-col justify-center md:row-start-1"
+      >
+        <div class="flex items-center gap-2 text-sm font-semibold">
+          <a
+            href="https://startfm.lt"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="underline-offset-4 after:absolute after:inset-0 hover:text-brand focus-visible:outline-ring"
+          >
+            <span data-slot="start-fm-title">START FM</span>
+          </a>
+          <button
+            v-if="isAudible"
+            ref="foldButton"
+            type="button"
+            class="relative z-10 flex cursor-pointer items-center after:absolute after:-inset-x-3 after:-inset-y-4 focus-visible:outline-ring"
+            data-slot="start-fm-fold"
+            :aria-label="$t('radio.show_bars')"
+            @click="fold(true)"
+          >
+            <RadioBars />
+          </button>
+        </div>
+        <span role="status" class="text-xs text-muted-foreground">{{ $t(`radio.${status}`) }}</span>
+      </div>
+
+      <Button
+        variant="ghost"
+        voice="sentence"
+        size="icon"
+        class="col-start-3 row-start-2 size-11 md:hidden"
+        :aria-label="$t('radio.volume')"
+        :aria-expanded="volumeExpanded"
+        :aria-controls="volumeId"
+        @click="volumeExpanded = !volumeExpanded"
       >
         <component
           :is="muted || volume === 0 ? icons.muted : icons.volume"
@@ -102,33 +98,70 @@
           aria-hidden="true"
         />
       </Button>
-      <input
-        v-if="volumeSupported"
-        type="range"
-        min="0"
-        max="1"
-        step="0.05"
-        :value="volume"
-        :aria-label="$t('radio.volume')"
-        :aria-valuetext="`${Math.round(volume * 100)}%`"
-        class="h-11 w-28 cursor-pointer accent-brand md:w-20"
-        @input="player.setVolume(Number(($event.target as HTMLInputElement).value))"
-      />
-      <p v-else class="max-w-44 text-xs text-muted-foreground">
-        {{ $t('radio.device_volume') }}
-      </p>
+
+      <div
+        :id="volumeId"
+        :class="[
+          volumeExpanded ? 'flex' : 'hidden',
+          'col-span-4 col-start-1 row-start-1 items-center justify-end gap-2 border-b border-border pb-2',
+          'md:col-span-1 md:col-start-3 md:flex md:border-0 md:p-0',
+        ]"
+      >
+        <Button
+          variant="ghost"
+          voice="sentence"
+          size="icon"
+          class="size-11"
+          :aria-label="$t(muted ? 'radio.unmute' : 'radio.mute')"
+          :aria-pressed="muted"
+          @click="player.toggleMute"
+        >
+          <component
+            :is="muted || volume === 0 ? icons.muted : icons.volume"
+            class="size-4"
+            aria-hidden="true"
+          />
+        </Button>
+        <input
+          v-if="volumeSupported"
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          :value="volume"
+          :aria-label="$t('radio.volume')"
+          :aria-valuetext="`${Math.round(volume * 100)}%`"
+          class="h-11 w-28 cursor-pointer accent-brand md:w-20"
+          @input="player.setVolume(Number(($event.target as HTMLInputElement).value))"
+        />
+        <p v-else class="max-w-44 text-xs text-muted-foreground">
+          {{ $t('radio.device_volume') }}
+        </p>
+      </div>
+
+      <Button
+        variant="ghost"
+        voice="sentence"
+        size="icon"
+        class="col-start-4 row-start-2 size-11 md:row-start-1"
+        :aria-label="$t('radio.close')"
+        @click="player.close"
+      >
+        <component :is="icons.close" class="size-4" aria-hidden="true" />
+      </Button>
     </div>
 
-    <Button
-      variant="ghost"
-      voice="sentence"
-      size="icon"
-      class="col-start-4 row-start-2 size-11 md:row-start-1"
-      :aria-label="$t('radio.close')"
-      @click="player.close"
+    <button
+      ref="loneBars"
+      type="button"
+      class="lone-bars absolute right-2 bottom-2 flex size-11 items-center justify-center focus-visible:outline-ring md:right-0 md:bottom-0"
+      :inert="!bare || undefined"
+      :aria-label="$t('radio.show_player')"
+      data-slot="start-fm-bars"
+      @click="fold(false)"
     >
-      <component :is="icons.close" class="size-4" aria-hidden="true" />
-    </Button>
+      <RadioBars v-if="bare || quietPhase !== 'off'" class="scale-150" />
+    </button>
   </aside>
 </template>
 
@@ -136,7 +169,16 @@
 import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from '@lucide/vue';
 import { useElementSize } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useId,
+  useTemplateRef,
+  watch,
+} from 'vue';
 import IFluentRetry from '~icons/fluent/arrow-clockwise-24-regular';
 import IFluentClose from '~icons/fluent/dismiss-24-regular';
 import IFluentPause from '~icons/fluent/pause-24-regular';
@@ -146,7 +188,9 @@ import IFluentMuted from '~icons/fluent/speaker-off-24-regular';
 
 import { Button } from '@/Components/ui/button';
 import { Spinner } from '@/Components/ui/spinner';
+import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 import { useAtLeast } from '@/Composables/useAtLeast';
+import { quietPhase } from '@/Composables/useQuietMode';
 import { useStartFm } from '@/Composables/useStartFm';
 
 import RadioBars from './RadioBars.vue';
@@ -156,10 +200,34 @@ const player = useStartFm();
 const { isOpen, status, volume, muted, volumeSupported, isAudible, elementKey } = player;
 const audio = useTemplateRef<HTMLAudioElement>('audio');
 const panel = useTemplateRef<HTMLElement>('panel');
+const { isReducedMotion } = useAccessibilityPreferences();
 const volumeExpanded = ref(false);
 const volumeId = `start-fm-volume-${useId()}`;
 const desktop = useAtLeast('md');
 const { height } = useElementSize(panel, undefined, { box: 'border-box' });
+
+/** Folded into its bars by hand. Quiet mode folds it as well, and there it opens only until the page is back. */
+const collapsed = ref(false);
+const openInQuiet = ref(false);
+const quiet = computed(() => quietPhase.value === 'leaving' || quietPhase.value === 'quiet');
+watch(quiet, () => (openInQuiet.value = false), { flush: 'sync' });
+/** Without sound there are no bars to show, and the player has to say why. */
+const bare = computed(() =>
+  quiet.value ? !openInQuiet.value : collapsed.value && isAudible.value,
+);
+/** Leaves no strip behind on phones; quiet mode alone doesn't move the page. */
+const folded = computed(() => bare.value && collapsed.value);
+const foldButton = useTemplateRef<HTMLButtonElement>('foldButton');
+const loneBars = useTemplateRef<HTMLButtonElement>('loneBars');
+
+async function fold(away: boolean) {
+  if (quiet.value) openInQuiet.value = !away;
+  else collapsed.value = away;
+  await nextTick();
+  const next = away ? loneBars.value : foldButton.value;
+  next?.focus({ preventScroll: true });
+}
+
 const icons = computed(() =>
   props.surface === 'admin'
     ? { play: Play, pause: Pause, retry: RotateCcw, volume: Volume2, muted: VolumeX, close: X }
@@ -182,16 +250,98 @@ const playLabel = computed(() =>
   ),
 );
 
-watch([height, desktop, isOpen], () => {
-  player.desktopHeight.value = desktop.value && isOpen.value ? height.value + 24 : 0;
+/** The bars alone, with the gap to the screen's edge. */
+const BARS_HEIGHT = 44;
+watch([height, desktop, isOpen, folded], () => {
+  const shown = folded.value ? BARS_HEIGHT : height.value;
+  player.desktopHeight.value = desktop.value && isOpen.value ? shown + 24 : 0;
+  // Beyond the strip, which is still closing at first.
+  player.floatingHeight.value =
+    !desktop.value && folded.value ? Math.max(0, BARS_HEIGHT + 8 - height.value) : 0;
 });
 watch(isOpen, (open) => {
-  if (!open) volumeExpanded.value = false;
+  if (open) return;
+  volumeExpanded.value = false;
+  collapsed.value = false;
 });
 onMounted(() => player.attachAudio(audio.value));
 watch(elementKey, () => player.attachAudio(audio.value), { flush: 'post' });
 onBeforeUnmount(() => {
   player.attachAudio(null);
   player.desktopHeight.value = 0;
+  player.floatingHeight.value = 0;
 });
 </script>
+
+<style scoped>
+.player {
+  --close: 400ms;
+  --wait: 0ms;
+  grid-template-rows: 1fr;
+}
+.player[data-slow] {
+  --close: 1100ms;
+  --wait: var(--quiet-near, 0ms);
+}
+.player[data-bare] {
+  pointer-events: none;
+}
+
+/* The bars sink first, then the player opens from the bottom up. */
+.face {
+  min-height: 0;
+  clip-path: inset(0);
+  transition: clip-path 400ms ease-out 150ms;
+}
+.lone-bars {
+  pointer-events: none;
+  cursor: pointer;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 200ms ease-in;
+}
+
+/* The player closes from the top down, then the bars grow where it closed. */
+.player[data-bare] .face {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path var(--close) ease-in-out var(--wait);
+}
+.player[data-bare] .lone-bars {
+  pointer-events: auto;
+  transform: none;
+  transition: transform var(--close) cubic-bezier(0.2, 0.7, 0.3, 1)
+    calc(var(--wait) + var(--close) * 0.9);
+}
+
+@media (width < 48rem) {
+  .player {
+    transition: grid-template-rows 300ms ease-out;
+  }
+  .player[data-folded] {
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 300ms ease-in-out 250ms;
+  }
+  .player[data-folded] .face {
+    overflow: hidden;
+    padding-block: 0;
+    border-width: 0;
+  }
+}
+
+/* Reduced motion: one fades into the other. */
+.player[data-calm] .face {
+  clip-path: none;
+  transition-property: opacity;
+}
+.player[data-calm][data-bare] .face {
+  opacity: 0;
+}
+.player[data-calm] .lone-bars {
+  opacity: 0;
+  transform: none;
+  transition-property: opacity;
+}
+.player[data-calm][data-bare] .lone-bars {
+  opacity: 1;
+}
+</style>
