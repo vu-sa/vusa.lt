@@ -1,4 +1,5 @@
 import { expect, within } from 'storybook/test';
+import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 
@@ -24,7 +25,7 @@ const term = (id: string, name: string, start: string, end: string | null, years
 /** Terms by cadence, on the duty, member and study programme pages. */
 const meta = preview.meta({
   title: 'Admin/Cadences/Cadence history',
-  component: CadenceHistory,
+  component: CadenceHistory as Component,
   globals: { surface: 'admin' },
   parameters: { controls: { disable: true, include: [] } },
   render: () => ({
