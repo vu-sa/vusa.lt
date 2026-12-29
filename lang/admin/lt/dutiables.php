@@ -249,6 +249,7 @@ return [
         'duty_deleted' => 'Ši pareigybė ištrinta, todėl narių priskirti negalima.',
         'move_hint' => 'Perkeliamas visas laikotarpis: datos, nuotrauka, studijų programos ir aprašymas lieka.',
         'move_ex_officio' => 'Ex officio pareigybės laikotarpis priklauso nuo pirminio laikotarpio, todėl jo perkelti negalima.',
+        'move_closed_period' => 'Šis pareigybės laikotarpis baigėsi archyvavus instituciją, todėl jo perkelti negalima.',
         'move_stale' => 'Kol redagavai, pareigybė pasikeitė. Atnaujink puslapį ir bandyk dar kartą.',
         'finish_terms_before_retiring' => 'Pirmiau užbaik narių pareigas, tada archyvuok pareigybę.',
         'no_manual_term' => 'Šis narys neturi pareigų, kurias čia galima užbaigti. Ex officio vieta baigiasi kartu su šaltinio pareigybe.',

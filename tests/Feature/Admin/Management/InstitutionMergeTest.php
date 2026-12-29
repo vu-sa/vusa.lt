@@ -4,16 +4,21 @@ use App\Actions\Duties\CreateDuty;
 use App\Actions\Institutions\MergeInstitutions;
 use App\Enums\AgendaItemType;
 use App\Enums\InstitutionScope;
+use App\Enums\MailingListSourceType;
 use App\Jobs\CleanMergedInstitutionMedia;
 use App\Models\Cadence;
 use App\Models\Document;
 use App\Models\Duty;
 use App\Models\FileableFile;
 use App\Models\Institution;
+use App\Models\InstitutionActivityRequest;
+use App\Models\InstitutionCheckIn;
 use App\Models\InstitutionFollow;
 use App\Models\InstitutionLink;
 use App\Models\InstitutionType;
 use App\Models\KnowledgeItem;
+use App\Models\MailingList;
+use App\Models\MailingListSource;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\Dutiable;
@@ -24,10 +29,12 @@ use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\Vote;
 use App\Services\PublicUrlService;
+use App\Services\RepStatisticsCache;
 use App\Settings\MeetingSettings;
 use App\Tasks\Enums\ActionType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -254,6 +261,104 @@ test('rejects conflicting access links and rolls back preceding changes', functi
     expect($cadence->fresh()->institution_id)->toBe($this->source->id)
         ->and($this->source->outgoingLinks()->count())->toBe(1)
         ->and($this->target->outgoingLinks()->count())->toBe(1);
+});
+
+test('keeps both directions and their passes when merging institution links', function (bool $alreadyKept): void {
+    $third = Institution::factory()->for($this->tenant)->create();
+    $passes = ['evaluation' => []];
+    $outgoing = InstitutionLink::factory()->create([
+        'source_institution_id' => $this->target->id, 'target_institution_id' => $third->id,
+        'mutual' => ! $alreadyKept, 'passes' => $passes,
+    ]);
+    $incoming = InstitutionLink::factory()->create([
+        'source_institution_id' => $third->id, 'target_institution_id' => ($alreadyKept ? $this->target : $this->source)->id,
+        'mutual' => ! $alreadyKept, 'passes' => $passes,
+    ]);
+
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)->assertSessionHasNoErrors();
+
+    expect($outgoing->fresh()->passes)->toBe($passes)
+        ->and($incoming->fresh()->target_institution_id)->toBe($this->target->id)
+        ->and($incoming->fresh()->passes)->toBe($passes);
+})->with(['opposite mutual links across records' => false, 'existing opposite directional links' => true]);
+
+test('preserves inherited and individual duty archive dates after merging', function (): void {
+    $duty = Duty::factory()->for($this->source)->create();
+    $archivedDuty = Duty::factory()->for($this->source)->create(['archived_at' => today()->subMonth()]);
+    $archiveDate = today()->subWeek();
+    $this->source->forceFill(['archived_at' => $archiveDate])->saveQuietly();
+
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)->assertSessionHasNoErrors();
+
+    expect($duty->fresh()->archiveInstitution->id)->toBe($this->target->id)
+        ->and($duty->fresh()->archived_at->toDateString())->toBe($archiveDate->toDateString())
+        ->and($archivedDuty->fresh()->archived_at->toDateString())->toBe(today()->subMonth()->toDateString())
+        ->and($this->target->fresh()->isArchived())->toBeFalse();
+});
+
+test('refreshes tenant caches and realigns check-ins and ex officio seats after a tenant change', function (): void {
+    $tenant = Tenant::main();
+    $this->target->update(['tenant_id' => $tenant->id]);
+    $this->source->update(['tenant_id' => null]);
+    $tenant->update(['primary_institution_id' => $this->source->id]);
+    $checkIn = InstitutionCheckIn::factory()->for($this->source)->create();
+    $root = Duty::factory()->for($this->source)->create();
+    $seatDuty = Duty::factory()->for($this->target)->create();
+    $seatDuty->assignableTenants()->attach($tenant);
+    $root->exOfficioTargetDuties()->attach($seatDuty);
+    $term = Dutiable::factory()->forDuty($root)->active()->create();
+    $seat = $term->derivedDutiables()->sole();
+    expect($seat->tenant_id)->toBeNull();
+
+    $scope = 'institution-merge';
+    RepStatisticsCache::remember($scope, fn () => 'before');
+    expect(Tenant::main()->primary_institution_id)->toBe($this->source->id)
+        ->and(Tenant::forAlias($tenant->alias)->primary_institution_id)->toBe($this->source->id)
+        ->and(Tenant::allCached()->find($tenant->id)->primary_institution_id)->toBe($this->source->id);
+    $seasonKey = 'season:padalinys-green:v1:'.$tenant->id;
+    Cache::put($seasonKey, true, 600);
+
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)->assertSessionHasNoErrors();
+
+    expect(Tenant::main()->primary_institution_id)->toBe($this->target->id)
+        ->and(Tenant::forAlias($tenant->alias)->primary_institution_id)->toBe($this->target->id)
+        ->and(Tenant::allCached()->find($tenant->id)->primary_institution_id)->toBe($this->target->id)
+        ->and(RepStatisticsCache::remember($scope, fn () => 'after'))->toBe('after')
+        ->and(Cache::has($seasonKey))->toBeFalse()
+        ->and($checkIn->fresh()->tenant_id)->toBe($tenant->id)
+        ->and($seat->fresh()->tenant_id)->toBe($tenant->id);
+});
+
+test('deduplicates open gap tasks and closes the surviving task when the merged institution has an upcoming meeting', function (): void {
+    $kept = Task::factory()->for($this->target, 'taskable')->withActionType(ActionType::PeriodicityGap)->create();
+    $duplicate = Task::factory()->for($this->source, 'taskable')->withActionType(ActionType::PeriodicityGap)->create();
+    $question = InstitutionActivityRequest::factory()->for($this->source)->expired()->create(['task_id' => $duplicate->id]);
+    $meeting = Meeting::factory()->create(['start_time' => today()->addDay(), 'end_time' => today()->addDay()->addHour()]);
+    $meeting->institutions()->attach($this->source);
+
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)->assertSessionHasNoErrors();
+
+    expect($kept->fresh()->completed_at)->not->toBeNull()
+        ->and($kept->fresh()->cancelled_at)->toBeNull()
+        ->and($duplicate->fresh()->cancelled_at)->not->toBeNull()
+        ->and($duplicate->fresh()->taskable_id)->toBe($this->target->id)
+        ->and($question->fresh()->task_id)->toBe($kept->id);
+});
+
+test('deduplicates equivalent institution mailing sources and preserves different filters', function (): void {
+    $list = MailingList::factory()->create();
+    $sources = MailingListSource::factory()->for($list)->state(['type' => MailingListSourceType::Institution, 'email' => null]);
+    $kept = $sources->create(['source_id' => $this->target->id]);
+    $duplicate = $sources->create(['source_id' => $this->source->id]);
+    $filtered = $sources->create(['source_id' => $this->source->id, 'filters' => ['tenant_ids' => [$this->tenant->id]]]);
+    DB::table('mailing_list_sources')->where('id', $filtered->id)->update(['source_id' => strtoupper($this->source->id)]);
+
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)->assertSessionHasNoErrors();
+
+    expect($duplicate->fresh())->toBeNull()
+        ->and($kept->fresh()->source_id)->toBe(strtolower($this->target->id))
+        ->and($filtered->fresh()->source_id)->toBe(strtolower($this->target->id))
+        ->and($filtered->fresh()->filters)->toBe(['tenant_ids' => [$this->tenant->id]]);
 });
 
 test('moving an exempt duty into the surviving institution preserves the exemption', function (): void {
