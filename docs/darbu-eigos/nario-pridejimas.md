@@ -35,7 +35,7 @@ Lauke **Pareigybės** pažymėk, kokias pareigas narys eis, spausk **Pasirinkti*
 
 ### 3. Patikrink nario puslapį {#profile}
 
-Atsidaro nario puslapis. Pareigybė turi būti dalyje **Dabartinės pareigos**. Atverk ją paspausdamas pavadinimą.
+Atsidaro nario puslapis. Pareigybė turi būti dalyje **Laikotarpių istorija**. Atverk ją paspausdamas pavadinimą.
 
 <DocScreenshot name="add-member-profile" alt="Naujo nario puslapis su dabartinėmis pareigomis" />
 
