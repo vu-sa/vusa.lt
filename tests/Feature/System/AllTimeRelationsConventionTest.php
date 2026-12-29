@@ -34,6 +34,8 @@ const ALL_TIME_RELATION_NEEDLES = [
 const ALL_TIME_RELATION_ALLOWLIST = [
     // Checks whether the institution has representative duties configured.
     'app/Actions/ActivityRequests/SendInstitutionActivityRequests.php' => ["'duties" => 1],
+    // Tenants offered as records in the palette, by the viewer's own rights.
+    'app/Actions/CommandPalette/BuildCommandPaletteRecords.php' => ['->tenants' => 1, "'tenants'" => 1],
     // Reservation participants and the actor's resource-management tenant scope.
     'app/Actions/ApplyReservationIndexFilters.php' => ['->tenants' => 1, "'users'" => 2],
     // Duty ID qualifiers for data quality filters.
@@ -79,7 +81,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Duty record route.
     'app/Actions/GetUserAccessSummary.php' => ["'duties" => 1],
     // Catalog foreign keys moved as a unit, including ended and trashed records.
-    'app/Actions/Institutions/MergeInstitutions.php' => ["'duties" => 1, "'tenants'" => 1],
+    'app/Actions/Institutions/MergeInstitutions.php' => ["'duties" => 2, "'tenants'" => 1],
     // Duty merge audit, ex officio projections and the self-referencing duty table.
     // Deleting an institution takes its own duty catalog along.
     'app/Actions/Institutions/TrashInstitution.php' => ['->duties' => 1],
@@ -153,6 +155,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Http/Requests/MailingLists/StoreMailingListSourceRequest.php' => ["'duties" => 1],
     // Duty table used to validate merge inputs.
     'app/Http/Requests/MergeDutiesRequest.php' => ["'duties" => 2],
+    // Duty table used to validate the duty a term moves to.
+    'app/Http/Requests/UpdateDutiableRequest.php' => ["'duties" => 1],
     // User table used to validate merge inputs.
     'app/Http/Requests/MergeUsersRequest.php' => ["'users'" => 2],
     // User table used to validate the person responsible for a problem.
@@ -207,7 +211,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Fail-closed historical containment, blocking tenant names, and the actor's ModelAuthorizer scope.
     'app/Policies/UserPolicy.php' => ['->tenants' => 7, "'tenants'" => 1],
     // Duty route names and route patterns for admin navigation.
-    'app/Services/AdminNavigation/AdminNavigationCatalog.php' => ["'duties" => 6],
+    'app/Services/AdminNavigation/AdminNavigationCatalog.php' => ["'duties" => 6, '->duties' => 2, '->users' => 2],
     // Agenda item tenants are the meeting's institution tenants.
     'app/Services/AgendaItemPresenter.php' => ['->tenants' => 1, "'tenants'" => 2],
     // Gantt shows all terms and reuses the meeting's institution tenants for its agenda.
@@ -243,7 +247,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Former members of an institution, ended terms only.
     'app/Services/Institutions/InstitutionPastMembersPresenter.php' => ['->duties' => 1, '->users' => 1, "'users'" => 1],
     // Institution duty catalog, current-holder displays, and the assignment picker's historical and upcoming periods.
-    'app/Services/Institutions/InstitutionPresenter.php' => ['->duties' => 11, "'duties" => 4, '->users' => 2, "'users'" => 1],
+    'app/Services/Institutions/InstitutionPresenter.php' => ['->duties' => 11, "'duties" => 6, '->users' => 2, "'users'" => 1],
     // Related institutions load term history for the Gantt and join the tenant table for graph edges.
     'app/Services/InstitutionRelationService.php' => ["'tenants'" => 1, "'duties" => 2],
     // Term history feeds Gantt coverage.

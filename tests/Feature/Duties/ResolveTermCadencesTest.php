@@ -13,9 +13,13 @@ test('a long term lists every cadence it covered, a running one stops at today a
     $this->travelTo('2026-12-29');
     Cadence::query()->delete();
     foreach (range(2018, 2028) as $year) {
-        Cadence::factory()->create(['institution_id' => null, 'start_date' => "{$year}-07-01", 'end_date' => ($year + 1).'-06-30']);
+        Cadence::factory()->create(['start_date' => "{$year}-07-01", 'end_date' => ($year + 1).'-06-30']);
     }
     $duty = Duty::factory()->create();
+    // Beginnings recorded only from 2023 used to hide every year before them.
+    $duty->institution->cadenceStarts()->create([
+        'cadence_id' => Cadence::query()->where('start_date', '2023-07-01')->value('id'), 'date' => '2023-06-01',
+    ]);
     $term = fn (string $start, ?string $end): Dutiable => Dutiable::factory()->create([
         'duty_id' => $duty->id, 'dutiable_id' => User::factory()->create()->id, 'start_date' => $start, 'end_date' => $end,
     ]);

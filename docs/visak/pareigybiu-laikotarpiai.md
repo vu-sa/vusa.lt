@@ -26,7 +26,7 @@ tests:
   - resources/js/Features/Admin/DutiableTimeline/__tests__/DutiableTimelineSuggestions.component.test.ts
   - resources/js/Features/Admin/DutiableTimeline/__tests__/barDragMath.test.ts
   - resources/js/Features/Admin/DutiableTimeline/__tests__/barFill.test.ts
-  - resources/js/Features/Admin/DutiableTimeline/__tests__/cadencePools.test.ts
+  - resources/js/Features/Admin/DutiableTimeline/__tests__/useDutiableDiagnostics.test.ts
   - resources/js/Features/Admin/DutiableTimeline/__tests__/duration.test.ts
   - resources/js/Features/Admin/DutiableTimeline/__tests__/timelineDates.test.ts
   - resources/js/Features/Admin/DutiableTimeline/__tests__/timelineRenderers.test.ts

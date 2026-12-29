@@ -1,9 +1,7 @@
 ---
 paths:
-  - 'app/Models/Cadence.php'
-  - 'app/Models/CadenceStart.php'
-  - 'app/Policies/CadencePolicy.php'
-  - 'app/Policies/CadenceStartPolicy.php'
+  - 'app/Models/{Cadence,CadenceStart}.php'
+  - 'app/Policies/{Cadence,CadenceStart}Policy.php'
   - 'app/Actions/Cadences/**'
   - 'app/Http/Requests/Cadences/**'
   - 'resources/js/Components/Cadences/**'
