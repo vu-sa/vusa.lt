@@ -14,7 +14,7 @@ return [
     'begins_with' => 'Begins :date with the meeting “:meeting”',
     'projected' => ':start – :end, expected',
     'meeting_starts' => 'The :cadence cadence begins with this meeting',
-    'meeting_starts_hint' => 'It also begins for everyone who follows this institution.',
+    'meeting_starts_hint' => 'It also begins for the duties and institutions that begin together with this one.',
 
     'actions' => [
         'link_meeting' => 'Link a meeting',

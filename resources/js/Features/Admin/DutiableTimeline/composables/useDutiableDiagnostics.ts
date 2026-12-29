@@ -71,7 +71,6 @@ export function useDutiableDiagnostics(
     return map;
   });
 
-
   const findings = computed<TimelineDiagnostic[]>(() => {
     const result: TimelineDiagnostic[] = [];
     const today = toDateString(new Date());

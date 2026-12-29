@@ -223,9 +223,14 @@ const cadence = (id: number, offset: number) => ({
 });
 
 const management: InstitutionManagement = {
-  cadenceStarts: [],
+  cadenceStarts: [
+    { id: 'start-1', cadence_id: 'cadence-1', date: dayAt(-220), start_meeting: null },
+  ],
   globalCadences: [cadence(1, -150), cadence(2, -515)],
-  cadenceFollowers: { duties: [], institutions: [] },
+  cadenceFollowers: {
+    institutions: [],
+    duties: [{ id: 'duty-9', name: 'Pirmininkas', context: 'VU SA MIF', can_update: true }],
+  },
   cadenceInstitution: null,
   secretaryRosters: [
     {

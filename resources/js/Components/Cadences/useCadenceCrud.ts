@@ -83,7 +83,7 @@ export function prefillFrom(cadences: CadenceRow[]): CadenceDraft {
   const latest = [...cadences].sort((a, b) => a.start_date.localeCompare(b.start_date)).at(-1);
 
   if (latest) {
-    const [year, month, day] = latest.end_date.split('-').map(Number);
+    const [year, month, day] = latest.end_date.split('-').map(Number) as [number, number, number];
     const lastDay = new Date(Date.UTC(year + 1, month, 0)).getUTCDate();
     const end = new Date(Date.UTC(year + 1, month - 1, Math.min(day, lastDay)));
 

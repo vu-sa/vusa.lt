@@ -68,7 +68,11 @@ function analyze(
   staged: Map<string, StagedDates> = new Map(),
   server: TimelineDiagnostic[] = [],
 ) {
-  return useDutiableDiagnostics(ref(rows.map((row) => ({ ...row, cadence_windows: cadences }))), ref(staged), ref(server));
+  return useDutiableDiagnostics(
+    ref(rows.map((row) => ({ ...row, cadence_windows: cadences }))),
+    ref(staged),
+    ref(server),
+  );
 }
 
 const codes = (findings: TimelineDiagnostic[]) =>
@@ -205,7 +209,11 @@ describe('useDutiableDiagnostics', () => {
   it('recomputes over staged state, which is what makes the panel live during a drag', () => {
     const rows = [makeRow({ start_date: '2024-06-01' })];
     const staged = ref(new Map<string, StagedDates>());
-    const { findings } = useDutiableDiagnostics(ref(rows.map((row) => ({ ...row, cadence_windows: [makeCadence()] }))), staged, ref([]));
+    const { findings } = useDutiableDiagnostics(
+      ref(rows.map((row) => ({ ...row, cadence_windows: [makeCadence()] }))),
+      staged,
+      ref([]),
+    );
 
     expect(codes(findings.value)).toContain('off_cadence');
 

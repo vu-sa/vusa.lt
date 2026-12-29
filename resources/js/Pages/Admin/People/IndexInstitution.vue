@@ -340,7 +340,9 @@ function mergeBlockedReason(records: InstitutionRow[]): string | null {
 }
 
 function openMerge(records: InstitutionRow[]): void {
-  keepableMergeIds.value = records.filter((record) => !isInactive(record)).map((record) => record.id);
+  keepableMergeIds.value = records
+    .filter((record) => !isInactive(record))
+    .map((record) => record.id);
   mergeRecords.value = records.map((record) => ({
     id: record.id,
     label: nameOf(record),

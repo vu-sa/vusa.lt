@@ -104,8 +104,7 @@ interface BarDragOptions {
  * meetings chart and re-purposing it here would be a cross-feature trap.
  */
 export function useBarDrag(options: BarDragOptions) {
-  const { svg, scale, monthWidthPx, rows, staged, selectedIds, onUpdate, onCommit } =
-    options;
+  const { svg, scale, monthWidthPx, rows, staged, selectedIds, onUpdate, onCommit } = options;
 
   const rowsById = computed(() => {
     const map = new Map<string, ParsedRow>();
@@ -122,10 +121,7 @@ export function useBarDrag(options: BarDragOptions) {
   function cadenceSnapTargets(rowId: string): Date[] {
     const row = rowsById.value.get(rowId);
 
-    return (row?.cadence_windows ?? []).flatMap((cadence) => [
-      cadence.startDate,
-      cadence.endDate,
-    ]);
+    return (row?.cadence_windows ?? []).flatMap((cadence) => [cadence.startDate, cadence.endDate]);
   }
 
   function resolved(row: ParsedRow): { start: Date; end: Date | null } {

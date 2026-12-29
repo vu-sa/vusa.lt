@@ -51,7 +51,7 @@
 
     <div class="space-y-2" data-slot="cadence-followers">
       <div class="flex items-center gap-1.5">
-        <h4 class="text-sm font-semibold">{{ $t('cadences.institution.followers') }}</h4>
+        <h3 class="text-sm font-semibold">{{ $t('cadences.institution.followers') }}</h3>
         <InfoHint :title="$t('cadences.institution.followers')">
           {{ $t('cadences.institution.followers_hint') }}
         </InfoHint>
@@ -82,7 +82,9 @@
         <template #trigger>
           <FillActionButton
             :icon="allFollowers.length ? Pencil : undefined"
-            :label="allFollowers.length ? $t('common.change') : $t('cadences.institution.pick_followers')"
+            :label="
+              allFollowers.length ? $t('common.change') : $t('cadences.institution.pick_followers')
+            "
             :disabled="savingFollowers"
           />
         </template>
@@ -160,9 +162,7 @@ const ROW_ACTIONS: AdminRecordAction[] = [
 const current = computed(() => {
   const today = todayIso();
 
-  return props.cadences.find(
-    (cadence) => cadence.start_date <= today && cadence.end_date >= today,
-  );
+  return props.cadences.find((cadence) => cadence.start_date <= today && cadence.end_date >= today);
 });
 
 const rows = computed(() =>

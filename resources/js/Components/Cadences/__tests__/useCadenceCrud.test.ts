@@ -48,9 +48,9 @@ describe('useCadenceCrud', () => {
       label: '',
     };
 
-    expect(
-      prefillFrom([latest]),
-    ).toMatchObject({ start_date: '2027-10-02', end_date: '2028-10-01' });
+    expect(prefillFrom([latest])).toMatchObject({
+      start_date: '2027-10-02',
+      end_date: '2028-10-01',
+    });
   });
-
 });

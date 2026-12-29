@@ -57,7 +57,13 @@ function makePayload(overrides: Partial<TimelinePayload> = {}): TimelinePayload 
         cadence_id: 'cad-1',
         cadence_ids: ['cad-1'],
         cadence_windows: [
-          { id: 'cad-1', label: '2025–2026', start_date: '2025-07-01', end_date: '2026-06-30', projected: false },
+          {
+            id: 'cad-1',
+            label: '2025–2026',
+            start_date: '2025-07-01',
+            end_date: '2026-06-30',
+            projected: false,
+          },
         ],
         cadence_threshold_days: 45,
         start_date: '2025-05-18',
@@ -158,15 +164,21 @@ describe('DutiableTimelineEditor', () => {
     const base = makePayload();
     payload.value = makePayload({
       scope: { type: 'institution', id: 'inst-1', label: 'Parlamentas', institution_id: 'inst-1' },
-      rows: [{
-        ...base.rows[0]!,
-        cadence_windows: [{ ...base.cadences[0]!, start_date: '2025-05-18', end_date: '2026-05-17' }],
-      }],
+      rows: [
+        {
+          ...base.rows[0]!,
+          cadence_windows: [
+            { ...base.cadences[0]!, start_date: '2025-05-18', end_date: '2026-05-17' },
+          ],
+        },
+      ],
     });
 
     const gantt = mountEditor().findComponent({ name: 'DutiableGantt' });
     expect(gantt.props('cadences')).toMatchObject([{ start_date: '2025-07-01' }]);
-    expect(gantt.props('rows')).toMatchObject([{ cadence_windows: [{ start_date: '2025-05-18' }] }]);
+    expect(gantt.props('rows')).toMatchObject([
+      { cadence_windows: [{ start_date: '2025-05-18' }] },
+    ]);
   });
 
   it('offers the study-programme sort only where a programme is recorded', () => {
@@ -259,7 +271,7 @@ describe('DutiableTimelineEditor', () => {
 
   it('keeps an align off rows the user may not manage', async () => {
     payload.value = makePayload({
-      rows: [{ ...makePayload().rows[0], editable: false }],
+      rows: [{ ...makePayload().rows[0]!, editable: false }],
     });
 
     const wrapper = mountEditor();
@@ -274,7 +286,7 @@ describe('DutiableTimelineEditor', () => {
    * has to keep the spanning row — that is what the single-cadence equality test got wrong.
    */
   function multiCadencePayload() {
-    const base = makePayload().rows[0];
+    const base = makePayload().rows[0]!;
 
     return makePayload({
       groups: [

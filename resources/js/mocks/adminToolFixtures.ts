@@ -195,6 +195,7 @@ export const actionWindowRoutes: ApiRoutes = {
     })),
   },
   'activityRequests.preview': preview,
+  meetingCadenceSuggestion: { data: { suggested_cadence: null } },
   pendingAgendaItems: { data: { items: [], dismissed: [], schemas: [] } },
   recordAbilities: {
     data: Object.fromEntries(

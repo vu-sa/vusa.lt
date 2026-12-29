@@ -178,7 +178,9 @@ describe('IndexInstitution following', () => {
     const merge = archived.get('[data-testid="bulk"] button');
     expect(merge.attributes('disabled')).toBeUndefined();
     await merge.trigger('click');
-    expect(archived.getComponent({ name: 'MergeRecordsDialog' }).props('keepableIds')).toEqual(['i1']);
+    expect(archived.getComponent({ name: 'MergeRecordsDialog' }).props('keepableIds')).toEqual([
+      'i1',
+    ]);
     archived.unmount();
 
     typesense.rows = [
@@ -187,7 +189,9 @@ describe('IndexInstitution following', () => {
     ];
     const allArchived = mountPage([]);
     expect(allArchived.get('[data-testid="bulk"] button').attributes('disabled')).toBeDefined();
-    expect(allArchived.get('[data-slot="merge-blocked"]').text()).toBe('institutions.merge.target_archived');
+    expect(allArchived.get('[data-slot="merge-blocked"]').text()).toBe(
+      'institutions.merge.target_archived',
+    );
     allArchived.unmount();
 
     typesense.rows = [{ id: 'i1', name_lt: 'Senatas', tenant_id: 1 }];

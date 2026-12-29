@@ -14,7 +14,7 @@ return [
     'begins_with' => 'Prasideda :date su posėdžiu „:meeting“',
     'projected' => ':start – :end, numatoma',
     'meeting_starts' => 'Nuo šio posėdžio prasideda :cadence kadencija',
-    'meeting_starts_hint' => 'Kartu prasidės ir visų, kurie seka šią instituciją, kadencija.',
+    'meeting_starts_hint' => 'Ji prasidės ir toms pareigybėms bei institucijoms, kurios pradeda kartu.',
 
     'actions' => [
         'link_meeting' => 'Susieti su posėdžiu',

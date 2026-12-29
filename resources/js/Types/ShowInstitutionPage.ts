@@ -224,7 +224,11 @@ export interface InstitutionCadenceStart {
   id: string;
   cadence_id: string;
   date: string;
-  start_meeting: { id: string; title: string; institution: { id: string; name: string } | null } | null;
+  start_meeting: {
+    id: string;
+    title: string;
+    institution: { id: string; name: string } | null;
+  } | null;
 }
 
 export interface CadenceFollower {

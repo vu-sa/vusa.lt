@@ -439,7 +439,7 @@ import { entityText } from '@/Utils/entityText';
 import { resolveCadenceFor } from './composables/useDutiableDiagnostics';
 import DutiableExtrasBadge from './DutiableExtrasBadge.vue';
 import { timelineDutyName, timelineSourceDutyName } from './dutyNames';
-import type { ParsedRow, StagedDates } from './types';
+import type { ParsedCadence, ParsedRow, StagedDates } from './types';
 
 const props = defineProps<{
   row: ParsedRow | null;
