@@ -191,6 +191,21 @@
             />
           </OverviewSection>
 
+          <OverviewSection
+            variant="home"
+            content-ruled
+            :title="$t('cadences.institution.title')"
+            :icon="CalendarRange"
+          >
+            <CadenceStartsSection
+              :institution-id="institution.id"
+              :starts="management.cadenceStarts"
+              :cadences="management.globalCadences"
+              :followers="management.cadenceFollowers"
+              :source="management.cadenceInstitution"
+              :reload-only="['management']"
+            />
+          </OverviewSection>
         </div>
       </WhenVisible>
     </template>
@@ -381,6 +396,7 @@ import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import PendingAgendaItemsSection from '@/Components/AgendaItems/PendingAgendaItemsSection.vue';
 import { ArchivedRecordAlert, ArchiveRecordDialog } from '@/Components/Archive';
 import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
+import { CadenceStartsSection } from '@/Components/Cadences';
 import { SecretariesSection } from '@/Components/Institutions';
 import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
 import InstitutionAbout from '@/Components/Institutions/InstitutionAbout.vue';

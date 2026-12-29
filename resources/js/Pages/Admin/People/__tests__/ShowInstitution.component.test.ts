@@ -101,6 +101,7 @@ const stubs = {
   UserAvatar: true,
   UsersAvatarGroup: true,
   InstitutionScopeBadge: true,
+  CadenceStartsSection: { template: '<div data-testid="cadences" />' },
   SecretariesSection: { template: '<div data-testid="secretaries" />' },
   AssignDutyUserSheet: {
     name: 'AssignDutyUserSheet',
@@ -854,7 +855,7 @@ describe('ShowInstitution.vue', () => {
     });
 
     expect(before.find('[data-testid="secretaries"]').exists()).toBe(false);
-    expect(after.find('[data-testid="secretaries"]').exists()).toBe(true);
+    expect(after.find('[data-testid="cadences"]').exists()).toBe(true);
     expect(after.find('[data-testid="secretaries"]').exists()).toBe(true);
   });
 
