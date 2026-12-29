@@ -23,7 +23,8 @@ const term = (id: string, name: string, start: string, end: string | null, years
 
 /** Terms by cadence, on the duty, member and study programme pages. */
 const meta = preview.meta({
-  title: 'Admin/People/Cadence history',
+  title: 'Admin/Cadences/Cadence history',
+  component: CadenceHistory,
   globals: { surface: 'admin' },
   parameters: { controls: { disable: true, include: [] } },
   render: () => ({

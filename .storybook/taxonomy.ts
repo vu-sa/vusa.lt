@@ -217,13 +217,15 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
         'Relationship link',
         'Link previous institution',
         'Past members',
-        'Cadence form',
-        'Cadence beginnings',
         'Tenant form',
         'Mailing list',
         'Mailing list form',
         'Mailing list source',
       ],
+    },
+    Cadences: {
+      icon: 'CalendarIcon',
+      entries: ['Cadence form', 'Cadence beginnings', 'Cadence history'],
     },
     'Archive and trash': {
       icon: 'TrashIcon',
@@ -244,7 +246,6 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
         'Separate duty history',
         'Assign member',
         'Ex officio review',
-        'Cadence history',
       ],
     },
     Access: {

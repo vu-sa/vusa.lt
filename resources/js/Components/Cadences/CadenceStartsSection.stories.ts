@@ -9,7 +9,7 @@ import CadenceStartsSection from './CadenceStartsSection.vue';
 /** When cadences begin at one institution, and who begins with it. */
 const meta = preview.meta({
   ...sheetForm(),
-  title: 'Admin/Institutions/Cadence beginnings',
+  title: 'Admin/Cadences/Cadence beginnings',
   component: CadenceStartsSection,
   globals: { surface: 'admin' },
   args: {
