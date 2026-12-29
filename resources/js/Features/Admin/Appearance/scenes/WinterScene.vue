@@ -2,6 +2,7 @@
   <div class="absolute inset-0 overflow-hidden" data-slot="winter-scene">
     <ForestBackdrop
       :strength="preview ? 'full' : 'ambient'"
+      :wind
       class="absolute inset-0 h-full w-full"
     />
     <SkyClouds

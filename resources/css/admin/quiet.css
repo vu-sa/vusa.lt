@@ -1,0 +1,136 @@
+/* ==================================================================================
+   Quiet mode (`useQuietMode`): Mano VU SA fades away around the turtle and the START FM player.
+   The menus go first, then the page, then what stands closest to the turtle. `useQuietMode` marks
+   the elements around the turtle with `data-quiet-path`; keep `QUIET_TIMES` in step with the times here.
+   ================================================================================== */
+
+html[data-quiet] {
+  --quiet-fade: 3000ms;
+  --quiet-page: 1500ms;
+  --quiet-near: 3000ms;
+  --quiet-settle: 10000ms;
+  /* Once its title is gone, or it would walk through it. */
+  --quiet-start: 5200ms;
+  /* Once it has settled. */
+  --quiet-dim: 20000ms;
+  --quiet-dim-start: 15200ms;
+
+  :is(
+    [data-slot='shell-chrome'],
+    [data-slot='shell-bottom-stack'] > :not([data-slot='start-fm-player'], audio),
+    [data-slot='staging-watermark'],
+    [data-slot='pwa-install-banner'],
+    [data-slot='pwa-update-banner'],
+    [data-sonner-toast]:not([data-type='error'])
+  ) {
+    transition: opacity var(--quiet-fade) ease-in-out;
+  }
+
+  [data-quiet-path] > :not([data-quiet-path], [data-quiet-turtle]) {
+    transition: opacity var(--quiet-fade) ease-in-out var(--quiet-page);
+  }
+
+  [data-quiet-path='near'] > :not([data-quiet-path], [data-quiet-turtle]) {
+    transition-delay: var(--quiet-near);
+  }
+
+  /* The boxes the turtle stands in stay, without their looks. */
+  [data-quiet-path] {
+    transition:
+      background-color var(--quiet-fade) ease-in-out var(--quiet-near),
+      border-color var(--quiet-fade) ease-in-out var(--quiet-near),
+      box-shadow var(--quiet-fade) ease-in-out var(--quiet-near),
+      backdrop-filter var(--quiet-fade) ease-in-out var(--quiet-near);
+    /* The turtle walks out of its box. */
+    overflow: visible;
+  }
+
+  [data-quiet-turtle] {
+    transform-origin: bottom center;
+    transition:
+      translate var(--quiet-settle) ease-in-out var(--quiet-start),
+      scale var(--quiet-settle) ease-in-out var(--quiet-start);
+  }
+
+  [data-quiet-turtle] .turtle-place {
+    transition: opacity var(--quiet-dim) ease-in-out var(--quiet-dim-start);
+  }
+}
+
+/* Coming back, all at once and quickly. */
+html[data-quiet='returning'] {
+  --quiet-fade: 600ms;
+  --quiet-page: 0ms;
+  --quiet-near: 250ms;
+  --quiet-settle: 350ms;
+  --quiet-start: 0ms;
+  --quiet-dim: 350ms;
+  --quiet-dim-start: 0ms;
+}
+
+html:is([data-quiet='leaving'], [data-quiet='quiet']) {
+  :is(
+    [data-slot='shell-chrome'],
+    [data-slot='shell-bottom-stack'] > :not([data-slot='start-fm-player'], audio),
+    [data-slot='staging-watermark'],
+    [data-slot='pwa-install-banner'],
+    [data-slot='pwa-update-banner'],
+    [data-sonner-toast]:not([data-type='error']),
+    [data-quiet-path] > :not([data-quiet-path], [data-quiet-turtle])
+  ) {
+    opacity: 0;
+  }
+
+  [data-quiet-path] {
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  /* Not on its parent, which holds the hint. */
+  [data-quiet-turtle] .turtle-place {
+    opacity: 0.45;
+  }
+
+  /* Only where there is a blur: a new one inside it would draw the ground twice. */
+  [data-quiet-path]:is(.u-panel, .u-panel-ground) {
+    backdrop-filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion):is([data-quiet='leaving'], [data-quiet='quiet']) [data-quiet-turtle] {
+    translate: var(--quiet-place);
+    scale: var(--quiet-size);
+  }
+}
+
+/* Even a blur of 0 has its box drawn apart from the rest, and on some screens it shows as a rectangle on the beat. */
+html[data-quiet='quiet'] body * {
+  backdrop-filter: none !important;
+}
+
+/* Out of sight, so out of reach: the keyboard brings everything back before it can press anything. */
+html[data-quiet='quiet'] {
+  [data-slot='admin-shell'],
+  [data-sonner-toast]:not([data-type='error']),
+  [data-slot='pwa-install-banner'],
+  [data-slot='pwa-update-banner'] {
+    pointer-events: none;
+  }
+
+  [data-quiet-turtle],
+  [data-slot='start-fm-player']:not([data-bare]) {
+    pointer-events: auto;
+  }
+}
+
+/* Reduced motion keeps one plain fade, which the shared rule would cut to nothing. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-quiet] body :is(*, [data-quiet-path] > *) {
+    transition-duration: 600ms !important;
+  }
+}
+html.reduce-motion[data-quiet] body :is(*, [data-quiet-path] > *) {
+  transition-duration: 600ms !important;
+}

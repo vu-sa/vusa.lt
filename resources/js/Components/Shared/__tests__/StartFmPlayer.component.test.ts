@@ -42,6 +42,55 @@ describe('shared START FM player', () => {
     expect(wrapper.get('[role="status"]').text()).toBe('radio.paused');
   });
 
+  it('shows moving bars while the radio plays, still ones when muted, and none when paused', async () => {
+    radio.open();
+    await flushPromises();
+    const bars = () => wrapper.find('[data-slot="radio-bars"]');
+    expect(bars().attributes('data-motion')).toBe('loop');
+    radio.toggleMute();
+    await flushPromises();
+    expect(bars().attributes('data-motion')).toBe('still');
+    radio.toggle();
+    await flushPromises();
+    expect(bars().exists()).toBe(false);
+  });
+
+  it('folds into its bars and opens again when they are pressed or the sound stops', async () => {
+    radio.open();
+    await flushPromises();
+    const player = () => wrapper.get('[data-slot="start-fm-player"]');
+    const bars = () => wrapper.get('[data-slot="start-fm-bars"]');
+    expect(bars().attributes()).toHaveProperty('inert');
+    await wrapper.get('[data-slot="start-fm-fold"]').trigger('click');
+    expect(player().attributes()).toHaveProperty('data-bare');
+    expect(bars().attributes()).not.toHaveProperty('inert');
+    await bars().trigger('click');
+    expect(player().attributes()).not.toHaveProperty('data-bare');
+
+    await wrapper.get('[data-slot="start-fm-fold"]').trigger('click');
+    radio.toggle();
+    await flushPromises();
+    expect(player().attributes()).not.toHaveProperty('data-bare');
+  });
+
+  it('names the track without announcing it, and goes back to the status when paused', async () => {
+    vi.mocked(fetch).mockImplementation(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({ icestats: { source: { title: 'Solo Ansamblis - Baloje' } } }),
+        ),
+      ),
+    );
+    radio.open();
+    await flushPromises();
+    const name = () => wrapper.find('[data-slot="start-fm-track"]');
+    expect(name().text()).toBe('Solo Ansamblis - Baloje');
+    expect(wrapper.get('[role="status"]').text()).toBe('radio.playing');
+    radio.toggle();
+    await flushPromises();
+    expect(name().exists()).toBe(false);
+  });
+
   it('exposes volume on phones and supports volume, mute and close through controls', async () => {
     radio.open();
     await flushPromises();

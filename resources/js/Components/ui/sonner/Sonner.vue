@@ -7,7 +7,7 @@
       :offset="
         props.offset ?? {
           bottom:
-            'max(2rem, calc(max(var(--bottom-chrome-height,0px),var(--start-fm-clearance,0px)) + 1rem))',
+            'max(1.5rem, calc(max(var(--bottom-chrome-height,0px),var(--start-fm-clearance,0px)) + 1rem))',
         }
       "
       :mobile-offset="

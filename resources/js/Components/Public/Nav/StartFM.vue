@@ -2,8 +2,14 @@
   <TooltipProvider>
     <Tooltip>
       <TooltipTrigger as-child>
-        <Button type="button" voice="sentence" variant="ghost" size="sm" @click="player.open">
-          <IFluentLive24Regular aria-hidden="true" />
+        <Button
+          type="button"
+          voice="sentence"
+          variant="ghost"
+          :class="[socialIconButtonClass, 'w-auto gap-2 px-3']"
+          @click="player.open"
+        >
+          <IFluentLive24Regular class="size-5" aria-hidden="true" />
           Start FM
         </Button>
       </TooltipTrigger>
@@ -19,6 +25,8 @@ import IFluentLive24Regular from '~icons/fluent/live-24-regular';
 import { Button } from '@/Components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { useStartFm } from '@/Composables/useStartFm';
+
+import { socialIconButtonClass } from './socialIconButtonClass';
 
 const player = useStartFm();
 </script>

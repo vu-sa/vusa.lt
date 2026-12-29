@@ -5,35 +5,51 @@
     :data-state="state"
     :data-mood="mood"
     :data-busy="busy"
+    :data-nod="nod"
     viewBox="0 0 64 37"
     focusable="false"
     aria-hidden="true"
   >
     <ellipse class="shadow" cx="36" cy="34.9" rx="20" ry="1.4" />
 
-    <!-- Legs before the body: each runs up past its hip and stays buried under the shell. -->
-    <g
-      v-for="hip in hips"
-      :key="hip.transform"
-      :transform="hip.transform"
-      :style="{ '--step': hip.step }"
-      :class="hip.far ? 'skin-shade' : 'skin'"
-    >
-      <g class="leg">
-        <path
-          d="M-4 -6 L4 -6 C4.2 -2 3.8 1.6 3.1 4.8 C1.6 5.8 -1.6 5.8 -2.9 4.8 C-3.7 1.6 -4.2 -2 -4 -6 Z"
-        />
-        <g transform="translate(0 4.4)">
-          <g class="foot">
-            <path
-              d="M-2.9 -1.2 C-3.9 .2 -5 1 -5 1.8 C-5 2.4 -4.6 2.6 -4 2.6 L2.4 2.6 C3.2 2.6 3.4 1.8 3.2 .4 C3 -.6 2.6 -1.2 2.2 -1.4 Z"
-            />
-            <path class="stripe" d="M-1.4 -2.2 C-1.5 -1.2 -1.9 -.4 -2.6 .4" />
-            <path class="claws" d="M-4.5 2.4 L-4.2 1.6 M-2.7 2.4 L-2.4 1.5" />
+    <!-- Each leg runs up past its hip and stays buried under the shell: the far ones behind the belly, the near in front. -->
+    <template v-for="(hip, index) in hips" :key="hip.transform">
+      <g v-if="index === 2" class="posture">
+        <g class="body">
+          <path
+            class="tail skin"
+            d="M50 25 C53.6 25.4 57 26.6 59.6 28.9 C56 29.7 53 29.4 50 28.8 Z"
+          />
+          <path
+            class="plastron"
+            d="M21 25.6 C21.4 29.1 27 30.5 36 30.5 C45 30.5 50 29.1 50.4 25.6 Z"
+          />
+          <ellipse class="blotch" cx="29" cy="28.95" rx="1.9" ry=".6" />
+          <ellipse class="blotch" cx="36" cy="29.35" rx="1.9" ry=".6" />
+          <ellipse class="blotch" cx="43" cy="28.95" rx="1.9" ry=".6" />
+        </g>
+      </g>
+      <g
+        :transform="hip.transform"
+        :style="{ '--step': hip.step }"
+        :class="hip.far ? 'skin-shade' : 'skin'"
+      >
+        <g class="leg">
+          <path
+            d="M-4 -6 L4 -6 C4.2 -2 3.8 1.6 3.1 4.8 C1.6 5.8 -1.6 5.8 -2.9 4.8 C-3.7 1.6 -4.2 -2 -4 -6 Z"
+          />
+          <g transform="translate(0 4.4)">
+            <g class="foot">
+              <path
+                d="M-2.9 -1.2 C-3.9 .2 -5 1 -5 1.8 C-5 2.4 -4.6 2.6 -4 2.6 L2.4 2.6 C3.2 2.6 3.4 1.8 3.2 .4 C3 -.6 2.6 -1.2 2.2 -1.4 Z"
+              />
+              <path class="stripe" d="M-1.4 -2.2 C-1.5 -1.2 -1.9 -.4 -2.6 .4" />
+              <path class="claws" d="M-4.5 2.4 L-4.2 1.6 M-2.7 2.4 L-2.4 1.5" />
+            </g>
           </g>
         </g>
       </g>
-    </g>
+    </template>
 
     <Transition name="snore">
       <g v-if="mood === 'asleep'" class="snore">
@@ -49,59 +65,65 @@
 
     <g class="posture">
       <g class="body">
-        <path
-          class="tail skin"
-          d="M50 25 C53.6 25.4 57 26.6 59.6 28.9 C56 29.7 53 29.4 50 28.8 Z"
-        />
-
         <!-- Head half-withdrawn: the resting counterpart of the loader's walk. -->
         <g class="head">
           <g transform="translate(1.6 0) rotate(7 22 23.5)">
             <!-- The neck turns on a joint inside the shell and the head on its end, so neither shows below the rim. -->
-            <g class="neck" :style="{ transform: neckTransform }">
-              <path
-                class="skin"
-                d="M28 18 C23 18.4 19 18.4 15 16.4 L15 26 C19 25.6 23 27 28 27 C31.6 27 31.6 18 28 18 Z"
-              />
-              <g class="face" :style="{ transform: `rotate(${pose.tilt * 0.5}deg)` }">
-                <!-- Round at the hinge, so the chin stays smooth while the jaw swings. -->
-                <circle class="skin" cx="8.8" cy="22.6" r="3.95" />
-                <g class="jaw" @animationend="onBitten">
-                  <path class="gullet" d="M2.4 22 C4.3 24 7 24.1 8.8 22.6 L9 19 L3.2 19.2 Z" />
-                  <path
-                    class="tongue"
-                    d="M4.3 23.3 C5.2 21.7 7.4 21.5 8.8 22.6 C7.4 24 5.6 24.1 4.3 23.3 Z"
-                  />
-                  <path
-                    class="skin"
-                    d="M2.3 21.9 C4.2 23.9 7 24.1 8.8 22.6 L13 23 L12.6 26.5 C11.2 26.7 10 26.6 8.6 26.5 C4.9 26.2 2.6 24.4 2.3 21.9 Z"
-                  />
-                </g>
+            <g class="nod">
+              <g class="neck" :style="{ transform: neckTransform }">
                 <path
                   class="skin"
-                  d="M16.5 16.6 C14.4 13.8 11.5 12.6 8.5 13 C4.6 13.5 1.9 16.6 1.9 20.2 C1.9 20.9 2 21.5 2.2 22 C4.2 23.9 7 24.1 8.8 22.6 L8.8 26.55 C12 26.7 15 26 17 25 C19 23.5 18.8 19.4 16.5 16.6 Z"
+                  d="M28 18 C23 18.4 19 18.4 15 16.4 L11 21.5 C12.4 25 15.6 25.7 19 26 C22 26.3 25 27 28 27 C31.6 27 31.6 18 28 18 Z"
                 />
-                <path
-                  class="stripe"
-                  d="M10.4 23.2 C13 22.9 16 23.6 20 24.4 M11.6 15.7 C14 16.1 16.4 17.6 19.6 19"
-                />
-                <path
-                  class="ear"
-                  d="M10.7 18.7 C12.6 17.4 15.8 18.3 18.4 20.4 C15.6 21.6 12.2 21.3 10.7 20.1 C10.2 19.6 10.2 19.1 10.7 18.7 Z"
-                />
-                <path class="mouth" d="M2.6 22.2 C4.4 23.9 7 24.1 8.8 22.6" />
-                <circle class="eye" cx="7.4" cy="19.2" r="2.3" />
-                <circle class="glint" cx="6.6" cy="18.3" r=".85" />
-                <g class="lid-half">
+                <g class="face" :style="{ transform: `rotate(${pose.tilt * 0.5}deg)` }">
+                  <!-- Round at the hinge, so the chin stays smooth while the jaw swings. -->
+                  <circle class="skin" cx="8.8" cy="22.6" r="3.95" />
+                  <g class="jaw" @animationend="onBitten">
+                    <path class="gullet" d="M2.4 22 C4.3 24 7 24.1 8.8 22.6 L9 19 L3.2 19.2 Z" />
+                    <path
+                      class="tongue"
+                      d="M4.3 23.3 C5.2 21.7 7.4 21.5 8.8 22.6 C7.4 24 5.6 24.1 4.3 23.3 Z"
+                    />
+                    <path
+                      class="skin"
+                      d="M2.3 21.9 C4.2 23.9 7 24.1 8.8 22.6 L12.4 23 L11.9 25 C11 26 10 26.5 8.6 26.5 C4.9 26.2 2.6 24.4 2.3 21.9 Z"
+                    />
+                  </g>
                   <path
                     class="skin"
-                    d="M4.74 18.9 A2.65 2.65 0 0 1 10.02 19.5 Q7.6 20.3 4.74 18.9 Z"
+                    d="M16.5 16.6 C14.4 13.8 11.5 12.6 8.5 13 C4.6 13.5 1.9 16.6 1.9 20.2 C1.9 20.9 2 21.5 2.2 22 C4.2 23.9 7 24.1 8.8 22.6 L8.8 26.55 C12 26.7 15 26 17 25 C19 23.5 18.8 19.4 16.5 16.6 Z"
                   />
-                  <path class="mouth" d="M4.9 18.9 Q7.6 20.3 9.9 19.4" />
-                </g>
-                <g class="eyelid">
-                  <circle class="skin" cx="7.4" cy="19.2" r="2.5" />
-                  <path class="mouth" d="M5.5 19.9 C6.6 21 8.2 21 9.3 19.9" />
+                  <path
+                    class="stripe"
+                    d="M10.4 23.2 C13 22.9 16 23.6 20 24.4 M11.6 15.7 C14 16.1 16.4 17.6 19.6 19"
+                  />
+                  <path
+                    v-if="!listening"
+                    class="ear"
+                    d="M10.7 18.7 C12.6 17.4 15.8 18.3 18.4 20.4 C15.6 21.6 12.2 21.3 10.7 20.1 C10.2 19.6 10.2 19.1 10.7 18.7 Z"
+                  />
+                  <path class="mouth" d="M2.6 22.2 C4.4 23.9 7 24.1 8.8 22.6" />
+                  <circle class="eye" cx="7.4" cy="19.2" r="2.3" />
+                  <circle class="glint" cx="6.6" cy="18.3" r=".85" />
+                  <g class="eyelid">
+                    <circle class="skin" cx="7.4" cy="19.2" r="2.5" />
+                    <path class="mouth" d="M5.5 19.9 C6.6 21 8.2 21 9.3 19.9" />
+                  </g>
+                  <Transition name="headphones">
+                    <g v-if="listening" data-slot="turtle-headphones">
+                      <!-- Seen from the side, the band is a straight strap that ends on the crown. -->
+                      <path
+                        class="cup"
+                        d="M11.5 18 L10.6 13.9 C10.4 12.8 10.8 12.2 11.6 12.2 C12.5 12.2 13.1 12.8 13.3 13.8 L14.1 18 Z"
+                      />
+                      <path class="band-pad" d="M11.7 17 L11.05 13.9" />
+                      <path class="slider" d="M12.1 15.9 L13.5 15.6" />
+                      <ellipse class="cushion" cx="12.5" cy="19.8" rx="2.9" ry="3.3" />
+                      <ellipse class="cup" cx="13.1" cy="19.8" rx="2.4" ry="2.8" />
+                      <ellipse class="cup-centre" cx="13.2" cy="19.8" rx="1.3" ry="1.6" />
+                      <path class="cup-light" d="M12.5 19.3 C12.6 18.8 12.8 18.6 13.1 18.5" />
+                    </g>
+                  </Transition>
                 </g>
               </g>
             </g>
@@ -111,13 +133,6 @@
         <!-- A bonus on a decorative, aria-hidden drawing, so it gets no keyboard stop. -->
         <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
         <g class="cursor-pointer" data-slot="turtle-shell" @click.stop="hide">
-          <path
-            class="plastron"
-            d="M21 25.6 C21.4 29.1 27 30.5 36 30.5 C45 30.5 50 29.1 50.4 25.6 Z"
-          />
-          <ellipse class="blotch" cx="29" cy="28.95" rx="1.9" ry=".6" />
-          <ellipse class="blotch" cx="36" cy="29.35" rx="1.9" ry=".6" />
-          <ellipse class="blotch" cx="43" cy="28.95" rx="1.9" ry=".6" />
           <path
             class="shell"
             d="M16 25 C16.6 14.6 24.6 7.4 36 7.4 C47.4 7.4 55.6 14.4 57.4 24.6 C57.7 26 56.8 26.7 55.6 26.9 C43 28.7 30 28.7 17.4 27.1 C16.2 26.9 15.9 26.1 16 25 Z"
@@ -164,17 +179,22 @@ import type { TurtleErrand, TurtleMood } from './turtle';
 const props = withDefaults(
   defineProps<{
     class?: HTMLAttributes['class'];
-    /** What it does when left alone. Asleep, it does not notice the pointer. */
+    /** What it does when left alone. Lying down, it does not notice the pointer. */
     mood?: TurtleMood;
     /** Out for a leaf: neither the pointer nor a press on the shell interrupts it. */
     busy?: TurtleErrand;
     /** Drawn facing right, by a flip on the outside. */
     mirrored?: boolean;
+    /** Wears headphones. */
+    listening?: boolean;
+    /** Nods as far as `--nod` (0–1) says, or steadily by itself. */
+    nod?: 'beat' | 'steady';
   }>(),
   {
     class: undefined,
     mood: 'awake',
     busy: undefined,
+    nod: undefined,
   },
 );
 
@@ -188,8 +208,8 @@ const emit = defineEmits<{
 
 /** `step`: where in the walk each leg starts, as a share of the cycle. */
 const hips = [
-  { transform: 'translate(29.6 27.9) scale(0.92)', far: true, step: -0.25 },
-  { transform: 'translate(43 27.9) scale(0.92)', far: true, step: -0.5 },
+  { transform: 'translate(29.6 27.1) scale(0.92)', far: true, step: -0.25 },
+  { transform: 'translate(43 27.1) scale(0.92)', far: true, step: -0.5 },
   { transform: 'translate(24.8 27.5)', far: false, step: -0.75 },
   { transform: 'translate(48 27.5)', far: false, step: 0 },
 ];
@@ -305,7 +325,11 @@ const onBitten = () => {
 };
 
 const ignoresPointer = computed(
-  () => isReducedMotion.value || hidden.value || Boolean(props.busy) || props.mood === 'asleep',
+  () =>
+    isReducedMotion.value ||
+    hidden.value ||
+    Boolean(props.busy) ||
+    ['asleep', 'lounging'].includes(props.mood),
 );
 
 watch(ignoresPointer, rest);
@@ -353,23 +377,37 @@ watch(
   },
 );
 
-/** Waking, the eyes open before the head comes out; falling asleep, they close once it is in. */
+/** Waking, the eyes open before the head comes out; falling asleep, they close once it is in. Music only slides it out. */
 watch(
   () => props.mood,
   async (mood, before) => {
-    if (isReducedMotion.value || ![mood, before].includes('asleep')) return;
+    if (isReducedMotion.value) return;
 
-    const waking = before === 'asleep';
+    const waking = before === 'asleep' && mood !== 'lounging';
+    const dozingOff = mood === 'asleep';
+    const lying = [mood, before].includes('lounging');
     const head = easeFromCurrent(parts('.head'), 'transform');
     const stance = easeFromCurrent(parts('.posture, .leg'), 'transform');
     const breath = easeFromCurrent(parts('.body'), 'transform');
     const eyelids = easeFromCurrent(parts('.eyelid'), 'opacity');
     await nextTick();
 
-    eyelids({ duration: 500, delay: waking ? 450 : 1100 });
-    head({ duration: 1200, delay: waking ? 900 : 0 });
+    eyelids({ duration: 500, delay: dozingOff ? 1100 : waking ? 450 : 200 });
+    head({ duration: lying ? 1800 : 1200, delay: waking ? 900 : 0 });
     stance({ duration: 900, delay: waking ? 900 : 300 });
     breath({ duration: 900 });
+  },
+);
+
+/** Blends into and out of the nod; lying down, only once the headphones are on. */
+watch(
+  () => props.nod,
+  async (nod, before) => {
+    if (isReducedMotion.value) return;
+
+    const blend = easeFromCurrent(parts('.nod'), 'transform');
+    await nextTick();
+    blend({ duration: 900, delay: !before && nod && props.mood === 'lounging' ? 1500 : 0 });
   },
 );
 
@@ -389,6 +427,7 @@ const state = computed(() => {
   --shell-light: color-mix(in oklab, var(--turtle-shell-light) 70%, var(--muted-foreground));
   --shell-shade: color-mix(in oklab, var(--turtle-shell-shade) 65%, var(--muted-foreground));
   --marking: color-mix(in oklab, var(--turtle-marking) 80%, var(--muted-foreground));
+  --headphones: color-mix(in oklab, var(--foreground) 80%, var(--muted-foreground));
 }
 
 .skin {
@@ -491,6 +530,66 @@ const state = computed(() => {
   fill: color-mix(in oklab, var(--turtle-ear) 60%, var(--turtle-glint));
 }
 
+/* Between the head and the neck, whose own transforms follow its state and the pointer. */
+.nod {
+  transform-origin: 27px 22.5px;
+}
+[data-nod='beat'] .nod {
+  transform: rotate(calc(var(--nod, 0) * -3.5deg));
+}
+[data-nod='steady'] .nod {
+  animation: nod 650ms ease-in-out infinite alternate;
+}
+[data-nod]:is([data-busy], [data-state='hidden'], [data-state='nibbling']) .nod {
+  transform: none;
+  transition: transform 200ms ease;
+  animation: none;
+}
+
+.band-pad,
+.slider,
+.cup-light {
+  fill: none;
+  stroke: var(--muted-foreground);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+.slider {
+  stroke-width: 0.5;
+}
+.cushion {
+  fill: var(--muted-foreground);
+}
+.cup {
+  fill: var(--headphones);
+}
+.cup-centre {
+  fill: var(--turtle-ear);
+}
+.cup-light {
+  stroke: var(--turtle-glint);
+  stroke-width: 0.5;
+  opacity: 0.7;
+}
+.headphones-enter-active,
+.headphones-leave-active {
+  transition:
+    opacity 300ms ease,
+    transform 300ms ease;
+}
+/* The head first comes out of the shell. */
+[data-mood='lounging'] .headphones-enter-active {
+  transition-delay: 1200ms;
+}
+.headphones-leave-active {
+  transition-duration: 120ms;
+}
+.headphones-enter-from,
+.headphones-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
 /* It bites once the neck has stretched out. */
 [data-state='nibbling'] .jaw {
   animation: nibble 340ms ease-in-out 450ms 3;
@@ -511,39 +610,28 @@ const state = computed(() => {
 }
 
 /* Moods apply only while nothing else holds its attention. */
-.lid-half {
-  opacity: 0;
-}
-
-[data-state='idle'][data-mood='drowsy']:not([data-busy]) .lid-half {
-  opacity: 1;
-}
-[data-state='idle'][data-mood='drowsy']:not([data-busy]) .body {
-  animation-duration: 6.5s;
-}
-
-[data-state='idle']:is([data-mood='asleep'], [data-mood='basking']):not([data-busy]) .eyelid {
+[data-state='idle']:is([data-mood='asleep'], [data-mood='lounging'], [data-mood='basking']):not(
+    [data-busy]
+  )
+  .eyelid {
   opacity: 1;
   animation: none;
 }
 
-[data-state='idle'][data-mood='yawning']:not([data-busy]) .jaw {
-  animation: yawn 11s ease-in-out infinite;
-}
-[data-state='idle'][data-mood='yawning']:not([data-busy]) .eyelid {
-  animation: yawn-lid 11s ease-in-out infinite;
-}
-
-[data-state='idle'][data-mood='asleep']:not([data-busy]) .posture {
+[data-state='idle']:is([data-mood='asleep'], [data-mood='lounging']):not([data-busy]) .posture {
   transform: translateY(2.6px);
 }
-[data-state='idle'][data-mood='asleep']:not([data-busy]) .leg {
+[data-state='idle']:is([data-mood='asleep'], [data-mood='lounging']):not([data-busy]) .leg {
   transform: scaleY(0.98);
 }
 [data-state='idle'][data-mood='asleep']:not([data-busy]) .head {
   transform: translate(6.5px, 1px);
 }
-[data-state='idle'][data-mood='asleep']:not([data-busy]) .body {
+/* Far enough out to nod, and to show the headphones. */
+[data-state='idle'][data-mood='lounging']:not([data-busy]) .head {
+  transform: translate(0.7px, 0.8px);
+}
+[data-state='idle']:is([data-mood='asleep'], [data-mood='lounging']):not([data-busy]) .body {
   animation-duration: 7s;
 }
 
@@ -643,32 +731,6 @@ const state = computed(() => {
   }
 }
 
-@keyframes yawn {
-  0%,
-  30%,
-  46%,
-  100% {
-    transform: rotate(0deg);
-  }
-  35%,
-  41% {
-    transform: rotate(-30deg);
-  }
-}
-
-@keyframes yawn-lid {
-  0%,
-  31%,
-  46%,
-  100% {
-    opacity: 0;
-  }
-  34%,
-  43% {
-    opacity: 1;
-  }
-}
-
 @keyframes snore {
   0% {
     opacity: 0;
@@ -682,6 +744,12 @@ const state = computed(() => {
   100% {
     opacity: 0;
     transform: translate(-1px, -2px);
+  }
+}
+
+@keyframes nod {
+  to {
+    transform: rotate(-2.6deg);
   }
 }
 
@@ -707,7 +775,8 @@ const state = computed(() => {
 @media (prefers-reduced-motion: reduce) {
   .body,
   .eyelid,
-  .jaw {
+  .jaw,
+  .nod {
     animation: none !important;
   }
 

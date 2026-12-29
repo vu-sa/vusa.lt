@@ -3,6 +3,8 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { watch } from 'vue';
 import { toast, type ExternalToast } from 'vue-sonner';
 
+import { afterQuietMode } from './useQuietMode';
+
 /**
  * Unified toast notification composable
  * Handles flash messages, validation errors, and prevents duplicate toasts
@@ -26,11 +28,15 @@ export function useToasts() {
       setTimeout(() => recentToasts.delete(key), 1000);
     }
 
-    if (options && Object.keys(options).length > 0) {
-      toast[type](message, options);
-    } else {
-      toast[type](message);
-    }
+    const show = () => {
+      if (options && Object.keys(options).length > 0) {
+        toast[type](message, options);
+      } else {
+        toast[type](message);
+      }
+    };
+    if (type === 'error') show();
+    else afterQuietMode(show);
   };
 
   /**
