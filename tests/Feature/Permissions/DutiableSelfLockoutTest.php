@@ -49,15 +49,18 @@ test('acknowledged destroy proceeds', function (): void {
     expect(Dutiable::find($this->adminDutiable->id))->toBeNull();
 });
 
-test('moving an own duty period cannot take away a responsibility even if acknowledged', function (): void {
+test('moving an own duty period away from a responsibility asks first', function (): void {
     $target = Duty::factory()->for($this->adminDuty->institution)->create();
+
+    asUserWithInertia($this->admin)->patch(route('dutiables.update', $this->adminDutiable), ['duty_id' => $target->id])
+        ->assertSessionHas('access_change_warning');
+    expect($this->adminDutiable->fresh()->duty_id)->toBe($this->adminDuty->id);
 
     asUserWithInertia($this->admin)->patch(route('dutiables.update', $this->adminDutiable), [
         'duty_id' => $target->id,
         'acknowledge_access_change' => true,
-    ])->assertSessionHas('access_change_warning');
-
-    expect($this->adminDutiable->fresh()->duty_id)->toBe($this->adminDuty->id);
+    ])->assertSessionMissing('access_change_warning');
+    expect($this->adminDutiable->fresh()->duty_id)->toBe($target->id);
 });
 
 test('destroying another users dutiable is not guarded', function (): void {

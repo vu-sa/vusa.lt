@@ -66,6 +66,11 @@ test('institution candidates report visibility changes and allow archived and te
     expect($warnings[$public->id])->toEqualCanonicalizing(['meetings_become_public', 'members_become_public', 'archived', 'no_tenant'])
         ->and($warnings[$hidden->id])->toEqualCanonicalizing(['meetings_become_hidden', 'archived', 'no_tenant']);
 
+    $chosen = asUser($admin)->getJson(route('api.v1.admin.mergeCandidates.index', [
+        'type' => 'institutions', 'source_ids' => [$source->id, $other->id], 'target_id' => $hidden->id,
+    ]))->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $hidden->id);
+    expect($chosen->json('data.0.warnings'))->toEqualCanonicalizing($warnings[$hidden->id]);
+
     $source->delete();
     asUser($admin)->getJson($url)->assertUnprocessable()->assertJsonValidationErrors('source_ids');
 });

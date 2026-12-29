@@ -735,13 +735,18 @@ test('enforces quota when a period moves onto a delegated seat', function (bool 
         ->and($this->dutiable->fresh()->tenant_id)->toBe($this->tenant->id);
 })->with(['existing quota seat' => true, 'new quota seat' => false]);
 
-test('refuses a carried seat tenant that the target duty does not offer', function (): void {
+test('drops a carried seat tenant the target duty does not offer, and refuses one sent for it', function (): void {
     $target = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
     $this->dutiable->update(['tenant_id' => $this->tenant->id]);
 
-    asUser($this->dutyManager)->patchJson(route('dutiables.update', $this->dutiable), ['duty_id' => $target->id])
+    asUser($this->dutyManager)->patchJson(route('dutiables.update', $this->dutiable), ['duty_id' => $target->id, 'tenant_id' => $this->tenant->id])
         ->assertUnprocessable()->assertJsonValidationErrors('tenant_id');
     expect($this->dutiable->fresh()->duty_id)->toBe($this->dutyManagerDuty->id);
+
+    asUser($this->dutyManager)->patch(route('dutiables.update', $this->dutiable), ['duty_id' => $target->id])
+        ->assertSessionHasNoErrors();
+    expect($this->dutiable->fresh()->duty_id)->toBe($target->id)
+        ->and($this->dutiable->fresh()->tenant_id)->toBeNull();
 });
 
 test('a move into a nested duty requires coverage after removing the old period', function (): void {

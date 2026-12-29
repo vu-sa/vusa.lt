@@ -53,6 +53,17 @@ export const EditTerm = meta.story({
   },
 });
 
+/** The term moves whole; only the duty is asked. */
+export const MoveToAnotherDuty = EditTerm.extend({
+  play: async (context) => {
+    if (inDocsFrame()) return;
+
+    await openOverlay(context);
+    await userEvent.click(await screen.findByRole('button', { name: 'Keisti' }));
+    await expect(await screen.findByPlaceholderText(/pareigybės ar institucijos/)).toBeVisible();
+  },
+});
+
 /** Curators see programmes, mentoring language, photo, note and description first, with live preview. */
 export const CuratorTerm = meta.story({
   args: {

@@ -28,7 +28,7 @@ class MergeCandidateApiController extends ApiController
         $searchQuery = (string) $request->validated('query');
         $actor = $this->requireAuth($request);
         if ($type === 'institutions') {
-            return $this->institutionCandidates($actor, $sourceIds, $searchQuery);
+            return $this->institutionCandidates($actor, $sourceIds, $searchQuery, $request->validated('target_id'));
         }
 
         $modelClass = $this->modelClass($type);
@@ -61,7 +61,7 @@ class MergeCandidateApiController extends ApiController
     }
 
     /** @param Collection<int, string> $sourceIds */
-    private function institutionCandidates(User $actor, Collection $sourceIds, string $query): JsonResponse
+    private function institutionCandidates(User $actor, Collection $sourceIds, string $query, ?string $targetId): JsonResponse
     {
         $sources = Institution::query()->with('types')->whereKey($sourceIds->all())->get();
         if ($sources->count() !== $sourceIds->count()) {
@@ -79,10 +79,11 @@ class MergeCandidateApiController extends ApiController
             ->when($tenantIds->isNotEmpty(), fn (Builder $builder) => $builder
                 ->where(fn (Builder $tenant) => $tenant->whereNull('tenant_id')->orWhere('tenant_id', $tenantIds->first())))
             ->whereNotIn('id', $sourceIds)
-            ->where(fn (Builder $builder) => $builder
-                ->whereLike('name', "%{$query}%", false)
-                ->orWhereLike('short_name', "%{$query}%", false)
-                ->orWhereLike('alias', "%{$query}%", false))
+            ->when($targetId !== null, fn (Builder $builder) => $builder->whereKey($targetId), fn (Builder $builder) => $builder
+                ->where(fn (Builder $names) => $names
+                    ->whereLike('name', "%{$query}%", false)
+                    ->orWhereLike('short_name', "%{$query}%", false)
+                    ->orWhereLike('alias', "%{$query}%", false)))
             ->orderBy('id')->limit(100)->get()
             ->filter(fn (Institution $candidate): bool => $actor->can('update', $candidate))
             ->take(20)

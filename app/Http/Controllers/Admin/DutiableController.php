@@ -157,6 +157,10 @@ class DutiableController extends AdminController
             $attribute = $moving ? 'duty_id' : (array_key_exists('tenant_id', $data) ? 'tenant_id' : 'end_date');
             $termChanged = Arr::hasAny($data, ['start_date', 'end_date', 'tenant_id']);
             if ($moving) {
+                // A seat counted toward another padalinys means nothing on a duty that offers it none.
+                if (! array_key_exists('tenant_id', $data) && ! $duty->assignableTenants()->whereKey($tenantId)->exists()) {
+                    $tenantId = null;
+                }
                 $tenantId = $assignments->validateTermMove($dutiable, $source, $duty, $data['start_date'] ?? null, $endDate, $tenantId, $actor);
                 $data['duty_id'] = $duty->id;
                 $data['tenant_id'] = $tenantId;
@@ -187,7 +191,7 @@ class DutiableController extends AdminController
 
         $couldAffectSelf = $this->affectsActingUser($dutiable, $request);
 
-        if ($warning = $this->guardSelfLockout($actor, $couldAffectSelf, $request, $mutation, allowAcknowledgement: ! $moving)) {
+        if ($warning = $this->guardSelfLockout($actor, $couldAffectSelf, $request, $mutation)) {
             return $warning;
         }
 

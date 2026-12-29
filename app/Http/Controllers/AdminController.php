@@ -46,12 +46,12 @@ abstract class AdminController extends Controller
      *
      * @param  Closure():mixed  $mutation  The persistence to perform
      */
-    protected function guardSelfLockout(User $actor, bool $couldAffectSelf, Request $request, Closure $mutation, bool $allowAcknowledgement = true): ?RedirectResponse
+    protected function guardSelfLockout(User $actor, bool $couldAffectSelf, Request $request, Closure $mutation): ?RedirectResponse
     {
         // DELETE requests from some clients/environments carry the acknowledgement
         // in the query string rather than the body, so check both sources.
-        $acknowledged = $allowAcknowledgement && ($request->boolean('acknowledge_access_change')
-            || filter_var($request->query('acknowledge_access_change'), FILTER_VALIDATE_BOOLEAN));
+        $acknowledged = $request->boolean('acknowledge_access_change')
+            || filter_var($request->query('acknowledge_access_change'), FILTER_VALIDATE_BOOLEAN);
 
         if (! $couldAffectSelf || $acknowledged) {
             $mutation();

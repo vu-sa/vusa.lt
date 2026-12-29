@@ -247,6 +247,7 @@ return [
         'self_responsibility' => 'Save gali paskirti tik į pareigas, kurių atsakomybes gali suteikti.',
         'already_assigned' => 'Šis narys tuo laikotarpiu jau eina šias pareigas.',
         'duty_deleted' => 'Ši pareigybė ištrinta, todėl narių priskirti negalima.',
+        'move_hint' => 'Perkeliamas visas laikotarpis: datos, nuotrauka, studijų programos ir aprašymas lieka.',
         'move_ex_officio' => 'Ex officio pareigybės laikotarpis priklauso nuo pirminio laikotarpio, todėl jo perkelti negalima.',
         'move_stale' => 'Kol redagavai, pareigybė pasikeitė. Atnaujink puslapį ir bandyk dar kartą.',
         'finish_terms_before_retiring' => 'Pirmiau užbaik narių pareigas, tada archyvuok pareigybę.',

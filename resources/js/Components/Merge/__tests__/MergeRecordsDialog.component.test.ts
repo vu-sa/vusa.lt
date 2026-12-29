@@ -4,9 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import MergeRecordsDialog from '@/Components/Merge/MergeRecordsDialog.vue';
 import UserMergeDetails from '@/Components/Merge/UserMergeDetails.vue';
+import { apiRequest } from '@/Composables/apiRequest';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
+vi.mock('@/Composables/apiRequest', () => ({ apiRequest: vi.fn() }));
 
 const records = [
   {
@@ -113,6 +115,23 @@ describe('MergeRecordsDialog.vue', () => {
         login_email: 'jonas@stud.vu.lt',
       }),
       expect.any(Object),
+    );
+  });
+
+  it('warns what changes for institutions merged into the chosen one', async () => {
+    vi.mocked(apiRequest).mockResolvedValue({
+      ok: true,
+      data: [{ id: 'other', label: 'Taryba', warnings: ['meetings_become_public'] }],
+    } as Awaited<ReturnType<typeof apiRequest>>);
+    const wrapper = mountDialog({ type: 'institutions' });
+    expect(wrapper.find('[data-slot="merge-warnings"]').exists()).toBe(false);
+
+    await recordButton(wrapper, 'jonas@gmail.com').trigger('click');
+    await flushPromises();
+
+    expect(vi.mocked(apiRequest).mock.calls.at(-1)![0]).toContain('mergeCandidates.index');
+    expect(wrapper.get('[data-slot="merge-warnings"]').text()).toBe(
+      'institutions.merge.meetings_become_public',
     );
   });
 });

@@ -95,6 +95,15 @@
           </p>
         </template>
 
+        <Alert v-if="warnings.length" variant="attention" data-slot="merge-warnings">
+          <AlertDescription>
+            <ul class="space-y-1">
+              <li v-for="warning in warnings" :key="warning">
+                {{ $t(`institutions.merge.${warning}`) }}
+              </li>
+            </ul>
+          </AlertDescription>
+        </Alert>
         <slot v-if="targetId" name="details" :target-id />
         <p
           v-if="type === 'institutions' && submissionError"
@@ -128,6 +137,7 @@ import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
+import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
 import {
   Dialog,
@@ -146,6 +156,8 @@ export interface MergeRecord {
   context?: string | null;
   /** Thumbnails for the `record-media` slot. */
   photos?: string[];
+  /** Institutions only: what changes for the merged ones, as `institutions.merge.*` keys. */
+  warnings?: string[];
 }
 
 const props = defineProps<{
@@ -190,6 +202,28 @@ let searchTimeout: ReturnType<typeof setTimeout> | undefined;
 const sourceIds = computed(() =>
   props.records.map((record) => record.id).filter((id) => String(id) !== String(targetId.value)),
 );
+
+const selectionWarnings = ref<string[]>([]);
+const warnings = computed(
+  () =>
+    candidates.value.find((candidate) => String(candidate.id) === String(targetId.value))
+      ?.warnings ?? selectionWarnings.value,
+);
+
+// Records picked in the list know nothing about publicity, so the server compares them with the kept one.
+watch([targetId, () => props.records], async ([id, records]) => {
+  selectionWarnings.value = [];
+  if (props.type !== 'institutions' || !id || records.length < 2) return;
+
+  const { data } = await apiRequest<MergeRecord[]>(
+    route('api.v1.admin.mergeCandidates.index', {
+      type: props.type,
+      source_ids: sourceIds.value,
+      target_id: id,
+    }),
+  );
+  if (targetId.value === id) selectionWarnings.value = data?.[0]?.warnings ?? [];
+});
 
 const isKeepable = (record: MergeRecord) =>
   !props.keepableIds || props.keepableIds.some((id) => String(id) === String(record.id));

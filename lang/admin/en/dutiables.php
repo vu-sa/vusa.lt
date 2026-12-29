@@ -247,6 +247,7 @@ return [
         'self_responsibility' => 'You can assign yourself only to duties whose responsibilities you can grant.',
         'already_assigned' => 'This member already holds this duty during that period.',
         'duty_deleted' => 'This duty has been deleted, so members cannot be assigned to it.',
+        'move_hint' => 'The whole duty period moves: its dates, photo, study programmes and description stay.',
         'move_ex_officio' => 'An ex officio duty period follows its source and cannot be moved.',
         'move_stale' => 'The duty changed while you were editing. Reload the page and try again.',
         'finish_terms_before_retiring' => 'End the members’ duty periods before archiving the duty.',

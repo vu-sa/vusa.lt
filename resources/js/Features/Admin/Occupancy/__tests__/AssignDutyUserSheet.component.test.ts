@@ -793,6 +793,18 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(vi.mocked(form.patch).mock.calls[0][0]).toContain('/mocked-route/dutiables.update');
     });
 
+    it('moves the term to another duty, and back when the change is cancelled', async () => {
+      const wrapper = mountSheet({ dutiable });
+      expect(wrapper.find('[data-testid="move-duty"]').exists()).toBe(false);
+
+      await wrapper.get('[data-testid="change-duty"]').trigger('click');
+      await wrapper.get('[data-testid="duty-search"]').trigger('click');
+      expect(lastForm().duty_id).toBe('duty-7');
+
+      await wrapper.get('[data-testid="change-duty"]').trigger('click');
+      expect(lastForm().duty_id).toBe('duty-1');
+    });
+
     describe('quota padalinys', () => {
       const quotaTenants = [{ id: 3, shortname: 'VU SA MIF', quota: 3, occupied: 2 }];
       const submittedPayload = async (wrapper: ReturnType<typeof mount>) => {
@@ -876,7 +888,7 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(wrapper.findAll('button').some((b) => b.text() === 'common.delete')).toBe(true);
     });
 
-    it('locks dates and hides ending or deleting for an ex-officio term', () => {
+    it('locks dates and hides moving, ending or deleting for an ex-officio term', () => {
       const wrapper = mountSheet({
         dutiable: { ...dutiable, via_dutiable_id: 'source-1' },
         duty: null,
