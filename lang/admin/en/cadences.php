@@ -2,52 +2,41 @@
 
 return [
 
-    'defaults' => [
-        'title' => 'Default dates',
-        'description' => 'A new cadence is prefilled from these dates. They can always be changed by hand.',
-        'start_month_day' => 'Start month and day',
-        'end_month_day' => 'End month and day',
-        'preview' => 'Example',
-    ],
-
     'global' => [
         'title' => 'Shared cadences',
-        'description' => 'These apply to every institution without cadences of its own.',
-    ],
-
-    'overrides' => [
-        'title' => 'Institution exceptions',
-        'description' => 'An institution with at least one cadence of its own stops using the shared ones. Exceptions are managed on the institution itself.',
-        'empty' => 'No exceptions.',
-        'count' => ':count cadences',
-    ],
-
-    'institution' => [
-        'title' => 'Cadences',
-        'summary_global' => 'Shared cadences apply',
-        'summary_own' => 'Own cadences apply',
-        'now' => 'now :label',
-        'none_now' => 'none current',
-        'customize' => 'Set own cadences',
-        'manage' => 'Manage',
-        'done' => 'Done',
-        'override_warning' => 'An own cadence replaces all the shared ones — including for years you do not describe. Secretaries are carried over from the overlapping shared cadence. Rarely needed.',
     ],
 
     'fields' => [
         'start_date' => 'Start',
         'end_date' => 'End',
-        'anchor_untitled' => 'Untitled meeting',
-        'anchor_hint' => 'Pick any meeting you have access to — including another institution’s. The boundary is taken from its date and keeps in step with it.',
     ],
 
+    'begins_with' => 'Begins :date with the meeting “:meeting”',
+    'projected' => ':start – :end, expected',
+    'meeting_starts' => 'The :cadence cadence begins with this meeting',
+    'meeting_starts_hint' => 'It also begins for the duties and institutions that begin together with this one.',
+
     'actions' => [
-        'link_meeting' => 'Link to a meeting',
-        'unlink_meeting' => 'Unlink from the meeting',
+        'link_meeting' => 'Link a meeting',
+        'unlink_meeting' => 'Unlink the meeting',
+    ],
+
+    'institution' => [
+        'title' => 'Cadences',
+        'follows' => 'Cadences begin together with',
+        'shared_dates' => 'Shared dates apply',
+        'add_start' => 'Add a cadence start',
+        'start' => 'Cadence start',
+        'meeting_hint' => 'If the meeting is moved, the cadence start moves with it.',
+        'followers' => 'Who begins together',
+        'followers_hint' => 'Institutions and duties whose cadences begin on the same day as here, for example a president elected at a conference.',
+        'pick_followers' => 'Choose who begins together',
+        'delete_start_note' => 'The shared or expected date will apply instead.',
     ],
 
     'validation' => [
-        'anchor_not_allowed' => 'That meeting cannot be used as a boundary.',
+        'start_exists' => 'This cadence already has a start for this institution.',
+        'start_order' => 'Cadence starts must be in chronological order.',
         'overlaps' => 'Overlaps the cadence :start – :end.',
     ],
 

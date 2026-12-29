@@ -471,7 +471,7 @@ describe('authorized access', function (): void {
                 ->where('can.recordMeeting', true)
                 ->missing('management')
                 ->reloadOnly('management', fn ($panels) => $panels
-                    ->has('management.cadences')
+                    ->has('management.cadenceStarts')
                     ->has('management.globalCadences')
                     ->has('management.secretaryRosters')
                     ->has('management.studyPrograms')));
@@ -484,7 +484,7 @@ describe('authorized access', function (): void {
             'institution_id' => $institution->id, 'cadence_id' => $cadence->id, 'user_id' => $this->admin->id,
         ]);
         $cadence = fn (int $from, int $to) => Cadence::factory()->create([
-            'institution_id' => $institution->id, 'start_date' => today()->addDays($from), 'end_date' => today()->addDays($to),
+            'start_date' => today()->addDays($from), 'end_date' => today()->addDays($to),
         ]);
 
         match ($relation) {
@@ -530,7 +530,7 @@ describe('authorized access', function (): void {
         $problem = Problem::factory()->create(['tenant_id' => $this->tenant->id, 'responsible_user_id' => null]);
         $institution->problems()->attach($problem);
         $file = FileableFile::factory()->create(['fileable_type' => 'institution', 'fileable_id' => $institution->id, 'public_link' => null]);
-        $cadence = Cadence::factory()->create(['institution_id' => $institution->id, 'start_date' => today()->subMonth(), 'end_date' => today()->addMonth()]);
+        $cadence = Cadence::factory()->create(['start_date' => today()->subMonth(), 'end_date' => today()->addMonth()]);
         InstitutionSecretary::create(['institution_id' => $institution->id, 'cadence_id' => $cadence->id, 'user_id' => $member->id]);
         StudyProgram::factory()->create(['tenant_id' => $this->tenant->id, 'name' => ['lt' => 'Matematika', 'en' => 'Mathematics']]);
         $other = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
@@ -612,8 +612,8 @@ describe('authorized access', function (): void {
                     ->where('relatedInstitutions.0.kind', 'related')
                     ->whereType('relatedInstitutions.0.is_active', 'boolean')
                     ->where('institutionLinks.0.other.id', $other->id)
-                    ->whereType('management.cadences.0.label', 'string')
-                    ->where('management.cadences.0.start_meeting', null)
+                    ->whereType('management.globalCadences.0.label', 'string')
+                    ->where('management.cadenceStarts', [])
                     ->whereType('management.secretaryRosters.0.is_current', 'boolean')
                     ->whereType('management.studyPrograms.0.name', 'string'))
                 ->reloadOnly(['files'], fn (Assert $files) => $files
@@ -1518,7 +1518,7 @@ test('the institution picker includes retired programmes on current terms from o
     $assigned = StudyProgram::factory()->archived()->create();
     Dutiable::factory()->forDuty($duty)->withStudyProgram($assigned)->create(['end_date' => today()]);
 
-    $ids = collect(InstitutionPresenter::management($institution)['studyPrograms'])->pluck('id');
+    $ids = collect(InstitutionPresenter::management($institution, makeUser($this->tenant))['studyPrograms'])->pluck('id');
 
     expect($ids)->toContain($offered->id, $assigned->id)->not->toContain($unassigned->id);
 });

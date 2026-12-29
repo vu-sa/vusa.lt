@@ -162,7 +162,7 @@ describe('authorized access', function (): void {
 
     test('show sends commentsCount and deferred cadences resolved for the duty', function (): void {
         $duty = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
-        $cadence = Cadence::factory()->forYear(2025)->for($duty->institution)->create();
+        $cadence = Cadence::factory()->forYear(2025)->create();
         Comment::factory()->for($this->dutyManager)->for($duty, 'commentable')->create();
 
         asUserWithInertia($this->dutyManager)->get(route('duties.show', $duty))
@@ -1466,7 +1466,7 @@ test('counts distinct cadences across a person’s duties and a linked predecess
     $predecessor = Duty::factory()->for(Institution::factory()->for($this->tenant))->create();
     $duty->predecessors()->attach($predecessor, ['effective_on' => '2025-01-01']);
     $years = collect([2024, 2025, 2026])->mapWithKeys(fn (int $year) => [$year => Cadence::factory()->create([
-        'institution_id' => null, 'start_date' => "$year-01-01", 'end_date' => "$year-12-31",
+        'start_date' => "$year-01-01", 'end_date' => "$year-12-31",
     ])]);
     $this->travelTo(Carbon::parse('2026-03-01'));
     $holder = $this->regularUser;
@@ -1547,7 +1547,7 @@ test('cadence ordinals exclude hidden predecessors and keep terms in the viewed 
 
     foreach ([2024 => $hidden, 2025 => $sibling, 2026 => $duty] as $year => $position) {
         $cadence = Cadence::factory()->create([
-            'institution_id' => null, 'start_date' => "$year-01-01", 'end_date' => "$year-12-31",
+            'start_date' => "$year-01-01", 'end_date' => "$year-12-31",
         ]);
         Dutiable::factory()->forDuty($position)->forUser($this->regularUser)->create([
             'start_date' => "$year-01-01", 'end_date' => "$year-12-31",

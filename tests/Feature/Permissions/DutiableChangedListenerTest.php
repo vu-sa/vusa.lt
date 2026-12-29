@@ -99,6 +99,28 @@ test('deleting a dutiable invalidates the holder permission caches', function ()
         ->and(Cache::has('create-permissions-'.$this->user->id))->toBeFalse();
 });
 
+test('moving an assignment reindexes both duties and refreshes the holder’s access', function (): void {
+    $this->sourceDuty->exOfficioTargetDuties()->detach();
+    $target = Duty::factory()->for($this->sourceDuty->institution)->create();
+    $role = Role::factory()->create();
+    $role->givePermissionTo(Permission::findOrCreate('news.update.padalinys', 'web'));
+    $this->sourceDuty->assignRole($role);
+    $term = Dutiable::factory()->forDuty($this->sourceDuty)->forUser($this->user)->active()->create();
+    $news = News::factory()->for($this->tenant)->create();
+    $gate = Gate::forUser($this->user);
+    expect($gate->allows('update', $news))->toBeTrue();
+
+    $synchronizer = $this->mock(ContactSearchIndexSynchronizer::class);
+    foreach ([$this->sourceDuty, $target] as $duty) {
+        $synchronizer->shouldReceive('assignmentChanged')->once()->withArgs(
+            fn (Duty $changed, ?User $holder): bool => $changed->is($duty) && $holder?->is($this->user),
+        );
+    }
+
+    $term->update(['duty_id' => $target->id]);
+    expect($gate->allows('update', $news))->toBeFalse();
+});
+
 test('deleting a duty assignment revokes a warmed policy grant after commit without a worker', function (): void {
     $this->freezeTime();
     $role = Role::factory()->create();

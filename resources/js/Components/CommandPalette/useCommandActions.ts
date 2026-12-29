@@ -57,10 +57,18 @@ export function useCommandActions() {
   const actions = computed<CommandAction[]>(() => {
     // A page listed in two workspaces (Institucijos, Dokumentai) is offered once, from the open one if it is there.
     const listedIn = new Map<string, string>();
+    const borrowed = new Set<string>();
     for (const workspace of workspaces.value) {
       for (const section of workspace.sections) {
-        if (!listedIn.has(sectionHref(section)) || workspace.key === activeWorkspace.value?.key) {
+        const listed = listedIn.get(sectionHref(section));
+        if (
+          !listed ||
+          workspace.key === activeWorkspace.value?.key ||
+          (borrowed.has(sectionHref(section)) && listed !== activeWorkspace.value?.key)
+        ) {
           listedIn.set(sectionHref(section), workspace.key);
+          if (section.borrowed) borrowed.add(sectionHref(section));
+          else borrowed.delete(sectionHref(section));
         }
       }
     }

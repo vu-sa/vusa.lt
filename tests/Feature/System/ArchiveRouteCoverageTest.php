@@ -5,6 +5,7 @@ use App\Contracts\LockedByArchive;
 use App\Enums\CommentKind;
 use App\Http\Middleware\UpdateLastAction;
 use App\Models\Cadence;
+use App\Models\CadenceStart;
 use App\Models\Calendar;
 use App\Models\Comment;
 use App\Models\Document;
@@ -37,6 +38,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 pest()->use(RefreshDatabase::class);
 
 const ARCHIVE_ROUTE_EXEMPTIONS = [
+    'institutions.cadenceFollowers.update' => 'The archive lock applies to the edited followers. The bound record is the source.',
     'institutions.unarchive' => 'The explicit action removes the archive lock.',
     'duties.unarchive' => 'The explicit action removes the archive lock.',
     'studyPrograms.unarchive' => 'The explicit action removes the archive lock.',
@@ -125,7 +127,9 @@ test('every changing admin route with an archive binding refuses a super admin a
         Meeting::class => $meeting,
         AgendaItem::class => $item,
         Vote::class => Vote::factory()->for($item, 'agendaItem')->create(),
-        Cadence::class => Cadence::factory()->for($institution)->create(),
+        CadenceStart::class => $institution->cadenceStarts()->create([
+            'cadence_id' => Cadence::factory()->forYear(2025)->create()->id, 'date' => '2025-07-01',
+        ]),
         InstitutionLink::class => InstitutionLink::factory()->for($institution, 'source')->for($institution, 'target')->create(),
         FileableFile::class => FileableFile::factory()->for($institution, 'fileable')->create(),
         Comment::class => $comment,

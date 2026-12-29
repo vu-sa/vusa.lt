@@ -228,29 +228,43 @@ declare global {
     export interface Cadence {
       // columns
       id: string
-      institution_id?: string | null
-      start_meeting_id?: string | null
-      end_meeting_id?: string | null
       start_date: string
       end_date: string
       created_at?: string | null
       updated_at?: string | null
       // mutators
-      label: unknown
+      label: string
       // relations
-      institution?: Institution
       secretary_assignments?: InstitutionSecretary[]
-      start_meeting?: Meeting
-      end_meeting?: Meeting
       activities_as_subject?: Activity[]
       // counts
       secretary_assignments_count: number
       activities_as_subject_count: number
       // exists
-      institution_exists: boolean
       secretary_assignments_exists: boolean
-      start_meeting_exists: boolean
-      end_meeting_exists: boolean
+      activities_as_subject_exists: boolean
+    }
+
+    export interface CadenceStart {
+      // columns
+      id: string
+      cadence_id: string
+      institution_id: string
+      date: string
+      meeting_id?: string | null
+      created_at?: string | null
+      updated_at?: string | null
+      // relations
+      institution?: Institution
+      cadence?: Cadence
+      meeting?: Meeting
+      activities_as_subject?: Activity[]
+      // counts
+      activities_as_subject_count: number
+      // exists
+      institution_exists: boolean
+      cadence_exists: boolean
+      meeting_exists: boolean
       activities_as_subject_exists: boolean
     }
 
@@ -614,6 +628,7 @@ declare global {
       deleted_at?: string | null
       archived_at?: string | null
       base_duty_id?: string | null
+      cadence_institution_id?: string | null
       // mutators
       force_delete_blocked_reason: string
       has_protocol: boolean
@@ -632,6 +647,7 @@ declare global {
       types?: DutyType[]
       base_duty?: Duty
       nested_duties?: Duty[]
+      cadence_institution?: Institution
       institution?: Institution
       archive_institution?: Institution
       tenants?: Tenant
@@ -694,6 +710,7 @@ declare global {
       types_exists: boolean
       base_duty_exists: boolean
       nested_duties_exists: boolean
+      cadence_institution_exists: boolean
       institution_exists: boolean
       archive_institution_exists: boolean
       ex_officio_target_duties_exists: boolean
@@ -1038,6 +1055,7 @@ declare global {
       deleted_at?: string | null
       archived_at?: string | null
       is_public: boolean
+      cadence_institution_id?: string | null
       // mutators
       maybe_short_name: unknown
       governance_scope: unknown
@@ -1050,7 +1068,10 @@ declare global {
       translations: unknown
       // relations
       duties?: Duty[]
-      cadences?: Cadence[]
+      cadence_starts?: CadenceStart[]
+      cadence_institution?: Institution
+      cadence_duty_followers?: Duty[]
+      cadence_institution_followers?: Institution[]
       types?: InstitutionType[]
       responsibility_grants?: ResponsibilityGrant[]
       study_programs?: StudyProgram[]
@@ -1081,7 +1102,9 @@ declare global {
       activities_as_subject?: Activity[]
       // counts
       duties_count: number
-      cadences_count: number
+      cadence_starts_count: number
+      cadence_duty_followers_count: number
+      cadence_institution_followers_count: number
       types_count: number
       responsibility_grants_count: number
       study_programs_count: number
@@ -1108,7 +1131,10 @@ declare global {
       activities_as_subject_count: number
       // exists
       duties_exists: boolean
-      cadences_exists: boolean
+      cadence_starts_exists: boolean
+      cadence_institution_exists: boolean
+      cadence_duty_followers_exists: boolean
+      cadence_institution_followers_exists: boolean
       types_exists: boolean
       responsibility_grants_exists: boolean
       study_programs_exists: boolean
@@ -2118,6 +2144,7 @@ declare global {
       deleted_at?: string | null
       archived_at?: string | null
       is_public: boolean
+      cadence_institution_id?: string | null
       // mutators
       maybe_short_name: unknown
       governance_scope: unknown
@@ -2132,7 +2159,10 @@ declare global {
       types?: InstitutionType[]
       duties?: Duty[]
       meetings?: Meeting[]
-      cadences?: Cadence[]
+      cadence_starts?: CadenceStart[]
+      cadence_institution?: Institution
+      cadence_duty_followers?: Duty[]
+      cadence_institution_followers?: Institution[]
       responsibility_grants?: ResponsibilityGrant[]
       study_programs?: StudyProgram[]
       tenant?: Tenant
@@ -2163,7 +2193,9 @@ declare global {
       types_count: number
       duties_count: number
       meetings_count: number
-      cadences_count: number
+      cadence_starts_count: number
+      cadence_duty_followers_count: number
+      cadence_institution_followers_count: number
       responsibility_grants_count: number
       study_programs_count: number
       public_urls_count: number
@@ -2190,7 +2222,10 @@ declare global {
       types_exists: boolean
       duties_exists: boolean
       meetings_exists: boolean
-      cadences_exists: boolean
+      cadence_starts_exists: boolean
+      cadence_institution_exists: boolean
+      cadence_duty_followers_exists: boolean
+      cadence_institution_followers_exists: boolean
       responsibility_grants_exists: boolean
       study_programs_exists: boolean
       tenant_exists: boolean

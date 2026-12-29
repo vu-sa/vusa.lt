@@ -6,12 +6,23 @@ import type { StudyProgramTerm } from '../types';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
+const cadences = [
+  { id: 'c-2023', label: '2023–2024', start_date: '2023-07-01', end_date: '2024-06-30' },
+];
+
 const term = (id: string, linked = true): StudyProgramTerm => ({
   id,
   start_date: '2024-01-01',
   end_date: null,
   use_original_duty_name: true,
-  person: { id: linked ? `user-${id}` : null, name: `Narys ${id}`, pronouns: null },
+  person: {
+    id: linked ? `user-${id}` : null,
+    name: `Narys ${id}`,
+    pronouns: null,
+    profile_photo_path: null,
+    profile_photo_focal_point: null,
+  },
+  cadences: [{ id: 'c-2023' }],
   duty: { id: linked ? `duty-${id}` : null, name: 'Kuratorius', institution: 'VU SA MIF' },
 });
 
@@ -20,7 +31,7 @@ const rows = (wrapper: ReturnType<typeof mount>) =>
 
 it('links each term to its duty and leaves deleted records unlinked', () => {
   const wrapper = mount(StudyProgramUsage, {
-    props: { usage: { terms: [term('a'), term('b', false)], hidden_count: 1 } },
+    props: { usage: { terms: [term('a'), term('b', false)], cadences, hidden_count: 1 } },
   });
 
   expect(rows(wrapper)[0]!.find('a[href*="duties.show"]').exists()).toBe(true);
@@ -30,10 +41,15 @@ it('links each term to its duty and leaves deleted records unlinked', () => {
 
 it('shows ten terms until all are asked for', async () => {
   const terms = Array.from({ length: 12 }, (_, index) => term(String(index)));
-  const wrapper = mount(StudyProgramUsage, { props: { usage: { terms, hidden_count: 0 } } });
+  const wrapper = mount(StudyProgramUsage, {
+    props: { usage: { terms, cadences, hidden_count: 0 } },
+  });
   expect(rows(wrapper)).toHaveLength(10);
 
-  await wrapper.get('button').trigger('click');
+  await wrapper
+    .findAll('button')
+    .find((button) => button.text().includes('Rodyti visus'))!
+    .trigger('click');
 
   expect(rows(wrapper)).toHaveLength(12);
 });

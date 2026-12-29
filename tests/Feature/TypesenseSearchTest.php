@@ -11,9 +11,14 @@ use App\Models\PublicNews;
 use App\Models\PublicPage;
 use App\Models\Resource;
 use App\Models\User;
+use App\Services\Typesense\TypesenseCollectionConfig;
 use App\Services\Typesense\TypesenseManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Scout\EngineManager;
+use Laravel\Scout\Engines\NullEngine;
 
 pest()->use(RefreshDatabase::class);
 
@@ -229,4 +234,67 @@ test('user search array dates the last term only once every term has an end', fu
 
     $user->duties()->attach(Duty::factory()->create()->id, ['start_date' => '2021-07-01', 'end_date' => null]);
     expect($lastTermDay())->toBe($farFuture);
+});
+
+test('user search array exposes non-indexed profile_photo_url from media thumb or cached column without exposing users publicly', function (): void {
+    Storage::fake('spatieMediaLibrary');
+
+    $withoutPhoto = User::factory()->create(['profile_photo_path' => null]);
+    $withCachedPath = User::factory()->create(['profile_photo_path' => '/uploads/media/legacy-thumb.webp']);
+    $withMedia = User::factory()->create(['profile_photo_path' => null]);
+    $media = $withMedia->addMedia(UploadedFile::fake()->image('avatar.jpg', 200, 200))
+        ->toMediaCollection('profile_photo');
+    $media->markAsConversionGenerated('thumb');
+
+    $userFields = collect(config('scout.typesense.model-settings.'.User::class.'.collection-schema.fields'));
+    $photoField = $userFields->firstWhere('name', 'profile_photo_url');
+
+    expect($withoutPhoto->toSearchableArray()['profile_photo_url'])->toBeNull()
+        ->and($withCachedPath->toSearchableArray()['profile_photo_url'])->toBe('/uploads/media/legacy-thumb.webp')
+        ->and($withMedia->fresh()->toSearchableArray()['profile_photo_url'])->toBe($media->getUrl('thumb'))
+        ->and($photoField)->toMatchArray(['name' => 'profile_photo_url', 'type' => 'string', 'optional' => true, 'index' => false])
+        ->and(TypesenseCollectionConfig::getPublicCollections())->not->toHaveKey('users')
+        ->and(array_column(TypesenseCollectionConfig::getPublicCollections(), 'model'))->not->toContain(User::class);
+});
+
+test('updating a user profile photo media reindexes the user unless soft-deleted', function (): void {
+    $writes = [];
+    $engine = new class($writes) extends NullEngine
+    {
+        /** @param list<string> $writes */
+        public function __construct(public array &$writes) {}
+
+        public function update($models): void
+        {
+            foreach ($models as $model) {
+                $this->writes[] = $model->searchableAs().':'.$model->getScoutKey();
+            }
+        }
+    };
+    $manager = app(EngineManager::class);
+    $manager->extend('typesense', fn () => $engine);
+    $manager->forgetEngines();
+
+    $live = User::factory()->create();
+    $trashed = User::factory()->create();
+    $trashed->delete();
+    $writes = [];
+
+    $live->afterImageMediaChanged('profile_photo');
+    $trashed->afterImageMediaChanged('profile_photo');
+
+    expect($writes)->toContain($live->searchableAs().':'.$live->id)
+        ->and($writes)->not->toContain($trashed->searchableAs().':'.$trashed->id);
+});
+
+test('document search array carries non-indexed has_thumbnail boolean', function (): void {
+    $withoutThumbnail = Document::factory()->active()->create(['thumbnail_path' => null]);
+    $withThumbnail = Document::factory()->active()->create(['thumbnail_path' => 'document-thumbnails/1.webp']);
+
+    $docFields = collect(config('scout.typesense.model-settings.'.Document::class.'.collection-schema.fields'));
+    $thumbField = $docFields->firstWhere('name', 'has_thumbnail');
+
+    expect($withoutThumbnail->toSearchableArray()['has_thumbnail'])->toBeFalse()
+        ->and($withThumbnail->toSearchableArray()['has_thumbnail'])->toBeTrue()
+        ->and($thumbField)->toMatchArray(['name' => 'has_thumbnail', 'type' => 'bool', 'optional' => true, 'index' => false]);
 });

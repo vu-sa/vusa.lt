@@ -16,6 +16,22 @@ export interface DutyCadence {
   start_date: string;
   end_date: string;
   is_current: boolean;
+  /** The next beginning is not recorded yet, so the edge repeats last year's day. */
+  projected?: boolean;
+  start_meeting?: {
+    id: string;
+    title: string;
+    institution: { id: string; name: string } | null;
+  } | null;
+  /** Everyone began on this day, with a meeting or with the institution they follow. */
+  begins_together?: boolean;
+}
+
+/** Whoever begins with a conference began on that day; anyone else joining mid-term starts today. */
+export function cadenceStartFor(cadence: DutyCadence, today: string): string {
+  return cadence.is_current && cadence.start_date < today && !cadence.begins_together
+    ? today
+    : cadence.start_date;
 }
 
 export interface DutyCadencePreviewMeta {

@@ -63,7 +63,7 @@ describe('meeting reminders', function (): void {
     });
 
     test('reach a nominated secretary who holds no duty at all', function (): void {
-        $cadence = Cadence::factory()->forYear(2025)->create(['institution_id' => $this->institution->id]);
+        $cadence = Cadence::factory()->forYear(2025)->create();
         $nominee = User::factory()->create(['notification_preferences' => []]);
         $nominee->update(['notification_preferences' => ['reminder_settings' => ['meeting_reminder_hours' => [12]]]]);
 
@@ -90,7 +90,7 @@ describe('comment and mention audiences', function (): void {
     });
 
     test('include a secretary who holds no duty', function (): void {
-        $cadence = Cadence::factory()->forYear(2025)->create(['institution_id' => $this->institution->id]);
+        $cadence = Cadence::factory()->forYear(2025)->create();
         $nominee = User::factory()->create();
 
         InstitutionSecretary::create([
@@ -117,7 +117,7 @@ describe('comment and mention audiences', function (): void {
 
 describe('secretaries are not members', function (): void {
     beforeEach(function (): void {
-        $cadence = Cadence::factory()->forYear(2025)->create(['institution_id' => $this->institution->id]);
+        $cadence = Cadence::factory()->forYear(2025)->create();
         $this->nominee = User::factory()->create();
 
         InstitutionSecretary::create([

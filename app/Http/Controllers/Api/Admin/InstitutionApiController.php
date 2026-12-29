@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Actions\Cadences\ResolveCadenceWindows;
 use App\Actions\Institutions\CreateInstitution;
 use App\Enums\AgendaItemTemplate;
 use App\Http\Controllers\Api\ApiController;
+use App\Http\Requests\Cadences\MeetingCadenceSuggestionRequest;
 use App\Http\Requests\StoreInstitutionRequest;
+use App\Models\Cadence;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\User;
+use App\Services\Cadences\CadencePresenter;
 use App\Services\InstitutionRelationService;
 use App\Services\Institutions\InstitutionDeactivationService;
 use App\Services\Institutions\InstitutionPresenter;
@@ -17,6 +21,7 @@ use App\Services\Meetings\PendingAgendaItems;
 use App\Services\Meetings\PendingAgendaItemsPresenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
 class InstitutionApiController extends ApiController
@@ -45,6 +50,40 @@ class InstitutionApiController extends ApiController
     public function agendaTemplates(Institution $institution): JsonResponse
     {
         return $this->jsonSuccess(AgendaItemTemplate::schemas($institution->agendaTemplates()));
+    }
+
+    #[Authorize('view', 'institution')]
+    public function cadenceStarts(Institution $institution): JsonResponse
+    {
+        return $this->jsonSuccess(CadencePresenter::starts($institution, request()->user()));
+    }
+
+    #[Authorize('view', 'institution')]
+    public function cadenceFollowers(Institution $institution): JsonResponse
+    {
+        return $this->jsonSuccess(InstitutionPresenter::cadenceFollowers($institution, request()->user()));
+    }
+
+    #[Authorize('createFor', [Meeting::class, 'institution'])]
+    public function meetingCadenceSuggestion(MeetingCadenceSuggestionRequest $request, Institution $institution): JsonResponse
+    {
+        $suggestion = null;
+
+        if ($request->user()->can('update', $institution)) {
+            $starts = $institution->cadenceStarts()->get();
+            if (($institution->cadence_institution_id === null && $starts->isNotEmpty()) || $institution->cadenceDutyFollowers()->exists() || $institution->cadenceInstitutionFollowers()->exists()) {
+                $date = Carbon::parse($request->validated('start_time'))->startOfDay();
+                $distance = fn (Cadence $cadence): float => $date->diffInDays($cadence->start_date, absolute: true);
+                $shared = ResolveCadenceWindows::shared();
+                $cadence = $shared->whereNotIn('id', $starts->pluck('cadence_id'))
+                    ->filter(fn (Cadence $cadence): bool => $distance($cadence) <= 120)
+                    ->sortBy($distance)
+                    ->first(fn (Cadence $cadence): bool => ResolveCadenceWindows::orderedWithStart($shared, $starts, $institution->id, $cadence->id, $date));
+                $suggestion = $cadence === null ? null : CadencePresenter::row($cadence);
+            }
+        }
+
+        return $this->jsonSuccess(['suggested_cadence' => $suggestion]);
     }
 
     public function pendingAgendaItems(Institution $institution, PendingAgendaItems $pending): JsonResponse

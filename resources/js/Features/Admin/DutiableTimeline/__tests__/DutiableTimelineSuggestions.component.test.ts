@@ -14,6 +14,8 @@ function makeRow(overrides: Partial<ParsedRow> = {}): ParsedRow {
     duty_name: 'Pirmininkas',
     institution_id: 'inst-1',
     institution_name: 'Parlamentas',
+    cadence_ids: [],
+    cadence_windows: [],
     holder_id: 'u1',
     holder_name: 'Vardas Pavardė',
     holder_photo: null,

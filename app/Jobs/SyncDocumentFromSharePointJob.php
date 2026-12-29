@@ -4,13 +4,14 @@ namespace App\Jobs;
 
 use App\Models\Document;
 use App\Services\Documents\DocumentPreviewService;
+use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 
 class SyncDocumentFromSharePointJob implements ShouldQueue
 {
-    use Queueable;
+    use Batchable, Queueable;
 
     /**
      * Waiting for the document's lock releases the job, which counts as an attempt; `$maxExceptions` caps real failures.
@@ -55,6 +56,18 @@ class SyncDocumentFromSharePointJob implements ShouldQueue
      */
     public function handle(): void
     {
+        if ($this->batch()?->cancelled()) {
+            return;
+        }
+
+        $fresh = $this->document->fresh();
+
+        if ($fresh === null) {
+            return;
+        }
+
+        $this->document = $fresh;
+
         Log::info('Starting SharePoint sync for document', [
             'document_id' => $this->document->id,
             'title' => $this->document->title,
@@ -102,9 +115,25 @@ class SyncDocumentFromSharePointJob implements ShouldQueue
     {
         $document = $this->document->fresh();
 
-        if ($document !== null && $document->knowledgeItemSources()->exists() && app(DocumentPreviewService::class)->needsThumbnail($document)) {
-            RefreshDocumentThumbnailJob::dispatch($document);
+        if ($document === null || $document->eTag === null || $document->sync_status === Document::SYNC_STATUS_FAILED) {
+            return;
         }
+
+        $wantsThumbnail = $document->shouldBeSearchable() || $document->knowledgeItemSources()->exists();
+
+        if (! $wantsThumbnail || ! app(DocumentPreviewService::class)->needsThumbnail($document)) {
+            return;
+        }
+
+        $batch = $this->batch();
+
+        if ($batch !== null && ! $batch->cancelled()) {
+            $batch->add([new RefreshDocumentThumbnailJob($document)]);
+
+            return;
+        }
+
+        RefreshDocumentThumbnailJob::dispatch($document);
     }
 
     private function queueTextExtraction(bool $synced): void

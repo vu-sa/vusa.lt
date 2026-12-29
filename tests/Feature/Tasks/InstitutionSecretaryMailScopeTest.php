@@ -40,7 +40,6 @@ beforeEach(function (): void {
     $this->institution = Institution::factory()->for(Tenant::query()->first())->create();
 
     $this->cadence = Cadence::factory()->create([
-        'institution_id' => $this->institution->id,
         'start_date' => now()->subMonths(6)->toDateString(),
         'end_date' => now()->addMonths(6)->toDateString(),
     ]);

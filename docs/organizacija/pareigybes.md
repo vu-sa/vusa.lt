@@ -235,7 +235,7 @@ Pareigybę galima susieti su ta, iš kurios narių ji renkama.
 
 Pareigybės puslapio **Laikotarpių istorijoje** žmogus rodomas prie kiekvienos kadencijos, kurią ėjo pareigas, net jei jo
 laikotarpis vienas. Nuo antrosios parašoma, kelinta tai kadencija, pavyzdžiui, _2-oji kadencija_. Skaičiuojamos visos
-kadencijos toje institucijoje, nesvarbu, kurią pareigybę žmogus ėjo. Trumpesnis nei 45 dienų persidengimas su kadencija neskaičiuojamas,
+kadencijos toje institucijoje, nesvarbu, kurią pareigybę žmogus ėjo. Trumpesnis nei 90 dienų persidengimas su kadencija neskaičiuojamas,
 nebent tai vienintelė laikotarpio kadencija.
 
 ### Archyvuotos pareigybės, ankstesni pavadinimai ir pirmtakės {#istorija}
@@ -327,8 +327,8 @@ Paspaudus **Priskirti** pareigybės puslapyje:
    nebūtinas (aktualu buvusiems nariams; be el. pašto jie tiesiog negauna laiškų). Sukurti naują narį
    gali tie, kurie turi teisę kurti narius.
 2. Pasirenkama **kadencija**. Pagal nutylėjimą – dabartinė: pradžia šiandien, pabaiga – kadencijos
-   pabaiga. Pasirinkus ankstesnę kadenciją, datos užpildomos visam jos laikotarpiui. Kadencijos imamos
-   iš institucijos [kadencijų](/sistema/nustatymai#kadencijos), o jei institucija savų neturi – iš bendrųjų.
+   pabaiga. Pasirinkus ankstesnę kadenciją, datos užpildomos visam jos laikotarpiui. Jei pareigos prasideda
+   [konferencijoje](/visak/institucijos#kadenciju-pradzia), įrašoma jos diena ir parodoma, kuris tai posėdis.
 3. Jei reikia, datos pataisomos ranka – tada pasirinkimas tampa „Kitos datos“.
    Jei narys tuo metu pareigybę jau eina arba pabaiga ankstesnė už pradžią, klaida parodoma dar prieš išsaugant.
 4. Dalyje **Rodoma vusa.lt** galima nurodyti papildomą el. paštą, nuotrauką, **Papildomą aprašymą**
@@ -397,6 +397,7 @@ papildomi nustatymai.
 Norint užbaigti nario pareigas:
 
 - Narių sąraše spausk **Redaguoti** ir nustatyk pabaigos datą arba pasirinkite **Užbaigti pareigas šiandien**.
+- Jei narys priskirtas ne prie tos pareigybės, atverk **Redaguoti**, prie pareigybės spausk **Keisti** ir pasirink kitą. Datos, studijų programos, nuotrauka ir aprašymas lieka. Reikia teisės tvarkyti abiejų pareigybių narius, o _ex officio_ laikotarpio taip perkelti negalima.
 - **Ištrinti priskyrimą** naudok tik tuo atveju, jei narys buvo priskirtas per klaidą. Teisingai
   baigtos kadencijos turi turėti pabaigos datą, kad išliktų veiklos istorijoje.
 

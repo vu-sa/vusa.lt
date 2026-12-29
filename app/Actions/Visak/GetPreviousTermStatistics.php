@@ -25,7 +25,7 @@ class GetPreviousTermStatistics
             return null;
         }
 
-        $previous = Cadence::query()->globalLadder()
+        $previous = Cadence::query()
             ->whereDate('start_date', '<', $cadence->start_date->toDateString())
             ->latest('start_date')->first();
         if ($previous === null) {

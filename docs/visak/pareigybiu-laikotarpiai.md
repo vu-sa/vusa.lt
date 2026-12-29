@@ -26,7 +26,7 @@ tests:
   - resources/js/Features/Admin/DutiableTimeline/__tests__/DutiableTimelineSuggestions.component.test.ts
   - resources/js/Features/Admin/DutiableTimeline/__tests__/barDragMath.test.ts
   - resources/js/Features/Admin/DutiableTimeline/__tests__/barFill.test.ts
-  - resources/js/Features/Admin/DutiableTimeline/__tests__/cadencePools.test.ts
+  - resources/js/Features/Admin/DutiableTimeline/__tests__/useDutiableDiagnostics.test.ts
   - resources/js/Features/Admin/DutiableTimeline/__tests__/duration.test.ts
   - resources/js/Features/Admin/DutiableTimeline/__tests__/timelineDates.test.ts
   - resources/js/Features/Admin/DutiableTimeline/__tests__/timelineRenderers.test.ts
@@ -123,8 +123,8 @@ Tie patys žymėjimai ir tempimo taisyklės surašyti prie **ⓘ** mygtuko įran
 Fone matomos **kadencijos** – laikotarpiai, kuriems renkami nariai (dažniausiai nuo liepos 1 d. iki
 birželio 30 d.). Jos nustatomos [Nustatymuose → Kadencijos](/sistema/nustatymai#kadencijos):
 
-- jei institucija turi **savų kadencijų**, rodomos tik jos;
-- jei neturi – rodomos **bendros VU SA kadencijos**.
+- dažniausiai rodomos **bendros VU SA kadencijos**;
+- jei pareigybė ar institucija kadenciją pradeda su konferencija ar kitu posėdžiu, rodoma [ta diena](/visak/institucijos#kadenciju-pradzia).
 
 Pagal kadencijas pritraukiamos tempiamos juostos, siūlomi taisymai ir veikia mygtukas **Lygiuoti**.
 

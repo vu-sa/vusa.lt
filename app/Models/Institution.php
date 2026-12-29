@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Actions\ForgetUserAccess;
 use App\Actions\GetInstitutionManagers;
+use App\Actions\ResyncTaskAssigneesForCadence;
 use App\Contracts\Commentable;
 use App\Contracts\GuardsForceDelete;
 use App\Contracts\ImageMediaOwner;
@@ -86,7 +87,8 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Collection<int, InstitutionCheckIn> $activeCheckIns
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, FileableFile> $availableFiles
- * @property-read Collection<int, Cadence> $cadences
+ * @property string|null $cadence_institution_id
+ * @property-read Collection<int, CadenceStart> $cadenceStarts
  * @property-read Collection<int, InstitutionCheckIn> $checkIns
  * @property-read Collection<int, Comment> $comments
  * @property-read Collection<int, Document> $documents
@@ -184,15 +186,28 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
         return $this->hasMany(Duty::class);
     }
 
-    /**
-     * Term-boundary overrides. An institution with at least one row here ignores the
-     * global ladder entirely — see ResolveCadenceForDuty::pick().
-     *
-     * @return HasMany<Cadence, $this>
-     */
-    public function cadences(): HasMany
+    /** @return HasMany<CadenceStart, $this> */
+    public function cadenceStarts(): HasMany
     {
-        return $this->hasMany(Cadence::class)->orderBy('start_date');
+        return $this->hasMany(CadenceStart::class)->orderBy('date');
+    }
+
+    /** @return BelongsTo<Institution, $this> */
+    public function cadenceInstitution(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'cadence_institution_id');
+    }
+
+    /** @return HasMany<Duty, $this> */
+    public function cadenceDutyFollowers(): HasMany
+    {
+        return $this->hasMany(Duty::class, 'cadence_institution_id');
+    }
+
+    /** @return HasMany<Institution, $this> */
+    public function cadenceInstitutionFollowers(): HasMany
+    {
+        return $this->hasMany(self::class, 'cadence_institution_id');
     }
 
     #[Scope]
@@ -549,6 +564,11 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
         return ['logo' => ['url' => 'logo_url', 'conversion' => 'thumb']];
     }
 
+    /** @var list<string> */
+    private array $cadenceFollowersBeforeDelete = [];
+
+    public bool $resyncCadenceWindowsOnSave = true;
+
     #[\Override]
     protected static function booted()
     {
@@ -595,6 +615,9 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
         // Duty::toSearchableArray() derives tenant_ids from its institution, so the
         // duties have to be reindexed when the institution's visibility changes.
         static::updated(function (Institution $institution): void {
+            if ($institution->resyncCadenceWindowsOnSave && $institution->wasChanged('cadence_institution_id')) {
+                ResyncTaskAssigneesForCadence::institutionWindowsChanged(collect([$institution->id]));
+            }
             if ($institution->wasChanged('tenant_id')) {
                 InstitutionRelationService::flush();
                 ForgetUserAccess::execute(Dutiable::query()->notEnded()
@@ -606,6 +629,15 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
                 $institution->reindexDuties();
             }
         });
+        static::forceDeleting(function (Institution $institution): void {
+            $institution->cadenceFollowersBeforeDelete = $institution->cadenceInstitutionFollowers()->pluck('id')->all();
+        });
+        static::forceDeleted(function (Institution $institution): void {
+            if ($institution->cadenceFollowersBeforeDelete !== []) {
+                ResyncTaskAssigneesForCadence::institutionWindowsChanged(collect($institution->cadenceFollowersBeforeDelete));
+            }
+        });
+
         static::deleted(fn () => InstitutionRelationService::flush());
         static::restored(fn () => InstitutionRelationService::flush());
 

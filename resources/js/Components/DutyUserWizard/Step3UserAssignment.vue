@@ -67,6 +67,14 @@
           {{ editingDates ? $t('Gerai') : $t('Keisti datas') }}
         </Button>
       </div>
+      <p v-if="startMeeting" class="pb-2 text-xs text-muted-foreground" data-testid="start-meeting">
+        {{
+          $t('cadences.begins_with', {
+            meeting: startMeeting.title,
+            date: wizard.state.sharedDates.startDate,
+          })
+        }}
+      </p>
       <WizardDateFields
         v-if="editingDates"
         class="pt-1 pb-2"
@@ -280,7 +288,7 @@ import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Label } from '@/Components/ui/label';
-import { useDutyCadences } from '@/Composables/useDutyCadences';
+import { cadenceStartFor, useDutyCadences } from '@/Composables/useDutyCadences';
 import {
   emptyStudyDetails,
   type useDutyUserWizard,
@@ -311,9 +319,23 @@ const { cadences, loading: isLoadingStepData } = useDutyCadences(
   () => wizard.state.duty?.id ?? null,
 );
 
+const currentCadence = computed(() => cadences.value.find((cadence) => cadence.is_current));
+/** The meeting the suggested start comes from, until the dates are changed. */
+const startMeeting = computed(() =>
+  currentCadence.value?.start_date === wizard.state.sharedDates.startDate
+    ? currentCadence.value.start_meeting
+    : null,
+);
+
 watch(cadences, (list) => {
-  if (wizard.state.duty?.id) {
-    wizard.setCadences(list);
+  if (!wizard.state.duty?.id) {
+    return;
+  }
+
+  wizard.setCadences(list);
+  const start = currentCadence.value && cadenceStartFor(currentCadence.value, todayIso());
+  if (start && !wizard.state.sharedDates.startDateEdited) {
+    wizard.setSharedDates({ startDate: start });
   }
 });
 

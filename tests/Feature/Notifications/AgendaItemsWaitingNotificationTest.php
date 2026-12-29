@@ -70,7 +70,7 @@ test('sends one grouped notice to the current secretary immediately after confir
     $items = makeWaitingNoticeItems($this->origin, 2);
     $representative = makeWaitingNoticeRepresentative($this->receiver);
     $secretary = User::factory()->create();
-    $term = Cadence::factory()->forYear(now()->year)->for($this->receiver)->create();
+    $term = Cadence::factory()->forYear(now()->year)->create();
     InstitutionSecretary::create(['institution_id' => $this->receiver->id, 'cadence_id' => $term->id, 'user_id' => $secretary->id]);
 
     $this->artisan('agenda-items:notify-waiting')->assertSuccessful();

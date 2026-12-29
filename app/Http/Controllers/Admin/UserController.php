@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\ActivityRequests\GetUserActivityRequests;
 use App\Actions\BuildUserIndexQuery;
 use App\Actions\DeleteUserPassword;
+use App\Actions\Duties\ResolveTermCadences;
 use App\Actions\Duties\SyncUserDuties;
 use App\Actions\FindMergeableUserDuplicates;
 use App\Actions\ForgetUserAccess;
@@ -33,6 +34,7 @@ use App\Services\Duties\DutyPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use App\Services\TanstackTableService;
+use App\Support\DutyPriority;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -156,6 +158,7 @@ class UserController extends AdminController
             $user->loadMissing([
                 'current_duties.institution.tenant',
                 'current_duties.types:id',
+                'current_duties.institution.types:id,slug',
                 'current_duties.current_users:id,name,profile_photo_path',
                 'upcoming_duties.institution.tenant',
                 'upcoming_duties.types:id',
@@ -164,6 +167,8 @@ class UserController extends AdminController
                 'previous_duties.types:id',
                 'previous_duties.formerNames',
             ]);
+            $user->setRelation('current_duties', DutyPriority::sort($user->current_duties));
+            $user->current_duties->each(fn (Duty $duty) => $duty->institution?->unsetRelation('types'));
             $user->append('has_password');
 
             return $user;
@@ -185,6 +190,11 @@ class UserController extends AdminController
 
         return Inertia::render('Admin/People/ShowUser', [
             'user' => fn () => DutyPresenter::withTermPivots($loadUser(), ['current_duties', 'upcoming_duties', 'previous_duties']),
+            'termCadences' => function () use ($loadUser) {
+                $duties = $loadUser()->current_duties->concat($loadUser()->previous_duties);
+
+                return ResolveTermCadences::execute($duties, $duties->pluck('pivot'));
+            },
             'isSuperAdmin' => $user->isSuperAdmin(...),
             'activityRequests' => Inertia::defer(fn () => $activityRequests->history($user, $actor(), $request->historyPage()), 'activityRequests'),
             'tasks' => Inertia::defer(fn () => TaskResource::collection(

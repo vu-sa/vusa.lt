@@ -102,30 +102,21 @@ describe('authorized access', function (): void {
         expect(collect($response->json('data.rows'))->pluck('duty_id'))->toContain($other->id);
     });
 
-    test('cadences for the institution and the global ladder are both returned', function (): void {
-        $global = Cadence::factory()->forYear(2025)->create();
-        $override = Cadence::factory()->forYear(2025)->create([
-            'institution_id' => $this->institution->id,
-        ]);
+    test('the institution bands and duty row windows can differ for the same cadence id', function (): void {
+        $cadence = Cadence::factory()->forYear(2025)->create();
+        $source = Institution::factory()->create();
+        $source->cadenceStarts()->create(['cadence_id' => $cadence->id, 'date' => '2025-05-18']);
+        $this->dutyManagerDuty->forceFill(['cadence_institution_id' => $source->id])->save();
 
-        $response = asUser($this->dutyManager)
-            ->getJson(timelineUrl('duty', $this->dutyManagerDuty->id))
-            ->assertOk();
+        $response = asUser($this->dutyManager)->getJson(timelineUrl('institution', $this->institution->id))->assertOk();
 
-        $ids = collect($response->json('data.cadences'))->pluck('id');
-        expect($ids)->toContain($global->id)->toContain($override->id);
-    });
+        expect($response->json('data.cadences.0.id'))->toBe($cadence->id)
+            ->and($response->json('data.cadences.0.start_date'))->toBe('2025-07-01')
+            ->and($response->json("data.cadence_windows.{$this->dutyManagerDuty->id}.0"))
+            ->toMatchArray(['id' => $cadence->id, 'start_date' => '2025-05-18', 'shifted' => true, 'threshold_days' => 90]);
 
-    test('an unrelated institution cadence is not returned', function (): void {
-        $unrelated = Cadence::factory()->forYear(2025)->create([
-            'institution_id' => Institution::factory()->create()->id,
-        ]);
-
-        $response = asUser($this->dutyManager)
-            ->getJson(timelineUrl('duty', $this->dutyManagerDuty->id))
-            ->assertOk();
-
-        expect(collect($response->json('data.cadences'))->pluck('id'))->not->toContain($unrelated->id);
+        asUser($this->dutyManager)->getJson(timelineUrl('duty', $this->dutyManagerDuty->id))
+            ->assertOk()->assertJsonPath('data.cadences.0.start_date', '2025-05-18');
     });
 
     test('include_ended=false drops rows that have already finished', function (): void {
@@ -249,10 +240,10 @@ describe('tenant isolation', function (): void {
 describe('row ordering', function (): void {
     test('rows carry the term they sit in and sort newest term first', function (): void {
         $older = Cadence::factory()->create([
-            'institution_id' => null, 'start_date' => '2023-07-01', 'end_date' => '2024-06-30',
+            'start_date' => '2023-07-01', 'end_date' => '2024-06-30',
         ]);
         $newer = Cadence::factory()->create([
-            'institution_id' => null, 'start_date' => '2024-07-01', 'end_date' => '2025-06-30',
+            'start_date' => '2024-07-01', 'end_date' => '2025-06-30',
         ]);
 
         $old = Dutiable::factory()->create([
@@ -295,7 +286,7 @@ describe('cadence membership', function (): void {
             ['2025-07-01', '2026-06-30'],
         ])->mapWithKeys(fn (array $window, int $index) => [
             $index => Cadence::factory()->create([
-                'institution_id' => null, 'start_date' => $window[0], 'end_date' => $window[1],
+                'start_date' => $window[0], 'end_date' => $window[1],
             ]),
         ]);
     });

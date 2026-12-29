@@ -2,7 +2,13 @@ import { computed, ref, watch, type Ref } from 'vue';
 
 import { useApi } from '@/Composables/useApi';
 
-import type { ParsedCadence, ParsedRow, TimelinePayload, TimelineScopeType } from '../types';
+import type {
+  ParsedCadence,
+  ParsedRow,
+  TimelineCadence,
+  TimelinePayload,
+  TimelineScopeType,
+} from '../types';
 
 /** Dates arrive as `YYYY-MM-DD`; parse at noon so a timezone shift cannot roll the day. */
 export function parseTimelineDate(value: string): Date {
@@ -16,6 +22,14 @@ export function toDateString(date: Date): string {
   const day = String(date.getDate()).padStart(2, '0');
 
   return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function parseCadence(cadence: TimelineCadence): ParsedCadence {
+  return {
+    ...cadence,
+    startDate: parseTimelineDate(cadence.start_date),
+    endDate: parseTimelineDate(cadence.end_date),
+  };
 }
 
 export function useDutiableTimelineData(
@@ -38,23 +52,26 @@ export function useDutiableTimelineData(
     refetch: true,
   });
 
+  const windowsByDuty = computed(
+    () =>
+      new Map(
+        Object.entries(data.value?.cadence_windows ?? {}).map(([dutyId, windows]) => [
+          dutyId,
+          windows.map(parseCadence),
+        ]),
+      ),
+  );
+
   const rows = computed<ParsedRow[]>(() =>
     (data.value?.rows ?? []).map((row) => ({
       ...row,
-      // Defaulted here rather than at every read: an older cached payload predates the field.
-      cadence_ids: row.cadence_ids ?? [],
+      cadence_windows: windowsByDuty.value.get(row.duty_id) ?? [],
       startDate: parseTimelineDate(row.start_date),
       endDate: row.end_date ? parseTimelineDate(row.end_date) : null,
     })),
   );
 
-  const cadences = computed<ParsedCadence[]>(() =>
-    (data.value?.cadences ?? []).map((cadence) => ({
-      ...cadence,
-      startDate: parseTimelineDate(cadence.start_date),
-      endDate: parseTimelineDate(cadence.end_date),
-    })),
-  );
+  const cadences = computed(() => (data.value?.cadences ?? []).map(parseCadence));
 
   const groups = computed(() => data.value?.groups ?? []);
   const diagnostics = computed(() => data.value?.diagnostics ?? []);
@@ -71,6 +88,11 @@ export function useDutiableTimelineData(
     for (const row of rows.value) {
       dates.push(row.startDate);
       dates.push(row.endDate ?? new Date());
+      const firstWindow = row.cadence_windows[0];
+      const lastWindow = row.cadence_windows.at(-1);
+      if (firstWindow && lastWindow) {
+        dates.push(firstWindow.startDate, lastWindow.endDate);
+      }
     }
 
     for (const cadence of cadences.value) {

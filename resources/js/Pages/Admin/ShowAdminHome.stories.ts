@@ -1,11 +1,7 @@
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
-import type {
-  HomeInstitutions,
-  HomePendingRequests,
-  InstitutionActivityInsight,
-} from '@/Components/Home/types';
+import type { HomeInstitutions, InstitutionActivityInsight } from '@/Components/Home/types';
 import { adminPage, everyWorkspace, representativeWorkspaces } from '@/mocks/adminPageStory';
 import {
   actionWindowRoutes,
@@ -90,11 +86,9 @@ const followedRow: InstitutionActivityInsight = {
   is_followed: true,
 };
 
-const emptyRequests: HomePendingRequests = { items: [], total: 0 };
 const emptyInstitutions: HomeInstitutions = { items: [], followedTotal: 0, requestsTotal: 0 };
 
 const newMember = {
-  pendingInstitutionRequests: emptyRequests,
   homeInstitutions: emptyInstitutions,
   actionWindowLaunch: null,
   taskStats: { total: 0, overdue: 0, dueSoon: 0 },
@@ -104,7 +98,6 @@ const newMember = {
   heroImage: null,
   upcomingCalendarEvents: [],
   latestNews: [],
-  recentlyEdited: [],
   registrationForms: [],
   reservationDraft: null,
 };
@@ -148,23 +141,6 @@ const baseSiteContent = () => ({
       public_url: '#',
     },
   ],
-  recentlyEdited: [
-    {
-      type: 'meeting',
-      id: 'meeting-1',
-      title: 'MIF tarybos posėdis',
-      href: '/mano/meetings/meeting-1',
-      changed_at: at(-0.1),
-    },
-    {
-      type: 'institution',
-      id: 'inst-1',
-      title: 'MIF taryba',
-      href: '/mano/institutions/inst-1',
-      governance_scope: InstitutionScope.University,
-      changed_at: at(-2),
-    },
-  ],
 });
 
 const busyMember = () => {
@@ -180,7 +156,6 @@ const busyMember = () => {
   return {
     ...newMember,
     ...baseSiteContent(),
-    pendingInstitutionRequests: { items: [request], total: 1 },
     homeInstitutions: {
       items: [request, ...attention, followedRow],
       followedTotal: 2,
@@ -279,7 +254,6 @@ const propsForScenario = (scenario: Scenario) => {
 
     return {
       ...busy,
-      pendingInstitutionRequests: { items: [multiRequest], total: 3 },
       homeInstitutions: {
         items: [multiRequest, ...overdueRows],
         followedTotal: 4,
@@ -372,22 +346,6 @@ const propsForScenario = (scenario: Scenario) => {
       taskStats: { total: 2, overdue: 0, dueSoon: 1 },
       upcomingTasks: homeTasks.slice(1, 3),
       heroImage: { url: '/images/placeholders/foto1.jpg', srcset: null, focalPoint: null },
-      recentlyEdited: [
-        {
-          type: 'news',
-          id: 'news-1',
-          title: 'Socialinių stipendijų tvarka',
-          href: '/mano/news/news-1/edit',
-          changed_at: at(-0.3),
-        },
-        {
-          type: 'reservation',
-          id: 'res-1',
-          title: 'Pirmakursių stovyklos įranga',
-          href: '/mano/reservations/res-1',
-          changed_at: at(-2),
-        },
-      ],
     };
   }
 
@@ -410,7 +368,6 @@ const propsForScenario = (scenario: Scenario) => {
 
     return {
       ...busy,
-      pendingInstitutionRequests: { items: [longRequest], total: 2 },
       homeInstitutions: {
         items: [
           longRequest,

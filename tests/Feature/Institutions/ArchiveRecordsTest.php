@@ -138,7 +138,8 @@ test('payload operations refuse archived parents even for a historical term', fu
     $duty = Duty::factory()->for($open)->create();
     $meeting = Meeting::factory()->create(['start_time' => today()->subWeek()]);
     $meeting->institutions()->attach($open);
-    $cadence = Cadence::factory()->for($open)->create();
+    $cadence = Cadence::factory()->create();
+    $startRecord = $open->cadenceStarts()->create(['cadence_id' => $cadence->id, 'date' => $cadence->start_date]);
     $archived->forceFill(['archived_at' => now()])->save();
 
     $dutyInput = ['name' => ['lt' => 'Pareigybė'], 'institution_id' => $archived->id, 'contacts_grouping' => 'none'];
@@ -162,12 +163,12 @@ test('payload operations refuse archived parents even for a historical term', fu
         ['body' => '<p>Pastaba</p>'])->assertForbidden();
     asUser($actor)->post(route('fileableFiles.store', ['type' => 'Institution', 'id' => $archived->id]),
         ['files' => [['file' => UploadedFile::fake()->create('record.pdf'), 'type' => FileableFile::TYPE_OTHER, 'date' => $start]]])->assertForbidden();
-    asUser($actor)->post(route('settings.cadences.store'), [
-        'institution_id' => $archived->id, 'start_date' => $start, 'end_date' => $end,
-    ])->assertSessionHasErrors('institution_id');
-    asUser($actor)->patch(route('settings.cadences.update', $cadence), [
-        'institution_id' => $archived->id, 'start_date' => $start, 'end_date' => $end,
-    ])->assertSessionHasErrors('institution_id');
+    asUser($actor)->post(route('institutions.cadenceStarts.store', $archived), [
+        'cadence_id' => $cadence->id, 'date' => $start,
+    ])->assertForbidden();
+    asUser($actor)->patch(route('institutions.cadenceStarts.update', [$archived, $startRecord]), [
+        'cadence_id' => $cadence->id, 'date' => $start,
+    ])->assertNotFound();
     asUser($actor)->post(route('institutions.links.store', $open), [
         'other_institution_id' => $archived->id, 'direction' => 'outgoing', 'kind' => 'related', 'mutual' => false,
     ])->assertSessionHasErrors('other_institution_id');
@@ -178,13 +179,13 @@ test('payload operations refuse archived parents even for a historical term', fu
         ->and($closedDuty->dutiables()->exists())->toBeFalse()
         ->and($archived->meetings()->exists())->toBeFalse()
         ->and($archived->tasks()->exists())->toBeFalse()
-        ->and($archived->cadences()->exists())->toBeFalse()
+        ->and($archived->cadenceStarts()->exists())->toBeFalse()
         ->and($archived->secretaries()->exists())->toBeFalse()
         ->and(Comment::whereMorphedTo('commentable', $archived)->exists())->toBeFalse()
         ->and(FileableFile::whereMorphedTo('fileable', $archived)->exists())->toBeFalse()
         ->and(InstitutionLink::where('target_institution_id', $archived->id)->exists())->toBeFalse()
         ->and($duty->fresh()->institution_id)->toBe($open->id)
-        ->and($cadence->fresh()->institution_id)->toBe($open->id);
+        ->and($startRecord->fresh()->institution_id)->toBe($open->id);
 });
 
 test('a record loaded without its archive columns is still recognised as archived', function (): void {

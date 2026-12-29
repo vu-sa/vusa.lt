@@ -105,7 +105,12 @@ export interface DutyUserWizardState {
   userChanges: UserChange[];
   newUsersToCreate: NewUserData[];
   /** Dates every addition follows until its own are changed. */
-  sharedDates: { startDate: string; endDate: string | null; endDateEdited: boolean };
+  sharedDates: {
+    startDate: string;
+    endDate: string | null;
+    endDateEdited: boolean;
+    startDateEdited?: boolean;
+  };
 
   // Loading and errors
   loading: {
@@ -389,6 +394,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     const shared = state.sharedDates;
     if (dates.startDate) {
       shared.startDate = dates.startDate;
+      shared.startDateEdited = true;
       if (!shared.endDateEdited) {
         shared.endDate = suggestedEndDate(shared.startDate) ?? null;
       }

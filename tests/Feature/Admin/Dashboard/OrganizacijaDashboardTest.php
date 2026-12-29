@@ -1,7 +1,9 @@
 <?php
 
+use App\Actions\GetRecentlyEditedRecords;
 use App\Models\Duty;
 use App\Models\Institution;
+use App\Models\Meeting;
 use App\Models\ResponsibilityGrant;
 use App\Models\Tenant;
 use Database\Seeders\ResponsibilitySeeder;
@@ -105,5 +107,39 @@ describe('what it counts', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->loadDeferredProps('secondary', fn (Assert $deferred) => $deferred->has('recentlyEdited'))
             );
+    });
+
+    test('recently edited lists only records the user changed and can still view, newest first', function (): void {
+        $institution = $this->coordinator->duties()->first()->institution;
+        $mine = Meeting::factory()->hasAttached($institution)->create(['title' => 'Mano posėdis']);
+        $older = Meeting::factory()->hasAttached($institution)->create(['title' => 'Senesnis posėdis']);
+        $notMine = Meeting::factory()->hasAttached($institution)->create(['title' => 'Svetimas posėdis']);
+        $noAccess = Meeting::factory()->create(['title' => 'Nematomas posėdis']);
+
+        activity()->performedOn($older)->causedBy($this->coordinator)->log('updated');
+        activity()->performedOn($noAccess)->causedBy($this->coordinator)->log('updated');
+        activity()->performedOn($notMine)->causedBy(makeUser($this->tenant))->log('updated');
+        $this->travel(1)->minute();
+        activity()->performedOn($mine)->causedBy($this->coordinator)->log('updated');
+
+        $records = GetRecentlyEditedRecords::execute($this->coordinator);
+
+        expect($records->pluck('title')->all())->toBe(['Mano posėdis', 'Senesnis posėdis'])
+            ->and($records->first()['href'])->toBe(route('meetings.show', $mine));
+    });
+
+    test('recently edited keeps distinct records when one record has many edits', function (): void {
+        $institution = $this->coordinator->duties()->first()->institution;
+        $meeting = Meeting::factory()->hasAttached($institution)->create(['title' => 'Vienas posėdis']);
+
+        $older = Meeting::factory()->hasAttached($institution)->create(['title' => 'Senesnis posėdis']);
+        activity()->performedOn($older)->causedBy($this->coordinator)->log('updated');
+        $this->travel(1)->minute();
+
+        foreach (range(1, 46) as $ignored) {
+            activity()->performedOn($meeting)->causedBy($this->coordinator)->log('updated');
+        }
+
+        expect(GetRecentlyEditedRecords::execute($this->coordinator)->pluck('title')->all())->toBe(['Vienas posėdis', 'Senesnis posėdis']);
     });
 });

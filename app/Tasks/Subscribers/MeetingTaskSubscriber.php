@@ -218,13 +218,13 @@ class MeetingTaskSubscriber
         }
     }
 
-    public function refreshAgendaProgress(?Meeting $meeting, bool $refreshSchedule = false, bool $itemDeleted = false): void
+    public function refreshAgendaProgress(?Meeting $meeting, bool $refreshSchedule = false, bool $itemDeleted = false, bool $notifyAudience = true): void
     {
         if ($meeting === null || $meeting->trashed() || $meeting->isForceDeleting()) {
             return;
         }
 
-        DB::transaction(function () use ($meeting, $refreshSchedule, $itemDeleted): void {
+        DB::transaction(function () use ($meeting, $refreshSchedule, $itemDeleted, $notifyAudience): void {
             if (Meeting::query()->whereKey($meeting->id)->lockForUpdate()->first(['id']) === null) {
                 return;
             }
@@ -242,7 +242,8 @@ class MeetingTaskSubscriber
             /** @var User|null $actor */
             $actor = Auth::user();
             if ($task !== null && ! $task->isCompleted()
-                && $this->completionHandler->updateProgressForMeeting($meeting, $actor, agendaItems: $meeting->agendaItems, task: $task)) {
+                && $this->completionHandler->updateProgressForMeeting($meeting, $actor, skipDigest: ! $notifyAudience, agendaItems: $meeting->agendaItems, task: $task)
+                && $notifyAudience) {
                 $this->notifyAudienceOfCompletion($meeting, $task, $actor);
             }
         });

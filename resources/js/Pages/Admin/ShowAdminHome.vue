@@ -41,25 +41,13 @@
           :more-href="route('tasks.index')"
         />
 
-        <!-- Requests arrive immediately so they never wait behind a deferred skeleton. -->
-        <Deferred :data="deferredProps">
-          <template #fallback>
-            <HomeInstitutionsSection
-              v-if="pendingInstitutionRequests.items.length > 0"
-              :institutions="pendingInstitutionRequests.items"
-              :requests-total="pendingInstitutionRequests.total"
-              @record="recordActivityFor"
-            />
-            <CollectionSkeleton v-else-if="hasAtstovavimas" :rows="3" />
-          </template>
-          <HomeInstitutionsSection
-            v-if="hasAtstovavimas || (homeInstitutions?.items.length ?? 0) > 0"
-            :institutions="homeInstitutions?.items ?? []"
-            :followed-total="homeInstitutions?.followedTotal ?? 0"
-            :requests-total="homeInstitutions?.requestsTotal ?? 0"
-            @record="recordActivityFor"
-          />
-        </Deferred>
+        <HomeInstitutionsSection
+          v-if="hasAtstovavimas || homeInstitutions.items.length > 0"
+          :institutions="homeInstitutions.items"
+          :followed-total="homeInstitutions.followedTotal"
+          :requests-total="homeInstitutions.requestsTotal"
+          @record="recordActivityFor"
+        />
 
         <UpcomingMeetingsList
           v-if="hasAtstovavimas"
@@ -85,11 +73,10 @@
 
     <QuickAccess :registration-forms data-slot="home-destinations-section" />
 
-    <Deferred :data="deferredProps">
+    <Deferred :data="['upcomingCalendarEvents', 'latestNews']">
       <template #fallback>
         <CollectionSkeleton :rows="3" />
       </template>
-      <RecentlyEditedList v-if="recentlyEdited?.length" :records="recentlyEdited" />
       <SiteContentLists :events="upcomingCalendarEvents ?? []" :news="latestNews ?? []" />
     </Deferred>
   </OverviewPage>
@@ -106,7 +93,6 @@ import CreateShortcuts from '@/Components/Home/CreateShortcuts.vue';
 import HomeHero from '@/Components/Home/HomeHero.vue';
 import HomeInstitutionsSection from '@/Components/Home/HomeInstitutionsSection.vue';
 import QuickAccess from '@/Components/Home/QuickAccess.vue';
-import RecentlyEditedList from '@/Components/Home/RecentlyEditedList.vue';
 import SiteContentLists from '@/Components/Home/SiteContentLists.vue';
 import type {
   HomeCalendarPreview,
@@ -114,8 +100,6 @@ import type {
   HomeInstitutions,
   HomeMeeting,
   HomeNewsPreview,
-  HomePendingRequests,
-  HomeRecentRecord,
   HomeRegistrationForm,
   HomeTask,
   InstitutionActivityInsight,
@@ -146,9 +130,8 @@ interface TaskStats {
   dueSoon: number;
 }
 
-// The first response carries the queue, open requests and upcoming meetings; the rest arrives as one deferred group.
+// Events and news come deferred; everything above them is in the first response, so the page never shifts.
 const props = defineProps<{
-  pendingInstitutionRequests: HomePendingRequests;
   /** Set when the URL asked for the ActionWindow (a reminder's answer buttons, U21). */
   actionWindowLaunch: {
     flow: 'meeting.create' | 'check-in';
@@ -159,10 +142,9 @@ const props = defineProps<{
   upcomingMeetings: HomeMeeting[];
   upcomingMeetingsTotal: number;
   heroImage: HomeHeroImage | null;
-  homeInstitutions?: HomeInstitutions;
+  homeInstitutions: HomeInstitutions;
   upcomingCalendarEvents?: HomeCalendarPreview[];
   latestNews?: HomeNewsPreview[];
-  recentlyEdited?: HomeRecentRecord[];
   registrationForms: HomeRegistrationForm[];
   /** The user's unfinished reservation, so a started one is one tap away. */
   reservationDraft: ReservationCartSummary | null;
@@ -186,13 +168,6 @@ watch(
     }
   },
 );
-
-const deferredProps = [
-  'homeInstitutions',
-  'upcomingCalendarEvents',
-  'latestNews',
-  'recentlyEdited',
-];
 
 const visibleTasks = computed(() => props.upcomingTasks.slice(0, 3));
 

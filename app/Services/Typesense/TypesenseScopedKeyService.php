@@ -49,7 +49,7 @@ class TypesenseScopedKeyService
     public static function visibilityVersion(): string
     {
         return md5(implode(':', [
-            'meeting-baseline-v3',
+            'meeting-baseline-v4',
             'search-fields-v2',
             self::parentSearchKey(),
             InstitutionRelationService::version(),

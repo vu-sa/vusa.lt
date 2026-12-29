@@ -18,6 +18,8 @@ function makeRow(overrides: Partial<ParsedRow> = {}): ParsedRow {
     duty_name: 'Parlamento narys',
     institution_id: 'inst-1',
     institution_name: 'Parlamentas',
+    cadence_ids: [],
+    cadence_windows: [cadence],
     holder_id: 'u1',
     holder_name: 'Vardas Pavardė',
     holder_photo: null,
@@ -44,8 +46,9 @@ const cadence: ParsedCadence = {
   label: '2025–2026',
   start_date: '2025-07-01',
   end_date: '2026-06-30',
-  institution_id: null,
-  is_global: true,
+  projected: false,
+  shifted: false,
+  threshold_days: 45,
   startDate: new Date(2025, 6, 1, 12),
   endDate: new Date(2026, 5, 30, 12),
 };
@@ -56,7 +59,7 @@ function mountPanel(
   selectedRows: ParsedRow[] = row ? [row] : [],
 ) {
   return mount(DutiableTimelineSelectionPanel, {
-    props: { row, cadences: [cadence], staged, selectedRows },
+    props: { row, staged, selectedRows },
     global: { stubs: { ...commonStubs, AlertDialog: true } },
   });
 }
@@ -241,7 +244,7 @@ describe('DutiableTimelineSelectionPanel extras', () => {
 
 function mountReview(entry: ParsedRow) {
   return mount(DutiableTimelineSelectionPanel, {
-    props: { row: entry, cadences: [cadence], staged: new Map(), selectedRows: [entry] },
+    props: { row: entry, staged: new Map(), selectedRows: [entry] },
     global: {
       stubs: {
         ...commonStubs,

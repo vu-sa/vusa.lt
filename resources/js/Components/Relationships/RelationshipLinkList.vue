@@ -42,7 +42,7 @@
                     : ArrowLeft
               "
               class="size-4 shrink-0 text-muted-foreground"
-              :aria-label="directionLabel(link)"
+              aria-hidden="true"
             />
             <span class="min-w-0 flex-1">
               <InstitutionName
@@ -59,13 +59,11 @@
               >
                 {{ otherName(link) }}
               </Link>
-              <span class="block text-xs text-muted-foreground">
-                {{ link.kind_label }} · {{ directionLabel(link)
-                }}<template v-if="link.scope && link.scope !== InstitutionTypeLinkScope.SameTenant">
-                  · {{ link.scope_label }}</template
-                >
+              <span class="block text-xs text-pretty text-muted-foreground">
+                {{ sentence(link) }}
               </span>
             </span>
+            <Badge variant="outline">{{ link.kind_label }}</Badge>
             <template v-if="canManage">
               <Button
                 variant="ghost"
@@ -138,10 +136,11 @@ import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import InstitutionName from '@/Components/Institutions/InstitutionName.vue';
 import { ConfirmDialog, EmptyState, OverviewSection } from '@/Components/Patterns';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
-import { InstitutionTypeLinkScope } from '@/Types/enums';
 import { entityText } from '@/Utils/entityText';
 
+import { linkSentence } from './linkSentence';
 import RelationshipLinkSheet from './RelationshipLinkSheet.vue';
 import type {
   PassTemplateOption,
@@ -189,12 +188,15 @@ function otherHref(link: RelationshipLinkRow): string {
     : route('institutionTypes.show', link.other.id);
 }
 
-function directionLabel(link: RelationshipLinkRow): string {
-  if (link.mutual) {
-    return $t('Mato vieni kitus');
-  }
-
-  return link.direction === 'outgoing' ? $t('Ši mato kitą') : $t('Kita mato šią');
+function sentence(link: RelationshipLinkRow): string {
+  return linkSentence({
+    subject: props.subject,
+    recordName: props.recordName,
+    otherName: link.other.name ?? '',
+    direction: link.direction,
+    mutual: link.mutual,
+    scope: link.scope,
+  });
 }
 
 function openCreate(): void {

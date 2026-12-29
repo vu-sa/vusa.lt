@@ -20,8 +20,11 @@ use App\Settings\DocumentSettings;
 use App\Support\LiveRecords;
 use App\Support\StagingProtection;
 use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 class DocumentController extends AdminController
@@ -134,5 +137,18 @@ class DocumentController extends AdminController
         }
 
         return redirect()->route('documents.index')->with('info', __('Dokumentas neturi viešosios nuorodos.'));
+    }
+
+    #[Authorize('viewThumbnail', 'document')]
+    public function thumbnail(Request $request, Document $document): BinaryFileResponse
+    {
+        $path = $document->thumbnail_path;
+        abort_if($path === null || ! Storage::exists($path), 404);
+
+        // The URL never changes, so the browser asks each time: access may be gone or the preview replaced.
+        $response = response()->file(Storage::path($path), ['Content-Type' => 'image/webp', 'Cache-Control' => 'private, no-cache']);
+        $response->setPrivate()->isNotModified($request);
+
+        return $response;
     }
 }

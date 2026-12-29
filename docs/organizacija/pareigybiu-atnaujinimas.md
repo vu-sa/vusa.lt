@@ -118,7 +118,7 @@ sukuriamas naujas laikotarpis po ankstesnio pabaigos. Ankstesnis laikotarpis lie
 Plačiau – [Laikotarpio datos](/organizacija/pareigybes#laikotarpio-datos).
 
 Vedlys kiekvienam naujam nariui siūlo kadencijos, į kurią patenka pradžios data, paskutinę dieną.
-Jei institucija turi savo kadencijas, naudojamos jos, kitu atveju naudojamos bendrosios kadencijos.
+Jei pareigybės kadencija [prasideda konferencijoje](/visak/institucijos#kadenciju-pradzia), kaip pradžia pasiūloma jos diena, kitu atveju – šiandiena.
 Jei pradžios data nepatenka į jokią kadenciją, pabaiga paliekama tuščia. Pakeitus pradžią,
 siūloma pabaiga atnaujinama, kol nenurodai arba neišvalai pabaigos datos pats.
 

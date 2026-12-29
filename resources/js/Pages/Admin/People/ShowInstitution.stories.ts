@@ -217,19 +217,27 @@ const activityRequests: InstitutionHistory = {
 
 const cadence = (id: number, offset: number) => ({
   id: `cadence-${id}`,
-  institution_id: null,
-  institution_name: null,
   start_date: dayAt(offset),
   end_date: dayAt(offset + 365),
-  start_meeting: null,
-  end_meeting: null,
   label: id === 1 ? '2026–2027' : '2025–2026',
 });
 
 const management: InstitutionManagement = {
-  cadences: [],
+  cadenceStarts: [
+    {
+      id: 'start-1',
+      cadence_id: 'cadence-1',
+      date: dayAt(-220),
+      has_meeting: false,
+      start_meeting: null,
+    },
+  ],
   globalCadences: [cadence(1, -150), cadence(2, -515)],
-  cadenceDefaults: { default_start_month_day: '07-01', default_end_month_day: '06-30' },
+  cadenceFollowers: {
+    institutions: [],
+    duties: [{ id: 'duty-9', name: 'Pirmininkas', context: 'VU SA MIF', can_update: true }],
+  },
+  cadenceInstitution: null,
   secretaryRosters: [
     {
       cadence_id: 'cadence-1',

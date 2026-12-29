@@ -105,6 +105,8 @@ export interface ActionWindowDraft {
   agendaItems: AgendaItemFormData[];
   /** A waiting item the meeting is being recorded for, so the agenda screen starts with it. */
   pendingItemId?: string;
+  /** The offered cadence start that was switched off, so stepping back does not switch it on again. */
+  declinedCadenceStart?: string;
   checkIn: { startDate?: string; endDate?: string; note: string };
   /**
    * A coordinator asking reps "Ar vyko posėdis?" by email, picking either institutions or people.
@@ -186,6 +188,7 @@ export interface ActionWindowContext {
 const ACTION_WINDOW_INJECTION_KEY: InjectionKey<ActionWindowContext> = Symbol('action-window');
 
 const emptyDraft = (): ActionWindowDraft => ({
+  declinedCadenceStart: undefined,
   institution: undefined,
   calendarEvent: undefined,
   meeting: { start_time: '', type: undefined, description: '', announce_in_calendar: false },

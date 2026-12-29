@@ -60,6 +60,35 @@ export const FormOpen = meta.story({
   },
 });
 
+/** Several cards start closed; a missing permission is named without opening one. */
+export const Collapsed = meta.story({
+  args: {
+    items: [
+      {
+        ...inheritedResponsibility,
+        description: 'Tvirtina ir išduoda išteklius.',
+        missing_permissions: ['reservations.update.padalinys'],
+      },
+      {
+        ...inheritedResponsibility,
+        id: 'grant-3',
+        role_id: 'role-coordination',
+        title: 'Studentų atstovų koordinavimas',
+        description: 'Kuruoja padalinio studentų atstovus.',
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    await expect(canvas.getByTestId('responsibility-gap')).toBeVisible();
+    await expect(canvas.queryByTestId('responsibility-description')).toBeNull();
+    await userEvent.click(canvas.getAllByTestId('responsibility-toggle')[1]!);
+    await expect(await canvas.findByText('Kuruoja padalinio studentų atstovus.')).toBeVisible();
+  },
+});
+
 export const InheritanceExemption = meta.story({
   args: {
     items: [

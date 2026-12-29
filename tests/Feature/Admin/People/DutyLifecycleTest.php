@@ -208,8 +208,8 @@ describe('predecessors', function (): void {
         $holder = User::factory()->create(['name' => 'Vėlesnė narė']);
         holdDuty($shared, $holder, '2024-06-01', '2024-12-31');
         holdDuty($this->duty, $holder, '2026-01-01', '2026-12-31');
-        Cadence::factory()->for($otherInstitution)->create(['start_date' => '2024-01-01', 'end_date' => '2024-12-31']);
-        $currentCadence = Cadence::factory()->for($this->institution)->create(['start_date' => '2026-01-01', 'end_date' => '2026-12-31']);
+        Cadence::factory()->create(['start_date' => '2024-01-01', 'end_date' => '2024-12-31']);
+        $currentCadence = Cadence::factory()->create(['start_date' => '2026-01-01', 'end_date' => '2026-12-31']);
         holdDuty($shared, User::factory()->create(['name' => 'Po perdavimo']), '2025-01-02', '2025-06-30');
 
         linkPredecessor($this->duty, $earlier, '2026-01-01');

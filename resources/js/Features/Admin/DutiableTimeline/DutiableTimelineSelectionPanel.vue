@@ -443,7 +443,6 @@ import type { ParsedCadence, ParsedRow, StagedDates } from './types';
 
 const props = defineProps<{
   row: ParsedRow | null;
-  cadences: ParsedCadence[];
   staged: Map<string, StagedDates>;
   /** Every selected row, so the panel can act on the whole set rather than the active one. */
   selectedRows: ParsedRow[];
@@ -597,7 +596,7 @@ const openEnded = computed(() => dates.value.end_date === null);
 
 /** The term that closing an open-ended row defaults to, by the same rule the server uses. */
 const cadence = computed<ParsedCadence | null>(() =>
-  props.row ? resolveCadenceFor(props.cadences, props.row, dates.value.start_date) : null,
+  props.row ? resolveCadenceFor(props.row, dates.value.start_date) : null,
 );
 
 function stage(next: Partial<StagedDates>): void {

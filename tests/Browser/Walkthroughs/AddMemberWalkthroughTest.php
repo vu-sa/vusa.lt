@@ -34,7 +34,7 @@ it('adds a member and gives their duty access', function (): void {
     $page->click('[data-testid=form-page-save]');
 
     waitForInertiaRender($page, '[data-slot=record-title]');
-    walkthroughStep($page, 'add-member', 'profile', 'Dabartinės pareigos');
+    walkthroughStep($page, 'add-member', 'profile', 'Laikotarpių istorija');
 
     $page->navigate("/mano/duties/{$duty->id}");
     waitForInertiaRender($page, 'button[role=tab]:has-text("Atsakomybės")');

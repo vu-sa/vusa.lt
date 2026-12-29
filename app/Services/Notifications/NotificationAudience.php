@@ -114,7 +114,6 @@ class NotificationAudience
         $today = Carbon::today();
         $nominations = InstitutionSecretary::query()
             ->where('user_id', $user->id)
-            ->whereHas('cadence', fn (Builder $query) => $query->containing($today->toDateString()))
             ->get(['institution_id', 'cadence_id']);
 
         if ($nominations->isEmpty()) {

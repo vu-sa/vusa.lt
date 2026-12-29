@@ -189,12 +189,12 @@ test('home groups own pending requests by institution, opens the earliest expiri
     $deleted->institution->delete();
 
     asUser($this->recipient)->get(route('dashboard'))->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('pendingInstitutionRequests.total', 4)
-        ->has('pendingInstitutionRequests.items', 1)
-        ->where('pendingInstitutionRequests.items.0.id', (string) $this->institution->id)
-        ->where('pendingInstitutionRequests.items.0.activity_request.id', $first->id)
-        ->where('pendingInstitutionRequests.items.0.activity_request.answer_url', $first->answerUrl())
-        ->where('pendingInstitutionRequests.items.0.activity_request.pending_count', 4));
+        ->where('homeInstitutions.requestsTotal', 4)
+        ->has('homeInstitutions.items', 1)
+        ->where('homeInstitutions.items.0.id', (string) $this->institution->id)
+        ->where('homeInstitutions.items.0.activity_request.id', $first->id)
+        ->where('homeInstitutions.items.0.activity_request.answer_url', $first->answerUrl())
+        ->where('homeInstitutions.items.0.activity_request.pending_count', 4));
 });
 
 test('recipient answer links retain the original expiry and opening one records nothing', function (): void {
@@ -219,14 +219,14 @@ test('open missing-meetings requests expose incomplete meeting counts in home su
     ]);
 
     asUser($this->recipient)->get(route('dashboard'))->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('pendingInstitutionRequests.items.0.activity_request.incomplete_meetings_count', 1));
+        ->where('homeInstitutions.items.0.activity_request.incomplete_meetings_count', 1));
 
     expect($this->history->history($this->recipient, $this->recipient)['data'][0]['incomplete_meetings_count'])->toBe(1);
 
     $meeting->agendaItems()->create(['title' => ['lt' => 'Informacinis'], 'type' => 'informational', 'order' => 1]);
 
     asUser($this->recipient)->get(route('dashboard'))->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('pendingInstitutionRequests.items.0.activity_request.incomplete_meetings_count', 0));
+        ->where('homeInstitutions.items.0.activity_request.incomplete_meetings_count', 0));
 
     expect($this->history->history($this->recipient, $this->recipient)['data'][0]['incomplete_meetings_count'])->toBe(0)
         ->and($missing->fresh()->isOpen())->toBeTrue();

@@ -82,9 +82,8 @@ test('random edits around a change of term keep access, tasks and lists right', 
     $tenant = Tenant::query()->firstOrFail();
     $admin = makeAdminUser($tenant);
     $coordinator = makeTenantUser('studentu-atstovu-koordinavimas', $tenant);
-    foreach ([2026, 2027] as $year) {
-        Cadence::factory()->forYear($year)->create();
-    }
+    Cadence::factory()->forYear(2026)->create();
+    $shared = Cadence::factory()->forYear(2027)->create();
     $bodies = Institution::factory()->count(3)->for($tenant)->create()->modelKeys();
     $repType = DutyType::query()->findOrFail(TypeSeeder::STUDENT_REPRESENTATIVE_DUTY_TYPE_ID);
     $duties = collect($bodies)->map(function (string $body) use ($repType): string {
@@ -94,7 +93,7 @@ test('random edits around a change of term keep access, tasks and lists right', 
         return $duty->id;
     })->all();
     // The last body changes hands in May instead of July.
-    Cadence::factory()->create(['institution_id' => $bodies[2], 'start_date' => '2027-05-25', 'end_date' => '2028-05-24']);
+    Institution::findOrFail($bodies[2])->cadenceStarts()->create(['cadence_id' => $shared->id, 'date' => '2027-05-25']);
 
     $people = User::factory()->count(9)->sequence(fn ($sequence) => ['email' => "asmuo{$sequence->index}@vusa.test"])->create();
     $names = $people->mapWithKeys(fn (User $user, int $index): array => [$user->id => "P{$index}"])->all();
@@ -128,8 +127,20 @@ test('random edits around a change of term keep access, tasks and lists right', 
         }
     };
 
+    // One valid and one overlapping move, leaving the starting windows as they were.
+    asUser($admin)->patch(route('settings.cadences.update', $shared), ['start_date' => '2027-01-01', 'end_date' => '2028-06-30'])
+        ->assertSessionHasErrors();
+    foreach (['2027-07-02', '2027-07-01'] as $start) {
+        $response = asUser($admin)->patch(route('settings.cadences.update', $shared), [
+            'start_date' => $start,
+            'end_date' => '2028-06-30',
+        ]);
+        expect(changeAccepted($response))->toBeTrue()
+            ->and(TermRules::read($bodies)->cadences[$shared->id]['start'])->toBe($start);
+    }
+
     $log = [];
-    $seen = [];
+    $seen = ['move cadence:accepted' => true, 'move cadence:refused' => true];
     $day = fn (int $from, int $to): string => today()->addDays($random->getInt($from, $to))->toDateString();
     // Mostly tidy cadence dates, sometimes any day at all.
     $termDates = fn (): array => match ($random->getInt(1, 5)) {
@@ -202,34 +213,11 @@ test('random edits around a change of term keep access, tasks and lists right', 
             ]);
         } elseif ($action === 'move meeting' && ($id = $pick(array_keys($before->meetings))) !== null) {
             $date = $day(-60, 40);
-            $anchors = array_filter([...array_column($before->cadences, 'start_meeting'), ...array_column($before->cadences, 'end_meeting')]);
-            if ($anchors !== [] && $chance(2)) {
-                $id = $pick($anchors);
-                $date = Carbon::parse($before->meetings[$id]['day'])->addDays($random->getInt(-15, 15))->toDateString();
-            }
             $body = $before->meetings[$id]['body'];
             $line .= "{$before->meetings[$id]['day']} to {$date}";
             $accept = $outsider === null || $before->hasUnendedTerm($actor->id, $body, $today)
                 || in_array($actor->id, $before->repsOn($body, $before->meetings[$id]['day']), true);
             $expected['meetings'][$id]['day'] = $date;
-            foreach ($before->cadences as $cadenceId => $cadence) {
-                // A cadence follows the meetings it is anchored to, unless that would turn it inside out.
-                $start = $cadence['start_meeting'] === $id ? $date : $cadence['start'];
-                $end = $cadence['end_meeting'] === $id ? Carbon::parse($date)->subDay()->toDateString() : $cadence['end'];
-                if ($start < $end) {
-                    $expected['cadences'][$cadenceId] = [...$cadence, 'start' => $start, 'end' => $end];
-                }
-            }
-            // Nor may it make a body's cadences overlap: then none of them move.
-            foreach ([null, ...$bodies] as $owner) {
-                $ladder = array_filter($expected['cadences'], fn (array $cadence): bool => $cadence['body'] === $owner);
-                if (array_any($ladder, fn (array $cadence, string $key): bool => TermRules::overlapsAny($ladder, $cadence, $key))) {
-                    $expected['cadences'] = array_replace($expected['cadences'], array_intersect_key($before->cadences, $ladder));
-                }
-            }
-            if ($expected['cadences'] !== $before->cadences) {
-                $seen['anchor moved'] = true;
-            }
             $response = asUser($actor)->patch(route('meetings.update', $id), ['start_time' => "{$date} 15:00:00"]);
         } elseif ($action === 'nominate') {
             $cadence = $pick(array_keys($chance(6) ? $before->cadences : $before->cadencesOf($body)));
@@ -245,9 +233,7 @@ test('random edits around a change of term keep access, tasks and lists right', 
             if ($action !== 'add cadence' && $id === null) {
                 continue;
             }
-            $owner = $id === null ? ($chance(3) ? null : $body) : $before->cadences[$id]['body'];
-            // The shared ladder belongs to whoever manages the settings.
-            $actor = $outsider ?? ($owner === null ? $admin : $coordinator);
+            $actor = $outsider ?? $admin;
             if ($action === 'delete cadence') {
                 $line .= $before->cadences[$id]['start'];
                 unset($expected['cadences'][$id]);
@@ -255,43 +241,23 @@ test('random edits around a change of term keep access, tasks and lists right', 
             } else {
                 $start = $chance(2) ? $day(-120, 60) : $pick(['2026-07-01', '2027-07-01', '2028-07-01']);
                 $end = Carbon::parse($start)->addDays($random->getInt(-5, 380))->toDateString();
-                $anchors = ['start_meeting' => null, 'end_meeting' => null];
-                $siblings = array_filter($before->cadences, fn (array $other, string $key): bool => $key !== $id && $other['body'] === $owner, ARRAY_FILTER_USE_BOTH);
-                $closing = array_filter(array_column($siblings, 'end_meeting'));
-                // Usually a tidy edit: shorten a cadence, or add one where the others end.
+                $siblings = array_diff_key($before->cadences, [$id => true]);
                 if (! $chance(3) && $id !== null) {
                     $start = Carbon::parse($before->cadences[$id]['start'])->addDays($random->getInt(0, 20))->toDateString();
                     $end = Carbon::parse($before->cadences[$id]['end'])->subDays($random->getInt(0, 40))->toDateString();
-                    $within = array_filter($before->meetings, fn (array $meeting): bool => $meeting['day'] > Carbon::parse($start)->addDay()->toDateString() && $meeting['day'] <= $end);
-                    if ($owner !== null && $within !== []) {
-                        $anchors['end_meeting'] = $pick(array_keys($within));
-                        $end = Carbon::parse($before->meetings[$anchors['end_meeting']]['day'])->subDay()->toDateString();
-                    }
                 } elseif ($chance(2) && $siblings !== []) {
                     $start = Carbon::parse(max(array_column($siblings, 'end')))->addDays($random->getInt(1, 10))->toDateString();
                     $end = Carbon::parse($start)->addDays($random->getInt(20, 380))->toDateString();
                 }
-                if ($closing !== [] && array_filter($anchors) === [] && $chance(2)) {
-                    $anchors['start_meeting'] = $pick($closing);
-                    $start = $before->meetings[$anchors['start_meeting']]['day'];
-                    $end = Carbon::parse($start)->addDays($random->getInt(20, 380))->toDateString();
-                } elseif ($owner !== null && array_filter($anchors) === [] && $chance(3) && $before->meetings !== []) {
-                    $side = $pick(['start', 'end']);
-                    $anchors["{$side}_meeting"] = $pick(array_keys($before->meetings));
-                    $anchorDay = $before->meetings[$anchors["{$side}_meeting"]]['day'];
-                    $side === 'start' ? $start = $anchorDay : $end = Carbon::parse($anchorDay)->subDay()->toDateString();
-                }
-                $line .= ($id === null ? '' : "{$before->cadences[$id]['start']} – {$before->cadences[$id]['end']} to ")."{$start} – {$end}".(array_filter($anchors) === [] ? '' : ' (anchored)');
-                $row = ['body' => $owner, 'start' => $start, 'end' => $end, ...$anchors];
+                $line .= "{$start} – {$end}";
+                $row = ['start' => $start, 'end' => $end];
                 $accept = $accept && $end > $start && ! TermRules::overlapsAny($siblings, $row);
                 $id === null ? $newRow = $row : $expected['cadences'][$id] = $row;
-                $payload = ['institution_id' => $owner, 'start_date' => $start, 'end_date' => $end,
-                    'start_meeting_id' => $anchors['start_meeting'], 'end_meeting_id' => $anchors['end_meeting']];
+                $payload = ['start_date' => $start, 'end_date' => $end];
                 $response = $id === null
                     ? asUser($actor)->post(route('settings.cadences.store'), $payload)
                     : asUser($actor)->patch(route('settings.cadences.update', $id), $payload);
             }
-            $line .= $owner === null ? ' shared' : ' own';
         } elseif ($action === 'review list') {
             $list = $pick($stopped ?: [$allReps, $bodyList]);
             $token = asUserWithInertia($admin)->get(route('mailingLists.show', $list), [
@@ -410,6 +376,6 @@ test('random edits around a change of term keep access, tasks and lists right', 
         expect(today()->toDateString())->toBeGreaterThan('2027-07-31')
             ->and(array_keys($seen))->toContain('assign:accepted', 'assign:refused', 'edit term:accepted', 'edit term:refused', 'delete term:accepted',
                 'meet:accepted', 'move meeting:accepted', 'nominate:accepted', 'nominate:refused', 'add cadence:accepted', 'add cadence:refused',
-                'move cadence:accepted', 'move cadence:refused', 'delete cadence:accepted', 'anchor moved', 'review list:stopped', 'task cancelled', 'reminded');
+                'move cadence:accepted', 'move cadence:refused', 'delete cadence:accepted', 'review list:stopped', 'task cancelled', 'reminded');
     }
 });

@@ -7,12 +7,11 @@ use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\IndexUserRequest;
 use App\Http\Resources\UserRowResource;
 use App\Http\Traits\HasTanstackTables;
-use App\Models\Duty;
 use App\Models\User;
 use App\Services\ModelAuthorizer;
 use App\Services\TanstackTableService;
 use App\Support\CollectionFacetCounts;
-use App\Support\InstitutionPriority;
+use App\Support\DutyPriority;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 
@@ -26,13 +25,9 @@ class UserApiController extends ApiController
     public function photo(User $user): JsonResponse
     {
         $currentDuties = $user->current_duties()
-            ->with(['institution:id,name,short_name,alias,tenant_id', 'institution.tenant', 'institution.types'])
-            ->orderByDesc('dutiables.start_date')
+            ->with(['institution:id,name,short_name,alias,tenant_id', ...DutyPriority::RELATIONS])
             ->get(['duties.id', 'duties.name', 'duties.institution_id']);
-        // The sort is stable, so equally prominent institutions keep the newest duty first.
-        $duty = $currentDuties
-            ->sortByDesc(fn (Duty $duty): int => $duty->institution === null ? -1 : InstitutionPriority::of($duty->institution))
-            ->first();
+        $duty = DutyPriority::sort($currentDuties)->first();
 
         $locale = app()->getLocale();
         $institutionName = null;

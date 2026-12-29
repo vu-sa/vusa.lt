@@ -12,6 +12,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 pest()->use(RefreshDatabase::class);
 
@@ -22,7 +23,7 @@ beforeEach(function (): void {
     $this->outsider = makeUser($this->tenant);
 
     $this->institution = Institution::factory()->for($this->tenant)->create();
-    $this->cadence = Cadence::factory()->forYear(2025)->create(['institution_id' => $this->institution->id]);
+    $this->cadence = Cadence::factory()->forYear(2025)->create();
     $this->candidate = User::factory()->create();
 });
 
@@ -39,7 +40,7 @@ describe('the roster endpoint', function (): void {
 
     test('replaces the roster wholesale, term by term', function (): void {
         $other = User::factory()->create();
-        $secondTerm = Cadence::factory()->forYear(2026)->create(['institution_id' => $this->institution->id]);
+        $secondTerm = Cadence::factory()->forYear(2026)->create();
 
         InstitutionSecretary::create([
             'institution_id' => $this->institution->id,
@@ -90,25 +91,13 @@ describe('authorization', function (): void {
         expect(InstitutionSecretary::count())->toBe(0);
     });
 
-    test('a cadence belonging to another institution is rejected', function (): void {
-        $otherInstitution = Institution::factory()->for($this->tenant)->create();
-        $foreignCadence = Cadence::factory()->forYear(2025)->create(['institution_id' => $otherInstitution->id]);
-
+    test('an unknown cadence cannot be staffed', function (): void {
         asUser($this->admin)->put(route('institutions.secretaries.update', $this->institution), [
-            'cadence_id' => $foreignCadence->id,
+            'cadence_id' => (string) Str::ulid(),
             'user_ids' => [$this->candidate->id],
         ])->assertSessionHasErrors('cadence_id');
 
         expect(InstitutionSecretary::count())->toBe(0);
-    });
-
-    test('an institution with its own terms cannot staff a global one', function (): void {
-        $globalCadence = Cadence::factory()->forYear(2025)->create();
-
-        asUser($this->admin)->put(route('institutions.secretaries.update', $this->institution), [
-            'cadence_id' => $globalCadence->id,
-            'user_ids' => [$this->candidate->id],
-        ])->assertSessionHasErrors('cadence_id');
     });
 
     test('an institution without its own terms staffs the global ladder', function (): void {
@@ -193,38 +182,16 @@ describe('task assignment', function (): void {
     });
 });
 
-describe('overriding the shared ladder', function (): void {
-    beforeEach(function (): void {
-        $this->bare = Institution::factory()->for($this->tenant)->create();
-        $this->globalCadence = Cadence::factory()->forYear(2025)->create();
+test('a shifted start changes when the shared roster applies without copying it', function (): void {
+    $nomination = $this->institution->secretaryAssignments()->create([
+        'cadence_id' => $this->cadence->id, 'user_id' => $this->candidate->id,
+    ]);
+    asUser($this->admin)->post(route('institutions.cadenceStarts.store', $this->institution), [
+        'cadence_id' => $this->cadence->id, 'date' => '2025-09-01',
+    ])->assertRedirect()->assertSessionHasNoErrors();
 
-        InstitutionSecretary::create([
-            'institution_id' => $this->bare->id,
-            'cadence_id' => $this->globalCadence->id,
-            'user_id' => $this->candidate->id,
-        ]);
-    });
-
-    test('a first own term takes over the roster of the shared term it overlaps', function (): void {
-        asUser($this->admin)->post(route('settings.cadences.store'), [
-            'institution_id' => $this->bare->id,
-            'start_date' => '2025-09-01',
-            'end_date' => '2026-08-31',
-        ])->assertSessionHasNoErrors();
-
-        expect(GetInstitutionSecretaries::execute($this->bare, Carbon::parse('2025-11-01'))->pluck('id')->all())
-            ->toBe([$this->candidate->id])
-            // Kept, so removing the override restores the shared roster as it was.
-            ->and($this->globalCadence->secretaryAssignments()->count())->toBe(1);
-    });
-
-    test('an own term overlapping no staffed shared term starts empty', function (): void {
-        asUser($this->admin)->post(route('settings.cadences.store'), [
-            'institution_id' => $this->bare->id,
-            'start_date' => '2027-07-01',
-            'end_date' => '2028-06-30',
-        ])->assertSessionHasNoErrors();
-
-        expect(GetInstitutionSecretaries::execute($this->bare, Carbon::parse('2027-11-01')))->toBeEmpty();
-    });
+    expect(GetInstitutionSecretaries::execute($this->institution, Carbon::parse('2025-08-31')))->toBeEmpty()
+        ->and(GetInstitutionSecretaries::execute($this->institution, Carbon::parse('2025-09-01'))->pluck('id')->all())
+        ->toBe([$this->candidate->id])
+        ->and($this->institution->secretaryAssignments()->sole()->id)->toBe($nomination->id);
 });

@@ -82,7 +82,36 @@ export const NewMeeting = meta.story({
     await choose(/Vakar/);
     await choose(/18:00/);
     await choose(/Praleisti/);
-    await expect(await screen.findByRole('button', { name: 'Fiksuoti posėdį' })).toBeEnabled();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Fiksuoti posėdį' })).toBeEnabled(),
+    );
+  },
+});
+
+/** The first conference near a new cadence offers to begin it; the switch starts on. */
+export const ConferenceBeginsCadence = meta.story({
+  parameters: {
+    controls: { disable: true },
+    apiRoutes: {
+      meetingCadenceSuggestion: {
+        data: { suggested_cadence: { id: 'cadence-27', label: '2027–2028' } },
+      },
+    },
+  },
+  play: async (context) => {
+    if (inDocsFrame()) return;
+
+    await openOverlay(context);
+    await choose(/MIF taryba/);
+    await screen.findByText('Kaip vyks posėdis?');
+    await choose(/Gyvas/);
+    await choose(/Vakar/);
+    await choose(/18:00/);
+    await choose(/Praleisti/);
+    const toggle = await screen.findByRole('switch', { name: /2027–2028/ });
+    await expect(toggle).toBeChecked();
+    await userEvent.click(toggle);
+    await expect(toggle).not.toBeChecked();
   },
 });
 

@@ -118,11 +118,6 @@ describe('RelationshipLinkSheet', () => {
     };
     const { wrapper, form } = mountSheet({ recordName: 'Centrinė komisija', link, passTemplates });
 
-    expect(wrapper.findComponent({ name: 'PassedAgendaItemsField' }).props()).toMatchObject({
-      from: 'VU MIF PAK',
-      to: 'Centrinė komisija',
-    });
-
     // The mocked form keeps its first values through `defaults()`.
     form.passes = link.passes;
     await wrapper.vm.$nextTick();
@@ -135,6 +130,20 @@ describe('RelationshipLinkSheet', () => {
       .find('[data-testid="relationship-passes-staff_evaluation"] [role="checkbox"]')
       .trigger('click');
     expect(form.passes).toBeNull();
+  });
+
+  it('says who sees whom as the choices change', async () => {
+    const { wrapper, form } = mountSheet({ subject: 'type', recordId: '3' });
+    const callout = () => wrapper.get('[data-testid="relationship-callout"]').text();
+    expect(callout()).toContain('relationships.sees.same_tenant');
+
+    form.scope = 'main_to_units';
+    await wrapper.vm.$nextTick();
+    expect(callout()).toContain('relationships.sees.main_to_units');
+
+    form.mutual = true;
+    await wrapper.vm.$nextTick();
+    expect(callout()).toContain('relationships.sees.main_to_units_mutual');
   });
 
   it('edits only the kind and mutuality of an existing link', () => {

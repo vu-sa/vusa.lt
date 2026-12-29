@@ -2,12 +2,15 @@
 
 namespace App\Actions;
 
+use App\Actions\Cadences\ResolveCadenceForInstitution;
 use App\Models\Cadence;
 use App\Models\Institution;
+use App\Models\InstitutionSecretary;
 use App\Models\Meeting;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\MeetingCompletionService;
+use App\Services\Meetings\GanttTimelineBounds;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\Handlers\BaseTaskHandler;
 use App\Tasks\MeetingAgendaTaskRoster;
@@ -40,64 +43,57 @@ class ResyncTaskAssigneesForCadence
      */
     public static function execute(Institution $institution, Cadence $cadence): int
     {
-        return self::within($institution, $cadence, $cadence->start_date, $cadence->end_date);
+        $window = ResolveCadenceForInstitution::candidatesFor(collect([$institution->id]))[$institution->id]->firstWhere('id', $cadence->id);
+        if ($window === null) {
+            return 0;
+        }
+
+        return self::refreshMeetingTasks([$institution->id], fn (Builder $query) => $query->whereBetween('start_time', [
+            $window->start_date->startOfDay(),
+            $window->end_date->endOfDay(),
+        ])) + ($window->contains(today()) ? self::resyncPeriodicityGapTasks(collect([$institution->id])) : 0);
+    }
+
+    /** @param list<string|null> $sources */
+    public static function sourcesChanged(array $sources): void
+    {
+        $sources = array_values(array_filter($sources));
+
+        self::institutionWindowsChanged(Institution::query()
+            ->whereIn('cadence_institution_id', $sources)
+            ->orWhere(fn (Builder $query) => $query->whereNull('cadence_institution_id')->whereKey($sources))
+            ->pluck('id'));
     }
 
     /**
-     * Re-staff every institution the term staffs, over an explicit window.
-     *
-     * The window is passed in rather than read off the cadence because a term whose dates
-     * just moved has to be swept where it *was* as well as where it is now: a meeting that
-     * fell out of it needs handing back to the membership just as much as one that fell in
-     * needs handing to the secretaries.
-     *
-     * @param  Collection<int, Institution>  $institutions
-     * @return int the number of tasks whose assignees were rewritten
+     * @param  list<string>  $formerUserIds
+     * @param  list<string>  $formerInstitutionIds
      */
-    public static function forTerm(Cadence $cadence, Collection $institutions, Carbon $from, Carbon $to): int
+    public static function sharedWindowsChanged(array $formerUserIds = [], array $formerInstitutionIds = []): void
     {
-        return $institutions->sum(fn (Institution $institution) => self::within($institution, $cadence, $from, $to));
+        ForgetUserAccess::execute($formerUserIds);
+        self::institutionWindowsChanged(InstitutionSecretary::query()->distinct()->pluck('institution_id')->merge($formerInstitutionIds)->unique());
     }
 
-    /**
-     * Re-staff every term the institution has secretaries on — for when the ladder it
-     * follows switches between the shared one and its own overrides.
-     *
-     * @return int the number of tasks whose assignees were rewritten
-     */
-    public static function forInstitution(Institution $institution): int
+    /** @param Collection<int, string> $institutionIds */
+    public static function institutionWindowsChanged(Collection $institutionIds): int
     {
-        return Cadence::query()
-            ->whereHas('secretaryAssignments', fn ($query) => $query->where('institution_id', $institution->getKey()))
-            ->get()
-            ->sum(fn (Cadence $cadence) => self::execute($institution, $cadence));
-    }
+        GanttTimelineBounds::forget();
 
-    /**
-     * The institutions whose tasks a term can move by appearing, moving or going: those with secretaries
-     * on any term of the same ladder. An unstaffed term counts too: two terms that meet at one meeting are saved
-     * one after the other when it moves, and overlap in between.
-     *
-     * @return Collection<int, Institution>
-     */
-    public static function institutionsAffectedBy(Cadence $cadence): Collection
-    {
-        return Institution::query()
-            ->whereHas('secretaryAssignments', fn ($query) => $query
-                ->whereHas('cadence', fn ($cadences) => $cadences->forInstitution($cadence->institution_id)))
-            ->get();
-    }
+        if ($institutionIds->isEmpty()) {
+            return 0;
+        }
 
-    private static function within(Institution $institution, Cadence $cadence, Carbon $from, Carbon $to): int
-    {
-        return self::resyncMeetingTasks($institution, $from, $to)
-            + self::resyncPeriodicityGapTask($institution, $cadence);
+        ForgetUserAccess::execute(InstitutionSecretary::query()->whereIn('institution_id', $institutionIds)->distinct()->pluck('user_id'));
+
+        // Sweep across both versions of the windows, including meetings that now sit outside every cadence.
+        return self::refreshMeetingTasks($institutionIds->all()) + self::resyncPeriodicityGapTasks($institutionIds);
     }
 
     /** @param list<array{duty_id: string, start_date: string, end_date: ?string}> $windows */
     public static function forRepresentativeTerms(Institution $institution, array $windows): void
     {
-        self::refreshMeetingTasks($institution, function (Builder $query) use ($windows): void {
+        self::refreshMeetingTasks([$institution->id], function (Builder $query) use ($windows): void {
             $query->where(function (Builder $periods) use ($windows): void {
                 foreach ($windows as $window) {
                     $periods->orWhere(fn (Builder $period) => $period
@@ -108,25 +104,20 @@ class ResyncTaskAssigneesForCadence
         });
     }
 
-    private static function resyncMeetingTasks(Institution $institution, Carbon $from, Carbon $to): int
-    {
-        return self::refreshMeetingTasks($institution, fn (Builder $query) => $query->whereBetween('start_time', [
-            $from->copy()->startOfDay(),
-            $to->copy()->endOfDay(),
-        ]));
-    }
-
-    private static function refreshMeetingTasks(Institution $institution, callable $within): int
+    /** @param list<string> $institutionIds */
+    private static function refreshMeetingTasks(array $institutionIds, ?callable $within = null): int
     {
         $createMissingFrom = today()->subDays(self::CREATE_MISSING_DAYS);
         $query = Meeting::query()
-            ->whereHas('institutions', fn (Builder $institutions) => $institutions->whereKey($institution->id))
+            ->whereHas('institutions', fn (Builder $institutions) => $institutions->whereKey($institutionIds))
             ->with(['agendaItems.votes', 'institutions.types', 'tasks' => fn ($tasks) => $tasks->whereIn('action_type', Task::AGENDA_ACTION_TYPES)->with('users')])
             ->withExists(['tasks as has_cancelled_agenda_task' => fn ($tasks) => $tasks->cancelledAgenda()])
             ->where(fn (Builder $meetings) => $meetings
                 ->whereHas('tasks', fn (Builder $tasks) => $tasks->whereIn('action_type', Task::AGENDA_ACTION_TYPES)->whereNull('completed_at'))
                 ->orWhere('start_time', '>=', $createMissingFrom));
-        $within($query);
+        if ($within !== null) {
+            $within($query);
+        }
 
         $count = 0;
         $query->chunkById(100, function ($meetings) use ($createMissingFrom, &$count): void {
@@ -168,28 +159,21 @@ class ResyncTaskAssigneesForCadence
         });
     }
 
-    /**
-     * A periodicity-gap task is about the institution right now, so it is only in
-     * scope when the term being edited is the one we are currently in.
-     */
-    private static function resyncPeriodicityGapTask(Institution $institution, Cadence $cadence): int
+    /** @param Collection<int, string> $institutionIds */
+    private static function resyncPeriodicityGapTasks(Collection $institutionIds): int
     {
-        if (! $cadence->contains(Carbon::today())) {
-            return 0;
-        }
-
-        $task = Task::query()
-            ->whereMorphedTo('taskable', $institution)
+        $tasks = Task::query()
+            ->whereMorphedTo('taskable', Institution::class)
+            ->whereIn('taskable_id', $institutionIds)
             ->where('action_type', ActionType::PeriodicityGap)
             ->whereNull('completed_at')
-            ->first();
+            ->get();
 
-        if ($task === null) {
-            return 0;
+        $rosters = ResolveTaskAssignees::forInstitutions($tasks->pluck('taskable_id'));
+        foreach ($tasks as $task) {
+            $task->users()->sync($rosters[$task->taskable_id]->pluck('id'));
         }
 
-        $task->users()->sync(ResolveTaskAssignees::forInstitution($institution)->pluck('id'));
-
-        return 1;
+        return $tasks->count();
     }
 }

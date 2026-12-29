@@ -39,40 +39,37 @@ final class HasNoCurrentAgendaAssignees
         }
 
         $memo ??= collect();
+        self::loadEligible($meeting->institutions->pluck('id'), $memo);
 
-        return $meeting->institutions
-            ->every(fn (Institution $institution): bool => self::mayStillFinish($institution, $memo)->intersect($assigneeIds)->isEmpty());
+        return $meeting->institutions->every(fn (Institution $institution): bool => $memo[$institution->id]->intersect($assigneeIds)->isEmpty());
     }
 
-    /**
-     * Holders and secretaries whose term ended within the grace period, runs now or (for a duty) is yet to begin.
-     *
-     * @return Collection<int, string>
-     */
-    private static function mayStillFinish(Institution $institution, Collection $memo): Collection
+    /** @param Collection<int, string> $institutionIds */
+    public static function loadEligible(Collection $institutionIds, Collection $memo): void
     {
-        $graceDate = today()->subDays(self::GRACE_DAYS)->toDateString();
-        $key = $institution->id.':'.$graceDate;
-        if (! $memo->has($key)) {
-            $holders = Dutiable::query()
-                ->where(fn (Builder $term) => $term->whereNull('end_date')->orWhereDate('end_date', '>=', $graceDate))
-                ->where('dutiable_type', MorphMap::alias(User::class))
-                ->whereHas('duty', fn (Builder $duty) => $duty->whereBelongsTo($institution))
-                ->distinct()
-                ->pluck('dutiable_id');
-
-            $candidates = ResolveCadenceForInstitution::candidatesFor(collect([$institution->id]))[$institution->id];
-            $cadences = collect(range(0, self::GRACE_DAYS))
-                ->map(fn (int $daysAgo): ?Cadence => $candidates->first(fn (Cadence $cadence): bool => $cadence->contains(today()->subDays($daysAgo))))
-                ->filter();
-            $secretaries = InstitutionSecretary::query()
-                ->whereBelongsTo($institution)
-                ->whereIn('cadence_id', $cadences->pluck('id')->unique())
-                ->pluck('user_id');
-
-            $memo->put($key, $holders->merge($secretaries)->unique()->values());
+        $missing = $institutionIds->unique()->reject(fn (string $id): bool => $memo->has($id))->values();
+        if ($missing->isEmpty()) {
+            return;
         }
 
-        return $memo->get($key);
+        $today = today();
+        $graceDate = $today->copy()->subDays(self::GRACE_DAYS)->toDateString();
+        $holders = Dutiable::query()
+            ->where(fn (Builder $term) => $term->whereNull('end_date')->orWhereDate('end_date', '>=', $graceDate))
+            ->where('dutiable_type', MorphMap::alias(User::class))
+            ->whereHas('duty', fn (Builder $duty) => $duty->whereIn('institution_id', $missing))
+            ->with('duty:id,institution_id')->get(['duty_id', 'dutiable_id'])
+            ->groupBy(fn (Dutiable $term): string => (string) $term->duty?->institution_id);
+
+        $windows = ResolveCadenceForInstitution::candidatesFor($missing);
+        $nominations = InstitutionSecretary::query()->whereIn('institution_id', $missing)->get()->groupBy('institution_id');
+
+        foreach ($missing as $id) {
+            $cadences = collect(range(0, self::GRACE_DAYS))
+                ->map(fn (int $daysAgo): ?Cadence => $windows[$id]->last(fn (Cadence $cadence): bool => $cadence->contains($today->copy()->subDays($daysAgo))))
+                ->filter()->pluck('id')->unique();
+            $secretaries = $nominations->get($id, collect())->whereIn('cadence_id', $cadences)->pluck('user_id');
+            $memo->put($id, $holders->get($id, collect())->pluck('dutiable_id')->merge($secretaries)->unique()->values());
+        }
     }
 }

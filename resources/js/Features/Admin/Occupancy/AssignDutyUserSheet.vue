@@ -38,6 +38,26 @@
                 {{ dutyContext.institution.name }}
               </p>
             </div>
+            <Button
+              v-if="isEditing && !isExOfficio"
+              type="button"
+              variant="outline"
+              size="sm"
+              class="shrink-0 u-touch"
+              :aria-expanded="moving"
+              data-testid="change-duty"
+              @click="toggleMove"
+            >
+              {{ moving ? $t('common.cancel') : $t('common.change') }}
+            </Button>
+          </div>
+
+          <div v-if="moving" class="space-y-2" data-testid="move-duty">
+            <DutySearchField
+              v-model="targetDuty"
+              :error="form.errors.duty_id || form.errors.tenant_id"
+            />
+            <FormCallout v-if="targetDuty">{{ $t('dutiables.assign.move_hint') }}</FormCallout>
           </div>
 
           <DutySearchField v-if="pickDuty" v-model="chosenDuty" :error="form.errors.duty_id" />
@@ -452,6 +472,7 @@ import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
+import FormCallout from '@/Components/Patterns/FormCallout.vue';
 import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearchField.vue';
@@ -463,7 +484,7 @@ import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { NativeSelect, type NativeSelectOption } from '@/Components/ui/native-select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
-import { useDutyCadences, type DutyCadence } from '@/Composables/useDutyCadences';
+import { cadenceStartFor, useDutyCadences, type DutyCadence } from '@/Composables/useDutyCadences';
 import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import type {
@@ -554,6 +575,9 @@ const isEditing = computed(() => !!props.dutiable);
 const pickDuty = computed(() => !props.duty && !props.dutiable);
 const pickMember = computed(() => !isEditing.value && !(pickDuty.value && props.user));
 const chosenDuty = ref<DutyHit | null>(null);
+/** Another duty this term is being moved to; its dates and texts stay. */
+const moving = ref(false);
+const targetDuty = ref<DutyHit | null>(null);
 const isExOfficio = computed(() => !!props.dutiable?.via_dutiable_id);
 const dutyContext = computed(() => props.duty ?? props.dutiable?.duty ?? null);
 const canEndTerm = computed(
@@ -589,6 +613,9 @@ const dutyTypeIds = computed<number[] | null>(() => {
   if (pickDuty.value) {
     return chosenDuty.value?.typeIds ?? null;
   }
+  if (targetDuty.value) {
+    return targetDuty.value.typeIds ?? null;
+  }
 
   const types = dutyContext.value?.types;
 
@@ -608,7 +635,8 @@ const availableStudyPrograms = computed(() => {
 });
 // Hidden when the duty is picked in the sheet: its padaliniai are not known there.
 const showQuotaTenant = computed(
-  () => props.canAssignQuota && !pickDuty.value && props.quotaTenants.length > 0,
+  () =>
+    props.canAssignQuota && !pickDuty.value && !targetDuty.value && props.quotaTenants.length > 0,
 );
 const quotaTenantOptions = computed<NativeSelectOption[]>(() =>
   props.quotaTenants.map((tenant) => ({
@@ -745,6 +773,16 @@ watch(chosenDuty, (hit) => {
   form.study_degrees = [];
 });
 
+watch(targetDuty, (hit) => {
+  form.duty_id = hit?.id ?? initialValues().duty_id;
+  form.clearErrors('duty_id', 'tenant_id');
+});
+
+const toggleMove = () => {
+  moving.value = !moving.value;
+  targetDuty.value = null;
+};
+
 const selectedCadence = ref<string>(CUSTOM_DATES);
 // A new term defaults to the current cadence once the list arrives.
 const awaitingDefaultCadence = ref(false);
@@ -762,6 +800,8 @@ watch(
     form.clearErrors();
     member.value = initialMember();
     chosenDuty.value = null;
+    targetDuty.value = null;
+    moving.value = false;
     descriptionLocale.value = 'lt';
     selectedCadence.value = CUSTOM_DATES;
     awaitingDefaultCadence.value = !isEditing.value;
@@ -774,7 +814,10 @@ const cadenceDutyId = computed(() => {
     return null;
   }
 
-  return (pickDuty.value ? chosenDuty.value?.id : dutyContext.value?.id) ?? null;
+  return (
+    (pickDuty.value ? chosenDuty.value?.id : (targetDuty.value?.id ?? dutyContext.value?.id)) ??
+    null
+  );
 });
 
 const { cadences, dutyMeta } = useDutyCadences(cadenceDutyId);
@@ -787,14 +830,10 @@ watch(cadenceDutyId, (dutyId) => {
 });
 
 /** Joining mid-term starts today; a past or future term is recorded in full. */
-const presetFor = (cadence: DutyCadence) => {
-  const today = todayIso();
-
-  return {
-    start: cadence.is_current && cadence.start_date < today ? today : cadence.start_date,
-    end: cadence.end_date,
-  };
-};
+const presetFor = (cadence: DutyCadence) => ({
+  start: cadenceStartFor(cadence, todayIso()),
+  end: cadence.end_date,
+});
 
 const matchingCadence = () =>
   cadences.value.find((cadence) => {
@@ -857,7 +896,17 @@ const cadenceHint = computed(() => {
     return $t('Nurodyk datas pats.');
   }
 
-  return cadence.is_current
+  if (cadence.start_meeting) {
+    return $t('cadences.begins_with', {
+      meeting: cadence.start_meeting.title,
+      date: cadence.start_date,
+    });
+  }
+  if (cadence.projected) {
+    return $t('cadences.projected', { start: cadence.start_date, end: cadence.end_date });
+  }
+
+  return cadenceStartFor(cadence, todayIso()) !== cadence.start_date
     ? $t('Nuo šiandien iki kadencijos pabaigos.')
     : $t('Visa kadencija: :start – :end.', { start: cadence.start_date, end: cadence.end_date });
 });
@@ -957,10 +1006,17 @@ const selectedPreviewPrograms = computed(() => {
 
 const previewProps = computed(() => ({
   member: member.value ?? props.user ?? props.dutiable?.user ?? props.dutiable?.dutiable ?? null,
-  dutyId: dutyContext.value?.id ?? chosenDuty.value?.id ?? '',
-  dutyName: dutyContext.value?.name ?? chosenDuty.value?.name ?? '',
-  dutyEmail: dutyContext.value?.email ?? chosenDuty.value?.email ?? dutyMeta.value?.email ?? null,
-  dutyDescription: dutyContext.value?.description ?? dutyMeta.value?.description ?? null,
+  dutyId: targetDuty.value?.id ?? dutyContext.value?.id ?? chosenDuty.value?.id ?? '',
+  dutyName: targetDuty.value?.name ?? dutyContext.value?.name ?? chosenDuty.value?.name ?? '',
+  dutyEmail:
+    (targetDuty.value ?? dutyContext.value)?.email ??
+    chosenDuty.value?.email ??
+    dutyMeta.value?.email ??
+    null,
+  dutyDescription:
+    (targetDuty.value ? null : dutyContext.value?.description) ??
+    dutyMeta.value?.description ??
+    null,
   photoMedia: form.photo_media,
   additionalEmail: form.additional_email,
   useOriginalDutyName: form.use_original_duty_name,
@@ -1012,7 +1068,7 @@ watch(
     const fields = ['user_id', 'new_user.email', 'start_date', 'end_date', 'tenant_id'] as const;
     if (isEditing.value) {
       if (form.isDirty) {
-        check([...fields]);
+        check(targetDuty.value ? ['duty_id', ...fields] : [...fields]);
       }
       return;
     }

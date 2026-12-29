@@ -310,6 +310,7 @@ export interface PageSearchResult {
  * Calendar event search result
  */
 export interface CalendarSearchResult {
+  main_image_url?: string | null;
   _searchMatch?: SearchMatch;
   _searchTitleMatches?: SearchMatch[];
   _searchFieldMatches?: Record<string, SearchMatch>;
@@ -356,6 +357,7 @@ export interface InstitutionSearchResult {
  * Document search result
  */
 export interface DocumentSearchResult {
+  has_thumbnail?: boolean;
   _searchMatch?: SearchMatch;
   _searchTitleMatches?: SearchMatch[];
   _searchFieldMatches?: Record<string, SearchMatch>;
@@ -451,6 +453,7 @@ export interface UserSearchResult {
   id: string;
   name: string;
   email?: string;
+  profile_photo_url?: string | null;
   phone?: string;
   tenant_ids?: number[];
   tenant_shortname?: string;

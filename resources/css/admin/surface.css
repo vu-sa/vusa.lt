@@ -146,8 +146,8 @@
     backdrop-filter: blur(24px) saturate(1.5);
   }
 
-  /* The installed app's bar meets the phone's status bar, where glass reads as a smudge. */
-  @media (display-mode: standalone) and (width < 48rem) {
+  /* The installed app's bar meets the status bar of a phone or tablet, where glass reads as a smudge. */
+  @media (display-mode: standalone) and ((width < 48rem) or (pointer: coarse)) {
     html:has([data-slot='app-background-scene']):not(.a11y-contrast) & {
       background-color: var(--background);
       backdrop-filter: none;
@@ -308,6 +308,7 @@ html.a11y-contrast[data-surface='admin'] {
   --radius-3xl: 14px;
   --radius-4xl: 16px;
   --radius: 0.3125rem;
+  --switch-radius: 9999px;
 }
 
 [data-surface='admin'] [data-surface='public'] {
@@ -320,6 +321,7 @@ html.a11y-contrast[data-surface='admin'] {
   --radius-3xl: 0px;
   --radius-4xl: 0px;
   --radius: 0rem;
+  --switch-radius: 0px;
 }
 
 /* The status colours of `Alert`. vue-sonner's own follow its `theme` prop, so they stayed pale in the dark theme. */

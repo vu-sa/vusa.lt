@@ -25,7 +25,7 @@ final class LoadDutyCadenceHistory
         }
 
         // Whoever opened the duty may read its own history, whatever the list shows them.
-        return $query->get(['id', 'institution_id'])->keyBy('id')->put($origin->id, $origin);
+        return $query->get(['id', 'institution_id', 'cadence_institution_id'])->keyBy('id')->put($origin->id, $origin);
     }
 
     /**
@@ -97,7 +97,7 @@ final class LoadDutyCadenceHistory
         }
 
         $predecessorIds = array_values(array_diff(array_keys($boundaries), $institutionDuties->keys()->all()));
-        $predecessors = self::visiblePredecessors($predecessorIds, $viewer)->get(['id', 'institution_id']);
+        $predecessors = self::visiblePredecessors($predecessorIds, $viewer)->get(['id', 'institution_id', 'cadence_institution_id']);
         $pools = ResolveCadenceForDuty::applicableForDuties($institutionDuties->values()->concat($predecessors));
         $today = today()->toDateString();
         $terms = Dutiable::whereIn('duty_id', array_keys($pools))->whereIn('dutiable_id', $userIds)

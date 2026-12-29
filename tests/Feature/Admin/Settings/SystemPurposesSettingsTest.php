@@ -133,7 +133,6 @@ test('viewing settings is its own permission: the pages open without the save co
 
     asUser($member)->post(route('settings.meetings.update'), ['type_ids' => []])->assertForbidden();
     asUser($member)->post(route('settings.purposes.update'), purposesPayload())->assertForbidden();
-    asUser($member)->post(route('settings.cadences.defaults'), ['default_start_month_day' => '07-01', 'default_end_month_day' => '06-30'])->assertForbidden();
 });
 
 test('whoever may update settings is told they can edit', function (): void {
