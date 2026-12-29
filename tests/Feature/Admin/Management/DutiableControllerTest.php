@@ -71,16 +71,18 @@ test('cannot update dutiable without permission', function (): void {
         ->and($dutiableRecord->additional_email)->toBeNull();
 });
 
-test('duty manager can update dutiable additional_email', function (): void {
+test('duty manager can update dutiable additional_email without moving the period', function (bool $includeDuty): void {
     $response = asUser($this->dutyManager)->patch(route('dutiables.update', $this->dutiable), [
         'additional_email' => 'kontaktas@example.com',
+        ...($includeDuty ? ['duty_id' => $this->dutyManagerDuty->id] : []),
     ]);
 
     $response->assertRedirect();
 
     $this->dutiable->refresh();
-    expect($this->dutiable->additional_email)->toBe('kontaktas@example.com');
-});
+    expect($this->dutiable->additional_email)->toBe('kontaktas@example.com')
+        ->and($this->dutiable->duty_id)->toBe($this->dutyManagerDuty->id);
+})->with([false, true]);
 
 test('can clear additional_email by sending null', function (): void {
     $this->dutiable->update(['additional_email' => 'existing@example.com']);
@@ -643,4 +645,147 @@ test('assignment preview offers the base only if the actor can assign its respon
 
     asUser($this->dutyManager)->post(route('dutiables.store'), $payload)->assertSessionHasNoErrors();
     expect($nested->dutiables()->exists())->toBeTrue();
+});
+
+test('moves the existing duty period with its dates, programmes, notes, contact and photo', function (): void {
+    Storage::fake('spatieMediaLibrary');
+    $photo = stageImage($this->dutyManager);
+    $programme = StudyProgram::factory()->forTenant($this->tenant)->create();
+    $target = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
+    $url = route('dutiables.update', $this->dutiable);
+
+    asUser($this->dutyManager)->patch($url, [
+        'photo_media' => ['id' => $photo->id],
+        'description' => ['lt' => '<p>Pastaba</p>'],
+        'study_program_ids' => [$programme->id],
+        'additional_email' => 'kontaktas@example.com',
+    ])->assertSessionHasNoErrors();
+
+    $fields = ['start_date', 'end_date', 'description', 'additional_email', 'additional_photo'];
+    $before = $this->dutiable->fresh()->only($fields);
+
+    asUser($this->dutyManager)->from(route('duties.show', ['duty' => $this->dutyManagerDuty, 'dutiable' => $this->dutiable->id]))
+        ->patch($url, ['duty_id' => $target->id])
+        ->assertRedirect(route('duties.show', $target))
+        ->assertSessionHasNoErrors();
+
+    $this->dutiable->refresh();
+    expect($this->dutiable->duty_id)->toBe($target->id)
+        ->and($this->dutiable->only($fields))->toEqual($before)
+        ->and($this->dutiable->studyPrograms->modelKeys())->toBe([$programme->id])
+        ->and($this->dutiable->getFirstMedia('photo')->id)->toBe($photo->id);
+});
+
+test('requires assignment access on both duties when moving a period', function (bool $outsideIsSource): void {
+    $host = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
+    $outside = Duty::factory()->for(Institution::factory()->for($host))->create();
+    $term = $outsideIsSource
+        ? Dutiable::factory()->forDuty($outside)->forUser($this->regularUser)->active()->create()
+        : $this->dutiable;
+    $target = $outsideIsSource ? $this->dutyManagerDuty : $outside;
+
+    asUser($this->dutyManager)->patch(route('dutiables.update', $term), ['duty_id' => $target->id])->assertForbidden();
+    expect($term->fresh()->duty_id)->toBe($term->duty_id);
+})->with([true, false]);
+
+test('refuses moving into a closed duty or institution', function (string $recordType, string $closedColumn): void {
+    $institution = Institution::factory()->for($this->tenant)->create();
+    $target = Duty::factory()->for($institution)->create();
+    $record = $recordType === 'institution' ? $institution : $target;
+    $record->forceFill([$closedColumn => now()])->saveQuietly();
+
+    asUser($this->dutyManager)->patchJson(route('dutiables.update', $this->dutiable), ['duty_id' => $target->id])
+        ->assertUnprocessable()->assertJsonValidationErrors('duty_id');
+    expect($this->dutiable->fresh()->duty_id)->toBe($this->dutyManagerDuty->id);
+})->with([
+    ['institution', 'archived_at'],
+    ['institution', 'deleted_at'],
+    ['duty', 'archived_at'],
+    ['duty', 'deleted_at'],
+]);
+
+test('refuses overlapping periods on the target even when their seat tenants differ', function (): void {
+    $target = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
+    $target->assignableTenants()->attach($this->tenant);
+    Dutiable::factory()->forDuty($target)->forUser($this->regularUser)->forTenant($this->tenant)->active()
+        ->create(['start_date' => today()]);
+
+    asUser($this->dutyManager)->patchJson(route('dutiables.update', $this->dutiable), ['duty_id' => $target->id])
+        ->assertUnprocessable()->assertJsonValidationErrors(['duty_id' => __('dutiables.assign.already_assigned')]);
+    expect($this->dutiable->fresh()->duty_id)->toBe($this->dutyManagerDuty->id);
+});
+
+test('enforces quota when a period moves onto a delegated seat', function (bool $alreadyDelegated): void {
+    $host = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
+    $target = Duty::factory()->for(Institution::factory()->for($host))->create();
+    $target->assignableTenants()->attach($this->tenant, ['quota' => 1]);
+    if ($alreadyDelegated) {
+        $this->dutiable->update(['tenant_id' => $this->tenant->id]);
+    }
+    $other = Dutiable::factory()->forDuty($target)->forTenant($this->tenant)->active()->create();
+
+    asUser($this->dutyManager)->patchJson(route('dutiables.update', $this->dutiable), ['duty_id' => $target->id])
+        ->assertUnprocessable()->assertJsonValidationErrors(['duty_id' => __('dutiables.assign.quota_exceeded', ['quota' => 1])]);
+    expect($this->dutiable->fresh()->duty_id)->toBe($this->dutyManagerDuty->id);
+
+    $other->delete();
+    asUser($this->dutyManager)->patch(route('dutiables.update', $this->dutiable), ['duty_id' => $target->id])
+        ->assertSessionHasNoErrors();
+    expect($this->dutiable->fresh()->duty_id)->toBe($target->id)
+        ->and($this->dutiable->fresh()->tenant_id)->toBe($this->tenant->id);
+})->with(['existing quota seat' => true, 'new quota seat' => false]);
+
+test('refuses a carried seat tenant that the target duty does not offer', function (): void {
+    $target = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
+    $this->dutiable->update(['tenant_id' => $this->tenant->id]);
+
+    asUser($this->dutyManager)->patchJson(route('dutiables.update', $this->dutiable), ['duty_id' => $target->id])
+        ->assertUnprocessable()->assertJsonValidationErrors('tenant_id');
+    expect($this->dutiable->fresh()->duty_id)->toBe($this->dutyManagerDuty->id);
+});
+
+test('a move into a nested duty requires coverage after removing the old period', function (): void {
+    $base = $this->dutyManagerDuty;
+    $nested = Duty::factory()->for($base->institution)->create(['base_duty_id' => $base->id]);
+    $url = route('dutiables.update', $this->dutiable);
+    $payload = ['duty_id' => $nested->id];
+
+    asUser($this->dutyManager)->patchJson($url, $payload)
+        ->assertUnprocessable()->assertJsonValidationErrors(['duty_id' => __('dutiables.nesting.base_term_required')]);
+
+    Dutiable::factory()->forDuty($base)->forUser($this->regularUser)->active()
+        ->create(['start_date' => $this->dutiable->start_date]);
+    asUser($this->dutyManager)->patch($url, $payload)->assertSessionHasNoErrors();
+    expect($this->dutiable->fresh()->duty_id)->toBe($nested->id);
+});
+
+test('retires old derived seats even when the new duty has no ex officio targets', function (bool $future): void {
+    [$oldSeatDuty, $target] = Duty::factory()->count(2)->for($this->dutyManagerDuty->institution)->create();
+    $this->dutyManagerDuty->exOfficioTargetDuties()->attach($oldSeatDuty);
+    $this->dutiable->update(['start_date' => $future ? today()->addDay() : today()->subWeek()]);
+    $seat = $this->dutiable->derivedDutiables()->sole();
+
+    asUser($this->dutyManager)->patchJson(route('dutiables.update', $seat), ['duty_id' => $target->id])
+        ->assertUnprocessable()->assertJsonValidationErrors(['duty_id' => __('dutiables.assign.move_ex_officio')]);
+
+    asUser($this->dutyManager)->patch(route('dutiables.update', $this->dutiable), ['duty_id' => $target->id])
+        ->assertSessionHasNoErrors();
+
+    if ($future) {
+        expect($seat->fresh())->toBeNull();
+    } else {
+        expect($seat->fresh()->end_date->toDateString())->toBe(today()->subDay()->toDateString());
+    }
+})->with([false, true]);
+
+test('creates the destination’s ex officio seat after a move', function (): void {
+    [$target, $seatDuty] = Duty::factory()->count(2)->for($this->dutyManagerDuty->institution)->create();
+    $target->exOfficioTargetDuties()->attach($seatDuty);
+
+    asUser($this->dutyManager)->patch(route('dutiables.update', $this->dutiable), ['duty_id' => $target->id])
+        ->assertSessionHasNoErrors();
+
+    $seat = $this->dutiable->derivedDutiables()->sole();
+    expect($seat->duty_id)->toBe($seatDuty->id)
+        ->and($seat->start_date->toDateString())->toBe($this->dutiable->start_date->toDateString());
 });

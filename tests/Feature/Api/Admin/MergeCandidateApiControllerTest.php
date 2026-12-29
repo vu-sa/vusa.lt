@@ -1,7 +1,10 @@
 <?php
 
+use App\Models\Institution;
+use App\Models\InstitutionType;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Settings\MeetingSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -39,4 +42,30 @@ test('returns 422 for an unsupported route type', function (): void {
         ]))
         ->assertUnprocessable()
         ->assertJsonValidationErrors('type');
+});
+
+test('institution candidates report visibility changes and allow archived and tenantless sources', function (): void {
+    $tenant = Tenant::query()->firstOrFail();
+    $admin = makeAdminUser($tenant);
+    $source = Institution::factory()->archived()->create(['tenant_id' => null, 'is_public' => false]);
+    $other = Institution::factory()->for($tenant)->create();
+    $public = Institution::factory()->for($tenant)->create(['alias' => 'merge-test-public', 'is_public' => true]);
+    $hidden = Institution::factory()->for($tenant)->create(['alias' => 'merge-test-hidden', 'is_public' => false]);
+    $archived = Institution::factory()->for($tenant)->archived()->create(['alias' => 'merge-test-archived']);
+    $type = InstitutionType::factory()->create();
+    $public->types()->attach($type);
+    $other->types()->attach($type);
+    app(MeetingSettings::class)->fill(['public_meeting_institution_type_ids' => [$type->id]])->save();
+    $url = route('api.v1.admin.mergeCandidates.index', [
+        'type' => 'institutions', 'source_ids' => [$source->id, $other->id], 'query' => 'merge-test',
+    ]);
+
+    $response = asUser($admin)->getJson($url)->assertOk()->assertJsonCount(2, 'data')
+        ->assertJsonMissing(['id' => $archived->id]);
+    $warnings = collect($response->json('data'))->pluck('warnings', 'id');
+    expect($warnings[$public->id])->toEqualCanonicalizing(['meetings_become_public', 'members_become_public', 'archived', 'no_tenant'])
+        ->and($warnings[$hidden->id])->toEqualCanonicalizing(['meetings_become_hidden', 'archived', 'no_tenant']);
+
+    $source->delete();
+    asUser($admin)->getJson($url)->assertUnprocessable()->assertJsonValidationErrors('source_ids');
 });

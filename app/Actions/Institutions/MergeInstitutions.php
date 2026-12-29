@@ -16,15 +16,18 @@ use App\Models\InstitutionCheckIn;
 use App\Models\Meeting;
 use App\Models\Pivots\Dutiable;
 use App\Models\ResponsibilityGrant;
+use App\Models\Task;
 use App\Models\User;
 use App\Services\ContentResolution\ContentPartResolver;
 use App\Services\Duties\DutyAssignmentService;
 use App\Services\InstitutionRelationService;
 use App\Services\Meetings\GanttTimelineBounds;
+use App\Services\ModelAuthorizer;
 use App\Services\PublicUrlService;
 use App\Services\ResponsibilityResolver;
 use App\Support\MergeRepointer;
 use App\Support\MorphMap;
+use App\Tasks\Subscribers\MeetingTaskSubscriber;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -68,17 +71,20 @@ final class MergeInstitutions
         return DB::transaction(function () use ($ids, $targetId, $sourceIds, $actor): Institution {
             $duties = Duty::withTrashed()->whereIn('institution_id', $ids)->get();
             app(DutyAssignmentService::class)->lockDuties($duties, $ids);
-            $records = Institution::query()->with(['tenant', 'types'])->whereKey($ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $records = Institution::query()->with('tenant')->whereKey($ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $target = $records->get($targetId);
             if ($target === null || $records->count() !== count($ids)) {
                 self::reject('invalid');
             }
 
             $sources = $records->except([$targetId]);
-            foreach ($sources as $source) {
-                if (($reason = self::incompatibility($target, $source)) !== null) {
-                    self::reject($reason);
-                }
+            if ($target->isArchived()) {
+                self::reject('archived');
+            }
+            Gate::forUser($actor)->authorize('update', $target);
+            abort_unless($sources->every(fn (Institution $source): bool => self::mayMergeSource($actor, $source)), 403);
+            if ($records->pluck('tenant_id')->filter()->unique()->count() > 1) {
+                self::reject('tenant');
             }
 
             $dutyIds = Duty::withTrashed()->whereIn('institution_id', $ids)->orderBy('id')->lockForUpdate()->pluck('id')->all();
@@ -113,10 +119,15 @@ final class MergeInstitutions
             }
 
             app(ResponsibilityResolver::class)->flush();
-            ProjectDutyResponsibilities::forDuties($dutyIds);
+            ProjectDutyResponsibilities::forDuties($scopedDutyIds->merge($dutyIds));
             ResyncTaskAssigneesForCadence::forInstitution($target);
             ForgetUserAccess::execute($holders->merge($secretaries));
             InstitutionRelationService::flush();
+            $taskSubscriber = app(MeetingTaskSubscriber::class);
+            Meeting::query()->whereKey($affected['meetings']->values()->all())
+                ->where(fn ($query) => $query->where('start_time', '>=', today()->subDays(90))
+                    ->orWhereHas('tasks', fn ($tasks) => $tasks->whereIn('action_type', Task::AGENDA_ACTION_TYPES)->whereNull('completed_at')))
+                ->eachById(fn (Meeting $meeting) => $taskSubscriber->refreshAgendaProgress($meeting, refreshSchedule: true, notifyAudience: false));
 
             activity()->performedOn($target)->causedBy($actor)->event('institutions_merged')
                 ->withProperties(['merged' => $sources->values()->map(fn (Institution $source): array => [
@@ -127,6 +138,7 @@ final class MergeInstitutions
             DB::afterCommit(function () use ($target, $sources, $dutyIds, $holders, $affected): void {
                 Cache::forget(HandleInertiaRequests::TENANTS_CACHE_KEY);
                 Cache::tags([ContentPartResolver::CACHE_TAG])->flush();
+                Cache::tags(['documents'])->flush();
                 GanttTimelineBounds::forget();
                 foreach ($sources as $source) {
                     $source->unsearchable();
@@ -134,7 +146,7 @@ final class MergeInstitutions
                 }
                 $target->refresh()->searchable();
                 $target->syncPublicSearchIndex();
-                Duty::query()->whereKey($dutyIds)->chunkById(200, fn ($rows) => $rows->searchable());
+                Duty::withTrashed()->whereKey($dutyIds)->chunkById(200, fn ($rows) => $rows->searchable());
                 User::query()->whereKey($holders->unique()->values()->all())->chunkById(200, fn ($rows) => $rows->searchable());
                 Document::query()->whereKey($affected['documents']->all())->chunkById(200, fn ($rows) => $rows->searchable());
                 InstitutionCheckIn::query()->whereKey($affected['checkIns']->all())->chunkById(200, fn ($rows) => $rows->searchable());
@@ -151,22 +163,31 @@ final class MergeInstitutions
         }, 3);
     }
 
-    public static function incompatibility(Institution $target, Institution $source): ?string
+    public static function mayMergeSource(User $actor, Institution $source): bool
     {
-        if ($target->isArchived() || $source->isArchived()) {
-            return 'archived';
+        return ! $source->trashed()
+            && ($source->tenant_id !== null || app(ModelAuthorizer::class)->allows($actor, 'institutions.forceDelete.*'))
+            && $actor->can('forceDelete', $source);
+    }
+
+    /** @return list<string> */
+    public static function warnings(Institution $target, Institution $source): array
+    {
+        $warnings = [];
+        if ($target->has_public_meetings !== $source->has_public_meetings) {
+            $warnings[] = $target->has_public_meetings ? 'meetings_become_public' : 'meetings_become_hidden';
+        }
+        if ($target->isPubliclyVisible() && ! $source->isPubliclyVisible()) {
+            $warnings[] = 'members_become_public';
+        }
+        if ($source->isArchived()) {
+            $warnings[] = 'archived';
+        }
+        if ($source->tenant_id === null) {
+            $warnings[] = 'no_tenant';
         }
 
-        if ($target->tenant_id !== $source->tenant_id) {
-            return 'tenant';
-        }
-
-        if ($target->governance_scope !== $source->governance_scope || $target->has_public_meetings !== $source->has_public_meetings
-            || $target->is_public !== $source->is_public) {
-            return 'visibility';
-        }
-
-        return null;
+        return $warnings;
     }
 
     /** @param list<string> $ids */
@@ -304,14 +325,15 @@ final class MergeInstitutions
     {
         $message = match ($reason) {
             'tenant' => __('institutions.merge.tenant'),
-            'visibility' => __('institutions.merge.visibility'),
-            'archived' => __('institutions.merge.archived'),
+            'archived' => __('institutions.merge.target_archived'),
             'cadences' => __('institutions.merge.cadences'),
             'links' => __('institutions.merge.links'),
             'handoffs' => __('institutions.merge.handoffs'),
             default => __('institutions.merge.invalid'),
         };
 
-        throw ValidationException::withMessages(['source_institution_ids' => $message]);
+        $field = $reason === 'archived' ? 'target_institution_id' : 'source_institution_ids';
+
+        throw ValidationException::withMessages([$field => $message]);
     }
 }
