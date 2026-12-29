@@ -15,7 +15,7 @@ paths:
 - Terms are elected at conferences, so a beginning belongs to an institution, never to a duty type or a fixed day.
 - Following is one step only: whoever follows X uses X's own beginnings, even when X follows someone else.
 - `ResolveCadenceWindows` is the only place that applies this. It returns unsaved copies with shifted dates; never save one, and never compare a record with raw `cadences` dates.
-- A cadence ends the day before the next one begins. Years after the last recorded beginning repeat its day (`projected`); years before the first one keep the shared dates.
+- A cadence ends the day before the next one begins. An unrecorded year repeats the day of the latest earlier beginning (`projected`); years before the first one keep the shared dates.
 - Goals and statistics use the shared dates on purpose.
 
 ## A meeting owns the date it gives
