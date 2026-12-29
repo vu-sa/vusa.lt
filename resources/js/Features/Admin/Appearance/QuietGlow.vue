@@ -27,12 +27,17 @@ import { useQuietBeat } from './useQuietBeat';
  * The dark theme has `QuietNight`.
  */
 const dark = useDark();
-const { isListening } = useStartFm();
+const { isListening, hasLevels } = useStartFm();
 const { isReducedMotion } = useAccessibilityPreferences();
 const sky = useTemplateRef<HTMLElement>('sky');
 const sides = useTemplateRef<HTMLElement[]>('sides');
 const shown = computed(
-  () => !dark.value && quietPhase.value === 'quiet' && isListening.value && !isReducedMotion.value,
+  () =>
+    !dark.value &&
+    quietPhase.value === 'quiet' &&
+    isListening.value &&
+    hasLevels.value &&
+    !isReducedMotion.value,
 );
 
 const FADE_IN = 3000;

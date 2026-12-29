@@ -99,6 +99,19 @@ describe('START FM sound levels', () => {
     await vi.waitFor(() => expect(radio.readLevels()?.bass).toBe(0));
   });
 
+  it('trusts the levels only once it has heard something, as Safari reports a live stream as silence', async () => {
+    vi.useFakeTimers();
+    loudness = 0;
+    radio.open();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(radio.status.value).toBe('playing');
+    expect(radio.hasLevels.value).toBe(false);
+    loudness = 120;
+    await vi.advanceTimersByTimeAsync(500);
+    expect(radio.hasLevels.value).toBe(true);
+    vi.useRealTimers();
+  });
+
   it('leaves the sound alone while the browser keeps the audio context suspended', async () => {
     allowed = false;
     radio.open();

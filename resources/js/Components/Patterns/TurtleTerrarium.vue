@@ -11,7 +11,7 @@
     "
     :data-lamp="lit ? 'on' : 'off'"
     :data-switch="isQuiet ? 'hidden' : switchState"
-    :data-feedable="!isReducedMotion"
+    :data-feedable="!isReducedMotion && !isQuiet"
     aria-hidden="true"
     data-slot="turtle-terrarium"
     @pointerenter="look"
@@ -245,7 +245,7 @@ const EDGE = 12;
 
 function dropLeaf(event: MouseEvent) {
   const box = scene.value?.getBoundingClientRect();
-  if (!box?.width || !scene.value || isReducedMotion.value) return;
+  if (!box?.width || !scene.value || isReducedMotion.value || isQuiet.value) return;
 
   const half = scene.value.offsetWidth / 2;
   const x = ((event.clientX - box.left) / box.width) * half * 2 - half;

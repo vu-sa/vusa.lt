@@ -23,13 +23,16 @@ const PEAK_FADE_PER_SECOND = 0.03;
 /** How long a stopped context may take to come back before the sound leaves it, in ms. */
 const RECOVERY = 2000;
 
+/** How often to listen for the first sound, in ms. */
+const LISTEN_EVERY = 400;
+
 /**
  * Reads how loud an `<audio>` element is. Once connected, its sound reaches the speakers only through the
  * `AudioContext`, for good: `onLost` asks for a new element when that context stops and won't resume.
  * Phones and tablets are left out altogether.
  */
 export function createAudioLevels(onLost: () => void) {
-  /** Whether `read()` has anything to say. */
+  /** Whether any sound has been measured. Safari plays a live stream but reports only silence for it. */
   const available = shallowRef(false);
   let context: AudioContext | undefined;
   let analyser: AnalyserNode | undefined;
@@ -40,6 +43,7 @@ export function createAudioLevels(onLost: () => void) {
   let wanted = false;
   let refused = false;
   let recovery: ReturnType<typeof setTimeout> | undefined;
+  let listening: ReturnType<typeof setInterval> | undefined;
 
   const supported = () =>
     !refused &&
@@ -87,14 +91,28 @@ export function createAudioLevels(onLost: () => void) {
       context.createMediaElementSource(element).connect(node);
       bins = new Uint8Array(node.frequencyBinCount);
       analyser = node;
-      available.value = true;
+      listen();
     } catch {
       refused = true;
     }
   }
 
+  function listen() {
+    clearInterval(listening);
+    if (!analyser || available.value) return;
+    const check = () => {
+      analyser?.getByteFrequencyData(bins);
+      if (!bins.some((level) => level > 0)) return;
+      available.value = true;
+      clearInterval(listening);
+    };
+    listening = setInterval(check, LISTEN_EVERY);
+    check();
+  }
+
   /** Call once the element plays. */
   function connect(element: HTMLAudioElement) {
+    listen();
     if (!context || analyser) return;
     void resume()?.then(() => attach(element));
   }
@@ -102,12 +120,14 @@ export function createAudioLevels(onLost: () => void) {
   function rest() {
     wanted = false;
     clearTimeout(recovery);
+    clearInterval(listening);
     if (context?.state === 'running') void context.suspend().catch(() => undefined);
   }
 
   function dispose() {
     wanted = false;
     clearTimeout(recovery);
+    clearInterval(listening);
     const old = context;
     context = undefined;
     analyser = undefined;

@@ -217,7 +217,13 @@ function createStartFmContext() {
     if (!session || typeof MediaMetadata === 'undefined') return;
     const { artist, title } = splitTrack(name ?? 'START FM');
     session.metadata = opened
-      ? new MediaMetadata({ title, artist: artist ?? (name ? 'START FM' : ''), album: 'START FM' })
+      ? new MediaMetadata({
+          title,
+          // Phones often leave the album out.
+          artist: [artist, name && 'START FM'].filter(Boolean).join(' · '),
+          album: 'START FM',
+          artwork: [{ src: '/images/start-fm.png', sizes: '512x512', type: 'image/png' }],
+        })
       : null;
   });
   watch(isOpen, (opened) => {
