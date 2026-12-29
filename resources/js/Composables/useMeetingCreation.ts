@@ -30,6 +30,8 @@ export interface MeetingFormData {
    * bulk agenda dialog, where a whole timetable can be pasted at once.
    */
   open_bulk_agenda?: boolean;
+  /** The cadence that begins with this meeting for its institution and whoever follows it. */
+  starts_cadence_id?: string;
 }
 
 export interface AgendaItemFormData {

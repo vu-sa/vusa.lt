@@ -76,7 +76,9 @@ Institucijų sąraše pavadinimai ir tipai rodomi pasirinkta Mano VU SA kalba. J
 
 ### Institucijų sujungimas {#sujungimas}
 
-Superadministratoriai gali sujungti to paties padalinio institucijas. Institucijų sąraše pažymėk bent dvi institucijas ir atsiradusioje juostoje spausk **Sujungti**. Jei pažymėtų sujungti negalima, juostoje parašyta kodėl. Pasirink, kuri institucija liks. Archyvuotų institucijų sujungti negalima, todėl pirmiau grąžink jas iš archyvo.
+Superadministratoriai gali sujungti to paties padalinio institucijas. Institucijų sąraše pažymėk bent dvi institucijas ir atsiradusioje juostoje spausk **Sujungti**. Jei pažymėtų sujungti negalima, juostoje parašyta kodėl. Pasirink, kuri institucija liks. Ji turi būti nearchyvuota, o prijungiama gali būti ir archyvuota ar atkurta iš šiukšliadėžės, neturėti padalinio, būti kitos rūšies ar kitaip rodoma viešai. Skirtingų padalinių institucijų sujungti negalima.
+
+Lieka galioti paliekamos institucijos rūšis ir viešumas. Jei dėl to prijungiamos institucijos posėdžiai ar nariai taptų vieši arba posėdžiai nebebūtų rodomi viešai, lange apie tai įspėjama prieš sujungiant.
 
 Pareigybės, posėdžiai, dokumentai, wiki straipsnių sąsajos ir kiti susieti įrašai perkeliami į paliekamą instituciją. Išlieka jos tipai, kontaktai ir nuotraukos. Kiti institucijų įrašai ir jų nuotraukos ištrinami visam laikui.
 
@@ -101,6 +103,34 @@ Institucijos puslapyje atvėrus **Priskirti**, nario pasirinkimui taikomos tos p
 Iki 2026-11-09 aprašymas buvo apžvalgos skiltyje, posėdžiai – sąrašu, o pareigybės visada turėjo atskirą skirtuką.
 
 </ChangelogNote>
+
+### Kadencijų pradžia {#kadenciju-pradzia}
+
+<ChangelogNote date="2026-12-29" title="Kadencija prasideda konferencijoje">
+
+Institucijoje galima nurodyti, nuo kurio posėdžio prasideda kadencija ir kas ją pradeda kartu.
+
+</ChangelogNote>
+
+Paprastai kadencijos visur prasideda [bendromis datomis](/sistema/nustatymai#kadencijos). Jei pareigos pradedamos
+kitą dieną, institucijos skirtuke **Kadencijos ir sekretoriai** nurodoma:
+
+- **Pridėti kadencijos pradžią** – kuri kadencija ir nuo kurios dienos čia prasideda. Diena įrašoma arba imama iš
+  posėdžio. Perkėlus posėdį, pasikeičia ir kadencijos pradžia, o ištrynus – data lieka.
+- **Kas pradeda kartu** – institucijos ir pareigybės, kurių kadencijos prasideda tą pačią dieną. Vienu kartu galima
+  pasirinkti kelias. Pavyzdžiui, prie VU SA konferencijos nurodomas prezidentas ir Revizijos komisija, o prie
+  padalinio konferencijos – jo pirmininkas.
+
+Kadencija baigiasi dieną prieš kitos pradžią. Kol kita pradžia nenurodyta, laikoma, kad ji bus tą pačią dieną po metų,
+ir tokia data pažymima kaip numatoma. Metams iki pirmos nurodytos pradžios galioja bendros datos.
+
+Fiksuojant posėdį institucijoje, su kuria kažkas pradeda kadenciją, paskutiniame žingsnyje siūloma **Nuo šio posėdžio
+prasideda … kadencija**. Pasiūlymas įjungtas, tik jei posėdis vyksta arti kadencijos pradžios, o ši dar nenurodyta, todėl
+neeilinė konferencija naujos kadencijos nepradeda.
+
+Jau įrašytos pareigų datos dėl to nesikeičia. Jas suderinti galima [Laikotarpių tvarkyklėje](/visak/pareigybiu-laikotarpiai).
+Kadencijos pradžią nurodo galintys redaguoti instituciją, o tarp pradedančių kartu galima pridėti tik tas institucijas ir
+pareigybes, kurias pats gali redaguoti.
 
 ### Institucijų sąrašas {#sarasas}
 

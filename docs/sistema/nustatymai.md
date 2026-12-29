@@ -27,14 +27,13 @@ tests:
 
 Skiltis **Nustatymai** (`/mano/settings`) skirta platformos formų, posėdžių, kadencijų ir kitiems
 nustatymams tvarkyti. Ją gali atverti superadministratorius ir nariai, turintys nustatymų peržiūros
-arba valdymo teisę. Institucijų kadencijas taip pat galima tvarkyti turint teisę redaguoti instituciją.
+arba valdymo teisę.
 
 <DocScreenshot name="sistema-settings" alt="Platformos nustatymų puslapis su sričių kortelėmis" caption="Nustatymai suskirstyti į atskiras sritis: kadencijos, paskirtys, formos, posėdžiai, atstovavimas, dokumentai ir svetainė." href="/mano/settings" />
 
 ## Kaip tai veikia
 
-Nustatymai suskirstyti pagal sritis. Bendri nustatymai taikomi visai platformai, o institucijos
-kadencijos leidžia aprašyti konkrečios institucijos rinkimų ciklą.
+Nustatymai suskirstyti pagal sritis ir taikomi visai platformai.
 
 ## Nustatymų sritys {#sritys}
 
@@ -44,22 +43,12 @@ kadencijos leidžia aprašyti konkrečios institucijos rinkimų ciklą.
 birželio 30 d. Kadencijos tvarkomos adresu `/mano/settings/cadences`.
 
 - **Bendros VU SA kadencijos** galioja visoms institucijoms. Jas kurti, keisti ir trinti gali
-  superadministratorius ir narys, kurio atsakomybė turi teisę keisti nustatymus. Dvi bendros
-  kadencijos negali prasidėti tą pačią dieną.
-- **Institucijos kadencijos** – kai institucija renkama kitu ritmu. Jas savo padalinio institucijoms
-  kuria **Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio informaciją**,
-  **Koordinuoti studentų (-čių) atstovus (-es) padalinyje** ir **Redaguoti savo iniciatyvų
-  informaciją ir resursus**, o visų padalinių – **Pilnai administruoti ir matyti vusa.lt** bei
-  superadministratorius. Kitų padalinių institucijų ir bendrų kadencijų padalinio atsakomybės keisti
-  negali. Jei institucija turi bent vieną savą kadenciją, bendros jai **visai nebetaikomos**.
-- Kadencijos ribą galima susieti su **posėdžiu** (pvz., rinkimų konferencija): tada jos data imama iš
-  posėdžio ir pasikeičia, kai perkeliamas posėdis. Kadencija baigiasi dieną prieš ją užbaigiantį posėdį,
-  todėl tas pats posėdis gali pradėti kitą.
-- Tos pačios institucijos kadencijos, kaip ir bendros, **negali persidengti**. Jei perkėlus posėdį jos
-  persidengtų, kadencijų datos lieka tokios, kokios buvo.
-- Numatytosios pradžios ir pabaigos dienos (mėnuo ir diena) nurodomos tame pačiame puslapyje ir
-  siūlomos kuriant naują kadenciją.
+  superadministratorius ir narys, kurio atsakomybė turi teisę keisti nustatymus.
+- Bendros kadencijos **negali persidengti**. Nauja kadencija siūloma nuo kitos dienos po paskutinės.
 - Dvejus kalendorinius metus apimanti kadencija vadinama abiem metais (pvz., „2025–2026“).
+
+Kai pareigos prasideda kitą dieną, pavyzdžiui, konferencijoje, atskirų kadencijų kurti nereikia:
+institucijos puslapyje nurodoma [kadencijos pradžia](/visak/institucijos#kadenciju-pradzia).
 
 Kadencijos rodomos [Laikotarpių tvarkyklėje](/visak/pareigybiu-laikotarpiai#kadencijos) ir padeda
 derinti pareigybių laikotarpių datas. Pagal jas pabaigos datą siūlo ir

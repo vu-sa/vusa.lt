@@ -159,9 +159,8 @@ Profilis suskirstytas į skirtukus:
 <DocScreenshot name="user-record" alt="Nario puslapis: el. paštas, telefonas, dabartinės ir buvusios pareigos su datomis" caption="Narys, kuris anksčiau buvo parlamento narys, o dabar eina pirmininko pareigas." />
 
 1. **Pareigos**:
-   - _Dabartinės pareigos_ – aktyvūs pareigybių laikotarpiai, institucija, kadencijos pradžia ir pabaiga.
    - _Būsimos pareigos_ – pareigos, kurios prasidės ateityje.
-   - _Buvusios pareigos_ – visa istorinė asmens veikla VU SA.
+   - _Laikotarpių istorija_ – dabartinės ir buvusios pareigos pagal kadencijas, naujausios viršuje. Pasibaigę laikotarpiai pritemdyti. Kelias kadencijas eitos pareigos rodomos prie kiekvienos iš jų.
    - Mygtukas **Pridėti pareigybę** atidaro [pareigybės pasirinkimo langą](/organizacija/pareigybes#priskirti-nari), kuriame pasirenkama pareigybė ir pareigų datos, o kuratoriams – ir studijų programa.
 2. **Prieiga** (matoma superadministratoriui arba kai narys pats yra superadministratorius):
    - Jungiklis **Super administratorius** suteikia arba atima visą prieigą prie platformos. Jį perjungti gali tik superadministratorius; prieš išsaugant prašoma patvirtinti.

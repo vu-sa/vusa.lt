@@ -20,7 +20,7 @@ Before planning or editing, check every row for a glob matching the file's path 
 | app/Models/** | .ai/rules/boost/models.md |
 | tests/** | .ai/rules/boost/tests.md |
 | tests/Browser/** | .ai/rules/browser.md |
-| app/Models/Cadence.php, app/Policies/CadencePolicy.php, app/Actions/Cadences/**, app/Http/Requests/Cadences/**, resources/js/Components/Cadences/**, app/Http/Requests/UpdateInstitutionSecretariesRequest.php | .ai/rules/cadences.md |
+| app/Models/{Cadence,CadenceStart}.php, app/Policies/{Cadence,CadenceStart}Policy.php, app/Actions/Cadences/**, app/Http/Requests/Cadences/**, resources/js/Components/Cadences/**, app/Http/Requests/UpdateInstitutionSecretariesRequest.php | .ai/rules/cadences.md |
 | docs/changelog/**, docs/en/changelog/** | .ai/rules/changelog.md |
 | app/Console/Commands/** | .ai/rules/commands.md |
 | config/vusa.php | .ai/rules/config.md |

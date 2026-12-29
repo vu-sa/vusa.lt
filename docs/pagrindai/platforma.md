@@ -144,7 +144,8 @@ institucijas ir einamas pareigybes. Įvedus „nauj“ arba „sukurti“ rodomo
 
 Rezultatai pateikiami vienu sąrašu: pirmiausia įrašai, kurių vardas ar pavadinimas sutapo, o
 kiekviena eilutė nurodo įrašo rūšį. **Rodyti visus** nuveda į atitinkamą sąrašą su detaliais
-filtrais. Paieška nesuteikia naujų teisių – matai tik tuos įrašus, kuriuos turi teisę matyti.
+filtrais. Randami ir tau prieinami tipai, kategorijos, žymos, studijų programos, formos, padaliniai bei
+atsakomybės. Paieška nesuteikia naujų teisių – matai tik tuos įrašus, kuriuos turi teisę matyti.
 
 Puslapiai ir naujienos randami ir pagal išsaugotą turinio tekstą. Lietuvių ir anglų tekstuose paieška
 atpažįsta skirtingas žodžio formas ir žodžio pradžią (pvz., „įstat“).

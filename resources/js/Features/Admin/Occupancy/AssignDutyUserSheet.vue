@@ -484,7 +484,7 @@ import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { NativeSelect, type NativeSelectOption } from '@/Components/ui/native-select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
-import { useDutyCadences, type DutyCadence } from '@/Composables/useDutyCadences';
+import { cadenceStartFor, useDutyCadences, type DutyCadence } from '@/Composables/useDutyCadences';
 import { useLiveValidation } from '@/Composables/useLiveValidation';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import type {
@@ -830,14 +830,10 @@ watch(cadenceDutyId, (dutyId) => {
 });
 
 /** Joining mid-term starts today; a past or future term is recorded in full. */
-const presetFor = (cadence: DutyCadence) => {
-  const today = todayIso();
-
-  return {
-    start: cadence.is_current && cadence.start_date < today ? today : cadence.start_date,
-    end: cadence.end_date,
-  };
-};
+const presetFor = (cadence: DutyCadence) => ({
+  start: cadenceStartFor(cadence, todayIso()),
+  end: cadence.end_date,
+});
 
 const matchingCadence = () =>
   cadences.value.find((cadence) => {
@@ -900,7 +896,17 @@ const cadenceHint = computed(() => {
     return $t('Nurodyk datas pats.');
   }
 
-  return cadence.is_current
+  if (cadence.start_meeting) {
+    return $t('cadences.begins_with', {
+      meeting: cadence.start_meeting.title,
+      date: cadence.start_date,
+    });
+  }
+  if (cadence.projected) {
+    return $t('cadences.projected', { start: cadence.start_date, end: cadence.end_date });
+  }
+
+  return cadenceStartFor(cadence, todayIso()) !== cadence.start_date
     ? $t('Nuo šiandien iki kadencijos pabaigos.')
     : $t('Visa kadencija: :start – :end.', { start: cadence.start_date, end: cadence.end_date });
 });

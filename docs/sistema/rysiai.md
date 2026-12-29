@@ -52,7 +52,7 @@ Kuriant tipų ryšį, pasirenkama jo aprėptis:
 
 - **Padalinio viduje** (numatyta) – ryšys galioja tame pačiame padalinyje. Pavyzdžiui, MIF studijų
   kolegija susiejama tik su MIF studijų programų komitetais.
-- **Centrinis → padaliniai** – šaltinio tipo institucijos Centriniame biure susiejamos su tikslo tipo
+- **Centrinis biuras ir padaliniai** – šaltinio tipo institucijos Centriniame biure susiejamos su tikslo tipo
   institucijomis visuose padaliniuose.
 - **Tarp visų padalinių** – susiejamos visų padalinių ir Centrinio biuro abiejų tipų institucijos,
   nepriklausomai nuo padalinio.
@@ -60,7 +60,7 @@ Kuriant tipų ryšį, pasirenkama jo aprėptis:
 Tipas gali būti susietas ir su savimi („To paties tipo institucijos“):
 
 - abipusis ryšys **Padalinio viduje** susieja, pavyzdžiui, Senato komitetus tarpusavyje;
-- ryšys **Centrinis → padaliniai** be abipusiškumo leidžia Centrinio biuro komisijai matyti padalinių
+- ryšys **Centrinis biuras ir padaliniai** be abipusiškumo leidžia Centrinio biuro komisijai matyti padalinių
   komisijas, o padaliniai jos posėdžius mato be darbotvarkių;
 - abipusis ryšys **Tarp visų padalinių** susieja, pavyzdžiui, visų fakultetų dekanatus. Tada kiekvieno
   dekanato nariai mato visų kitų dekanatų posėdžius ir darbotvarkes.
@@ -88,7 +88,7 @@ Centrinėje komisijoje.
 
 Perduoti galima tik [klausimus pagal šabloną](/visak/darbotvarkes-klausimai#sablonai). Ryšio formos dalyje
 **Perduodami klausimai** pažymimas šablonas ir, jei reikia, pareigos. Nepažymėjus jokių pareigų,
-perduodami visi to šablono klausimai. PAK ryšys **Centrinis → padaliniai** iš karto perduoda tik profesorių
+perduodami visi to šablono klausimai. PAK ryšys **Centrinis biuras ir padaliniai** iš karto perduoda tik profesorių
 ir vyriausiųjų mokslo darbuotojų klausimus.
 
 Pakeitus ryšį, laukiančių klausimų sąrašas pasikeičia iš karto. Kaip laukiantys klausimai įtraukiami į
@@ -106,8 +106,8 @@ Ryšyje galima nurodyti, kurie priimti klausimai toliau svarstomi kitoje institu
 
 1. Atverk institucijos kortelę ir pereik į skirtuką **Ryšiai**.
 2. Spausk **Pridėti ryšį** skilties antraštėje.
-3. Pasirink kitą instituciją, kryptį („Ši → kita“ arba „Kita → ši“) ir ryšio pobūdį. Jei reikia,
-   pažymėk **Abipusis ryšys**.
+3. Pasirink kitą instituciją, kryptį („Ši mato kitą“ arba „Kita mato šią“) ir ryšio pobūdį. Jei reikia,
+   pažymėk **Abipusis ryšys**. Formoje sakiniu parašyta, kas ką matys, ir jis keičiasi kartu su pasirinkimais.
 4. Spausk **Išsaugoti**.
 
 Ryšys rodomas abiejų institucijų kortelėse ir tvarkomas iš bet kurios jų.

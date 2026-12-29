@@ -78,7 +78,7 @@ Everyone reads the whole Wiki. Content is edited with `knowledgeItems.*` (padali
 - An item points at an archive `Document` or a URL per locale; one locale is enough (`sourceFor` falls back). An article has no upload path (a training does): files go to the SharePoint "Dokumentų sistema" first.
 - Hidden documents may be chosen. Readers open them through `knowledgeItems.openSource`, a short-lived Graph preview link, never an anonymous sharing link.
 - Every outbound request goes through `SafeUrlFetcher`, and PDFs render only through `PdfFirstPageRenderer` (`pdftoppm`), never Ghostscript or Imagick. 401/403 count as a working link.
-- Thumbnails are fetched only for documents an item links to (`DocumentPreviewService`, keyed by eTag) and served through the item's `view` policy, never the document's. A document without an eTag is synced first, and that sync queues the thumbnail.
+- Thumbnails (`DocumentPreviewService`, keyed by eTag) are fetched for documents an item links to and for published ones. An item serves them through its own `view` policy; `documents.thumbnail` uses `DocumentPolicy::viewThumbnail`. A document without an eTag is synced first, and that sync queues the thumbnail.
 
 ## Progress
 - **Progress is shown only to the person themselves.** Never expose another member's through tenant permissions.

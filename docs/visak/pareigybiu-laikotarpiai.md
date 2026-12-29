@@ -123,8 +123,8 @@ Tie patys žymėjimai ir tempimo taisyklės surašyti prie **ⓘ** mygtuko įran
 Fone matomos **kadencijos** – laikotarpiai, kuriems renkami nariai (dažniausiai nuo liepos 1 d. iki
 birželio 30 d.). Jos nustatomos [Nustatymuose → Kadencijos](/sistema/nustatymai#kadencijos):
 
-- jei institucija turi **savų kadencijų**, rodomos tik jos;
-- jei neturi – rodomos **bendros VU SA kadencijos**.
+- dažniausiai rodomos **bendros VU SA kadencijos**;
+- jei pareigybė ar institucija kadenciją pradeda su konferencija ar kitu posėdžiu, rodoma [ta diena](/visak/institucijos#kadenciju-pradzia).
 
 Pagal kadencijas pritraukiamos tempiamos juostos, siūlomi taisymai ir veikia mygtukas **Lygiuoti**.
 
