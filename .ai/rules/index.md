@@ -32,6 +32,7 @@ Before planning or editing, check every row for a glob matching the file's path 
 | .github/workflows/deploy*.yml, app/Console/Commands/Deployment*.php, app/Console/Commands/StagingRefreshDatabase.php, deployment/** | .ai/rules/deploy.md |
 | resources/js/Components/ui/alert-dialog/**, resources/js/Components/ui/dialog/** | .ai/rules/dialog.md |
 | docs/** | .ai/rules/docs.md |
+| resources/js/Features/Admin/{Appearance,Seasons}/**, resources/js/Composables/{useEffectFrames,useSteppedAnimations}.ts, resources/js/Components/Patterns/Turtle*.vue, resources/css/admin/quiet.css | .ai/rules/effects.md |
 | app/Enums/** | .ai/rules/enums.md |
 | tests/Feature/** | .ai/rules/feature.md |
 | resources/js/** | .ai/rules/frontend.md |
