@@ -236,12 +236,19 @@
               :hint="$t('Rodoma vietoj nario profilio nuotraukos.')"
               :error="form.errors['photo_media.id']"
             >
-              <ImageUpload
-                v-model:image="form.photo_media"
-                mode="media"
-                cropper
-                focal-point
-                preview-aspect="4/3"
+              <PersonPhotoField v-model:image="form.photo_media" :user-id="form.user_id || null" />
+            </FormFieldWrapper>
+
+            <FormFieldWrapper
+              v-if="takesCuratorsPhoto"
+              id="curators_photo_media"
+              :label="$t('person_photos.curators_photo')"
+              :hint="$t('person_photos.curators_photo_hint')"
+              :error="form.errors['curators_photo_media.id' as 'curators_photo_media']"
+            >
+              <PersonPhotoField
+                v-model:image="form.curators_photo_media"
+                :user-id="form.user_id || null"
               />
             </FormFieldWrapper>
 
@@ -466,11 +473,11 @@ import { computed, ref, watch } from 'vue';
 
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import PersonPhotoField from '@/Components/AdminForms/PersonPhotoField.vue';
 import StudyLanguageTags from '@/Components/AdminForms/StudyLanguageTags.vue';
 import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
-import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import FormCallout from '@/Components/Patterns/FormCallout.vue';
 import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
@@ -493,7 +500,7 @@ import type {
   AssignmentUser,
   ExistingTerm,
 } from '@/Types/DutyAssignment';
-import { imageFromCachedUrl } from '@/Types/media';
+import { imageFromCachedUrl, type ImageData } from '@/Types/media';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 import { isCuratorDuty, termStatus } from '@/Utils/occupancy';
@@ -656,6 +663,12 @@ const mayBeCurator = computed(
     dutyTypeIds.value === null ||
     isCuratorDuty(dutyTypeIds.value, (page.props.curatorDutyTypeIds as number[] | undefined) ?? []),
 );
+const takesCuratorsPhoto = computed(() =>
+  isCuratorDuty(
+    dutyTypeIds.value,
+    (page.props.integrationCoordinatorTypeIds as number[] | undefined) ?? [],
+  ),
+);
 const languagePrograms = computed(() =>
   availableStudyPrograms.value.filter((program) =>
     form.study_program_ids.includes(String(program.id)),
@@ -703,10 +716,13 @@ const initialValues = () => ({
   study_degrees: [...(props.dutiable?.study_degrees ?? [])],
   languages: (props.dutiable?.languages ?? null) as StudyLanguage[] | null,
   additional_email: props.dutiable?.additional_email ?? '',
-  photo_media: imageFromCachedUrl(
-    props.dutiable?.additional_photo,
-    props.dutiable?.additional_photo_focal_point ?? null,
-  ),
+  photo_media:
+    props.dutiable?.photo_media ??
+    imageFromCachedUrl(
+      props.dutiable?.additional_photo,
+      props.dutiable?.additional_photo_focal_point ?? null,
+    ),
+  curators_photo_media: props.dutiable?.curators_photo_media ?? null,
   study_program_note: asNote(props.dutiable?.study_program_note),
   description: asDescription(props.dutiable?.description),
   use_original_duty_name: Boolean(props.dutiable?.use_original_duty_name),
@@ -741,8 +757,14 @@ function setAddBaseTerm(value: boolean) {
   form.add_base_term = value;
 }
 
-form.transform(({ new_user: newUser, tenant_id: tenantId, ...data }) => ({
+/** A term loaded without the photo must not clear it by saving an empty field. */
+const sendsCuratorsPhoto = (photo: ImageData | null) =>
+  takesCuratorsPhoto.value &&
+  (photo !== null || !props.dutiable || props.dutiable.curators_photo_media !== undefined);
+
+form.transform(({ new_user: newUser, tenant_id: tenantId, curators_photo_media, ...data }) => ({
   ...data,
+  ...(sendsCuratorsPhoto(curators_photo_media) ? { curators_photo_media } : {}),
   ...(newUser ? { new_user: newUser } : {}),
   ...(showQuotaTenant.value && !isExOfficio.value ? { tenant_id: tenantId } : {}),
   description: hasText(data.description) ? data.description : null,
@@ -762,7 +784,13 @@ const initialMember = (): MemberHit | null => {
 };
 
 watch(member, (hit) => {
-  form.user_id = hit && !hit.isNew ? String(hit.id) : '';
+  const userId = hit && !hit.isNew ? String(hit.id) : '';
+  if (form.user_id && userId !== form.user_id) {
+    // Photos belong to one person.
+    form.photo_media = null;
+    form.curators_photo_media = null;
+  }
+  form.user_id = userId;
   form.new_user = hit?.isNew ? { name: hit.name, email: hit.email ?? null } : null;
 });
 

@@ -384,6 +384,9 @@ Kad integracijos koordinatorius būtų rodomas virš padalinio kuratorių, jo pa
 **Integracijos koordinatorius (-ė)**. Tipas _Koordinatorius (-ė)_ gali likti. Kuris tipas tam naudojamas, nurodoma
 [sistemos paskirtyse](/sistema/nustatymai#sistemos-paskirtys).
 
+Priskiriant narį prie tokios pareigybės ar redaguojant jo laikotarpį, laukelyje **Nuotrauka kuratorių puslapyje** galima
+pasirinkti kitą nuotrauką nei prie koordinatorių. Nepasirinkus rodoma įprasta. Kaip veikia [nario nuotraukos](/organizacija/nariai#nuotraukos).
+
 Nario profilyje **Pridėti pareigybę** atveria tą patį langą su jau pasirinktu nariu.
 Pareigybės paieškoje galima kartu įrašyti pareigybės ir institucijos ar padalinio žodžius,
 pvz., „atstovas matematikos“ arba „pirmininkas MIF“. Sutapę žodžiai paryškinami, o prie pareigybės

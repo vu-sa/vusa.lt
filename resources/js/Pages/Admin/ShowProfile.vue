@@ -63,15 +63,16 @@
         :label="$t('forms.fields.picture')"
         :error="form.errors['profile_photo_media.id']"
       >
-        <ImageUpload
-          v-model:image="form.profile_photo_media"
-          mode="media"
-          cropper
-          focal-point
-          preview-aspect="4/3"
-        />
+        <PersonPhotoField v-model:image="form.profile_photo_media" :user-id="user.id" />
       </FormFieldWrapper>
     </div>
+
+    <PersonPhotoLibrary
+      :user-id="user.id"
+      :profile-photo="savedPhoto"
+      :terms="photoTerms"
+      @deleted="forgetPhoto"
+    />
 
     <!-- Slaptažodžio keitimas -->
     <div v-if="user.has_password" ref="passwordSection" data-slot="profile-password">
@@ -305,9 +306,9 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
+import PersonPhotoField from '@/Components/AdminForms/PersonPhotoField.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
-import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FillActionButton, FormPanel, FormSection } from '@/Components/Patterns';
 import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
@@ -318,13 +319,18 @@ import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { useApiMutation } from '@/Composables/useApi';
 import { resetInitialization } from '@/Composables/useTutorialProgress';
+import PersonPhotoLibrary from '@/Features/Admin/Photos/PersonPhotoLibrary.vue';
 import { ModelEnum } from '@/Types/enums';
-import type { ImageData } from '@/Types/media';
+import type { ImageData, PhotoTerm } from '@/Types/media';
 import { cn } from '@/Utils/Shadcn/utils';
 
 const props = defineProps<{
-  user: App.Entities.User;
+  user: App.Entities.User & { profile_photo_media?: ImageData | null };
+  /** The person's own current and upcoming duties. */
+  photoTerms: PhotoTerm[];
 }>();
+
+const savedPhoto = computed(() => props.user.profile_photo_media ?? null);
 
 const userTitle = computed(() => props.user.name || $t('Profilis'));
 const userHeadTitle = computed(() =>
@@ -360,8 +366,7 @@ const relatedPages = computed(() => [
 const form = useForm({
   phone: (props.user.phone ?? null) as string | null,
   facebook_url: (props.user.facebook_url ?? null) as string | null,
-  profile_photo_media: ((props.user as unknown as Record<string, unknown>).profile_photo_media ??
-    null) as ImageData | null,
+  profile_photo_media: (props.user.profile_photo_media ?? null) as ImageData | null,
   pronouns: (Array.isArray(props.user.pronouns) || !props.user.pronouns
     ? { lt: '', en: '' }
     : { lt: '', en: '', ...(props.user.pronouns as Record<string, string>) }) as Record<
@@ -370,6 +375,14 @@ const form = useForm({
   >,
   show_pronouns: Boolean(props.user.show_pronouns),
 });
+
+/** A deleted photo still picked in the unsaved form would be refused on save. */
+const forgetPhoto = (id: number) => {
+  if (form.profile_photo_media?.id === id) {
+    form.defaults('profile_photo_media', null);
+    form.profile_photo_media = null;
+  }
+};
 
 const passwordForm = useForm({
   current_password: '',

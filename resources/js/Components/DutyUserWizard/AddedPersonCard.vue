@@ -105,12 +105,9 @@
         <p class="text-sm leading-none font-medium">
           {{ $t('Nuotrauka') }}
         </p>
-        <ImageUpload
+        <PersonPhotoField
           :image="change.photo ?? null"
-          mode="media"
-          cropper
-          focal-point
-          preview-aspect="4/3"
+          :user-id="change.isNewUser ? null : change.userId"
           full-width
           @update:image="(photo) => wizard.updateUserChange(change.userId, { photo })"
         />
@@ -131,8 +128,8 @@ import { ArrowRight, ChevronDown, TriangleAlert, X } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, inject, ref, useId, useTemplateRef, watch } from 'vue';
 
+import PersonPhotoField from '@/Components/AdminForms/PersonPhotoField.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
-import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import { Button } from '@/Components/ui/button';
 import {
   emptyStudyDetails,

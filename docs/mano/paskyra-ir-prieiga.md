@@ -61,6 +61,18 @@ yra atskiras nustatymas.
 Spausk **Keisti slaptažodį**, įrašyk dabartinį slaptažodį, naująjį ir jo patvirtinimą, tada patvirtink tuo pačiu mygtuku.
 Tai nekeičia tavo „Microsoft“ paskyros slaptažodžio.
 
+### Tvarkyti savo nuotraukas {#mano-nuotraukos}
+
+Puslapio **Paskyra** (`/mano/profile`) dalyje **Nuotraukos** matai visas savo nuotraukas ir kur jos rodomos. Čia gali:
+
+- pasirinkti nuotrauką savo dabartinėms ir būsimoms pareigoms: paspausk pareigas, tada **Pasirinkti iš nuotraukų** arba įkelk
+  naują;
+- įkelti nuotrauką vėlesniam laikui;
+- ištrinti nebereikalingą.
+
+Šie pakeitimai įsigalioja iš karto, **Išsaugoti nustatymus** spausti nereikia. Kas dar mato tavo nuotraukas, aprašyta
+[Nariuose](/organizacija/nariai#nuotraukos).
+
 ### Patikrinti savo prieigą {#prieiga}
 
 <ChangelogNote date="2026-10-02" title="Pareigos, rolės ir prieigos istorija atskirame puslapyje">

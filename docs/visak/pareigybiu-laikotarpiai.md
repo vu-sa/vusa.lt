@@ -295,4 +295,4 @@ Sistema nežino, nuo kada pareigos suteikia kitas, todėl istorijai taiko šiand
 - **Niekas nesiūloma**, jei žmogus šaltinio pareigų tuo metu nėjo arba laikotarpis patvirtintas kaip savarankiškas.
 - **Kai kurie įrašai tik išvardijami** su priežastimi: kai laikotarpis tik iš dalies sutampa su jau susietu, kai šaltinis pats yra _ex officio_ laikotarpis arba kai neturi teisės tvarkyti visų susijusių laikotarpių.
 - Atskiriant išsaugoma kiekviena diena, net jei liko tik kelios. Laikotarpio dalis prarandama tik pasirinkus užbaigti jį kartu su šaltiniu.
-- Atskirti savarankiški laikotarpiai nuotraukos neperima – ji lieka pradiniame įraše.
+- Atskirti savarankiški laikotarpiai išlaiko tą pačią nuotrauką.

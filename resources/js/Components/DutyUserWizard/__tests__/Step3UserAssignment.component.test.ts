@@ -9,6 +9,14 @@ import { apiRequest } from '@/Composables/useApi';
 import { useDutyUserWizard, type DutyAssignmentQuota } from '@/Composables/useDutyUserWizard';
 import { commonStubs } from '@/tests/stubs';
 
+vi.mock('@/Composables/usePersonPhotos', async () => {
+  const { ref } = await import('vue');
+  return {
+    usePersonPhotos: () => ({ photos: ref([]), refresh: vi.fn() }),
+    photoUseLabels: () => [],
+  };
+});
+
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('@/Composables/useApi', () => ({
   apiRequest: vi.fn(() => Promise.resolve({ data: [] })),

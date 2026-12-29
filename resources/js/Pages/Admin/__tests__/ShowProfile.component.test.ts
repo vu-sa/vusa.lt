@@ -24,6 +24,14 @@ vi.mock('@/Composables/useApi', () => ({
   })),
 }));
 
+vi.mock('@/Composables/usePersonPhotos', async () => {
+  const { ref } = await import('vue');
+  return {
+    usePersonPhotos: () => ({ photos: ref([]), refresh: vi.fn() }),
+    photoUseLabels: () => [],
+  };
+});
+
 const resetInitializationMock = vi.fn();
 vi.mock('@/Composables/useTutorialProgress', () => ({
   resetInitialization: () => resetInitializationMock(),
@@ -103,6 +111,7 @@ const mountProfile = (userOverrides: Record<string, unknown> = {}) => {
   return mount(ShowProfile, {
     props: {
       user: createMockUser(userOverrides) as never,
+      photoTerms: [],
     },
     global: { stubs },
   });

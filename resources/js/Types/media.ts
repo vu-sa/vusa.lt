@@ -13,6 +13,29 @@ export interface ImageData {
   author: string | null;
 }
 
+/** A photo from a person's library; the viewer sees only what they may use. */
+export interface PersonPhoto extends ImageData {
+  uses: Array<{
+    slot: 'profile' | 'term' | 'curators';
+    dutiable_id: string | null;
+    label: string | null;
+  }>;
+  can_edit: boolean;
+  can_delete: boolean;
+}
+
+/** One of the person's own duties, on their profile. */
+export interface PhotoTerm {
+  id: string;
+  duty_name: string;
+  institution_name: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  photo_media: ImageData | null;
+  curators_photo_media: ImageData | null;
+  takes_curators_photo: boolean;
+}
+
 /**
  * An image known only by its cached URL (avatars read from a pivot). Posted back with `id: null`,
  * the server keeps the record's current image and updates its properties.
