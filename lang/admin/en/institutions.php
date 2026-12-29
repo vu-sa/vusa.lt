@@ -30,6 +30,7 @@ return [
         'invalid' => 'Select distinct institutions that still exist outside the trash.',
         'tenant' => 'Institutions from different tenants cannot be merged.',
         'limit' => 'You can merge at most :count records at once.',
+        'check_failed' => 'Could not check what merging will change.',
         'target_archived' => 'Choose an institution that is outside the archive to keep.',
         'meetings_become_public' => 'The merged institution’s meetings will become public.',
         'meetings_become_hidden' => 'The merged institution’s meetings will be hidden from the public site unless they are also linked to an institution with public meetings.',

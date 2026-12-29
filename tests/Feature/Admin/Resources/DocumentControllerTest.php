@@ -155,11 +155,12 @@ describe('document edit entry point', function (): void {
 });
 
 describe('document thumbnail', function (): void {
-    test('serves a published document thumbnail with private caching to any signed-in member', function (): void {
+    test('serves a public document thumbnail to any signed-in member and has the browser ask again each time', function (): void {
         Storage::fake();
         $document = Document::factory()->create([
             'institution_id' => $this->institution->id,
             'thumbnail_path' => 'document-thumbnails/published.webp',
+            'anonymous_url' => 'https://example.com/published',
         ]);
         Storage::put('document-thumbnails/published.webp', 'RIFFwebp');
 
@@ -175,7 +176,12 @@ describe('document thumbnail', function (): void {
 
             $cacheControl = (string) $response->headers->get('Cache-Control');
             expect($cacheControl)->toContain('private')
-                ->and($cacheControl)->toContain('max-age=604800');
+                ->and($cacheControl)->toContain('no-cache')
+                ->and($cacheControl)->not->toContain('max-age');
+
+            asUser($viewer)
+                ->get(route('documents.thumbnail', $document), ['If-Modified-Since' => $response->headers->get('Last-Modified')])
+                ->assertStatus(304);
         }
     });
 
@@ -217,6 +223,7 @@ describe('document thumbnail', function (): void {
         'hidden' => [['status' => DocumentStatus::Hidden, 'anonymous_url' => null]],
         'pending' => [['status' => DocumentStatus::Pending, 'anonymous_url' => null]],
         'removed' => [['removed_from_sharepoint_at' => now()]],
+        'published without a public link' => [['anonymous_url' => null]],
     ]);
 
     test('redirects guests trying to fetch a document thumbnail', function (): void {

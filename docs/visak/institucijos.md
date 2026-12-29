@@ -396,12 +396,9 @@ sekretoriai**). Sekretoriumi gali būti bet kuris narys, nebūtinai institucijos
   posėdžius. Būsimos kadencijos sekretorius instituciją mato iš karto.
 - Skirtuke keisti galima dabartinės ir kitos kadencijos sekretorius. Ankstesnių kadencijų sekretoriai
   rodomi tik kaip istorija.
-- Jei institucija turi savo kadencijas, sekretoriai skiriami joms, jei ne – bendroms kadencijoms
-  (žr. [Kadencijos](/sistema/nustatymai#kadencijos)). Savas kadencijas galima nustatyti tame pačiame
-  skirtuke paspaudus **Nustatyti savas**; to prireikia retai.
-- Nustačius pirmą savo kadenciją, sekretoriai perkeliami iš ją dengiančios bendros kadencijos, o
-  atviros užduotys perskirstomos. Ištrynus paskutinę savo kadenciją, vėl galioja bendrosios
-  kadencijos ir jų sekretoriai.
+- Sekretoriai skiriami [bendroms kadencijoms](/sistema/nustatymai#kadencijos). Jei institucijoje
+  kadencija prasideda kitą dieną, sekretorius tvarko posėdžius nuo [tos dienos](#kadenciju-pradzia).
+- Pakeitus kadencijos pradžią, sekretoriai lieka tie patys, o atviros posėdžių užduotys perskirstomos.
 - Sekretoriai nerodomi tarp narių, kontaktų ir paieškoje.
 
 Koordinavimo atsakomybė pati savaime sekretoriumi nepaskiria. Kuo šie darbai skiriasi, aprašyta [ViSAK](/visak/#koordinatorius) puslapyje.

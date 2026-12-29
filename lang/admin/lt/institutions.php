@@ -30,6 +30,7 @@ return [
         'invalid' => 'Pasirink skirtingas institucijas, kurių nėra šiukšliadėžėje.',
         'tenant' => 'Skirtingų padalinių institucijų sujungti negalima.',
         'limit' => 'Vienu metu galima sujungti ne daugiau kaip :count įrašą.',
+        'check_failed' => 'Nepavyko patikrinti, kas pasikeis sujungus.',
         'target_archived' => 'Pasirink palikti nearchyvuotą instituciją.',
         'meetings_become_public' => 'Prijungiamos institucijos posėdžiai taps vieši.',
         'meetings_become_hidden' => 'Prijungiamos institucijos posėdžiai svetainėje nebebus rodomi, nebent jie susieti ir su kita viešai posėdžius skelbiančia institucija.',

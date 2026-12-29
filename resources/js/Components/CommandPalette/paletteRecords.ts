@@ -33,11 +33,14 @@ interface RecordGroup {
   items: Omit<PaletteRecord, 'key'>[];
 }
 
-let cached: { userId: unknown; request: Promise<PaletteRecord[]> } | null = null;
+/** Names, rights and the language change while the app stays open. */
+const FRESH_FOR_MS = 60_000;
+let cached: { key: string; at: number; request: Promise<PaletteRecord[]> } | null = null;
 
-/** Loaded once per page visit and user; a failure is not kept. */
+/** A failure is not kept. */
 export function loadPaletteRecords(userId: unknown): Promise<PaletteRecord[]> {
-  if (cached && cached.userId === userId) return cached.request;
+  const key = `${userId}-${document.documentElement.lang}`;
+  if (cached?.key === key && Date.now() - cached.at < FRESH_FOR_MS) return cached.request;
 
   const request = apiRequest<{ groups?: RecordGroup[] }>(
     route('api.v1.admin.commandPalette.records'),
@@ -51,13 +54,9 @@ export function loadPaletteRecords(userId: unknown): Promise<PaletteRecord[]> {
         .filter(({ key }) => key in PALETTE_RECORD_TYPES)
         .flatMap(({ key, items }) => items.map((item) => ({ ...item, key })));
     });
-  cached = { userId, request };
+  cached = { key, at: Date.now(), request };
 
   return request;
-}
-
-export function forgetPaletteRecords(): void {
-  cached = null;
 }
 
 /** Every typed word has to appear in a name; names that start with the query come first. */

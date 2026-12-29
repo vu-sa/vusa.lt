@@ -134,4 +134,25 @@ describe('MergeRecordsDialog.vue', () => {
       'institutions.merge.meetings_become_public',
     );
   });
+
+  it('cannot merge institutions until the check of this choice succeeds', async () => {
+    type Response = Awaited<ReturnType<typeof apiRequest>>;
+    let answer: (response: Response) => void = () => {};
+    vi.mocked(apiRequest).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const wrapper = mountDialog({ type: 'institutions' });
+    const submit = () => wrapper.get('[data-slot="merge-submit"]').attributes('disabled');
+
+    await recordButton(wrapper, 'jonas@gmail.com').trigger('click');
+    expect(submit()).toBeDefined();
+
+    answer({ ok: false, data: null } as Response);
+    await flushPromises();
+    expect(submit()).toBeDefined();
+
+    vi.mocked(apiRequest).mockResolvedValue({ ok: true, data: [{ warnings: [] }] } as Response);
+    await wrapper.get('[data-slot="merge-check-failed"] button').trigger('click');
+    await flushPromises();
+    expect(submit()).toBeUndefined();
+    expect(wrapper.find('[data-slot="merge-check-failed"]').exists()).toBe(false);
+  });
 });

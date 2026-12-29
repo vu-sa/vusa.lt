@@ -104,6 +104,14 @@
             </ul>
           </AlertDescription>
         </Alert>
+        <Alert v-if="checkFailed" variant="attention" data-slot="merge-check-failed">
+          <AlertDescription>
+            <p>{{ $t('institutions.merge.check_failed') }}</p>
+            <Button variant="outline" size="sm" @click="checkSelection">
+              {{ $t('common.try_again') }}
+            </Button>
+          </AlertDescription>
+        </Alert>
         <slot v-if="targetId" name="details" :target-id />
         <p
           v-if="type === 'institutions' && submissionError"
@@ -122,7 +130,7 @@
           variant="brand"
           voice="sentence"
           data-slot="merge-submit"
-          :disabled="!targetId || isSubmitting || submitDisabled"
+          :disabled="!targetId || isSubmitting || submitDisabled || !isChecked"
           @click="submit"
         >
           {{ $t('common.merge') }}
@@ -203,27 +211,41 @@ const sourceIds = computed(() =>
   props.records.map((record) => record.id).filter((id) => String(id) !== String(targetId.value)),
 );
 
-const selectionWarnings = ref<string[]>([]);
+const selectionWarnings = ref<string[] | null>(null);
+const checkFailed = ref(false);
+let checkGeneration = 0;
 const warnings = computed(
   () =>
     candidates.value.find((candidate) => String(candidate.id) === String(targetId.value))
-      ?.warnings ?? selectionWarnings.value,
+      ?.warnings ??
+    selectionWarnings.value ??
+    [],
 );
+const needsCheck = computed(
+  () => props.type === 'institutions' && Boolean(targetId.value) && props.records.length > 1,
+);
+/** Merging can publish meetings, so it waits until the warnings for this very choice are known. */
+const isChecked = computed(() => !needsCheck.value || selectionWarnings.value !== null);
 
 // Records picked in the list know nothing about publicity, so the server compares them with the kept one.
-watch([targetId, () => props.records], async ([id, records]) => {
-  selectionWarnings.value = [];
-  if (props.type !== 'institutions' || !id || records.length < 2) return;
+const checkSelection = async () => {
+  const generation = ++checkGeneration;
+  selectionWarnings.value = null;
+  checkFailed.value = false;
+  if (!needsCheck.value) return;
 
-  const { data } = await apiRequest<MergeRecord[]>(
+  const { ok, data } = await apiRequest<MergeRecord[]>(
     route('api.v1.admin.mergeCandidates.index', {
       type: props.type,
       source_ids: sourceIds.value,
-      target_id: id,
+      target_id: targetId.value,
     }),
   );
-  if (targetId.value === id) selectionWarnings.value = data?.[0]?.warnings ?? [];
-});
+  if (generation !== checkGeneration) return;
+  if (ok) selectionWarnings.value = data?.[0]?.warnings ?? [];
+  else checkFailed.value = true;
+};
+watch([targetId, () => props.records.map(({ id }) => id).join()], checkSelection);
 
 const isKeepable = (record: MergeRecord) =>
   !props.keepableIds || props.keepableIds.some((id) => String(id) === String(record.id));
@@ -307,7 +329,7 @@ onBeforeUnmount(() => {
 const close = () => emit('close');
 
 const submit = () => {
-  if (!targetId.value || sourceIds.value.length === 0 || props.submitDisabled) {
+  if (!targetId.value || sourceIds.value.length === 0 || props.submitDisabled || !isChecked.value) {
     return;
   }
 

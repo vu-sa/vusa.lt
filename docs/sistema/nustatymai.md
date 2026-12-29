@@ -115,7 +115,7 @@ Adresas: `/mano/settings/meetings`. Čia nustatomas posėdžių atvaizdavimas ir
 
 ### Atstovavimo nustatymai {#atstovavimas}
 
-**Palyginimo kadencija** nustato, su kuria visa baigta bendra kadencija lyginami [padalinių rodikliai](/visak/padaliniai#atstovavimo-rodikliai). Automatinė parinktis naudoja ankstesnę kadenciją. Nustatymą keičia tik sistemos nustatymus tvarkantys nariai; vien peržiūros teisės neužtenka. Parinktyje matyti kadencijos datos. Institucijų kadencijų išimtys šio palyginimo nekeičia.
+**Palyginimo kadencija** nustato, su kuria visa baigta bendra kadencija lyginami [padalinių rodikliai](/visak/padaliniai#atstovavimo-rodikliai). Automatinė parinktis naudoja ankstesnę kadenciją. Nustatymą keičia tik sistemos nustatymus tvarkantys nariai; vien peržiūros teisės neužtenka. Parinktyje matyti kadencijos datos. Institucijų kadencijų pradžios šio palyginimo nekeičia.
 
 **Kurie organai skaičiuojami rodikliuose** nustato, kurių organų institucijos ir atstovai
 įtraukiami į [padalinių rodiklius](/visak/padaliniai#skaiciuojamos-institucijos): VU organai,
@@ -228,7 +228,7 @@ ir paspausk **Išsaugoti**.
 | Keisti formų, posėdžių, dokumentų, atstovavimo, svetainės nustatymus ir sistemos paskirtis | –                          | –                                                           | ✓                     |
 | Matyti ir keisti raktų galiojimo datas                                                     | –                          | –                                                           | ✓                     |
 | Kurti ir keisti bendras VU SA kadencijas                                                   | –                          | –                                                           | ✓                     |
-| Kurti ir keisti institucijų kadencijas                                                     | ✓, savo padalinyje         | **Pilnai administruoti ir matyti vusa.lt** – visų padalinių | ✓                     |
+| Nurodyti, kada institucijoje prasideda kadencija                                           | ✓, savo padalinyje         | **Pilnai administruoti ir matyti vusa.lt** – visų padalinių | ✓                     |
 
 Šias atsakomybes turi:
 
@@ -238,7 +238,7 @@ ir paspausk **Išsaugoti**.
 Nustatymus ir bendras kadencijas taip pat gali keisti narys, kurio atsakomybei atskirai suteikta
 teisė **Nustatymai · redaguoti · visur**. Raktų galiojimo datoms jos nepakanka.
 
-Superadministratorius gali tvarkyti visus nustatymus. Institucijų kadencijoms kurti pakanka
+Superadministratorius gali tvarkyti visus nustatymus. Kadencijos pradžiai institucijoje nurodyti pakanka
 teisės redaguoti instituciją. Vien teisės keisti nustatymus tam nepakanka.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
@@ -247,5 +247,5 @@ teisės redaguoti instituciją. Vien teisės keisti nustatymus tam nepakanka.
   talpyklą, kad nuorodos į registracijos formas kairėje juostoje atsinaujintų.
 - **Paieškos atnaujinimas**: pakeitus viešų posėdžių tipus, foninė užduotis atnaujina
   viešųjų posėdžių ir institucijų paieškos indeksus.
-- **Susietų posėdžių sinchronizavimas**: pakeitus su kadencija susieto posėdžio laiką, automatiškai
-  perskaičiuojamos ir atnaujinamos su juo susietos kadencijos datos.
+- **Kadencijos pradžios atnaujinimas**: perkėlus posėdį, nuo kurio prasideda kadencija, automatiškai
+  pasikeičia ir jos pradžia.
