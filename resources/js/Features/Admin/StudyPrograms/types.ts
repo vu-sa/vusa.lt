@@ -1,3 +1,4 @@
+import type { DutyCadence, ServedCadence } from '@/Features/Admin/Occupancy';
 import type { StudyLanguage } from '@/Utils/studyLanguages';
 
 export interface ImportChange {
@@ -97,13 +98,21 @@ export interface StudyProgramTerm {
   id: string;
   start_date: string;
   end_date: string | null;
-  person: { id: string | null; name: string; pronouns: string | null };
+  person: {
+    id: string | null;
+    name: string;
+    pronouns: string | null;
+    profile_photo_path: string | null;
+    profile_photo_focal_point: string | null;
+  };
   duty: { id: string | null; name: string; institution: string | null };
   use_original_duty_name: boolean;
+  cadences: ServedCadence[];
 }
 
 /** `hidden_count`: terms on duties the viewer may not open. */
 export interface StudyProgramUsage {
   terms: StudyProgramTerm[];
+  cadences: DutyCadence[];
   hidden_count: number;
 }

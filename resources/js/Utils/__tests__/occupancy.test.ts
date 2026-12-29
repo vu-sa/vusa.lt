@@ -129,14 +129,10 @@ describe('nestSeats', () => {
   const term = (id: string, start_date: string, via_dutiable_id: string | null = null) => ({
     pivot: { id, start_date, via_dutiable_id },
   });
-  const rows = (terms: ReturnType<typeof term>[], newestFirst = false) =>
-    nestSeats(terms, newestFirst).map(({ item, nested, sourceId }) => [
-      item.pivot.id,
-      nested,
-      sourceId,
-    ]);
+  const rows = (terms: ReturnType<typeof term>[], order?: 'oldest' | 'given') =>
+    nestSeats(terms, order).map(({ item, nested, sourceId }) => [item.pivot.id, nested, sourceId]);
 
-  it('puts each seat under the term granting it, both ways round', () => {
+  it('puts each seat under the term granting it, by date or in the given order', () => {
     const terms = [
       term('seat', '2025-01-01', 'late'),
       term('late', '2025-01-01'),
@@ -148,7 +144,7 @@ describe('nestSeats', () => {
       ['late', false, null],
       ['seat', true, null],
     ]);
-    expect(rows(terms, true)).toEqual([
+    expect(rows(terms, 'given')).toEqual([
       ['late', false, null],
       ['seat', true, null],
       ['early', false, null],

@@ -10,7 +10,7 @@
       :user="member"
       size="xxs"
       decorative
-      class="shrink-0"
+      class="shrink-0 opacity-60 grayscale"
     />
     <span class="min-w-0" :class="stacked ? 'flex flex-col' : 'break-words'">
       <span :class="stacked && 'truncate'">{{ names }}</span>

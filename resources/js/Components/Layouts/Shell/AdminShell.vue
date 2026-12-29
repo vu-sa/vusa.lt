@@ -27,12 +27,12 @@
 
     <div class="relative flex min-h-0 flex-1 flex-col">
       <!-- A view-transition name creates a backdrop root, so the chrome itself owns the blur
-           over both scrolled content and the background behind the tab bar. Fixed on phones: iOS blurs the
+           over both scrolled content and the background behind the tab bar. Fixed: iOS and iPadOS blur the
            top edge of an installed app unless a fixed bar with its own colour stands there. -->
       <div
         ref="chromeRef"
         data-slot="shell-chrome"
-        class="absolute inset-x-0 top-0 z-40 u-shell-chrome [view-transition-name:admin-chrome] max-md:fixed max-md:pt-[env(safe-area-inset-top,0px)]"
+        class="fixed inset-x-0 top-0 z-40 u-shell-chrome pt-[env(safe-area-inset-top,0px)] [view-transition-name:admin-chrome]"
       >
         <ShellTopBar
           :workspaces

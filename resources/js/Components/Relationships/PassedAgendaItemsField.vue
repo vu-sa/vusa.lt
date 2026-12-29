@@ -4,9 +4,6 @@
       <p class="text-sm font-semibold text-foreground">
         {{ $t('pending_agenda.passes') }}
       </p>
-      <p class="mt-0.5 text-xs text-pretty text-muted-foreground">
-        {{ $t('pending_agenda.passes_hint', { from, to }) }}
-      </p>
     </div>
     <div
       v-for="template in templates"
@@ -60,8 +57,6 @@ import type { PassRules, PassTemplateOption } from './types';
 /** Which accepted agenda items the seen body passes on to the body that sees it. */
 defineProps<{
   templates: PassTemplateOption[];
-  from: string;
-  to: string;
 }>();
 
 const model = defineModel<PassRules | null>({ required: true });

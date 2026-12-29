@@ -2,6 +2,7 @@
 
 namespace App\Services\StudyPrograms;
 
+use App\Actions\Duties\ResolveTermCadences;
 use App\Models\Pivots\Dutiable;
 use App\Models\StudyProgram;
 use App\Models\User;
@@ -14,7 +15,7 @@ final class StudyProgramUsagePresenter
      * Every term that keeps the programme from being deleted, current ones first. Terms on duties
      * the viewer may not open are only counted.
      *
-     * @return array{terms: list<array{id: string, start_date: string, end_date: string|null, person: array{id: string|null, name: string, pronouns: string|null}, duty: array{id: string|null, name: string, institution: string|null}, use_original_duty_name: bool}>, hidden_count: int}
+     * @return array{terms: list<array{id: string, start_date: string, end_date: string|null, person: array{id: string|null, name: string, pronouns: string|null, profile_photo_path: string|null, profile_photo_focal_point: string|null}, duty: array{id: string|null, name: string, institution: string|null}, use_original_duty_name: bool, cadences: list<array{id: string}>}>, cadences: list<array{id: string, label: string, start_date: string, end_date: string}>, hidden_count: int}
      */
     public static function forEdit(StudyProgram $program, User $viewer): array
     {
@@ -26,20 +27,23 @@ final class StudyProgramUsagePresenter
             ->get();
 
         $visible = [];
-        $terms = [];
-        foreach ($rows as $row) {
-            $duty = $row->duty;
-            if ($duty === null || ! ($visible[$duty->id] ??= $viewer->can('view', $duty))) {
-                continue;
-            }
-            $terms[] = self::term($row);
-        }
+        $shown = $rows->filter(function (Dutiable $row) use (&$visible, $viewer): bool {
+            return $row->duty !== null && ($visible[$row->duty_id] ??= $viewer->can('view', $row->duty));
+        })->values();
+        $history = ResolveTermCadences::execute($shown->pluck('duty'), $shown);
 
-        return ['terms' => $terms, 'hidden_count' => $rows->count() - count($terms)];
+        return [
+            'terms' => $shown->map(fn (Dutiable $row): array => self::term($row, $history['terms'][$row->id] ?? []))->all(),
+            'cadences' => $history['cadences'],
+            'hidden_count' => $rows->count() - $shown->count(),
+        ];
     }
 
-    /** @return array{id: string, start_date: string, end_date: string|null, person: array{id: string|null, name: string, pronouns: string|null}, duty: array{id: string|null, name: string, institution: string|null}, use_original_duty_name: bool} */
-    private static function term(Dutiable $row): array
+    /**
+     * @param  list<array{id: string}>  $cadences
+     * @return array{id: string, start_date: string, end_date: string|null, person: array{id: string|null, name: string, pronouns: string|null, profile_photo_path: string|null, profile_photo_focal_point: string|null}, duty: array{id: string|null, name: string, institution: string|null}, use_original_duty_name: bool, cadences: list<array{id: string}>}
+     */
+    private static function term(Dutiable $row, array $cadences): array
     {
         $user = $row->user;
         $duty = $row->duty;
@@ -52,6 +56,8 @@ final class StudyProgramUsagePresenter
                 'id' => $user === null || $user->trashed() ? null : $user->id,
                 'name' => $user->name ?? '',
                 'pronouns' => $user?->pronouns,
+                'profile_photo_path' => $user?->profile_photo_path,
+                'profile_photo_focal_point' => $user?->profile_photo_focal_point,
             ],
             'duty' => [
                 'id' => $duty === null || $duty->trashed() ? null : $duty->id,
@@ -59,6 +65,7 @@ final class StudyProgramUsagePresenter
                 'institution' => $duty?->institution?->name,
             ],
             'use_original_duty_name' => (bool) $row->use_original_duty_name,
+            'cadences' => $cadences,
         ];
     }
 }

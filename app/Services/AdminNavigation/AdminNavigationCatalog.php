@@ -51,7 +51,7 @@ use Illuminate\Support\Facades\Cache;
 class AdminNavigationCatalog
 {
     /** Bump the suffix when the payload shape or a gate changes, so a deploy never serves the old menu from cache. */
-    public const string CACHE_PREFIX = 'admin-navigation-v29-';
+    public const string CACHE_PREFIX = 'admin-navigation-v30-';
 
     /** Canonical workspace order shared by the shell and the permission matrix editor. */
     public const array WORKSPACE_KEYS = ['pradzia', 'atstovavimas', 'rezervacijos', 'svetaine', 'organizacija', 'sistema', 'wiki'];
@@ -149,11 +149,14 @@ class AdminNavigationCatalog
      */
     private function resolveWorkspace(Workspace $workspace, User $user, array $shortcuts): ?array
     {
-        $sections = $this->visibleSections($workspace->sections, $user);
+        $opens = collect($workspace->sections)
+            ->contains(fn (Section $section): bool => ! $section->borrowed && $section->visibility->allows($user));
 
-        if ($sections === []) {
+        if (! $opens) {
             return null;
         }
+
+        $sections = $this->visibleSections($workspace->sections, $user);
 
         $order = array_flip($this->menuSectionKeys($workspace));
         $resolvedSections = collect($this->withOverview($workspace, $sections))
@@ -350,7 +353,7 @@ class AdminNavigationCatalog
                 // The whole organisation's graph: not widened with the `.own` index (InstitutionPolicy::viewAny).
                 new Section('institucijos_grafas', 'shell.sections.institucijos_grafas', 'institutionGraph', [], 'institution', Visibility::permission('institutions.read.padalinys'), descriptionKey: 'shell.section_descriptions.institucijos_grafas'),
                 // Every member browses problems; only those who edit them everywhere manage the shared taxonomy.
-                new Section('problemu_kategorijos', 'shell.sections.problemu_kategorijos', 'problemCategories.index', [], null, Visibility::permission('problems.update.*'), descriptionKey: 'shell.section_descriptions.problemu_kategorijos', taxonomy: true),
+                $this->problemCategoriesSection(),
             ],
             createActions: [
                 CreateAction::route('new_institution', 'shell.actions.new_institution.title', null, 'institution', 'institutions.create', Visibility::can('create', Institution::class), paletteOnly: true),
@@ -385,7 +388,7 @@ class AdminNavigationCatalog
                 // ResourceCategory carries no permissions of its own — its policy delegates to
                 // the `resources.*` ability (ResourceCategoryPolicy docblock), so there is no
                 // `resource_category` ModelEnum case and no icon-registry entry for it.
-                new Section('kategorijos', 'shell.sections.kategorijos', 'resourceCategories.index', [], null, Visibility::can('viewAny', ResourceCategory::class), descriptionKey: 'shell.section_descriptions.kategorijos', taxonomy: true),
+                $this->resourceCategoriesSection(),
             ],
             createActions: [
                 CreateAction::route('new_resource', 'shell.actions.new_resource.title', null, 'resource', 'resources.create', Visibility::can('create', Resource::class), paletteOnly: true),
@@ -413,6 +416,7 @@ class AdminNavigationCatalog
                     new MenuItem('failai_ir_dokumentai', 'shell.menu.failai_ir_dokumentai', ['failai', 'dokumentai']),
                     'studiju_rinkiniai',
                 ],
+                ['nariai', 'pareigybes', 'institucijos'],
             ],
             sections: [
                 new Section('apzvalga', 'shell.sections.apzvalga', 'dashboard.svetaine', [], null, Visibility::can('viewAny', Page::class)),
@@ -422,8 +426,8 @@ class AdminNavigationCatalog
                 new Section('baneriai', 'shell.sections.baneriai', 'banners.index', [], 'banner', Visibility::can('viewAny', Banner::class), descriptionKey: 'shell.section_descriptions.baneriai'),
                 new Section('navigacija', 'shell.sections.navigacija', 'navigation.index', [], 'navigation', Visibility::can('viewAny', Navigation::class), descriptionKey: 'shell.section_descriptions.navigacija'),
                 new Section('greitosios_nuorodos', 'shell.sections.greitosios_nuorodos', 'quickLinks.index', [], 'quick_link', Visibility::can('viewAny', QuickLink::class), descriptionKey: 'shell.section_descriptions.greitosios_nuorodos'),
-                new Section('renginiu_tipai', 'shell.sections.renginiu_tipai', 'eventTypes.index', [], 'event_type', Visibility::can('viewAny', EventType::class), descriptionKey: 'shell.section_descriptions.renginiu_tipai', taxonomy: true),
-                new Section('zymos', 'shell.sections.zymos', 'tags.index', [], 'tag', Visibility::can('viewAny', Tag::class), [CollectionAction::merge(Visibility::can('viewAny', Tag::class))], descriptionKey: 'shell.section_descriptions.zymos'),
+                $this->eventTypesSection(),
+                $this->tagsSection(),
                 // `File` is not in `ModelEnum` (its own docblock: "is not a model, but is used
                 // for generating file permissions") and has no `viewAny` policy method — gate on
                 // the raw permission the controller itself checks (`FilesController::index()`).
@@ -431,6 +435,10 @@ class AdminNavigationCatalog
                 // The managing view; everyone else reaches documents through ViSAK.
                 new Section('dokumentai', 'shell.sections.dokumentai', 'documents.index', [], 'document', Visibility::permission('documents.read.padalinys'), descriptionKey: 'shell.section_descriptions.dokumentai'),
                 new Section('studiju_rinkiniai', 'shell.sections.studiju_rinkiniai', 'studySets.index', [], 'study_set', Visibility::can('viewAny', StudySet::class), descriptionKey: 'shell.section_descriptions.studiju_rinkiniai'),
+                // Contact pages show these three, so whoever edits the site finds them here too.
+                $this->usersSection()->borrowed(),
+                $this->dutiesSection()->borrowed(),
+                $this->managedInstitutionsSection()->borrowed(),
             ],
             createActions: [
                 CreateAction::route('new_page', 'shell.actions.new_page.title', null, 'page', 'pages.create', Visibility::can('create', Page::class), paletteOnly: true),
@@ -463,12 +471,12 @@ class AdminNavigationCatalog
                 ['formos', 'konferencijos'],
             ],
             sections: [
-                new Section('nariai', 'shell.sections.nariai', 'users.index', [], 'user', Visibility::can('viewAny', User::class), [CollectionAction::merge(Visibility::can('viewAny', User::class))], descriptionKey: 'shell.section_descriptions.nariai'),
-                new Section('pareigybes', 'shell.sections.pareigybes', 'duties.index', [], 'duty', Visibility::can('viewAny', Duty::class), [CollectionAction::merge(Visibility::can('merge', Duty::class))], ['duties.*', 'dutiables.edit'], descriptionKey: 'shell.section_descriptions.pareigybes'),
+                $this->usersSection(),
+                $this->dutiesSection(),
                 new Section('pareigybiu_atnaujinimas', 'shell.sections.pareigybiu_atnaujinimas', 'duties.updateUsersWizard', [], 'duty', Visibility::can('create', Duty::class), descriptionKey: 'shell.section_descriptions.pareigybiu_atnaujinimas'),
                 new Section('pareigybiu_laikotarpiai', 'shell.sections.pareigybiu_laikotarpiai', 'dutiables.timeline', [], 'dutiable', Visibility::can('viewAny', Duty::class), descriptionKey: 'shell.section_descriptions.pareigybiu_laikotarpiai'),
                 // Also in ViSAK, where everyone browses them; here for those who look after a padalinys' institutions.
-                new Section('institucijos', 'shell.sections.institucijos', 'institutions.index', [], 'institution', Visibility::permission('institutions.read.padalinys'), [CollectionAction::merge(Visibility::can('merge', Institution::class))], descriptionKey: 'shell.section_descriptions.institucijos'),
+                $this->managedInstitutionsSection(),
                 new Section('padaliniai', 'shell.sections.padaliniai', 'tenants.index', [], 'tenant', Visibility::can('viewAny', Tenant::class), descriptionKey: 'shell.section_descriptions.padaliniai'),
                 new Section(
                     'studiju_programos', 'shell.sections.studiju_programos', 'studyPrograms.index', [],
@@ -541,13 +549,48 @@ class AdminNavigationCatalog
         $sections = [];
         foreach ([$this->sistemaWorkspace(), $this->svetaineWorkspace(), $this->rezervacijosWorkspace(), $this->atstovavimasWorkspace()] as $workspace) {
             foreach ($workspace->sections as $section) {
-                if ($section->taxonomy && $section->visibility->allows($user)) {
+                if ($section->taxonomy && ! $section->borrowed && $section->visibility->allows($user)) {
                     $sections[] = $section->toArray();
                 }
             }
         }
 
         return $sections;
+    }
+
+    private function eventTypesSection(): Section
+    {
+        return new Section('renginiu_tipai', 'shell.sections.renginiu_tipai', 'eventTypes.index', [], 'event_type', Visibility::can('viewAny', EventType::class), descriptionKey: 'shell.section_descriptions.renginiu_tipai', taxonomy: true);
+    }
+
+    private function tagsSection(): Section
+    {
+        return new Section('zymos', 'shell.sections.zymos', 'tags.index', [], 'tag', Visibility::can('viewAny', Tag::class), [CollectionAction::merge(Visibility::can('viewAny', Tag::class))], descriptionKey: 'shell.section_descriptions.zymos');
+    }
+
+    private function resourceCategoriesSection(): Section
+    {
+        return new Section('kategorijos', 'shell.sections.kategorijos', 'resourceCategories.index', [], null, Visibility::can('viewAny', ResourceCategory::class), descriptionKey: 'shell.section_descriptions.kategorijos', taxonomy: true);
+    }
+
+    private function problemCategoriesSection(): Section
+    {
+        return new Section('problemu_kategorijos', 'shell.sections.problemu_kategorijos', 'problemCategories.index', [], null, Visibility::permission('problems.update.*'), descriptionKey: 'shell.section_descriptions.problemu_kategorijos', taxonomy: true);
+    }
+
+    private function usersSection(): Section
+    {
+        return new Section('nariai', 'shell.sections.nariai', 'users.index', [], 'user', Visibility::can('viewAny', User::class), [CollectionAction::merge(Visibility::can('viewAny', User::class))], descriptionKey: 'shell.section_descriptions.nariai');
+    }
+
+    private function dutiesSection(): Section
+    {
+        return new Section('pareigybes', 'shell.sections.pareigybes', 'duties.index', [], 'duty', Visibility::can('viewAny', Duty::class), [CollectionAction::merge(Visibility::can('merge', Duty::class))], ['duties.*', 'dutiables.edit'], descriptionKey: 'shell.section_descriptions.pareigybes');
+    }
+
+    private function managedInstitutionsSection(): Section
+    {
+        return new Section('institucijos', 'shell.sections.institucijos', 'institutions.index', [], 'institution', Visibility::permission('institutions.read.padalinys'), [CollectionAction::merge(Visibility::can('merge', Institution::class))], descriptionKey: 'shell.section_descriptions.institucijos');
     }
 
     private function sistemaWorkspace(): Workspace
@@ -560,7 +603,7 @@ class AdminNavigationCatalog
                 ['apzvalga'],
                 [
                     new MenuItem('atsakomybes_ir_leidimai', 'shell.menu.atsakomybes_ir_leidimai', ['roles', 'leidimai']),
-                    new MenuItem('tipai', 'shell.sections.tipai', ['tipai', 'instituciju_tipai', 'pareigybiu_tipai']),
+                    new MenuItem('tipai', 'shell.sections.tipai', ['tipai', 'instituciju_tipai', 'pareigybiu_tipai', 'renginiu_tipai', 'zymos', 'kategorijos', 'problemu_kategorijos']),
                     'nustatymai',
                 ],
                 [
@@ -574,6 +617,10 @@ class AdminNavigationCatalog
                 new Section('tipai', 'shell.sections.tipai', 'types.index', [], null, Visibility::callback(fn (User $user): bool => $this->taxonomyDestinations($user) !== []), matches: ['types.index'], descriptionKey: 'shell.section_descriptions.tipai'),
                 new Section('instituciju_tipai', 'shell.sections.instituciju_tipai', 'institutionTypes.index', [], 'institution_type', Visibility::can('viewAny', InstitutionType::class), descriptionKey: 'shell.section_descriptions.instituciju_tipai', taxonomy: true),
                 new Section('pareigybiu_tipai', 'shell.sections.pareigybiu_tipai', 'dutyTypes.index', [], 'duty_type', Visibility::can('viewAny', DutyType::class), descriptionKey: 'shell.section_descriptions.pareigybiu_tipai', taxonomy: true),
+                $this->eventTypesSection()->borrowed(),
+                $this->tagsSection()->borrowed(),
+                $this->resourceCategoriesSection()->borrowed(),
+                $this->problemCategoriesSection()->borrowed(),
                 new Section('nustatymai', 'shell.sections.nustatymai', 'settings.index', [], null, Visibility::gate('view-settings'), descriptionKey: 'shell.section_descriptions.nustatymai'),
                 // Both gate on `viewAny(Role)` in the controller (SystemStatusController,
                 // MailQueueController) — not a distinct "super-admin" gate as the phase-0

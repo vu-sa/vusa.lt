@@ -6,7 +6,14 @@
     @select="onSelect"
   >
     <template #lead>
-      <UserPopover :user :photo-override="assignmentPhoto" :size="40" class="shrink-0" />
+      <UserPopover
+        v-if="user.id"
+        :user
+        :photo-override="assignmentPhoto"
+        :size="40"
+        class="shrink-0"
+      />
+      <UserAvatar v-else :user :size="40" decorative class="shrink-0" />
     </template>
 
     <div class="min-w-0">
@@ -60,6 +67,7 @@
       >
         {{ studyScope }}
       </p>
+      <slot name="detail" />
       <p v-if="dutyName" class="text-xs text-muted-foreground" data-testid="member-term-duty-name">
         {{ $t('Kaip') }}: <InflectedDutyName :name="dutyName" />
       </p>
@@ -73,6 +81,7 @@ import { Calendar, CalendarCheck, Edit3 } from '@lucide/vue';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import UserPopover from '@/Components/Avatars/UserPopover.vue';
 import { useUserLink } from '@/Components/Avatars/useUserLink';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
@@ -119,6 +128,11 @@ const props = defineProps<{
   quotaTenantName?: string | null;
   /** Ended terms never display contacts in the list, even when the editor payload carries them. */
   hideContacts?: boolean;
+}>();
+
+defineSlots<{
+  /** What the list is about besides the person, e.g. which duty the term is in. */
+  detail?: () => unknown;
 }>();
 
 const emit = defineEmits<{

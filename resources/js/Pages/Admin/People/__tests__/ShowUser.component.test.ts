@@ -100,6 +100,33 @@ const baseUser = {
 
 const fullCan = { update: true, delete: true, updateSuperAdmin: false, managePasswords: false };
 
+const cadences = [
+  { id: 'c-now', label: '2026–2027', start_date: '2024-01-01', end_date: '2998-12-31' },
+  { id: 'c-old', label: '2020–2023', start_date: '2020-01-01', end_date: '2023-12-31' },
+];
+/** Started terms in the running cadence, unless a test says otherwise. */
+const termCadences = (terms: Record<string, { id: string }[]> = {}) => ({
+  cadences,
+  terms: Object.assign(
+    Object.fromEntries(
+      [
+        'p1',
+        'p2',
+        'p3',
+        'p4',
+        'parent',
+        'child',
+        'next-parent',
+        'next-child',
+        'closed',
+        'unknown-child',
+        'past-term',
+      ].map((id) => [id, [{ id: 'c-now' }]]),
+    ),
+    terms,
+  ),
+});
+
 const createWrapper = (
   overrides: Record<string, unknown> = {},
   can: Record<string, boolean> = fullCan,
@@ -109,6 +136,7 @@ const createWrapper = (
   mount(ShowUser, {
     props: {
       user: { ...baseUser, ...overrides } as never,
+      termCadences: termCadences(),
       tasks: [],
       taskStats: { total: 10, completed: 0, pending: 10, overdue: 0, autoCompleting: 0 },
       can: can as never,
@@ -129,15 +157,14 @@ describe('ShowUser.vue', () => {
     );
   });
 
-  it('keeps ended assignments from inactive institutions in the previous duties group', () => {
+  it('keeps ended assignments from inactive institutions in the history, without actions', () => {
     const ended = makeDuty({
       institution: { id: 'inactive', name: 'Neaktyvi institucija', is_active: false },
       pivot: { id: 'closed', start_date: '2024-01-01', end_date: '2024-06-30' },
     });
     const wrapper = createWrapper({ current_duties: [], previous_duties: [ended] });
 
-    expect(wrapper.find('[data-group="current"]').exists()).toBe(false);
-    const row = wrapper.get('[data-group="previous"]').findComponent({ name: 'UserTermRow' });
+    const row = wrapper.get('[data-group="history"]').findComponent({ name: 'UserTermRow' });
     expect(row.props('duty').institution.name).toBe('Neaktyvi institucija');
     expect(row.props('duty').pivot.end_date).toBe('2024-06-30');
     expect(row.props('canManage')).toBe(false);
@@ -172,6 +199,7 @@ describe('ShowUser.vue', () => {
             }),
           ],
         } as never,
+        termCadences: termCadences(),
         tasks: [],
         taskStats: { total: 0, completed: 0, pending: 0, overdue: 0, autoCompleting: 0 },
         can: fullCan,
@@ -181,8 +209,8 @@ describe('ShowUser.vue', () => {
 
     const rows = wrapper.findAll('[data-slot="user-term-row"]');
     expect(rows).toHaveLength(3);
-    expect(rows[0].text()).toContain('Koordinatorė');
-    expect(rows[1].text()).toContain('Koordinatorius');
+    expect(rows[0].text()).toContain('Koordinatorius');
+    expect(rows[1].text()).toContain('Koordinatorė');
     expect(rows[2].text()).toContain('Kuratorė');
     expect(wrapper.find('[data-testid="duty-ending-group"]').exists()).toBe(false);
     wrapper.unmount();
@@ -239,7 +267,7 @@ describe('ShowUser.vue', () => {
     expect(tabs(createWrapper())).toContain('tasks:10');
   });
 
-  it('keeps an assignment ending today in the current members group', () => {
+  it('does not dim an assignment on its last day', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-09-30T12:00:00Z'));
     const wrapper = createWrapper({
@@ -252,8 +280,9 @@ describe('ShowUser.vue', () => {
       previous_duties: [],
     });
 
-    expect(wrapper.find('[data-group="current"]').text()).toContain('Paskutinė diena');
-    expect(wrapper.find('[data-group="previous"]').exists()).toBe(false);
+    const row = wrapper.get('[data-group="history"] li li');
+    expect(row.text()).toContain('Paskutinė diena');
+    expect(row.classes()).not.toContain('text-muted-foreground');
   });
 
   it('groups terms by where they sit today, and never lets someone manage a past one', () => {
@@ -268,13 +297,33 @@ describe('ShowUser.vue', () => {
     });
 
     expect(wrapper.findAll('[data-group]').map((group) => group.attributes('data-group'))).toEqual([
-      'current',
       'upcoming',
-      'previous',
+      'history',
     ]);
 
     const rows = wrapper.findAll('.term-row');
     expect(rows.map((row) => row.attributes('data-can-manage'))).toEqual(['true', 'true', 'false']);
+  });
+
+  it('dims only ended terms, in every cadence, and manages a long term from its newest one', () => {
+    const wrapper = createWrapper({}, fullCan, {
+      termCadences: termCadences({ p1: [{ id: 'c-now' }, { id: 'c-old' }] }),
+    });
+    const groups = wrapper.findAll('[data-cadence-group]').map((group) =>
+      group.findAll('li').map((row) => ({
+        name: row.text(),
+        dimmed: row.classes().includes('text-muted-foreground'),
+        managed: row.get('.term-row').attributes('data-can-manage'),
+      })),
+    );
+
+    expect(groups).toEqual([
+      [
+        { name: 'Koordinatorius', dimmed: false, managed: 'true' },
+        { name: 'Kuratorius', dimmed: true, managed: 'false' },
+      ],
+      [{ name: 'Koordinatorius', dimmed: false, managed: 'false' }],
+    ]);
   });
 
   it('opens the sheet for a term with that duty and its term fixed', async () => {
@@ -311,7 +360,7 @@ describe('ShowUser.vue', () => {
     expect(createWrapper().text()).toContain('Koordinatorė');
   });
 
-  it('keeps seats directly beneath their parent in date-ordered blocks and counts every term', () => {
+  it('keeps seats directly beneath their parent in the server’s order and counts every term', () => {
     const parent = makeDuty({ pivot: { id: 'parent', start_date: '2024-01-01' } });
     const next = makeDuty({ id: 'next', pivot: { id: 'next-parent', start_date: '2025-01-01' } });
     const seat = makeDuty({
@@ -323,7 +372,7 @@ describe('ShowUser.vue', () => {
       pivot: { id: 'next-child', start_date: '2023-01-01', via_dutiable_id: 'next-parent' },
     });
     const wrapper = createWrapper(
-      { current_duties: [nextSeat, next, seat, parent], previous_duties: [] },
+      { current_duties: [nextSeat, parent, seat, next], previous_duties: [] },
       fullCan,
       {},
       { UserTermRow: false },
@@ -358,11 +407,11 @@ describe('ShowUser.vue', () => {
     const wrapper = createWrapper(
       { current_duties: [seat, unknown], previous_duties: [parent] },
       fullCan,
-      {},
+      { termCadences: termCadences({ parent: [{ id: 'c-old' }] }) },
       { UserTermRow: false },
     );
 
-    const rows = wrapper.get('[data-group="current"]').findAllComponents({ name: 'UserTermRow' });
+    const rows = wrapper.get('[data-group="history"]').findAllComponents({ name: 'UserTermRow' });
     expect(rows[0].props('nested')).toBe(false);
     expect(rows[0].props('sourceLabel')).toBe('Koordinatorė');
     expect(rows[0].find('[data-testid="seat-source"]').exists()).toBe(true);

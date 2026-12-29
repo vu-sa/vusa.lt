@@ -26,61 +26,40 @@
       <p class="text-xs text-muted-foreground">
         {{ $t('responsibilities.duty.description') }}
       </p>
-      <div v-if="items.length" :class="[PANEL_CLASS, 'px-3 py-3 sm:px-4']">
-        <ResponsibilityList :items="listItems">
-          <template #meta="{ item }">
-            <Badge v-if="item.exempt" variant="outline">{{
-              $t('responsibilities.duty.not_applied')
-            }}</Badge>
-            <PurposeChip v-else-if="item.purpose_label" :label="item.purpose_label" />
-            <span v-if="item.source !== 'duty'" data-testid="responsibility-source">
-              {{ $t(`responsibilities.duty.via_${item.source}`, { name: item.source_name ?? '' }) }}
-            </span>
-            <span v-if="item.scope_type">
-              {{ $t(`responsibilities.scopes.${item.scope_type}`)
-              }}<template v-if="item.scope_name"> · {{ item.scope_name }}</template>
-            </span>
-            <span
-              v-if="item.missing_permissions.length"
-              class="flex basis-full items-start gap-1.5 text-status-attention"
-              data-testid="responsibility-gap"
-            >
-              <TriangleAlert class="mt-px size-3.5 shrink-0" aria-hidden="true" />
-              {{
-                $t('responsibilities.grants.missing', {
-                  permissions: item.missing_permissions.map(permissionLabel).join(', '),
-                })
-              }}
-            </span>
-          </template>
-          <template #actions="{ item }">
-            <Button
-              v-if="canUpdate && item.source === 'duty'"
-              variant="ghost"
-              size="sm"
-              voice="sentence"
-              class="shrink-0"
-              data-testid="responsibility-remove"
-              @click="removeTarget = item"
-            >
-              {{ $t('common.remove') }}
-            </Button>
-            <Button
-              v-else-if="canUpdate && item.can_exempt"
-              variant="ghost"
-              size="sm"
-              voice="sentence"
-              class="shrink-0 pointer-coarse:min-h-11"
-              data-testid="responsibility-toggle-exemption"
-              @click="toggleExemption(item)"
-            >
-              {{
-                $t(item.exempt ? 'responsibilities.duty.unexempt' : 'responsibilities.duty.exempt')
-              }}
-            </Button>
-          </template>
-        </ResponsibilityList>
-      </div>
+      <ul v-if="items.length" class="flex flex-col gap-3">
+        <li v-for="item in items" :key="item.id">
+          <DutyResponsibilityCard :item :default-open="items.length === 1">
+            <template #actions>
+              <Button
+                v-if="canUpdate && item.source === 'duty'"
+                variant="ghost"
+                size="sm"
+                voice="sentence"
+                class="shrink-0"
+                data-testid="responsibility-remove"
+                @click="removeTarget = item"
+              >
+                {{ $t('common.remove') }}
+              </Button>
+              <Button
+                v-else-if="canUpdate && item.can_exempt"
+                variant="ghost"
+                size="sm"
+                voice="sentence"
+                class="shrink-0 pointer-coarse:min-h-11"
+                data-testid="responsibility-toggle-exemption"
+                @click="toggleExemption(item)"
+              >
+                {{
+                  $t(
+                    item.exempt ? 'responsibilities.duty.unexempt' : 'responsibilities.duty.exempt',
+                  )
+                }}
+              </Button>
+            </template>
+          </DutyResponsibilityCard>
+        </li>
+      </ul>
       <p v-else class="text-sm text-muted-foreground">
         {{ entityText('none', 'role') }}
       </p>
@@ -216,14 +195,13 @@
 
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
-import { Compass, Plus, TriangleAlert } from '@lucide/vue';
+import { Compass, Plus } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
-import { ResponsibilityList } from '@/Components/Duties';
 import {
   ConfirmDialog,
   FormSegmentedControl,
@@ -232,18 +210,15 @@ import {
   SheetForm,
   type FormSegmentOption,
 } from '@/Components/Patterns';
-import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
-import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { SingleSelect } from '@/Components/ui/single-select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
-import { permissionLabel } from '@/Features/Admin/PermissionMatrix/permissionLabels';
 import { entityText } from '@/Utils/entityText';
 
-import PurposeChip from './PurposeChip.vue';
+import DutyResponsibilityCard from './DutyResponsibilityCard.vue';
 import type {
   DutyResponsibilityItem,
   DutyResponsibilityOptions,
@@ -271,14 +246,6 @@ const {
 } = useAccessChangeGuard();
 const sheetOpen = ref(false);
 const removeTarget = ref<DutyResponsibilityItem | null>(null);
-
-const listItems = computed(() =>
-  props.items.map((item) => ({
-    ...item,
-    href: route('responsibilities.show', item.role_id),
-    muted: item.exempt,
-  })),
-);
 
 const form = useForm({
   role_id: '',

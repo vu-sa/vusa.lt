@@ -222,8 +222,11 @@ const personalItems = computed(() =>
     .sort(
       (a, b) =>
         personalOrder[a.kind] - personalOrder[b.kind] ||
-        a.title.localeCompare(b.title, document.documentElement.lang || undefined) ||
-        a.id.localeCompare(b.id),
+        // Duties come in order of importance; institutions read alphabetically.
+        (a.kind === 'duty'
+          ? 0
+          : a.title.localeCompare(b.title, document.documentElement.lang || undefined) ||
+            a.id.localeCompare(b.id)),
     ),
 );
 

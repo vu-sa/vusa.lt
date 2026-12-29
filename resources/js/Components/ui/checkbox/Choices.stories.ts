@@ -189,6 +189,30 @@ export const RadioKeyboard = meta.story({
   },
 });
 
+/** The check draws itself in once the switch is on. */
+export const SwitchToggles = meta.story({
+  tags: ['variant'],
+  parameters: { controls: { disable: true, include: [] } },
+  render: () => ({
+    components: { Label, Switch },
+    setup: () => ({ on: ref(false) }),
+    template: `
+      <div class="flex items-center gap-3"><Switch id="st-remind" v-model="on" /><Label for="st-remind">Siųsti priminimus</Label></div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    const control = within(canvasElement).getByRole('switch', { name: 'Siųsti priminimus' });
+    await userEvent.click(control);
+    await expect(control).toBeChecked();
+    await userEvent.keyboard(' ');
+    await expect(control).not.toBeChecked();
+  },
+});
+
 export const SelectKeyboard = meta.story({
   tags: ['variant'],
   parameters: { controls: { disable: true, include: [] } },

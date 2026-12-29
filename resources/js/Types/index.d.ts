@@ -199,6 +199,8 @@ export type PageProps<T extends Record<string, unknown> = Record<string, unknown
         }>;
         /** Route-name patterns (`meetings.*`) living inside this section — see `resolveActive()`. */
         matches: string[];
+        /** Lives in another workspace; a direct link opens it there. */
+        borrowed?: boolean;
       }>;
       /** The sections as menus show them; `sections` holds the keys behind each entry. */
       menu: Array<{

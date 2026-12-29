@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ApiController;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Services\InstitutionAccessService;
+use App\Support\DutyPriority;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -30,7 +31,7 @@ class CommandPaletteApiController extends ApiController
                 'href' => route('institutions.show', $institution, false),
             ]);
 
-        $duties = $actor->current_duties()->with('institution:id,name')->get()->unique('id')
+        $duties = DutyPriority::sort($actor->current_duties()->with(DutyPriority::RELATIONS)->get()->unique('id'))
             ->filter(fn (Duty $duty): bool => $actor->can('view', $duty))
             ->map(fn (Duty $duty): array => [
                 'id' => (string) $duty->getKey(),

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\GetFollowedInstitutions;
 use App\Actions\GetInstitutionIdsUserServes;
-use App\Actions\GetRecentlyEditedRecords;
 use App\Actions\GetUpcomingMeetingsForUser;
 use App\Enums\InstitutionActivityCampaign;
 use App\Http\Controllers\AdminController;
@@ -76,11 +75,6 @@ class DashboardController extends AdminController
         // These panels share a deferred request to keep the attention queue available first.
         $secondary = 'secondary';
 
-        $homeInstitutions = Inertia::defer(
-            fn () => $this->homeInstitutions($user()),
-            $secondary,
-        );
-
         $upcomingCalendarEvents = Inertia::defer(
             fn () => $this->upcomingCalendarEvents(),
             $secondary,
@@ -88,11 +82,6 @@ class DashboardController extends AdminController
 
         $latestNews = Inertia::defer(
             fn () => $this->latestNews(),
-            $secondary,
-        );
-
-        $recentlyEdited = Inertia::defer(
-            fn () => GetRecentlyEditedRecords::execute($user())->all(),
             $secondary,
         );
 
@@ -105,7 +94,6 @@ class DashboardController extends AdminController
             ...($season === null && Season::decorationsEnabled($user()) ? [
                 'seasonCountdown' => fn () => app(Season::class)->countdown(),
             ] : []),
-            'pendingInstitutionRequests' => fn () => $this->pendingInstitutionRequests($user()),
             'actionWindowLaunch' => fn () => $request->actionWindowLaunch($user()),
             'taskStats' => fn () => $taskStats(),
             'upcomingTasks' => fn () => $upcomingTasks(),
@@ -116,10 +104,9 @@ class DashboardController extends AdminController
 
                 return $photo === null ? null : ['url' => $photo['url'], 'srcset' => $photo['srcset'], 'focalPoint' => $photo['focalPoint']];
             },
-            'homeInstitutions' => $homeInstitutions,
+            'homeInstitutions' => fn () => $this->homeInstitutions($user()),
             'upcomingCalendarEvents' => $upcomingCalendarEvents,
             'latestNews' => $latestNews,
-            'recentlyEdited' => $recentlyEdited,
             'registrationForms' => fn () => $this->registrationForms($user()),
             'reservationDraft' => fn () => ReservationPresenter::cartSummary($user()),
         ]);
@@ -185,8 +172,7 @@ class DashboardController extends AdminController
     }
 
     /**
-     * Open activity requests grouped by institution (oldest request first per institution), sent
-     * immediately so waiting questions never hide behind a deferred skeleton.
+     * Open activity requests grouped by institution, the oldest request first in each.
      *
      * @return array{items: list<array<string, mixed>>, total: int}
      */

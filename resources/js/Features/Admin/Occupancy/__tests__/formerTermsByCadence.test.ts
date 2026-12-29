@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import {
-  groupFormerTermsByCadence,
-  type DutyCadence,
-  type ServedCadence,
-} from '../formerTermsByCadence';
+import { groupTermsByCadence, type DutyCadence, type ServedCadence } from '../formerTermsByCadence';
 
 const cadences: DutyCadence[] = [
   { id: 'c-2023', label: '2023–2024', start_date: '2023-07-01', end_date: '2024-06-30' },
@@ -26,9 +22,9 @@ const term = (
   pivot: { start_date: '2023-08-01', end_date },
 });
 
-describe('groupFormerTermsByCadence', () => {
+describe('groupTermsByCadence', () => {
   it('creates a uniquely keyed row for each of the server memberships, newest cadence first', () => {
-    const groups = groupFormerTermsByCadence(
+    const groups = groupTermsByCadence(
       [
         term(
           'long-term',
@@ -54,7 +50,7 @@ describe('groupFormerTermsByCadence', () => {
   });
 
   it('includes a current holder’s past cadences and skips the current cadence for that holder', () => {
-    const groups = groupFormerTermsByCadence(
+    const groups = groupTermsByCadence(
       [
         term(
           'still-serving',
@@ -79,7 +75,7 @@ describe('groupFormerTermsByCadence', () => {
   });
 
   it('keeps uncategorized ended terms in other dates, newest first', () => {
-    const groups = groupFormerTermsByCadence(
+    const groups = groupTermsByCadence(
       [term('earlier', [], '2024-06-30'), term('recent', [], '2025-06-30')],
       cadences,
       today,

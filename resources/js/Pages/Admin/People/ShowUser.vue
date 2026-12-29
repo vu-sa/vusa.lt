@@ -73,20 +73,18 @@
     <template #duties>
       <div v-if="allDuties.length" class="flex min-w-0 flex-col gap-8">
         <OverviewSection
-          v-for="group in dutyGroups"
-          :key="group.key"
+          v-if="upcomingRows.length"
           variant="home"
-          :title="group.title"
-          :icon="group.icon"
-          :count="group.duties.length"
-          :data-group="group.key"
+          :title="$t('Būsimos pareigos')"
+          :icon="CalendarClock"
+          :count="upcomingRows.length"
+          data-group="upcoming"
         >
           <CollectionRowList
             frame="panel"
-            :items="group.rows"
-            :item-key="(row) => `${row.duty.id}-${row.duty.pivot?.id}`"
+            :items="upcomingRows"
+            :item-key="(row) => row.key"
             :row-hover="() => false"
-            :row-muted="() => group.key === 'previous'"
           >
             <template #default="{ item: { duty, nested, sourceLabel } }">
               <UserTermRow
@@ -94,12 +92,35 @@
                 :nested
                 :source-label
                 :holder="dutyHolder"
-                :can-manage="Boolean(can?.update) && group.key !== 'previous'"
+                :can-manage="canEdit"
                 @edit="openTermSheet(duty)"
                 @end="openTermSheet(duty)"
               />
             </template>
           </CollectionRowList>
+        </OverviewSection>
+
+        <OverviewSection
+          v-if="historyGroups.length"
+          variant="home"
+          :title="$t('Laikotarpių istorija')"
+          :icon="History"
+          :count="allDuties.length - upcomingRows.length"
+          data-group="history"
+        >
+          <CadenceHistory :groups="historyGroups">
+            <template #default="{ item: { duty, nested, sourceLabel, manageable } }">
+              <UserTermRow
+                :duty
+                :nested
+                :source-label
+                :holder="dutyHolder"
+                :can-manage="manageable"
+                @edit="openTermSheet(duty)"
+                @end="openTermSheet(duty)"
+              />
+            </template>
+          </CadenceHistory>
         </OverviewSection>
       </div>
 
@@ -245,6 +266,7 @@ import { computed, defineAsyncComponent, ref } from 'vue';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import type { DutyLabelHolder } from '@/Components/Duties/DutyLabel.vue';
 import UserActivityRequestHistory, {
   type UserActivityRequestHistory as RequestHistory,
 } from '@/Components/Institutions/UserActivityRequestHistory.vue';
@@ -269,11 +291,15 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { DutiableTimelineDialog } from '@/Features/Admin/DutiableTimeline';
 import {
   AssignDutyUserSheet,
+  CadenceHistory,
   MemberTermsSummary,
   UserTermRow,
   groupByTerm,
+  groupTermsByCadence,
   nestSeats,
   termYearSpan,
+  type DutyCadence,
+  type ServedCadence,
 } from '@/Features/Admin/Occupancy';
 import TaskManager from '@/Features/Admin/TaskManager/TaskManager.vue';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
@@ -297,6 +323,7 @@ interface Pivot {
   use_original_duty_name?: boolean;
 }
 type UserDuty = App.Entities.Duty & { pivot?: Pivot };
+type RowDuty = InstanceType<typeof UserTermRow>['$props']['duty'];
 
 const props = defineProps<{
   user: App.Entities.User & {
@@ -305,6 +332,8 @@ const props = defineProps<{
     previous_duties: UserDuty[];
     has_password: boolean;
   };
+  /** Which cadences each started term was served in, by term id. */
+  termCadences: { terms: Record<string, ServedCadence[]>; cadences: DutyCadence[] };
   tasks?: Array<{
     id: string;
     name: string;
@@ -358,50 +387,61 @@ const allTerms = computed(() => [
 ]);
 const allDuties = allTerms;
 
-const termRows = (duties: UserDuty[], previous: boolean) =>
-  nestSeats(duties, previous).map(({ item, nested, sourceId }) => {
-    const source = sourceId
-      ? allTerms.value.find((term) => term.pivot?.id === sourceId)
-      : undefined;
+const termRow = (duty: UserDuty, nested: boolean, sourceId: string | null) => {
+  const source = sourceId ? allTerms.value.find((term) => term.pivot?.id === sourceId) : undefined;
+
+  return {
+    key: `${duty.id}-${duty.pivot?.id}`,
+    duty: duty as unknown as RowDuty,
+    nested,
+    sourceLabel: source
+      ? changeDutyNameEndings(
+          props.user,
+          source.name,
+          usePage().props.app.locale,
+          dutyHolder.value.pronouns,
+          source.pivot?.use_original_duty_name ?? false,
+        )
+      : undefined,
+  };
+};
+
+const terms = computed(() => groupByTerm(allTerms.value));
+const upcomingRows = computed(() =>
+  nestSeats(terms.value.upcoming).map(({ item, nested, sourceId }) =>
+    termRow(item, nested, sourceId),
+  ),
+);
+
+/** Running terms lead each cadence in the server's order of importance, then the ended ones, newest first. */
+const historyGroups = computed(() => {
+  const running = new Set(terms.value.current);
+  const manageable = new Set<string>();
+  const started = [...terms.value.current, ...terms.value.ended].map((duty) => ({
+    key: `${duty.id}-${duty.pivot?.id}`,
+    duty,
+    pivot: duty.pivot,
+    cadences: props.termCadences.terms[duty.pivot?.id ?? ''],
+  }));
+
+  return groupTermsByCadence(started, props.termCadences.cadences).map((group) => {
+    const order = new Map(started.map((term, index) => [term.key, index]));
+    const items = [...group.items].sort((a, b) => order.get(a.key)! - order.get(b.key)!);
 
     return {
-      duty: item,
-      nested,
-      sourceLabel: source
-        ? changeDutyNameEndings(
-            props.user,
-            source.name,
-            usePage().props.app.locale,
-            dutyHolder.value.pronouns,
-            source.pivot?.use_original_duty_name ?? false,
-          )
-        : undefined,
+      ...group,
+      items: nestSeats(items, 'given').map(({ item, nested, sourceId }) => {
+        // A long term stands in several cadences; its menu is on the newest one only.
+        const first = canEdit.value && running.has(item.duty) && !manageable.has(item.key);
+        if (first) manageable.add(item.key);
+
+        return { ...item, ...termRow(item.duty, nested, sourceId), manageable: first };
+      }),
     };
   });
-
-const dutyGroups = computed(() => {
-  const groups = groupByTerm(allTerms.value);
-
-  return [
-    { key: 'current', title: $t('Dabartinės pareigos'), icon: Briefcase, duties: groups.current },
-    {
-      key: 'upcoming',
-      title: $t('Būsimos pareigos'),
-      icon: CalendarClock,
-      duties: groups.upcoming,
-    },
-    { key: 'previous', title: $t('Buvusios pareigos'), icon: History, duties: groups.ended },
-  ]
-    .filter((group) => group.duties.length > 0)
-    .map((group) => ({
-      ...group,
-      rows: termRows(group.duties, group.key === 'previous'),
-    }));
 });
 
-const currentDuties = computed(
-  () => dutyGroups.value.find((group) => group.key === 'current')?.duties ?? [],
-);
+const currentDuties = computed(() => terms.value.current);
 const yearSpan = computed(() =>
   termYearSpan(
     allTerms.value.map((duty) => duty.pivot ?? {}),
@@ -460,7 +500,9 @@ const pronounsBadge = computed(() => {
   return typeof pronouns === 'string' ? pronouns : getTranslatedValue(pronouns) || null;
 });
 
-const dutyHolder = computed(() => ({ name: props.user.name, pronouns: props.user.pronouns }));
+const dutyHolder = computed(
+  () => ({ name: props.user.name, pronouns: props.user.pronouns }) as DutyLabelHolder,
+);
 
 /** The headline role, not the contacts — those are key facts, labelled and actionable. */
 const subtitle = computed(() => {
@@ -609,7 +651,7 @@ const openAssignSheet = () => {
   assignSheetOpen.value = true;
 };
 
-const openTermSheet = (duty: UserDuty) => {
+const openTermSheet = (duty: RowDuty) => {
   sheetDuty.value = duty as unknown as App.Entities.Duty & Record<string, unknown>;
   sheetDutiable.value = (duty.pivot ?? null) as AssignmentTerm | null;
   assignSheetOpen.value = true;

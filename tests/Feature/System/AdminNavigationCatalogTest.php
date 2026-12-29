@@ -106,12 +106,13 @@ function catalogCandidates(array $workspaces, string $routeName, array $params =
                 'section' => $section['key'],
                 'withParams' => $section['routeParams'] !== [],
                 'exact' => $pattern === $routeName,
+                'borrowed' => $section['borrowed'],
             ];
         }
     }
 
     return collect($candidates)
-        ->sortBy([['withParams', 'desc'], ['exact', 'desc']])
+        ->sortBy([['withParams', 'desc'], ['exact', 'desc'], ['borrowed', 'asc']])
         ->map(fn (array $candidate) => ['workspace' => $candidate['workspace'], 'section' => $candidate['section']])
         ->values()
         ->all();
@@ -197,11 +198,11 @@ describe('per-persona visibility', function (): void {
                 'label' => 'shell.workspaces.pradzia.title',
                 'description' => 'shell.workspaces.pradzia.description',
                 'sections' => [
-                    ['key' => 'apzvalga', 'label' => 'shell.sections.apzvalga', 'routeName' => 'dashboard', 'routeParams' => [], 'entityType' => null, 'description' => null, 'collectionActions' => [], 'matches' => ['dashboard']],
-                    ['key' => 'uzduotys', 'label' => 'shell.sections.uzduotys', 'routeName' => 'tasks.index', 'routeParams' => [], 'entityType' => 'task', 'description' => 'shell.section_descriptions.uzduotys', 'collectionActions' => [], 'matches' => ['tasks.index']],
-                    ['key' => 'atsakomybes', 'label' => 'shell.sections.atsakomybes', 'routeName' => 'profile.roles', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.atsakomybes', 'collectionActions' => [], 'matches' => ['profile.roles']],
-                    ['key' => 'veiklos_uzklausos', 'label' => 'shell.sections.veiklos_uzklausos', 'routeName' => 'profile.activityRequests', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.veiklos_uzklausos', 'collectionActions' => [], 'matches' => ['profile.activityRequests']],
-                    ['key' => 'mano_uzklausos', 'label' => 'shell.sections.mano_uzklausos', 'routeName' => 'mySupportRequests.index', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.mano_uzklausos', 'collectionActions' => [], 'matches' => ['mySupportRequests.*']],
+                    ['key' => 'apzvalga', 'label' => 'shell.sections.apzvalga', 'routeName' => 'dashboard', 'routeParams' => [], 'entityType' => null, 'description' => null, 'collectionActions' => [], 'matches' => ['dashboard'], 'borrowed' => false],
+                    ['key' => 'uzduotys', 'label' => 'shell.sections.uzduotys', 'routeName' => 'tasks.index', 'routeParams' => [], 'entityType' => 'task', 'description' => 'shell.section_descriptions.uzduotys', 'collectionActions' => [], 'matches' => ['tasks.index'], 'borrowed' => false],
+                    ['key' => 'atsakomybes', 'label' => 'shell.sections.atsakomybes', 'routeName' => 'profile.roles', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.atsakomybes', 'collectionActions' => [], 'matches' => ['profile.roles'], 'borrowed' => false],
+                    ['key' => 'veiklos_uzklausos', 'label' => 'shell.sections.veiklos_uzklausos', 'routeName' => 'profile.activityRequests', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.veiklos_uzklausos', 'collectionActions' => [], 'matches' => ['profile.activityRequests'], 'borrowed' => false],
+                    ['key' => 'mano_uzklausos', 'label' => 'shell.sections.mano_uzklausos', 'routeName' => 'mySupportRequests.index', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.mano_uzklausos', 'collectionActions' => [], 'matches' => ['mySupportRequests.*'], 'borrowed' => false],
                 ],
                 'menu' => [
                     ['key' => 'apzvalga', 'label' => 'shell.sections.apzvalga', 'startsGroup' => false, 'featured' => false, 'sections' => ['apzvalga']],
@@ -220,10 +221,10 @@ describe('per-persona visibility', function (): void {
                 'description' => 'shell.workspaces.wiki.description',
                 'experimental' => true,
                 'sections' => [
-                    ['key' => 'wiki', 'label' => 'shell.sections.wiki', 'routeName' => 'knowledgeBase.show', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.wiki', 'collectionActions' => [], 'matches' => ['knowledgeBase.show', 'knowledgeSections.show']],
-                    ['key' => 'kelias', 'label' => 'shell.sections.kelias', 'routeName' => 'learningPath.show', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.kelias', 'collectionActions' => [], 'matches' => ['learningPath.*', 'learningSteps.show']],
-                    ['key' => 'mokymai', 'label' => 'shell.sections.mokymai', 'routeName' => 'trainings.index', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.mokymai', 'collectionActions' => [], 'matches' => ['trainings.*']],
-                    ['key' => 'rodykle', 'label' => 'shell.sections.rodykle', 'routeName' => 'knowledgeItems.alphabet', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.rodykle', 'collectionActions' => [], 'matches' => ['knowledgeItems.alphabet', 'knowledgeItems.show']],
+                    ['key' => 'wiki', 'label' => 'shell.sections.wiki', 'routeName' => 'knowledgeBase.show', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.wiki', 'collectionActions' => [], 'matches' => ['knowledgeBase.show', 'knowledgeSections.show'], 'borrowed' => false],
+                    ['key' => 'kelias', 'label' => 'shell.sections.kelias', 'routeName' => 'learningPath.show', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.kelias', 'collectionActions' => [], 'matches' => ['learningPath.*', 'learningSteps.show'], 'borrowed' => false],
+                    ['key' => 'mokymai', 'label' => 'shell.sections.mokymai', 'routeName' => 'trainings.index', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.mokymai', 'collectionActions' => [], 'matches' => ['trainings.*'], 'borrowed' => false],
+                    ['key' => 'rodykle', 'label' => 'shell.sections.rodykle', 'routeName' => 'knowledgeItems.alphabet', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.rodykle', 'collectionActions' => [], 'matches' => ['knowledgeItems.alphabet', 'knowledgeItems.show'], 'borrowed' => false],
                 ],
                 'menu' => [
                     ['key' => 'wiki', 'label' => 'shell.sections.wiki', 'startsGroup' => false, 'featured' => false, 'sections' => ['wiki']],
@@ -264,7 +265,7 @@ describe('per-persona visibility', function (): void {
             'wiki' => ['wiki', 'kelias', 'mokymai', 'rodykle'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'institucijos', 'institucijos_grafas', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
-            'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'kalendorius', 'greitosios_nuorodos', 'baneriai', 'failai', 'dokumentai', 'studiju_rinkiniai'],
+            'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'kalendorius', 'greitosios_nuorodos', 'baneriai', 'failai', 'dokumentai', 'studiju_rinkiniai', 'nariai', 'pareigybes', 'institucijos'],
             'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'pareigybiu_laikotarpiai', 'institucijos', 'studiju_programos', 'formos'],
         ]);
     });
@@ -277,7 +278,7 @@ describe('per-persona visibility', function (): void {
             'wiki' => ['wiki', 'kelias', 'mokymai', 'rodykle'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai', 'kategorijos'],
-            'sistema' => ['apzvalga', 'tipai'],
+            'sistema' => ['apzvalga', 'tipai', 'kategorijos'],
         ]);
     });
 
@@ -296,9 +297,9 @@ describe('per-persona visibility', function (): void {
             'wiki' => ['wiki', 'kelias', 'mokymai', 'rodykle', 'wiki_biblioteka', 'kelio_zingsniai'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'uzduociu_suvestine', 'institucijos', 'institucijos_grafas', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'problemu_kategorijos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai', 'kategorijos'],
-            'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'zymos', 'kalendorius', 'renginiu_tipai', 'navigacija', 'greitosios_nuorodos', 'baneriai', 'failai', 'dokumentai', 'studiju_rinkiniai'],
+            'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'zymos', 'kalendorius', 'renginiu_tipai', 'navigacija', 'greitosios_nuorodos', 'baneriai', 'failai', 'dokumentai', 'studiju_rinkiniai', 'nariai', 'pareigybes', 'institucijos'],
             'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'pareigybiu_laikotarpiai', 'institucijos', 'padaliniai', 'studiju_programos', 'formos', 'konferencijos'],
-            'sistema' => ['apzvalga', 'roles', 'leidimai', 'tipai', 'instituciju_tipai', 'pareigybiu_tipai', 'nustatymai', 'pagalbos_uzklausos', 'sistemos_busena', 'laisku_eile', 'laisku_perziura'],
+            'sistema' => ['apzvalga', 'roles', 'leidimai', 'tipai', 'instituciju_tipai', 'pareigybiu_tipai', 'renginiu_tipai', 'zymos', 'kategorijos', 'problemu_kategorijos', 'nustatymai', 'pagalbos_uzklausos', 'sistemos_busena', 'laisku_eile', 'laisku_perziura'],
         ]);
     });
 
@@ -315,6 +316,7 @@ describe('per-persona visibility', function (): void {
 
         foreach ($workspaces as $workspace) {
             $navModels = collect($workspace['sections'])
+                ->reject(fn (array $section): bool => $section['borrowed'])
                 ->pluck('entityType')
                 ->filter()
                 ->unique()
@@ -337,7 +339,7 @@ describe('per-persona visibility', function (): void {
         $wiki = $workspaces->firstWhere('key', 'wiki');
 
         expect(collect($wiki['sections'])->firstWhere('key', 'kelio_zingsniai'))->toEqual([
-            'key' => 'kelio_zingsniai', 'label' => 'shell.sections.kelio_zingsniai', 'routeName' => 'learningSteps.index', 'routeParams' => [], 'entityType' => 'learning_step', 'description' => 'shell.section_descriptions.kelio_zingsniai', 'collectionActions' => [], 'matches' => ['learningSteps.index', 'learningSteps.create', 'learningSteps.edit'],
+            'key' => 'kelio_zingsniai', 'label' => 'shell.sections.kelio_zingsniai', 'routeName' => 'learningSteps.index', 'routeParams' => [], 'entityType' => 'learning_step', 'description' => 'shell.section_descriptions.kelio_zingsniai', 'collectionActions' => [], 'matches' => ['learningSteps.index', 'learningSteps.create', 'learningSteps.edit'], 'borrowed' => false,
         ])
             ->and(collect($wiki['createActions'])->firstWhere('key', 'new_learning_step'))->toEqual([
                 'key' => 'new_learning_step', 'label' => 'shell.actions.new_learning_step.title', 'description' => 'shell.actions.new_learning_step.description', 'entityType' => 'learning_step', 'target' => ['kind' => 'route', 'routeName' => 'learningSteps.create'],
@@ -407,7 +409,7 @@ describe('menu', function (): void {
         $this->tenant->update(['goals_enabled' => true]);
 
         expect(catalogMenus($this->catalog, makeAdminUser($this->tenant))->map->count()->all())->toEqual([
-            'pradzia' => 4, 'atstovavimas' => 7, 'rezervacijos' => 3, 'svetaine' => 7, 'organizacija' => 8, 'sistema' => 6, 'wiki' => 5,
+            'pradzia' => 4, 'atstovavimas' => 7, 'rezervacijos' => 3, 'svetaine' => 10, 'organizacija' => 8, 'sistema' => 6, 'wiki' => 5,
         ]);
     });
 
@@ -436,6 +438,22 @@ describe('menu', function (): void {
     test('Organizacija lists Institucijos only for those who look after a padalinys', function (): void {
         expect(catalogMenus($this->catalog, makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant))['organizacija']->pluck('key')->all())->toContain('institucijos')
             ->and(catalogMenus($this->catalog, makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant)))->not->toHaveKey('organizacija');
+    });
+
+    test('a borrowed page never opens a workspace by itself', function (): void {
+        $user = makeTenantUserWithPermissions(['users.read.padalinys'], $this->tenant);
+        $workspaces = collect($this->catalog->for($user)['workspaces']);
+
+        expect($user->can('viewAny', User::class))->toBeTrue()
+            ->and($workspaces->pluck('key'))->toContain('organizacija')->not->toContain('svetaine');
+    });
+
+    test('Svetainė and Sistema list the pages they borrow for those who may open them', function (): void {
+        $menus = catalogMenus($this->catalog, makeAdminUser($this->tenant));
+
+        expect($menus['svetaine']->pluck('key')->all())->toContain('nariai', 'pareigybes', 'institucijos')
+            ->and($menus['sistema']->firstWhere('key', 'tipai')['sections'])
+            ->toBe(['tipai', 'instituciju_tipai', 'pareigybiu_tipai', 'renginiu_tipai', 'zymos', 'kategorijos', 'problemu_kategorijos']);
     });
 
     test('one name never means two different pages', function (string $locale): void {
@@ -540,6 +558,10 @@ describe('route resolution', function (): void {
 
         // Listed in ViSAK (everyone) and Svetainė or Organizacija (managers); the shell keeps the active workspace.
         $sharedRoutes = ['documents.*', 'institutions.*'];
+        $workspaces = array_map(fn (array $workspace): array => [
+            ...$workspace,
+            'sections' => array_filter($workspace['sections'], fn (array $section): bool => ! $section['borrowed']),
+        ], $workspaces);
 
         $ambiguous = adminGetRouteNames()
             ->reject(fn (string $name) => Str::is($sharedRoutes, $name))

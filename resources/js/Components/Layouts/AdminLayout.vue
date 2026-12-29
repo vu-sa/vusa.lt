@@ -39,7 +39,7 @@ import { defineAsyncComponent, onMounted, watch, ref, nextTick, computed } from 
 
 import ActionWindow from '@/Components/ActionWindow/ActionWindow.vue';
 import AdminCommandPalette from '@/Components/CommandPalette/AdminCommandPalette.vue';
-import { loadPaletteResults } from '@/Components/CommandPalette/loadPaletteResults';
+import { preloadPalette } from '@/Components/CommandPalette/loadPaletteResults';
 
 import 'vue-sonner/style.css';
 
@@ -109,7 +109,7 @@ const { isOpen: commandPaletteOpen } = createCommandPaletteProvider({
 });
 // Once the page has settled, so the first Ctrl+K has its results ready. Safari has no requestIdleCallback.
 onMounted(() => {
-  const preload = () => void loadPaletteResults().catch(() => {});
+  const preload = () => preloadPalette(usePage().props.auth?.user?.id);
   if (typeof window.requestIdleCallback === 'function')
     window.requestIdleCallback(preload, { timeout: 3000 });
   else setTimeout(preload, 1000);

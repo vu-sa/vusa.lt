@@ -243,6 +243,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
         'Separate duty history',
         'Assign member',
         'Ex officio review',
+        'Cadence history',
       ],
     },
     Access: {

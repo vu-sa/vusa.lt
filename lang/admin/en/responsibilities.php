@@ -163,6 +163,7 @@ return [
         'title' => 'Responsibilities',
         'description' => 'What this duty does. Responsibilities also grant the permissions that work needs.',
         'remove_confirm' => 'Remove the responsibility “:name”?',
+        'toggle' => 'Description: :name',
         'via_duty_type' => 'Via the type ":name"',
         'via_institution' => 'Via the institution ":name"',
     ],
