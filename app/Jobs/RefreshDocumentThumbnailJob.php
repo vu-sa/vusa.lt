@@ -10,12 +10,16 @@ use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
+/**
+ * Skips DocumentSharepointLock: it only reads SharePoint, and the sync that queues it still holds the lock,
+ * so on a synchronous queue the job would never run and its batch never finish.
+ */
 class RefreshDocumentThumbnailJob implements ShouldQueue
 {
     use Batchable, Queueable;
 
     /**
-     * Waiting for the document's lock releases the job, which counts as an attempt.
+     * A throttled request releases the job, which counts as an attempt.
      */
     public $tries = 10;
 
@@ -32,14 +36,6 @@ class RefreshDocumentThumbnailJob implements ShouldQueue
         public Document $document,
         public bool $force = false,
     ) {}
-
-    /**
-     * @return array<int, object>
-     */
-    public function middleware(): array
-    {
-        return [DocumentSharepointLock::for($this->document->getKey())];
-    }
 
     public function handle(DocumentPreviewService $previews): void
     {
