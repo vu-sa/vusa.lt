@@ -100,6 +100,15 @@ describe('ShowAppearance', () => {
     wrapper.unmount();
   });
 
+  it('saves smooth animations, also without a background', async () => {
+    const wrapper = await mountPage({ background: 'plain' });
+    await wrapper.get('[data-testid="animations-smooth"]').trigger('click');
+    await flushPromises();
+
+    expect(saved()).toEqual([{ animations: 'smooth' }]);
+    wrapper.unmount();
+  });
+
   it('saves the photo height', async () => {
     const wrapper = await mountPage();
     await wrapper.get('[data-testid="hero-height-high"]').trigger('click');

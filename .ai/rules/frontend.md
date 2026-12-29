@@ -37,7 +37,7 @@ Lucide (`@lucide/vue`) for admin, Fluent (`~icons/fluent/x24-regular`) for publi
 Group long class lists in arrays by purpose. Reserve `@apply` for cases such as line clamping and keyframes. Use theme-aware tokens or pair colour overrides with their `dark:` variants.
 
 ## Decoration that never ends runs on the shared clock
-Draw it with `useEffectFrames` (30 times a second for the whole page, `every: 3` for slow drifts) and step endless CSS animations with `useSteppedAnimations`. A single one left to itself, however small, makes Firefox put the whole window together at the screen's rate. No full-screen `mix-blend-mode` or window-sized canvas above 1×: both are redone with every snowflake.
+Draw it with `useEffectFrames` (30 times a second for the whole page, 60 when the person picks smooth animations; `every: 3` for slow drifts) and step endless CSS animations with `useSteppedAnimations`. A single one left to itself, however small, makes Firefox put the whole window together at the screen's rate. No full-screen `mix-blend-mode` or window-sized canvas above 1×: both are redone with every snowflake.
 
 ## Dates have one formatter
 Dates go through `Utils/dateTime.ts` / `useDateFormatter`: relative when near (short form, „prieš 2 d.“), absolute in tables and record facts, Europe/Vilnius. Pass backend strings straight in: `parseDate` reads a zone-less `Y-m-d H:i` as Vilnius time, where `new Date()` uses the browser's zone. Date-only values use `formatNearDate(…, { granularity: 'day' })`; shapes the named formatters lack use `formatDateWith`. Picker output goes back through `toNaiveDateTimeString`.

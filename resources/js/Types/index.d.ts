@@ -9,7 +9,14 @@ import type { TypesenseConfig } from '@/Search/core/types';
 import type { DutyPronouns } from '@/Utils/String';
 import type { ZiggyContext } from '@/Utils/ziggyConfig';
 
-import type { AppBackground, AppPrecipitation, HeroHeight, LocaleEnum, ModelEnum } from './enums';
+import type {
+  AnimationPace,
+  AppBackground,
+  AppPrecipitation,
+  HeroHeight,
+  LocaleEnum,
+  ModelEnum,
+} from './enums';
 
 export interface ActiveSeason {
   key: 'advent';
@@ -80,6 +87,7 @@ interface User extends Pick<
     background?: `${AppBackground}`;
     precipitation?: `${AppPrecipitation}`;
     hero_weather?: boolean;
+    animations?: `${AnimationPace}`;
     hero_height?: `${HeroHeight}`;
     hero_photo?: string;
     season_tree_alias?: boolean;

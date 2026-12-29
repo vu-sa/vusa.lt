@@ -26,6 +26,12 @@ return [
         'snow' => 'Visada sninga',
         'reduced_motion' => 'Tavo įrenginyje ar prieinamumo nustatymuose sumažintas judesys, todėl sniegas ir lietus nerodomi.',
     ],
+    'animations' => [
+        'title' => 'Animacijos',
+        'hint' => 'Krentantis sniegas ir lietus, vėžliukas ir START FM garso stulpeliai. Sklandžios naudoja daugiau energijos.',
+        'saving' => 'Taupios',
+        'smooth' => 'Sklandžios',
+    ],
     'hero_photo' => [
         'title' => 'Pradžios nuotrauka',
         'own' => 'Mano padalinio',

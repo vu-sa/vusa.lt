@@ -14,6 +14,7 @@ import AppBackground from './AppBackground.vue';
 interface BackgroundArgs {
   background: 'auto' | 'plain' | 'winter';
   precipitation: 'off' | 'weather' | 'snow';
+  animations: 'saving' | 'smooth';
   condition: 'clear' | 'cloudy' | 'rain' | 'snow';
   strength: 1 | 2 | 3;
   cloudCover: number;
@@ -28,13 +29,13 @@ const Host = defineComponent({
   components: { AppBackground },
   props: { args: { type: Object as () => BackgroundArgs, required: true } },
   setup({ args }) {
-    const { background, precipitation, condition, strength, cloudCover, wind } = args;
+    const { background, precipitation, animations, condition, strength, cloudCover, wind } = args;
     const props = {
       ...defaults,
       season: null,
       auth: {
         ...defaults.auth,
-        user: { ...defaults.auth.user, ui_preferences: { background, precipitation } },
+        user: { ...defaults.auth.user, ui_preferences: { background, precipitation, animations } },
       },
     };
     usePage.mockImplementation(() => ({ props }));
@@ -84,6 +85,7 @@ const meta = preview.type<{ args: BackgroundArgs }>().meta({
   args: {
     background: 'winter',
     precipitation: 'weather',
+    animations: 'saving',
     condition: 'snow',
     strength: 2,
     cloudCover: 60,
@@ -92,6 +94,7 @@ const meta = preview.type<{ args: BackgroundArgs }>().meta({
   argTypes: {
     background: { control: 'inline-radio', options: ['auto', 'plain', 'winter'] },
     precipitation: { control: 'inline-radio', options: ['off', 'weather', 'snow'] },
+    animations: { control: 'inline-radio', options: ['saving', 'smooth'] },
     condition: {
       control: 'inline-radio',
       options: ['clear', 'cloudy', 'rain', 'snow'],
