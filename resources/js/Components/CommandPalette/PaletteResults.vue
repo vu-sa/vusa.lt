@@ -93,8 +93,20 @@
         @select="navigateToHref(page.url)"
       />
     </PaletteGroup>
-    <!-- One ranked list across collections; each row names its type -->
-    <PaletteGroup v-if="flatHits.length > 0" :heading="$t('shell.palette.results')">
+    <!-- One ranked list across collections; each row names its type. Small records are known at once, so they lead. -->
+    <PaletteGroup
+      v-if="recordHits.length > 0 || flatHits.length > 0"
+      :heading="$t('shell.palette.results')"
+    >
+      <PaletteRow
+        v-for="record in recordHits"
+        :key="`${record.key}-${record.id}`"
+        :value="`${record.key}-${record.id}`"
+        :entity-type="PALETTE_RECORD_TYPES[record.key].type"
+        :title="record.title"
+        :subtitle="recordSubtitle(record)"
+        @select="navigateToHref(record.url)"
+      />
       <HitResult v-for="hit in flatHits" :key="hit.id" :hit @visit="navigateToHref" />
     </PaletteGroup>
   </PaletteList>
@@ -132,7 +144,7 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { Clock, Library, SearchX } from '@lucide/vue';
 import { useDebounceFn } from '@vueuse/core';
-import { trans as $t } from 'laravel-vue-i18n';
+import { trans as $t, transChoice } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
 import {
@@ -153,6 +165,12 @@ import type { MultiSearchResults } from '@/Search/core/types';
 import { ModelEnum } from '@/Types/enums';
 import type { WikiIndexEntry } from '@/Types/learning';
 
+import {
+  PALETTE_RECORD_TYPES,
+  loadPaletteRecords,
+  searchPaletteRecords,
+  type PaletteRecord,
+} from './paletteRecords';
 import {
   loadPersonalRecords,
   rememberedPersonalRecords,
@@ -238,6 +256,14 @@ const wikiHits = computed(() =>
   searchTerm.value ? searchWiki(wikiIndex.value, searchTerm.value).slice(0, 4) : [],
 );
 
+const paletteRecords = ref<PaletteRecord[]>([]);
+const recordHits = computed(() => searchPaletteRecords(paletteRecords.value, searchTerm.value));
+const recordSubtitle = (record: PaletteRecord): string => {
+  const noun = transChoice(`entities.${PALETTE_RECORD_TYPES[record.key].entity}.model`, 1);
+
+  return [noun.charAt(0).toUpperCase() + noun.slice(1), record.alt].filter(Boolean).join(' · ');
+};
+
 const topRecentItems = computed<RecentItem[]>(() => {
   const shown = new Set([
     ...pinnedPaths.value,
@@ -288,6 +314,7 @@ const hasResults = computed(
     otherActions.value.length > 0 ||
     goToActions.value.length > 0 ||
     flatHits.value.length > 0 ||
+    recordHits.value.length > 0 ||
     wikiHits.value.length > 0,
 );
 
@@ -335,6 +362,9 @@ watch(
 
 loadPersonalRecords(userId).then((records) => {
   personalRecords.value = records ?? personalRecords.value ?? [];
+});
+loadPaletteRecords(userId).then((records) => {
+  paletteRecords.value = records;
 });
 initializeSearch();
 loadWikiLinkTargets().then((index) => {
