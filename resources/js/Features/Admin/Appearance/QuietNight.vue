@@ -1,72 +1,53 @@
 <template>
   <Transition name="night" :duration="{ enter: 9000, leave: 600 }">
-    <div v-if="shown" ref="night" class="night" aria-hidden="true" data-slot="quiet-night">
-      <div class="layer shade" />
-      <div class="layer beat" />
+    <div v-if="shown" class="night" aria-hidden="true" data-slot="quiet-night">
+      <div class="shade" />
     </div>
   </Transition>
 </template>
 
 <script setup lang="ts">
 import { useDark } from '@vueuse/core';
-import { computed, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 import { quietPhase } from '@/Composables/useQuietMode';
 
-import { createSkyBeat, nightHue } from './quietSky';
-import { useQuietBeat } from './useQuietBeat';
-
 /**
- * In quiet mode the whole dark scene, whichever it is, turns a slowly changing blue. The beat only
- * lifts its brightness a little. The light theme has `QuietGlow`.
+ * In quiet mode the whole dark scene, whichever it is, darkens to the colour of the song (`useSongHue`).
+ * `ForestGlow` lights it up to the beat. The light theme has `QuietGlow`.
  */
 const dark = useDark();
 const { isReducedMotion } = useAccessibilityPreferences();
-const night = useTemplateRef<HTMLElement>('night');
 const shown = computed(
   () =>
     dark.value &&
     !isReducedMotion.value &&
     (quietPhase.value === 'leaving' || quietPhase.value === 'quiet'),
 );
-
-useQuietBeat(shown, () => {
-  const nextLight = createSkyBeat();
-  return ({ nod, delta, time }) => {
-    // Whole degrees: every change repaints the screen, and nobody sees less than one.
-    night.value?.style.setProperty('--hue', String(Math.round(nightHue(time))));
-    night.value?.style.setProperty('--beat', nextLight(nod, delta, 0)[0].toFixed(2));
-  };
-});
 </script>
 
 <style scoped>
-/* No box of its own: each layer lies straight on the scene. */
+/* No box of its own: the shade lies straight on the scene. */
 .night {
   display: contents;
-}
-.layer {
-  position: fixed;
-  inset: 0;
-  z-index: -10;
-  pointer-events: none;
 }
 /* Darker than the scene behind working pages: an HDR screen shows far more of its light. Not a blend mode:
    the browser would draw the whole page apart to mix it in, again with every snowflake. */
 .shade {
-  background: oklch(0.12 0.035 var(--hue, 247));
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background: oklch(0.12 0.035 var(--song-hue));
+  transition: background-color var(--song-fade) ease-in-out;
   opacity: 0.45;
 }
-.beat {
-  background: oklch(0.5 0.06 var(--hue, 247) / 5%);
-  opacity: var(--beat, 0);
-}
 
-.night-enter-active .layer {
+.night-enter-active .shade {
   animation: night-in 9s ease-in-out;
 }
-.night-leave-active .layer {
+.night-leave-active .shade {
   animation: night-in 600ms ease-out reverse forwards;
 }
 @keyframes night-in {

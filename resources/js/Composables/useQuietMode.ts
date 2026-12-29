@@ -20,9 +20,9 @@ export const QUIET_TIMES = {
 /** A hand on the desk moves the mouse a little without meaning to. */
 const NUDGE = 4;
 
-/** Where the turtle settles: how far down the screen its feet stand, and how much it grows. */
-const GROUND = 0.72;
-const GROWTH = 1.35;
+/** Where the turtle settles, clear of the firs: how far down the screen its feet are, and its size next to the one on the page. */
+const GROUND = 0.64;
+const SIZE = 1.35;
 
 const IN_USE = [
   ':is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"])[data-state="open"]',
@@ -98,7 +98,7 @@ function markPath(turtle: HTMLElement): () => void {
     if (box.tagName === 'MAIN') break;
   }
   place(turtle);
-  turtle.style.setProperty('--quiet-size', String(GROWTH));
+  turtle.style.setProperty('--quiet-size', String(SIZE));
   turtle.dataset.quietTurtle = '';
 
   return () => {

@@ -139,14 +139,13 @@ import { cn } from '@/Utils/Shadcn/utils';
 import { easeFromCurrent } from './easeFromCurrent';
 import { turtleMood } from './turtle';
 import TurtleMascot from './TurtleMascot.vue';
-import { createTurtleNod } from './turtleNod';
 import { useTurtleFeeding } from './useTurtleFeeding';
 import { useTurtleVisitor } from './useTurtleVisitor';
 
 /**
  * The turtle of an `EmptyState` and its small world. It sleeps in the dark theme until its lamp is
  * lit, and walks over to lettuce leaves dropped by clicking beside it.
- * While START FM plays, it puts on headphones and nods to the bass, lying down in the dark theme.
+ * While START FM plays, it puts on headphones and nods to the beat, lying down in the dark theme.
  * Its switch lies beside the turtle: it shows faintly around the pointer, and fully to one that lingers. The lit lamp comes down from the
  * top edge of the box, so the space above the turtle belongs to the scene.
  */
@@ -157,7 +156,7 @@ const props = defineProps<{
 const scene = useTemplateRef<HTMLElement>('scene');
 const { isReducedMotion } = useAccessibilityPreferences();
 const dark = useDark();
-const { isListening, hasLevels, readLevels } = useStartFm();
+const { isListening, hasLevels, readMusic } = useStartFm();
 
 const lampOn = ref(false);
 /** Quiet mode has no lamp: a lit one goes up, and comes back with the page. */
@@ -224,11 +223,10 @@ const nod = computed(() => {
   return hasLevels.value ? 'beat' : 'steady';
 });
 
-const nextNod = createTurtleNod();
 const mascot = useTemplateRef('mascot');
-const { pause, resume } = useEffectFrames(({ delta }) => {
-  const levels = readLevels();
-  if (levels) mascot.value?.nodTo(nextNod(levels.bass, delta));
+const { pause, resume } = useEffectFrames(() => {
+  const now = readMusic();
+  if (now) mascot.value?.nodTo(now.nod);
 });
 watch(nod, (now) => (now === 'beat' ? resume() : pause()), { immediate: true });
 

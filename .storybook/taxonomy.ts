@@ -25,6 +25,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
         'StartFM player',
         'Carousel',
         'Radio bars',
+        'Beat monitor',
       ],
     },
   },

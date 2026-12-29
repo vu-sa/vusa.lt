@@ -8,7 +8,15 @@
    only signal this needs. Markup: resources/views/turtle-loader.blade.php.
    ================================================================================== */
 
+/* Registered, so it can fade from one colour to another. */
+@property --turtle-quieted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: gray;
+}
+
 :root {
+  --turtle-quieted: var(--muted-foreground);
   --turtle-skin: oklch(0.57 0.115 142);
   --turtle-skin-shade: oklch(0.44 0.085 146);
   --turtle-shell: oklch(0.4 0.06 68);
@@ -45,16 +53,17 @@
   --ear: var(--turtle-ear);
 }
 
-/* The empty-state turtle, and the loader above it in admin: quietened towards the muted text, in both themes. */
+/* The empty-state turtle, and the loader above it in admin: quietened towards the muted text, in both themes,
+   and in quiet mode towards the forest (`admin/quiet.css`). */
 .turtle,
 html[data-surface='admin'] .turtle-loader {
-  --skin: color-mix(in oklab, var(--turtle-skin) 65%, var(--muted-foreground));
-  --skin-shade: color-mix(in oklab, var(--turtle-skin-shade) 65%, var(--muted-foreground));
-  --shell: color-mix(in oklab, var(--turtle-shell) 65%, var(--muted-foreground));
-  --shell-light: color-mix(in oklab, var(--turtle-shell-light) 70%, var(--muted-foreground));
-  --shell-shade: color-mix(in oklab, var(--turtle-shell-shade) 65%, var(--muted-foreground));
-  --marking: color-mix(in oklab, var(--turtle-marking) 80%, var(--muted-foreground));
-  --ear: color-mix(in oklab, var(--turtle-ear) 85%, var(--muted-foreground));
+  --skin: color-mix(in oklab, var(--turtle-skin) 65%, var(--turtle-quieted));
+  --skin-shade: color-mix(in oklab, var(--turtle-skin-shade) 65%, var(--turtle-quieted));
+  --shell: color-mix(in oklab, var(--turtle-shell) 65%, var(--turtle-quieted));
+  --shell-light: color-mix(in oklab, var(--turtle-shell-light) 70%, var(--turtle-quieted));
+  --shell-shade: color-mix(in oklab, var(--turtle-shell-shade) 65%, var(--turtle-quieted));
+  --marking: color-mix(in oklab, var(--turtle-marking) 80%, var(--turtle-quieted));
+  --ear: color-mix(in oklab, var(--turtle-ear) 85%, var(--turtle-quieted));
 }
 
 .turtle-loader {

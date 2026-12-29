@@ -132,13 +132,16 @@ const clouds = computed(() =>
 stop {
   transition: stop-color 600ms ease-out;
 }
-/* The firs of a quiet night step forward in blue (`ForestBackdrop`), and the clouds go with them. */
+/* The firs of a quiet night step forward in the song's colour (`ForestBackdrop`), and the clouds go with them. */
 :global(html.dark:is([data-quiet='leaving'], [data-quiet='quiet']) [data-slot='sky-clouds']) {
-  --season-cloud: oklch(0.38 0.055 240);
-  --season-cloud-shade: oklch(0.27 0.05 245);
+  --season-cloud: oklch(0.38 0.055 var(--song-hue));
+  --season-cloud-shade: oklch(0.27 0.05 var(--song-hue));
 }
 :global(html.dark:is([data-quiet='leaving'], [data-quiet='quiet']) [data-slot='sky-clouds'] stop) {
   transition: stop-color 9s ease-in-out 3s;
+}
+:global(html.dark[data-quiet='quiet'] [data-slot='sky-clouds'] stop) {
+  transition: stop-color var(--song-fade) ease-in-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
