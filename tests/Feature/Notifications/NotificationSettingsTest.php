@@ -80,8 +80,8 @@ describe('which notifications a user sees', function (): void {
         $this->travelTo(now()->setDate(2032, 8, 15));
         $institution = Institution::factory()->for(Tenant::query()->first())->create();
         $shared = Cadence::factory()->forYear(2032)->create();
-        $current = Cadence::factory()->forYear(2032)->for($institution)->create();
-        $past = Cadence::factory()->forYear(2031)->for($institution)->create();
+        $current = Cadence::factory()->forYear(2032)->create();
+        $past = Cadence::factory()->forYear(2031)->create();
         $currentSecretary = User::factory()->create();
         $historicalSecretary = User::factory()->create();
         $sharedNominee = User::factory()->create();

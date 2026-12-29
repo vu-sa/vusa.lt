@@ -6,7 +6,10 @@ use App\Enums\DegreeEnum;
 use App\Enums\StudyLanguage;
 use App\Http\Requests\Concerns\HasImageValidation;
 use App\Http\Requests\Concerns\ValidatesQuotaTenant;
+use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
+use App\Policies\DutyPolicy;
+use App\Rules\SoftDeleteRules;
 use Carbon\Carbon;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
@@ -17,6 +20,25 @@ class UpdateDutiableRequest extends FormRequest
 {
     use HasImageValidation;
     use ValidatesQuotaTenant;
+
+    public function authorize(): bool
+    {
+        $target = $this->moveTarget();
+
+        return $target === null || $target->isArchived() || $target->institution === null
+            || app(DutyPolicy::class)->managePeople($this->user(), $target, $this->route('dutiable')->user);
+    }
+
+    private function moveTarget(): ?Duty
+    {
+        $term = $this->route('dutiable');
+        if (! $term instanceof Dutiable || ! is_string($id = $this->input('duty_id'))
+            || strcasecmp($id, $term->duty_id) === 0) {
+            return null;
+        }
+
+        return once(fn () => $this->model('duty_id', Duty::class));
+    }
 
     #[\Override]
     protected function prepareForValidation(): void
@@ -57,6 +79,12 @@ class UpdateDutiableRequest extends FormRequest
             ->where(fn (Builder $query) => $query->where(fn (Builder $open) => $open->whereNull('deleted_at')->whereNull('archived_at'))->orWhereIn('id', $heldProgramIds)));
 
         return [
+            'duty_id' => ['sometimes', 'bail', 'required', 'ulid', Rule::when(
+                ! is_string($this->input('duty_id')) || strcasecmp($this->input('duty_id'), $term->duty_id ?? '') !== 0,
+                [SoftDeleteRules::existsOpen('duties')->where(fn (Builder $query) => $query
+                    ->whereIn('institution_id', fn (Builder $institutions) => $institutions
+                        ->from('institutions')->whereNull('deleted_at')->select('id')))],
+            )],
             'start_date' => ['nullable', 'date', Rule::when($datesChanged && $this->missing('end_date') && $storedEnd !== null, 'before_or_equal:'.$storedEnd)],
             'end_date' => ['nullable', 'date', Rule::when($datesChanged && $start !== null, 'after_or_equal:'.$start)],
             'description' => 'nullable|array',
@@ -74,7 +102,7 @@ class UpdateDutiableRequest extends FormRequest
             'additional_email' => 'nullable|email',
             ...$this->imageMediaRules('photo_media', $term ?? new Dutiable, 'photo'),
             'use_original_duty_name' => 'nullable|boolean',
-            'tenant_id' => $this->quotaTenantRules($this->route('dutiable')?->duty),
+            'tenant_id' => $this->quotaTenantRules($this->moveTarget() ?? $term?->duty),
         ];
     }
 }

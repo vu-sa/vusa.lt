@@ -124,15 +124,19 @@ describe('DutyResponsibilitiesSection', () => {
     );
   });
 
-  it('shows descriptions to viewers and omits empty descriptions', () => {
+  it('opens a description on request and gives a card without one no toggle', async () => {
     const wrapper = mountSection(
       [{ ...direct, description: 'Padėk atstovams pasiruošti.' }, viaType],
       false,
     );
-    const descriptions = wrapper.findAll('[data-testid="responsibility-description"]');
+    expect(wrapper.findAll('[data-testid="responsibility-toggle"]')).toHaveLength(1);
+    expect(wrapper.find('[data-testid="responsibility-description"]').exists()).toBe(false);
 
-    expect(descriptions).toHaveLength(1);
-    expect(descriptions[0]!.text()).toBe('Padėk atstovams pasiruošti.');
+    await wrapper.get('[data-testid="responsibility-toggle"]').trigger('click');
+
+    expect(wrapper.get('[data-testid="responsibility-description"]').text()).toBe(
+      'Padėk atstovams pasiruošti.',
+    );
     expect(wrapper.find('[data-testid="responsibility-add"]').exists()).toBe(false);
   });
 

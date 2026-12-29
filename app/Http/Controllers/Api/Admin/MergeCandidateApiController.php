@@ -28,7 +28,7 @@ class MergeCandidateApiController extends ApiController
         $searchQuery = (string) $request->validated('query');
         $actor = $this->requireAuth($request);
         if ($type === 'institutions') {
-            return $this->institutionCandidates($sourceIds, $searchQuery);
+            return $this->institutionCandidates($actor, $sourceIds, $searchQuery, $request->validated('target_id'));
         }
 
         $modelClass = $this->modelClass($type);
@@ -61,29 +61,38 @@ class MergeCandidateApiController extends ApiController
     }
 
     /** @param Collection<int, string> $sourceIds */
-    private function institutionCandidates(Collection $sourceIds, string $query): JsonResponse
+    private function institutionCandidates(User $actor, Collection $sourceIds, string $query, ?string $targetId): JsonResponse
     {
         $sources = Institution::query()->with('types')->whereKey($sourceIds->all())->get();
         if ($sources->count() !== $sourceIds->count()) {
             throw ValidationException::withMessages(['source_ids' => __('validation.exists', ['attribute' => 'source ids'])]);
         }
+        if (! $sources->every(fn (Institution $source): bool => MergeInstitutions::mayMergeSource($actor, $source))) {
+            return $this->jsonForbidden();
+        }
 
+        $tenantIds = $sources->pluck('tenant_id')->filter()->unique()->values();
+        if ($tenantIds->count() > 1) {
+            return $this->jsonSuccess([]);
+        }
         $candidates = Institution::query()->notArchived()->with(['tenant:id,shortname', 'types'])
-            ->where('tenant_id', $sources->first()?->tenant_id)
+            ->when($tenantIds->isNotEmpty(), fn (Builder $builder) => $builder
+                ->where(fn (Builder $tenant) => $tenant->whereNull('tenant_id')->orWhere('tenant_id', $tenantIds->first())))
             ->whereNotIn('id', $sourceIds)
-            ->where(fn (Builder $builder) => $builder
-                ->whereLike('name', "%{$query}%", false)
-                ->orWhereLike('short_name', "%{$query}%", false)
-                ->orWhereLike('alias', "%{$query}%", false))
+            ->when($targetId !== null, fn (Builder $builder) => $builder->whereKey($targetId), fn (Builder $builder) => $builder
+                ->where(fn (Builder $names) => $names
+                    ->whereLike('name', "%{$query}%", false)
+                    ->orWhereLike('short_name', "%{$query}%", false)
+                    ->orWhereLike('alias', "%{$query}%", false)))
             ->orderBy('id')->limit(100)->get()
-            ->filter(fn (Institution $candidate): bool => $sources->every(
-                fn (Institution $source): bool => MergeInstitutions::incompatibility($candidate, $source) === null,
-            ))
+            ->filter(fn (Institution $candidate): bool => $actor->can('update', $candidate))
             ->take(20)
             ->map(fn (Institution $candidate): array => [
                 'id' => $candidate->id,
                 'label' => $candidate->name ?: $candidate->alias ?: $candidate->id,
                 'context' => (string) $candidate->tenant?->shortname,
+                'warnings' => $sources->flatMap(fn (Institution $source): array => MergeInstitutions::warnings($candidate, $source))
+                    ->unique()->values()->all(),
             ])->values();
 
         return $this->jsonSuccess($candidates);

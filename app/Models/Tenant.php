@@ -138,7 +138,7 @@ class Tenant extends Model
         return "tenant:alias:{$alias}";
     }
 
-    private function forgetLookupCaches(): void
+    public function forgetLookupCaches(): void
     {
         $cache = Cache::memo();
 

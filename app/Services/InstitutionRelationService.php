@@ -142,7 +142,7 @@ class InstitutionRelationService
     /**
      * The links a type takes part in, from its side. A self-link reads as outgoing.
      *
-     * @return list<array{id: int, created_at: string|null, updated_at: string|null, other: array{id: string, name: mixed}, direction: 'outgoing'|'incoming', kind: string, kind_label: string, mutual: bool, scope: string, scope_label: string, passes: array<string, object>|null}>
+     * @return list<array{id: int, created_at: string|null, updated_at: string|null, other: array{id: string, name: mixed}, direction: 'outgoing'|'incoming', kind: string, kind_label: string, mutual: bool, scope: string, passes: array<string, object>|null}>
      */
     public function typeLinksOf(InstitutionType $type): array
     {
@@ -167,7 +167,6 @@ class InstitutionRelationService
                     'mutual' => $link->mutual,
                     'passes' => $link->passes === null ? null : array_map(fn (array $filter): object => (object) $filter, $link->passes),
                     'scope' => $link->scope->value,
-                    'scope_label' => $link->scope->label(),
                 ];
             })
             ->filter()

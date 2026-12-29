@@ -1,6 +1,7 @@
 <template>
   <!-- `photo` fills the login photo: snow over it and a bough from its top-right corner. `corner` is the phones' bough over the form. -->
   <div
+    ref="root"
     class="pointer-events-none absolute inset-0 overflow-hidden"
     :data-slot="`login-winter-${place}`"
   >
@@ -29,6 +30,9 @@
 </template>
 
 <script setup lang="ts">
+import { useTemplateRef } from 'vue';
+
+import { useSteppedAnimations } from '@/Composables/useSteppedAnimations';
 import SnowFall from '@/Features/Admin/Appearance/falling/SnowFall.vue';
 
 import type { OrnamentKind } from '../tree/ornament/types';
@@ -37,6 +41,8 @@ import { along, STEM_BEND } from './firBough';
 import FirBough from './FirBough.vue';
 
 withDefaults(defineProps<{ place?: 'photo' | 'corner' }>(), { place: 'photo' });
+
+useSteppedAnimations(useTemplateRef<HTMLElement>('root'));
 
 const hangFrom = (t: number, thread: number, kind: OrnamentKind, delay: number) => {
   const [x, y] = along(STEM_BEND, t);

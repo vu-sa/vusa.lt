@@ -32,6 +32,7 @@
           frame="panel"
           :item-key="(term: PastMemberTerm) => term.pivot.id"
           :row-hover="() => false"
+          :row-muted="() => true"
         >
           <template #default="{ item: term }">
             <MemberTermRow

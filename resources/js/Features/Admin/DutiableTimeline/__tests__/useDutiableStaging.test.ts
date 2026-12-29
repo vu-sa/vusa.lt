@@ -12,6 +12,10 @@ function makeRow(overrides: Partial<ParsedRow> = {}): ParsedRow {
     duty_name: 'Parlamento narys',
     institution_id: 'inst-1',
     institution_name: 'Parlamentas',
+    cadence_windows: [],
+    cadence_id: null,
+    cadence_ids: [],
+    extras: null,
     holder_id: 'u1',
     holder_name: 'Vardas',
     holder_photo: null,
@@ -138,7 +142,7 @@ describe('useDutiableStaging', () => {
     ];
     await nextTick();
 
-    expect(staging.resolved(rows.value[1]).start_date).toBe('2024-07-18');
+    expect(staging.resolved(rows.value[1]!).start_date).toBe('2024-07-18');
   });
 
   it('revertAll clears all staged edits', () => {

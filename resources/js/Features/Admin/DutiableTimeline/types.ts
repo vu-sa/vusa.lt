@@ -69,8 +69,11 @@ export interface TimelineCadence {
   label: string;
   start_date: string;
   end_date: string;
-  institution_id: string | null;
-  is_global: boolean;
+  projected: boolean;
+  /** An institution's own beginnings move this one. */
+  shifted: boolean;
+  /** A date up to this far from the boundary reads as drift. */
+  threshold_days: number;
 }
 
 /**
@@ -138,13 +141,15 @@ export interface TimelinePayload {
   groups: TimelineGroup[];
   rows: TimelineRow[];
   cadences: TimelineCadence[];
-  cadence_defaults: { start_month_day: string; end_month_day: string };
+  /** The cadences each duty is measured against, by duty id. */
+  cadence_windows: Record<string, TimelineCadence[]>;
   diagnostics: TimelineDiagnostic[];
   meta: { row_count: number; truncated: boolean; max_rows: number };
 }
 
 /** A row with its dates parsed once, so renderers never re-parse per frame. */
 export interface ParsedRow extends TimelineRow {
+  cadence_windows: ParsedCadence[];
   startDate: Date;
   /** `null` means open-ended — the bar runs to the right edge with an arrow. */
   endDate: Date | null;

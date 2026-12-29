@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h } from 'vue';
 
-import { loadPaletteResults } from '@/Components/CommandPalette/loadPaletteResults';
+import { preloadPalette } from '@/Components/CommandPalette/loadPaletteResults';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
 import AdminLayout from '../AdminLayout.vue';
@@ -13,7 +13,7 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('@/Composables/usePWA', () => ({ usePWA: () => ({ isPWA: false, setAppBadge: vi.fn() }) }));
 
 vi.mock('@/Components/CommandPalette/loadPaletteResults', () => ({
-  loadPaletteResults: vi.fn().mockResolvedValue({}),
+  preloadPalette: vi.fn(),
 }));
 
 // The layout's visit tracker calls `route().current()`, which the shared Ziggy mock lacks.
@@ -92,13 +92,13 @@ describe('AdminLayout', () => {
     );
   });
 
-  it('loads the palette results ahead of the first open', () => {
+  it('loads the palette and its personal records ahead of the first open', () => {
     vi.useFakeTimers();
     mountLayout();
     vi.advanceTimersByTime(3000);
     vi.useRealTimers();
 
-    expect(loadPaletteResults).toHaveBeenCalled();
+    expect(preloadPalette).toHaveBeenCalled();
   });
 
   it('opens the shared keyboard shortcuts dialog with ?', async () => {

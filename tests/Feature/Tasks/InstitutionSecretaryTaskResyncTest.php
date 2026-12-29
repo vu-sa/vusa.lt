@@ -26,7 +26,7 @@ beforeEach(function (): void {
     $this->admin->assignRole(config('permission.super_admin_role_name'));
 
     $this->institution = Institution::factory()->for($this->tenant)->create();
-    $this->cadence = Cadence::factory()->forYear(2025)->create(['institution_id' => $this->institution->id]);
+    $this->cadence = Cadence::factory()->forYear(2025)->create();
 
     $duty = Duty::factory()->for($this->institution)->create();
     grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
@@ -58,7 +58,7 @@ test('the open task starts with the members active at the meeting date', functio
 test('a meeting on a shared cadence day uses the newer secretary roster', function (): void {
     $this->travelTo('2026-07-01 14:00:00');
     $this->cadence->update(['end_date' => '2026-07-01']);
-    $new = Cadence::factory()->forYear(2026)->create(['institution_id' => $this->institution->id]);
+    $new = Cadence::factory()->forYear(2026)->create();
     InstitutionSecretary::create([
         'institution_id' => $this->institution->id, 'cadence_id' => $this->cadence->id, 'user_id' => $this->member->id,
     ]);
@@ -151,59 +151,31 @@ test('re-syncing sends nobody a task-assigned notification', function (): void {
     Notification::assertNotSentTo($this->nominee, TaskAssignedNotification::class);
 });
 
-describe('switching between the shared ladder and own terms', function (): void {
-    beforeEach(function (): void {
-        // Start the institution on the shared ladder, with the nominee carrying the task.
-        $this->cadence->update(['institution_id' => null]);
-
-        asUser($this->admin)->put(route('institutions.secretaries.update', $this->institution), [
-            'cadence_id' => $this->cadence->id,
-            'user_ids' => [$this->nominee->id],
-        ])->assertRedirect();
-    });
-
-    test('an own term that leaves the meeting uncovered hands the task back to the members', function (): void {
-        Cadence::factory()->forYear(2026)->create(['institution_id' => $this->institution->id]);
-
-        expect($this->task->fresh()->users()->pluck('users.id')->all())->toBe([$this->member->id]);
-    });
-
-    test('dropping the last own term gives the task back to the shared roster', function (): void {
-        $override = Cadence::factory()->forYear(2026)->create(['institution_id' => $this->institution->id]);
-
-        asUser($this->admin)->delete(route('settings.cadences.destroy', $override))->assertRedirect();
-
-        expect($this->task->fresh()->users()->pluck('users.id')->all())->toBe([$this->nominee->id]);
-    });
-});
-
-test('tasks follow a boundary meeting shared by a staffed and an unstaffed term', function (bool $staffedSavedFirst): void {
-    $opening = Meeting::factory()->hasAttached($this->institution)->create(['start_time' => '2025-12-01 10:00']);
-    $terms = [
-        'unstaffed' => ['start_date' => '2025-07-01', 'end_date' => '2025-11-30', 'end_meeting_id' => $opening->id],
-        'staffed' => ['start_date' => '2025-12-01', 'end_date' => '2026-06-30', 'start_meeting_id' => $opening->id],
-    ];
-    $this->cadence->delete();
-    $cadences = collect($staffedSavedFirst ? array_reverse($terms) : $terms)
-        ->map(fn (array $term) => Cadence::factory()->create(['institution_id' => $this->institution->id, ...$term]));
+test('a moved source meeting resyncs follower tasks on both sides of the changed boundary', function (): void {
+    $source = Institution::factory()->for($this->tenant)->create();
+    $this->institution->update(['cadence_institution_id' => $source->id]);
+    $opening = Meeting::factory()->hasAttached($source)->create(['start_time' => '2025-12-01 10:00']);
+    $source->cadenceStarts()->create(['cadence_id' => $this->cadence->id, 'date' => '2025-12-01', 'meeting_id' => $opening->id]);
     asUser($this->admin)->put(route('institutions.secretaries.update', $this->institution), [
-        'cadence_id' => $cadences['staffed']->id, 'user_ids' => [$this->nominee->id],
+        'cadence_id' => $this->cadence->id, 'user_ids' => [$this->nominee->id],
     ])->assertRedirect();
     $carriers = fn (): array => $this->task->fresh()->users()->pluck('users.id')->all();
     expect($carriers())->toBe([$this->member->id]);
 
-    // The task's meeting is on 2025-11-01.
     $opening->update(['start_time' => '2025-10-15 10:00']);
     expect($carriers())->toBe([$this->nominee->id]);
 
     $opening->update(['start_time' => '2025-12-01 10:00']);
     expect($carriers())->toBe([$this->member->id]);
-})->with(['staffed saved first' => true, 'unstaffed saved first' => false]);
+
+    $this->institution->update(['cadence_institution_id' => null]);
+    expect($carriers())->toBe([$this->nominee->id]);
+});
 
 test('nominating a secretary creates the agenda task of a recent meeting nobody could carry', function (string $day, bool $created): void {
     $this->travelTo('2026-06-01 12:00');
     $empty = Institution::factory()->for($this->institution->tenant)->create();
-    $cadence = Cadence::factory()->forYear(2025)->create(['institution_id' => $empty->id]);
+    $cadence = $this->cadence;
     $meeting = Meeting::factory()->hasAttached($empty)->create(['start_time' => "{$day} 15:00"]);
     AgendaItem::factory()->for($meeting)->create();
     expect($meeting->tasks()->exists())->toBeFalse();

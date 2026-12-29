@@ -16,25 +16,6 @@ use Illuminate\Support\Collection;
 final class CadenceMatcher
 {
     /**
-     * An institution that defines its own cadences never falls back to the global ladder —
-     * same rule as ResolveCadenceForDuty, or Parlamentas would be measured against a July
-     * boundary it does not use.
-     *
-     * @param  Collection<int, Cadence>  $cadences
-     * @return Collection<int, Cadence>
-     */
-    public static function applicable(Collection $cadences, ?string $institutionId): Collection
-    {
-        $scoped = $institutionId === null
-            ? collect()
-            : $cadences->where('institution_id', $institutionId);
-
-        return $scoped->isNotEmpty()
-            ? $scoped->values()
-            : $cadences->whereNull('institution_id')->values();
-    }
-
-    /**
      * The cadence an edge of a period belongs to. On a day two cadences share,
      * a start belongs to the newer one and an end to the older one.
      *
@@ -47,6 +28,22 @@ final class CadenceMatcher
             ->sortBy(fn (Cadence $cadence) => $cadence->start_date->getTimestamp());
 
         return $isStart ? $containing->last() : $containing->first();
+    }
+
+    /**
+     * The cadence whose boundary a date is measured against. Where an institution began on its own day,
+     * a date just across that boundary drifted from it, not from the far side of the window it fell into.
+     *
+     * @param  Collection<int, Cadence>  $pool
+     */
+    public static function nearestEdge(Collection $pool, Carbon $date, bool $isStart): ?Cadence
+    {
+        $containing = self::containingEdge($pool, $date, $isStart);
+
+        return $pool
+            ->filter(fn (Cadence $cadence) => $cadence->fromInstitutionStarts || $cadence->is($containing))
+            ->sortBy(fn (Cadence $cadence) => ($isStart ? $cadence->start_date : $cadence->end_date)->diffInDays($date, absolute: true))
+            ->first();
     }
 
     /**

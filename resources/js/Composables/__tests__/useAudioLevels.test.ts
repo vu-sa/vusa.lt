@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h, watch } from 'vue';
 
+import { createAudioLevels } from '../useAudioLevels';
 import { createStartFmProvider, type StartFmContext } from '../useStartFm';
 
 let radio: StartFmContext;
@@ -13,8 +14,11 @@ let loudness: number;
 
 class FakeAudioContext extends EventTarget {
   state = 'suspended';
+  currentTime = 0;
+  sampleRate = 48_000;
+  outputLatency = 0;
   destination = {};
-  createMediaElementSource = vi.fn(() => ({ connect: vi.fn() }));
+  createMediaElementSource = vi.fn(() => ({ connect: vi.fn((next: unknown) => next) }));
 
   constructor() {
     super();
@@ -33,10 +37,28 @@ class FakeAudioContext extends EventTarget {
   close = vi.fn(async () => this.become('closed'));
   interrupt = () => this.become('interrupted');
 
+  createBiquadFilter = () => ({
+    frequency: {},
+    Q: {},
+    connect: (next: unknown) => next,
+  });
+
   createAnalyser = () => ({
     frequencyBinCount: 512,
+    minDecibels: -100,
+    maxDecibels: -30,
     connect: vi.fn(),
     getByteFrequencyData: (bins: Uint8Array) => bins.fill(loudness),
+    // A tone that is loud in every other tenth of a second.
+    getFloatTimeDomainData: (samples: Float32Array) => {
+      const end = Math.round(this.currentTime * this.sampleRate);
+      samples.forEach((_, i) => {
+        const at = end - samples.length + i;
+        samples[i] = at >= 0 && Math.floor(at / 4800) % 2 ? 0.5 : 0.005;
+      });
+    },
+    getFloatFrequencyData: (bins: Float32Array) =>
+      bins.fill(loudness ? -100 + (loudness / 255) * 70 : -Infinity),
   });
 }
 
@@ -93,10 +115,32 @@ describe('START FM sound levels', () => {
     radio.open();
     await flushPromises();
     expect(contexts[0]?.createMediaElementSource).toHaveBeenCalledExactlyOnceWith(audio);
-    expect(radio.readLevels()).toEqual({ bars: [1, 1, 1, 1], bass: 1 });
+    expect(radio.readLevels()).toEqual({ bars: [1, 1, 1, 1] });
     loudness = 0;
     // One sample is shared within a frame.
-    await vi.waitFor(() => expect(radio.readLevels()?.bass).toBe(0));
+    await vi.waitFor(() => expect(radio.readLevels()?.bars[0]).toBe(0));
+  });
+
+  it('falls as fast at 30 frames a second as at 60', async () => {
+    radio.open();
+    await flushPromises();
+    const fallen = (every: number) => {
+      vi.useFakeTimers();
+      loudness = 200;
+      vi.advanceTimersByTime(1000);
+      radio.readLevels();
+      loudness = 150;
+      for (let time = 0; time < 100; time += every) {
+        vi.advanceTimersByTime(every);
+        radio.readLevels();
+      }
+      const bass = radio.readLevels()!.bars[0]!;
+      vi.useRealTimers();
+      return bass;
+    };
+
+    expect(fallen(10)).toBeLessThan(0.9);
+    expect(fallen(50)).toBeCloseTo(fallen(10), 1);
   });
 
   it('trusts the levels only once it has heard something, as Safari reports a live stream as silence', async () => {
@@ -211,5 +255,41 @@ describe('START FM sound levels', () => {
     await flushPromises();
     wrapper.unmount();
     expect(contexts[0]?.close).toHaveBeenCalledOnce();
+  });
+});
+
+describe('steps of sound', () => {
+  const listen = async () => {
+    const levels = createAudioLevels(vi.fn());
+    levels.prepare(audio);
+    levels.connect(audio);
+    await flushPromises();
+    return { levels, context: contexts.at(-1)! };
+  };
+
+  it('hears the same steps at any frame rate', async () => {
+    const heard = async (every: number) => {
+      const { levels, context } = await listen();
+      const low: number[] = [];
+      for (let time = every; time <= 1.0001; time += every) {
+        context.currentTime = time;
+        low.push(...levels.readSteps()!.steps.map((step) => Math.round(step[0])));
+      }
+      return low;
+    };
+    const smooth = await heard(1 / 60);
+    expect(smooth.slice(0, 90)).toEqual((await heard(1 / 30)).slice(0, 90));
+    expect(smooth.slice(8, 12)).toEqual([-46, -46, -6, -6]);
+  });
+
+  it('says how much it missed, and when the ear hears it', async () => {
+    const { levels, context } = await listen();
+    context.currentTime = 0.505;
+    context.outputLatency = 0.2;
+    const sound = levels.readSteps()!;
+    expect(sound.steps.length + sound.missed).toBe(50);
+    expect(sound.missed).toBeGreaterThan(40);
+    expect(sound.since).toBeCloseTo(5 - 200);
+    expect(levels.readSteps()!.steps).toEqual([]);
   });
 });

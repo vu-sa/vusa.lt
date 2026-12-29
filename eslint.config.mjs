@@ -188,7 +188,8 @@ export default defineConfig(
   },
   {
     files: ['resources/js/**/*.vue'],
-    ignores: [...tests, 'resources/js/Components/Shared/DesignTokens.vue'], // Shown in Storybook only.
+    // The two parts are shown in Storybook only.
+    ignores: [...tests, 'resources/js/Components/Shared/{DesignTokens,BeatMonitor}.vue'],
     rules: {
       'vue/no-unused-emit-declarations': 'error',
       'vue/no-unused-properties': 'error',

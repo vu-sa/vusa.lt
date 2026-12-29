@@ -25,7 +25,9 @@ class MergeCandidatesRequest extends FormRequest
             'type' => ['required', 'string', Rule::in(['users', 'duties', 'study-programs', 'tags', 'reservations', 'institutions'])],
             'source_ids' => ['required', 'array', 'min:1', 'max:20'],
             'source_ids.*' => ['required', 'string', 'distinct', ...(in_array($this->route('type'), ['reservations', 'institutions'], true) ? ['ulid'] : [])],
-            'query' => ['required', 'string', 'min:2', 'max:100'],
+            'query' => ['required_without:target_id', 'nullable', 'string', 'min:2', 'max:100'],
+            // Asks about one institution already chosen, for its warnings.
+            'target_id' => ['sometimes', 'nullable', 'ulid', Rule::prohibitedIf($this->route('type') !== 'institutions')],
         ];
     }
 }

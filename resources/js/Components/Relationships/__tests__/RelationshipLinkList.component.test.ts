@@ -26,7 +26,6 @@ const links: RelationshipLinkRow[] = [
     kind_label: 'Susijusi',
     mutual: true,
     scope: InstitutionTypeLinkScope.AllTenants,
-    scope_label: 'Tarp visų padalinių',
   },
 ];
 
@@ -61,7 +60,7 @@ describe('RelationshipLinkList', () => {
 
     expect(rows[0].text()).toContain('KAP Taryba');
     expect(rows[1].text()).toContain('To paties tipo institucijos');
-    expect(rows[1].text()).toContain('Tarp visų padalinių');
+    expect(rows[1].text()).toContain('relationships.sees.all_tenants_mutual');
   });
 
   it('hides every action from someone who cannot manage links', () => {

@@ -163,6 +163,7 @@ return [
         'title' => 'Atsakomybės',
         'description' => 'Ką ši pareigybė daro. Atsakomybės suteikia ir tam reikalingas teises.',
         'remove_confirm' => 'Pašalinti atsakomybę „:name“?',
+        'toggle' => 'Aprašymas: :name',
         'via_duty_type' => 'Per tipą „:name“',
         'via_institution' => 'Per instituciją „:name“',
     ],

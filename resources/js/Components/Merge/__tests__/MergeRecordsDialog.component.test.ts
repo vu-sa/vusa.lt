@@ -4,9 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import MergeRecordsDialog from '@/Components/Merge/MergeRecordsDialog.vue';
 import UserMergeDetails from '@/Components/Merge/UserMergeDetails.vue';
+import { apiRequest } from '@/Composables/apiRequest';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
+vi.mock('@/Composables/apiRequest', () => ({ apiRequest: vi.fn() }));
 
 const records = [
   {
@@ -114,5 +116,43 @@ describe('MergeRecordsDialog.vue', () => {
       }),
       expect.any(Object),
     );
+  });
+
+  it('warns what changes for institutions merged into the chosen one', async () => {
+    vi.mocked(apiRequest).mockResolvedValue({
+      ok: true,
+      data: [{ id: 'other', label: 'Taryba', warnings: ['meetings_become_public'] }],
+    } as Awaited<ReturnType<typeof apiRequest>>);
+    const wrapper = mountDialog({ type: 'institutions' });
+    expect(wrapper.find('[data-slot="merge-warnings"]').exists()).toBe(false);
+
+    await recordButton(wrapper, 'jonas@gmail.com').trigger('click');
+    await flushPromises();
+
+    expect(vi.mocked(apiRequest).mock.calls.at(-1)![0]).toContain('mergeCandidates.index');
+    expect(wrapper.get('[data-slot="merge-warnings"]').text()).toBe(
+      'institutions.merge.meetings_become_public',
+    );
+  });
+
+  it('cannot merge institutions until the check of this choice succeeds', async () => {
+    type Response = Awaited<ReturnType<typeof apiRequest>>;
+    let answer: (response: Response) => void = () => {};
+    vi.mocked(apiRequest).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const wrapper = mountDialog({ type: 'institutions' });
+    const submit = () => wrapper.get('[data-slot="merge-submit"]').attributes('disabled');
+
+    await recordButton(wrapper, 'jonas@gmail.com').trigger('click');
+    expect(submit()).toBeDefined();
+
+    answer({ ok: false, data: null } as Response);
+    await flushPromises();
+    expect(submit()).toBeDefined();
+
+    vi.mocked(apiRequest).mockResolvedValue({ ok: true, data: [{ warnings: [] }] } as Response);
+    await wrapper.get('[data-slot="merge-check-failed"] button').trigger('click');
+    await flushPromises();
+    expect(submit()).toBeUndefined();
+    expect(wrapper.find('[data-slot="merge-check-failed"]').exists()).toBe(false);
   });
 });

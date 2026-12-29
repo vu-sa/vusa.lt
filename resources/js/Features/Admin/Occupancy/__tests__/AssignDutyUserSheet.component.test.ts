@@ -142,6 +142,30 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(lastForm().end_date).toBe('2027-06-30');
     });
 
+    it('starts on the conference day when the cadence begins with a meeting, unless that day is a guess', async () => {
+      const conference = {
+        ...cadences[0]!,
+        start_date: '2026-04-18',
+        end_date: '2027-04-17',
+        begins_together: true,
+        start_meeting: { id: 'm-1', title: 'VU SA konferencija', institution: null },
+      };
+      respondWithCadences([conference]);
+      const wrapper = mountSheet();
+      await flushPromises();
+      expect(lastForm().start_date).toBe('2026-04-18');
+      expect(wrapper.get('[data-testid="assign-cadence"]').text()).toContain(
+        'cadences.begins_with',
+      );
+
+      respondWithCadences([
+        { ...conference, projected: true, begins_together: false, start_meeting: null },
+      ]);
+      mountSheet();
+      await flushPromises();
+      expect(lastForm().start_date).toBe('2026-09-20');
+    });
+
     it('spans a previous cadence in full', async () => {
       respondWithCadences();
       const wrapper = mountSheet();
@@ -793,6 +817,18 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(vi.mocked(form.patch).mock.calls[0][0]).toContain('/mocked-route/dutiables.update');
     });
 
+    it('moves the term to another duty, and back when the change is cancelled', async () => {
+      const wrapper = mountSheet({ dutiable });
+      expect(wrapper.find('[data-testid="move-duty"]').exists()).toBe(false);
+
+      await wrapper.get('[data-testid="change-duty"]').trigger('click');
+      await wrapper.get('[data-testid="duty-search"]').trigger('click');
+      expect(lastForm().duty_id).toBe('duty-7');
+
+      await wrapper.get('[data-testid="change-duty"]').trigger('click');
+      expect(lastForm().duty_id).toBe('duty-1');
+    });
+
     describe('quota padalinys', () => {
       const quotaTenants = [{ id: 3, shortname: 'VU SA MIF', quota: 3, occupied: 2 }];
       const submittedPayload = async (wrapper: ReturnType<typeof mount>) => {
@@ -876,7 +912,7 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(wrapper.findAll('button').some((b) => b.text() === 'common.delete')).toBe(true);
     });
 
-    it('locks dates and hides ending or deleting for an ex-officio term', () => {
+    it('locks dates and hides moving, ending or deleting for an ex-officio term', () => {
       const wrapper = mountSheet({
         dutiable: { ...dutiable, via_dutiable_id: 'source-1' },
         duty: null,

@@ -4,7 +4,18 @@
    the elements around the turtle with `data-quiet-path`; keep `QUIET_TIMES` in step with the times here.
    ================================================================================== */
 
+/* The hue everything takes on, one for each song (`useSongHue`); and a colour made of it that can fade. */
+:root {
+  --song-hue: 247;
+}
+@property --quiet-tone {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
 html[data-quiet] {
+  --song-fade: 3s;
   --quiet-fade: 3000ms;
   --quiet-page: 1500ms;
   --quiet-near: 3000ms;
@@ -49,7 +60,8 @@ html[data-quiet] {
     transform-origin: bottom center;
     transition:
       translate var(--quiet-settle) ease-in-out var(--quiet-start),
-      scale var(--quiet-settle) ease-in-out var(--quiet-start);
+      scale var(--quiet-settle) ease-in-out var(--quiet-start),
+      --turtle-quieted var(--quiet-dim) ease-in-out var(--quiet-dim-start);
   }
 
   [data-quiet-turtle] .turtle-place {
@@ -57,8 +69,21 @@ html[data-quiet] {
   }
 }
 
+/* From here on only a new song changes the colours. */
+html[data-quiet='quiet'] {
+  --song-fade: 8s;
+
+  [data-quiet-turtle] {
+    transition:
+      translate var(--quiet-settle) ease-in-out var(--quiet-start),
+      scale var(--quiet-settle) ease-in-out var(--quiet-start),
+      --turtle-quieted var(--song-fade) ease-in-out;
+  }
+}
+
 /* Coming back, all at once and quickly. */
 html[data-quiet='returning'] {
+  --song-fade: 600ms;
   --quiet-fade: 600ms;
   --quiet-page: 0ms;
   --quiet-near: 250ms;
@@ -87,15 +112,24 @@ html:is([data-quiet='leaving'], [data-quiet='quiet']) {
     box-shadow: none;
   }
 
+  /* The haze of the forest, by day and by night. */
+  [data-quiet-turtle] {
+    --turtle-quieted: oklch(0.66 0.05 var(--song-hue));
+  }
+
   /* Not on its parent, which holds the hint. */
   [data-quiet-turtle] .turtle-place {
-    opacity: 0.45;
+    opacity: 0.3;
   }
 
   /* Only where there is a blur: a new one inside it would draw the ground twice. */
   [data-quiet-path]:is(.u-panel, .u-panel-ground) {
     backdrop-filter: blur(0);
   }
+}
+
+html.dark:is([data-quiet='leaving'], [data-quiet='quiet']) [data-quiet-turtle] {
+  --turtle-quieted: oklch(0.3 0.13 var(--song-hue));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -108,6 +142,16 @@ html:is([data-quiet='leaving'], [data-quiet='quiet']) {
 /* Even a blur of 0 has its box drawn apart from the rest, and on some screens it shows as a rectangle on the beat. */
 html[data-quiet='quiet'] body * {
   backdrop-filter: none !important;
+}
+
+/* What has faded away would go on moving, and be drawn again for nobody. Hiding it would lose the keyboard's place. */
+html[data-quiet='quiet']
+  :is(
+    [data-slot='shell-chrome'],
+    [data-quiet-path] > :not([data-quiet-path], [data-quiet-turtle], [data-slot='app-background'])
+  )
+  * {
+  animation-play-state: paused !important;
 }
 
 /* Out of sight, so out of reach: the keyboard brings everything back before it can press anything. */

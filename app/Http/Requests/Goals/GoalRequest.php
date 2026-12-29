@@ -30,8 +30,7 @@ abstract class GoalRequest extends FormRequest
             'evaluation.lt' => 'nullable|string',
             'evaluation.en' => 'nullable|string',
             'tenant_id' => ['required', 'integer', Rule::exists('tenants', 'id')->where('goals_enabled', true), $this->tenantIdInAuthorizedScope($this->tenantScopePermission)],
-            // Institution overrides belong to one body's terms; a padalinys plans by the shared ladder.
-            'cadence_id' => ['nullable', 'string', Rule::exists('cadences', 'id')->whereNull('institution_id')],
+            'cadence_id' => ['nullable', 'string', Rule::exists('cadences', 'id')],
             // A crafted payload must not make another padalinys' duty responsible for this goal.
             'responsible_duty_id' => ['nullable', 'string', Rule::exists('duties', 'id')->withoutTrashed()->whereIn(
                 'institution_id',

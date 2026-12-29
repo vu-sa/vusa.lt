@@ -9,7 +9,14 @@ import type { TypesenseConfig } from '@/Search/core/types';
 import type { DutyPronouns } from '@/Utils/String';
 import type { ZiggyContext } from '@/Utils/ziggyConfig';
 
-import type { AppBackground, AppPrecipitation, HeroHeight, LocaleEnum, ModelEnum } from './enums';
+import type {
+  AnimationPace,
+  AppBackground,
+  AppPrecipitation,
+  HeroHeight,
+  LocaleEnum,
+  ModelEnum,
+} from './enums';
 
 export interface ActiveSeason {
   key: 'advent';
@@ -80,6 +87,7 @@ interface User extends Pick<
     background?: `${AppBackground}`;
     precipitation?: `${AppPrecipitation}`;
     hero_weather?: boolean;
+    animations?: `${AnimationPace}`;
     hero_height?: `${HeroHeight}`;
     hero_photo?: string;
     season_tree_alias?: boolean;
@@ -199,6 +207,8 @@ export type PageProps<T extends Record<string, unknown> = Record<string, unknown
         }>;
         /** Route-name patterns (`meetings.*`) living inside this section — see `resolveActive()`. */
         matches: string[];
+        /** Lives in another workspace; a direct link opens it there. */
+        borrowed?: boolean;
       }>;
       /** The sections as menus show them; `sections` holds the keys behind each entry. */
       menu: Array<{

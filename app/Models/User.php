@@ -19,6 +19,7 @@ use App\Services\ModelAuthorizer;
 use App\Services\NotificationRouter;
 use App\Services\TreeOrnamentPresenter;
 use App\Services\Typesense\SearchText;
+use App\Support\DutyPriority;
 use App\Support\PushEndpoints;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -220,7 +221,7 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
     #[Scope]
     protected function withSearchableRelations(Builder $query): void
     {
-        $query->with(['current_duties.institution.tenant', 'previous_duties', 'duties']);
+        $query->with(['current_duties.institution.tenant', 'current_duties.institution.types', 'current_duties.types', 'previous_duties', 'duties', 'media']);
     }
 
     /**
@@ -234,9 +235,10 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
 
     public function toSearchableArray(): array
     {
-        $this->loadMissing(['current_duties.institution.tenant', 'previous_duties', 'duties']);
+        $this->loadMissing(['current_duties.institution.tenant', 'current_duties.institution.types', 'current_duties.types', 'previous_duties', 'duties', 'media']);
 
-        $currentDuties = $this->current_duties;
+        // The first one stands beside the name in search results.
+        $currentDuties = DutyPriority::sort($this->current_duties);
         // Order previous duties most-recent-first so the freshest history surfaces first.
         $previousDuties = $this->previous_duties->sortByDesc(fn (Duty $duty) => $duty->pivot?->end_date)->values();
 
@@ -261,6 +263,7 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
+            'profile_photo_url' => $this->imageData('profile_photo')['thumb'] ?? ($this->profile_photo_path ?: null),
             'tenant_ids' => $tenantIds,
             'tenant_shortname' => $tenantShortname,
             'institution_ids' => $institutionIds,
@@ -413,6 +416,12 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
 
     public function afterImageMediaChanged(string $collection): void
     {
+        $this->unsetRelation('media');
+
+        if (! $this->trashed()) {
+            $this->searchable();
+        }
+
         app(ContactSearchIndexSynchronizer::class)->userChanged($this);
     }
 

@@ -39,7 +39,7 @@ class MeetingObserver
 
     public function saved(Meeting $meeting): void
     {
-        $meeting->syncCalendarAndAnchoredCadences();
+        $meeting->syncCalendarAndCadenceStarts();
 
         if ($meeting->wasChanged('start_time') && $meeting->isDirty('start_time')) {
             app(MeetingTaskSubscriber::class)->handleMeetingRescheduled($meeting);

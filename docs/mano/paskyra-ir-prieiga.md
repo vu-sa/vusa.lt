@@ -117,6 +117,8 @@ Puslapyje **Išvaizda** (`/mano/profile/appearance`) pasirinkimai pritaikomi iš
   **Žiema** galioja ištisus metus. Įjungus didelį kontrastą, fono piešinys nerodomas.
 - **Sniegas ir lietus**: matomi tik su piešiniu fone. Jie gali kristi pagal tikrą orą, nesirodyti arba,
   pasirinkus žiemos foną, gali visada snigti. Formose, darbo lentose ir sumažinus judesį niekas nekrenta.
+- **Animacijos**: įprastai **Taupios**. Pasirinkus **Sklandžios**, sniegas ir lietus, vėžliukas ir START FM
+  garso stulpeliai juda sklandžiau, bet naudoja daugiau energijos. Sumažinus judesį, šio pasirinkimo nėra.
 - **Oras**: ar rodyti orą Pradžioje ir kurio miesto – Vilniaus, Kauno ar Šiaulių. Duomenys iš meteo.lt.
 - **Pradžios nuotrauka**: automatinė, bendruomenės arba bet kurio padalinio nuotrauka;
   ji gali būti žema, vidutinė arba aukšta.

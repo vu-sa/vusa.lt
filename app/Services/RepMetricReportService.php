@@ -17,7 +17,7 @@ class RepMetricReportService
 
     public function currentCadence(): ?Cadence
     {
-        return Cadence::query()->globalLadder()->containing(now('Europe/Vilnius')->toDateString())
+        return Cadence::query()->containing(now('Europe/Vilnius')->toDateString())
             ->latest('start_date')->first();
     }
 
@@ -26,7 +26,7 @@ class RepMetricReportService
     {
         $current = $this->currentCadence();
 
-        return Cadence::query()->globalLadder()
+        return Cadence::query()
             ->whereDate('end_date', '<', $current?->start_date->toDateString() ?? now('Europe/Vilnius')->toDateString())
             ->latest('end_date');
     }

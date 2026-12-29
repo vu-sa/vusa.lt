@@ -42,7 +42,6 @@ const stubs = {
 };
 
 const baseProps = {
-  pendingInstitutionRequests: { items: [], total: 0 },
   homeInstitutions: { items: [], followedTotal: 0, requestsTotal: 0 },
   upcomingMeetingsTotal: 0,
   actionWindowLaunch: null,
@@ -184,7 +183,6 @@ describe('ShowAdminHome', () => {
     );
     const requestRow = { id: 'inst-1', name: 'MIF taryba', activity_request: { id: 'req-1' } };
     const wrapper = mountPage({
-      pendingInstitutionRequests: { items: [requestRow], total: 1 },
       homeInstitutions: { items: [requestRow], followedTotal: 0, requestsTotal: 1 },
     });
     const primary = wrapper.get('[data-slot="home-primary-section"]');
@@ -213,16 +211,6 @@ describe('ShowAdminHome', () => {
       wrapper.get('site-content-lists-stub').element,
     );
     expect(wrapper.find('[data-slot="home-secondary-section"]').exists()).toBe(false);
-  });
-
-  it('shows recently edited records below QuickAccess when present', () => {
-    const wrapper = mountPage({
-      recentlyEdited: [{ id: 'b' }],
-    });
-    expect(wrapper.find('recently-edited-list-stub').exists()).toBe(true);
-    expect(wrapper.get('[data-slot="home-destinations-section"]').element.nextElementSibling).toBe(
-      wrapper.get('recently-edited-list-stub').element,
-    );
   });
 
   it('lets institutions and quick actions share the full row when tasks collapse', () => {

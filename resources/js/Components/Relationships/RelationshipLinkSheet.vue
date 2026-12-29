@@ -4,9 +4,6 @@
     :created-at="link?.created_at"
     :updated-at="link?.updated_at"
     :title="link ? entityText('edit', 'relationship') : entityText('add', 'relationship')"
-    :description="
-      $t('Rodyklė rodo, kas ką mato: šaltinio nariai mato tikslo posėdžius ir darbotvarkes.')
-    "
     :processing="form.processing"
     :dirty="form.isDirty"
     :disabled="!link && !form.other_id"
@@ -69,16 +66,7 @@
         />
       </FormFieldWrapper>
 
-      <FormFieldWrapper
-        v-if="!link"
-        id="relationship-direction"
-        :label="$t('Kryptis')"
-        :hint="
-          form.direction === 'outgoing'
-            ? $t(':record nariai matys pasirinktą', { record: recordName })
-            : $t('Pasirinktos nariai matys :record', { record: recordName })
-        "
-      >
+      <FormFieldWrapper v-if="!link" id="relationship-direction" :label="$t('Kryptis')">
         <FormSegmentedControl
           v-model="form.direction"
           :options="directionOptions"
@@ -96,26 +84,19 @@
       </FormFieldWrapper>
 
       <div class="overflow-hidden u-panel">
-        <FormCheckboxRow
-          v-model="form.mutual"
-          :label="$t('Abipusis ryšys')"
-          :hint="$t('Abiejų pusių nariai matys vieni kitų posėdžius ir darbotvarkes.')"
-        />
+        <FormCheckboxRow v-model="form.mutual" :label="$t('Abipusis ryšys')" />
       </div>
 
       <PassedAgendaItemsField
         v-if="passTemplates?.length"
         v-model="form.passes"
         :templates="passTemplates"
-        :from="passesFrom"
-        :to="passesTo"
       />
 
       <FormFieldWrapper
         v-if="subject === 'type' && !link"
         id="relationship-scope"
         :label="$t('Aprėptis')"
-        :hint="scopeHints[form.scope]"
         :error="form.errors.scope"
       >
         <FormSegmentedControl
@@ -126,6 +107,13 @@
           stack-when-narrow
         />
       </FormFieldWrapper>
+
+      <FormCallout data-testid="relationship-callout" aria-live="polite">
+        {{ linkSentence(sides) }}
+        <span v-if="form.passes" class="mt-1 block">
+          {{ $t('relationships.passes', { from: ends.seen, to: ends.seer }) }}
+        </span>
+      </FormCallout>
     </template>
   </SheetForm>
 </template>
@@ -138,7 +126,7 @@ import { computed, ref, watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
-import { FormCheckboxRow, SheetForm } from '@/Components/Patterns';
+import { FormCallout, FormCheckboxRow, SheetForm } from '@/Components/Patterns';
 import FormSegmentedControl, {
   type FormSegmentOption,
 } from '@/Components/Patterns/FormSegmentedControl.vue';
@@ -149,6 +137,7 @@ import { NativeSelect } from '@/Components/ui/native-select';
 import { InstitutionTypeLinkScope } from '@/Types/enums';
 import { entityText } from '@/Utils/entityText';
 
+import { linkEnds, linkSentence } from './linkSentence';
 import PassedAgendaItemsField from './PassedAgendaItemsField.vue';
 import type {
   PassRules,
@@ -193,51 +182,33 @@ const picking = ref(false);
 const otherName = ref('');
 
 const directionOptions = computed<FormSegmentOption<Direction>[]>(() => [
-  { value: 'outgoing', label: $t('Ši → kita') },
-  { value: 'incoming', label: $t('Kita → ši') },
+  { value: 'outgoing', label: $t('relationships.direction_outgoing') },
+  { value: 'incoming', label: $t('relationships.direction_incoming') },
 ]);
 
-// Items travel against the arrow: from the body that is seen to the body that sees it.
+// Nothing is picked yet: the sentence still reads, with a stand-in for the other side.
 const linkedName = computed(
   () =>
     (props.subject === 'type'
       ? (props.link?.other.name ??
         props.typeOptions?.find((option) => option.id === form.other_id)?.name)
-      : otherName.value) || $t('pending_agenda.passes_other'),
+      : otherName.value) || $t('relationships.not_picked'),
 );
-// A type linked with itself has one name on both sides, so the scope tells them apart.
-const side = (name: string, label: string) =>
-  props.subject === 'type' && form.scope === InstitutionTypeLinkScope.MainToUnits
-    ? `${name} (${label})`
-    : name;
-const passesFrom = computed(() =>
-  side(
-    form.direction === 'outgoing' ? linkedName.value : props.recordName,
-    $t('pending_agenda.side_units'),
-  ),
-);
-const passesTo = computed(() =>
-  side(
-    form.direction === 'outgoing' ? props.recordName : linkedName.value,
-    $t('pending_agenda.side_main'),
-  ),
-);
+const sides = computed(() => ({
+  subject: props.subject,
+  recordName: props.recordName,
+  otherName: linkedName.value,
+  direction: form.direction,
+  mutual: form.mutual,
+  scope: form.scope,
+}));
+const ends = computed(() => linkEnds(sides.value));
 
 const scopeOptions = computed<FormSegmentOption<InstitutionTypeLinkScope>[]>(() => [
   { value: InstitutionTypeLinkScope.SameTenant, label: $t('Padalinio viduje') },
-  { value: InstitutionTypeLinkScope.MainToUnits, label: $t('Centrinis → padaliniai') },
+  { value: InstitutionTypeLinkScope.MainToUnits, label: $t('relationships.scope_main_to_units') },
   { value: InstitutionTypeLinkScope.AllTenants, label: $t('Tarp visų padalinių') },
 ]);
-
-const scopeHints = computed<Record<InstitutionTypeLinkScope, string>>(() => ({
-  [InstitutionTypeLinkScope.SameTenant]: $t('Susiejamos tik to paties padalinio institucijos.'),
-  [InstitutionTypeLinkScope.MainToUnits]: $t(
-    'Šaltinio tipo institucijos Centriniame biure susiejamos su tikslo tipo institucijomis visuose padaliniuose.',
-  ),
-  [InstitutionTypeLinkScope.AllTenants]: $t(
-    'Susiejamos visų padalinių ir Centrinio biuro institucijos, nepriklausomai nuo padalinio.',
-  ),
-}));
 
 // The record's own type stays selectable: a self-link relates same-type institutions.
 const typeChoices = computed<RelationshipTypeOption[]>(() =>

@@ -59,6 +59,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property int|null $places_to_occupy Manually maintained informational seat count
  * @property bool $is_active
  * @property Carbon $created_at
+ * @property string|null $cadence_institution_id
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
  * @property Carbon|null $archived_at
@@ -498,6 +499,12 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
     public function nestedDuties(): HasMany
     {
         return $this->hasMany(self::class, 'base_duty_id');
+    }
+
+    /** @return BelongsTo<Institution, $this> */
+    public function cadenceInstitution(): BelongsTo
+    {
+        return $this->belongsTo(Institution::class, 'cadence_institution_id');
     }
 
     /** @return BelongsTo<Institution, $this> */

@@ -1,36 +1,20 @@
 <template>
   <FormSection :title="$t('Kur naudojama')" :description="summary">
     <div v-if="usage.terms.length > 0" class="space-y-3">
-      <CollectionRowList
-        :items="shown"
-        :item-key="(term) => term.id"
-        :row-hover="() => false"
-        frame="box"
-      >
+      <CadenceHistory :groups>
         <template #default="{ item: term }">
-          <div
-            :class="[
-              ROW_PADDING_CLASS,
-              'flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4',
-            ]"
+          <MemberTermRow
+            :user="{
+              ...term.person,
+              id: term.person.id ?? '',
+              name: term.person.name || $t('Ištrintas narys'),
+              pivot: term.pivot,
+            }"
+            :can-manage="false"
+            hide-contacts
             data-testid="study-program-term"
           >
-            <div class="min-w-0 space-y-0.5">
-              <p class="text-sm font-medium break-words">
-                <component
-                  :is="hrefFor(term.person) ? Link : 'span'"
-                  :href="hrefFor(term.person)"
-                  :class="hrefFor(term.person) && 'hover:underline'"
-                >
-                  {{ term.person.name || $t('Ištrintas narys') }}
-                </component>
-                <span
-                  v-if="!term.person.id && term.person.name"
-                  class="text-xs font-normal text-muted-foreground"
-                >
-                  · {{ $t('ištrintas narys') }}</span
-                >
-              </p>
+            <template #detail>
               <p class="text-xs break-words text-muted-foreground">
                 <component
                   :is="term.duty.id ? Link : 'span'"
@@ -45,14 +29,14 @@
                 </component>
                 <template v-if="term.duty.institution"> · {{ term.duty.institution }} </template>
                 <template v-if="!term.duty.id"> · {{ $t('ištrinta pareigybė') }} </template>
+                <template v-if="!term.person.id && term.person.name">
+                  · {{ $t('ištrintas narys') }}
+                </template>
               </p>
-            </div>
-            <p class="shrink-0 text-xs text-muted-foreground tabular-nums">
-              {{ tenure(term) }}
-            </p>
-          </div>
+            </template>
+          </MemberTermRow>
         </template>
-      </CollectionRowList>
+      </CadenceHistory>
       <Button
         v-if="usage.terms.length > shown.length"
         type="button"
@@ -91,17 +75,12 @@ import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
-import { useUserLink } from '@/Components/Avatars/useUserLink';
-import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import FormSection from '@/Components/Patterns/FormSection.vue';
 import { Button } from '@/Components/ui/button';
-import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { CadenceHistory, MemberTermRow, groupTermsByCadence } from '@/Features/Admin/Occupancy';
 
-import type { StudyProgramTerm, StudyProgramUsage } from './types';
-
-const { formatDateWith } = useDateFormatter();
+import type { StudyProgramUsage } from './types';
 
 const props = defineProps<{ usage: StudyProgramUsage }>();
 
@@ -111,7 +90,16 @@ const shown = computed(() =>
   showAll.value ? props.usage.terms : props.usage.terms.slice(0, FIRST),
 );
 
-const { hrefFor } = useUserLink();
+const groups = computed(() =>
+  groupTermsByCadence(
+    shown.value.map((term) => ({
+      ...term,
+      key: term.id,
+      pivot: { start_date: term.start_date, end_date: term.end_date },
+    })),
+    props.usage.cadences,
+  ),
+);
 
 const summary = computed(() =>
   props.usage.terms.length + props.usage.hidden_count === 0
@@ -120,8 +108,4 @@ const summary = computed(() =>
         'Kol programa priskirta, jos ištrinti negalima. Pakeisk ją nario pareigose arba sujunk su kita programa.',
       ),
 );
-
-const label = (value: string) => formatDateWith(value, { year: 'numeric', month: 'short' });
-const tenure = (term: StudyProgramTerm) =>
-  `${label(term.start_date)} – ${term.end_date ? label(term.end_date) : $t('dabar')}`;
 </script>

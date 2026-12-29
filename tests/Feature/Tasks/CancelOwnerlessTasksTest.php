@@ -81,7 +81,6 @@ test('keeps agenda tasks that still have a holder, are within grace, or are outs
 
     if (in_array($reason, ['current secretary', 'grace secretary', 'short grace secretary'], true)) {
         $cadence = Cadence::factory()->create([
-            'institution_id' => $institution->id,
             'start_date' => $reason === 'short grace secretary' ? today()->subDays(20) : today()->subMonths(2),
             'end_date' => $reason === 'current secretary' ? today()->addMonth() : today()->subDay(),
         ]);

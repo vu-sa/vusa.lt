@@ -66,8 +66,23 @@
       </span>
     </label>
 
+    <FormToggleRow
+      v-if="suggestedCadence"
+      :model-value="Boolean(draft.meeting.starts_cadence_id)"
+      :label="$t('cadences.meeting_starts', { cadence: suggestedCadence.label })"
+      :hint="$t('cadences.meeting_starts_hint')"
+      class="mt-4 u-panel last:border-b"
+      data-testid="starts-cadence"
+      @update:model-value="
+        (on) => {
+          draft.declinedCadenceStart = on ? undefined : offeredStart;
+          updateMeeting({ starts_cadence_id: on ? suggestedCadence?.id : undefined });
+        }
+      "
+    />
+
     <template #footer>
-      <ActionWindowPrimaryButton :loading="submitting" @click="submit">
+      <ActionWindowPrimaryButton :loading="submitting || checkingCadence" @click="submit">
         {{
           submitting
             ? $t('action_window.meeting.review.submitting')
@@ -81,11 +96,13 @@
 <script setup lang="ts">
 import { CalendarPlus, TriangleAlert } from '@lucide/vue';
 import { trans as $t, transChoice as $tChoice, getActiveLanguage } from 'laravel-vue-i18n';
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
+import FormToggleRow from '@/Components/Patterns/FormToggleRow.vue';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { useActionWindow, useScreenState, type ScreenId } from '@/Composables/useActionWindow';
 import { invalidateActionWindowData, useActionWindowData } from '@/Composables/useActionWindowData';
+import { apiRequest } from '@/Composables/useApi';
 import { useMeetingCreation } from '@/Composables/useMeetingCreation';
 import { getMeetingTypeOptions, isDateOnlyMeetingType } from '@/Types/MeetingType';
 
@@ -127,6 +144,43 @@ const canAnnounce = computed(() => {
     false
   );
 });
+
+const suggestedCadence = ref<{ id: string; label: string } | null>(null);
+const checkingCadence = ref(false);
+const offeredStart = computed(() => `${draft.institution?.id}:${suggestedCadence.value?.id}`);
+
+// Offered by the server only for an institution somebody's cadence follows, near a cadence's start.
+watch(
+  () => [draft.institution?.id, draft.meeting.start_time] as const,
+  async ([institutionId, startTime], _, onCleanup) => {
+    let stale = false;
+    onCleanup(() => {
+      stale = true;
+    });
+    suggestedCadence.value = null;
+    updateMeeting({ starts_cadence_id: undefined });
+    if (!institutionId || !startTime) {
+      checkingCadence.value = false;
+      return;
+    }
+
+    checkingCadence.value = true;
+    const { data } = await apiRequest<{ suggested_cadence: { id: string; label: string } | null }>(
+      route('api.v1.admin.institutions.meetingCadenceSuggestion', {
+        institution: institutionId,
+        start_time: startTime,
+      }),
+    );
+    if (stale) return;
+    checkingCadence.value = false;
+    if (!data?.suggested_cadence) return;
+    suggestedCadence.value = data.suggested_cadence;
+    if (draft.declinedCadenceStart !== offeredStart.value) {
+      updateMeeting({ starts_cadence_id: data.suggested_cadence.id });
+    }
+  },
+  { immediate: true },
+);
 
 const typeLabel = computed(() => {
   const options = getMeetingTypeOptions(getActiveLanguage() === 'en' ? 'en' : 'lt');

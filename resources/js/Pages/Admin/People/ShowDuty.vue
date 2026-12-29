@@ -138,55 +138,20 @@
             :icon="History"
             :count="formerTimelineCount"
           >
-            <ol class="space-y-6" data-slot="former-members-timeline">
-              <li
-                v-for="group in formerTimelineGroups"
-                :key="group.key"
-                class="group/cadence relative grid grid-cols-1 gap-2 md:grid-cols-[8rem_minmax(0,1fr)] md:gap-10"
-                :data-cadence-group="group.key"
-              >
-                <!-- One line through every cadence, with a dot at each; the gap between groups is bridged. -->
-                <span
-                  class="absolute top-0 -bottom-6 left-[9.25rem] hidden w-px bg-border group-last/cadence:bottom-0 md:block"
-                  aria-hidden="true"
+            <CadenceHistory :groups="formerTimelineGroups" with-dates>
+              <template #default="{ item: entry }">
+                <MemberTermRow
+                  :user="entry.user"
+                  :can-manage="entry.canManage"
+                  :quota-tenant-name="entry.quotaTenantName"
+                  :duty-name="entry.dutyName"
+                  :cadence-ordinal="entry.cadenceOrdinal"
+                  hide-contacts
+                  :data-testid="entry.isPredecessor ? 'predecessor-term' : undefined"
+                  @edit="entry.holder && openAssignSheet(entry.holder.pivot, entry.holder)"
                 />
-                <span
-                  class="absolute top-5 left-[9.25rem] hidden size-2 -translate-x-1/2 rounded-xl bg-muted-foreground md:block"
-                  aria-hidden="true"
-                />
-                <div class="min-w-0 md:pt-3">
-                  <p class="text-sm font-semibold text-foreground tabular-nums">
-                    {{ group.cadence ? group.cadence.label : $t('dutiables.other_dates') }}
-                  </p>
-                  <p v-if="group.cadence" class="text-xs text-muted-foreground tabular-nums">
-                    {{ group.cadence.start_date.slice(0, 7) }} –
-                    {{ group.cadence.end_date.slice(0, 7) }}
-                  </p>
-                </div>
-                <div class="min-w-0">
-                  <CollectionRowList
-                    frame="panel"
-                    :items="group.items"
-                    :item-key="(entry) => entry.rowKey"
-                    :row-hover="() => false"
-                    :row-muted="() => true"
-                  >
-                    <template #default="{ item: entry }">
-                      <MemberTermRow
-                        :user="entry.user"
-                        :can-manage="entry.canManage"
-                        :quota-tenant-name="entry.quotaTenantName"
-                        :duty-name="entry.dutyName"
-                        :cadence-ordinal="entry.cadenceOrdinal"
-                        hide-contacts
-                        :data-testid="entry.isPredecessor ? 'predecessor-term' : undefined"
-                        @edit="entry.holder && openAssignSheet(entry.holder.pivot, entry.holder)"
-                      />
-                    </template>
-                  </CollectionRowList>
-                </div>
-              </li>
-            </ol>
+              </template>
+            </CadenceHistory>
           </OverviewSection>
         </Deferred>
       </div>
@@ -470,12 +435,13 @@ import ExOfficioReviewSheet from '@/Features/Admin/DutiableTimeline/ExOfficioRev
 import {
   AssignDutyUserSheet,
   DutyPredecessorDialogs,
+  CadenceHistory,
   MemberTermRow,
   SplitDutyHistorySheet,
   type DutySplitSuggestion,
   dutyNameOn,
   groupByTerm,
-  groupFormerTermsByCadence,
+  groupTermsByCadence,
   type DutyCadence,
   type ServedCadence,
   type QuotaTenant,
@@ -864,7 +830,7 @@ const formerTimelineGroups = computed(() => {
     ]),
   );
 
-  return groupFormerTermsByCadence(entries, [...cadences.values()], todayIso());
+  return groupTermsByCadence(entries, [...cadences.values()]);
 });
 
 const formerTimelineCount = computed(

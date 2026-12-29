@@ -2,11 +2,13 @@
 
 namespace App\Services\Duties;
 
+use App\Actions\Dutiables\AssignBaseTerm;
 use App\Actions\Responsibilities\AuthorizeDutyAssignment;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
+use App\Policies\DutyPolicy;
 use App\Support\Archive\ArchiveLock;
 use App\Support\Dutiables\DutiablePeriods;
 use App\Support\Dutiables\DutiableQuotaPeriods;
@@ -169,14 +171,73 @@ class DutyAssignmentService
         return $result;
     }
 
-    public function validateTermEdit(Dutiable $row, ?string $startDate, ?string $endDate, ?int $tenantId, string $attribute): void
+    public function validateTermMove(Dutiable $row, Duty $source, Duty $target, ?string $startDate, ?string $endDate, ?int $tenantId, User $actor, bool $explicitTenant): ?int
+    {
+        if ($row->via_dutiable_id !== null) {
+            throw ValidationException::withMessages(['duty_id' => __('dutiables.assign.move_ex_officio')]);
+        }
+        if ($row->ended_by_institution_deactivation) {
+            throw ValidationException::withMessages(['duty_id' => __('dutiables.assign.move_closed_period')]);
+        }
+
+        $institution = $target->archiveInstitution;
+        if ($target->trashed() || $institution === null || $institution->trashed()) {
+            throw ValidationException::withMessages(['duty_id' => __('dutiables.assign.duty_deleted')]);
+        }
+        if ($target->isArchived()) {
+            throw ValidationException::withMessages(['duty_id' => __('forms.helpers.institution_assignment_closed')]);
+        }
+
+        $policy = app(DutyPolicy::class);
+        $member = $row->user;
+        abort_unless($policy->managePeople($actor, $source, $member) && $policy->managePeople($actor, $target, $member), 403);
+        AuthorizeDutyAssignment::execute($actor, $source, $row->dutiable_id);
+        AuthorizeDutyAssignment::execute($actor, $target, $row->dutiable_id);
+
+        $tenantId = $this->movedTenant($target, $member, $actor, $tenantId, $explicitTenant);
+
+        $this->validateTermEdit($row, $startDate, $endDate, $tenantId, 'duty_id', $target->id);
+        AssignBaseTerm::requireCoverageForMove($row, $target, $startDate ?? $row->start_date->toDateString(), $endDate);
+        AssignBaseTerm::requireNestedCoverageWithout($row);
+
+        return $tenantId;
+    }
+
+    /** The term keeps its padalinys when the target duty offers it, else takes one the actor may assign there. */
+    private function movedTenant(Duty $target, ?User $member, User $actor, ?int $tenantId, bool $explicitTenant): ?int
+    {
+        $policy = app(DutyPolicy::class);
+        $ownsTarget = $actor->can('update', $target);
+        $sharedTenants = $ownsTarget ? collect() : $policy->sharedAssignableTenantIds($actor, $target);
+        $memberTenants = $ownsTarget ? collect() : ($member?->current_or_upcoming_tenants()->pluck('tenants.id') ?? collect());
+        $eligibleTenants = $sharedTenants->intersect($memberTenants);
+        $offeredTenants = $target->assignableTenants()->newPivotQuery()->lockForUpdate()->pluck('tenant_id')->map(fn ($id): int => (int) $id);
+
+        if ($explicitTenant) {
+            if ($tenantId !== null && ! $offeredTenants->contains($tenantId)) {
+                throw ValidationException::withMessages(['tenant_id' => __('validation.in', ['attribute' => __('forms.fields.tenant')])]);
+            }
+        } elseif (! $offeredTenants->contains($tenantId) || (! $ownsTarget && ! $eligibleTenants->contains($tenantId))) {
+            $delegateTenant = $eligibleTenants->intersect($offeredTenants)->first();
+            $tenantId = $delegateTenant === null ? null : (int) $delegateTenant;
+        }
+        abort_unless($ownsTarget || ($tenantId !== null && $eligibleTenants->contains($tenantId)), 403);
+
+        return $tenantId;
+    }
+
+    public function validateTermEdit(Dutiable $row, ?string $startDate, ?string $endDate, ?int $tenantId, string $attribute, ?string $targetDutyId = null): void
     {
         $start = $startDate === null ? $row->start_date->toDateString() : Carbon::parse($startDate)->toDateString();
         $end = $endDate === null ? null : Carbon::parse($endDate)->toDateString();
         $this->validateDateOrder($start, $end, $attribute);
 
-        if ($row->via_dutiable_id === null && $row->dutiable_type === MorphMap::alias(User::class)
-            && $this->manualTerms($row->duty_id, $row->dutiable_id, $tenantId)
+        $terms = $targetDutyId === null
+            ? $this->manualTerms($row->duty_id, $row->dutiable_id, $tenantId)
+            : Dutiable::query()->where('duty_id', $targetDutyId)->where('dutiable_type', $row->dutiable_type)->where('dutiable_id', $row->dutiable_id);
+
+        if ($row->via_dutiable_id === null && ($targetDutyId !== null || $row->dutiable_type === MorphMap::alias(User::class))
+            && $terms
                 ->whereKeyNot($row->id)->overlapping($start, $end)->lockForUpdate()->first(['id']) !== null) {
             throw ValidationException::withMessages([$attribute => __('dutiables.assign.already_assigned')]);
         }
@@ -279,7 +340,7 @@ class DutyAssignmentService
     }
 
     /** @return list<Period> */
-    public function addedSeatPeriods(Dutiable $row, ?string $startDate, ?string $endDate, ?int $tenantId): array
+    public function addedSeatPeriods(Dutiable $row, ?string $startDate, ?string $endDate, ?int $tenantId, ?string $targetDutyId = null): array
     {
         if ($tenantId === null || $row->via_dutiable_id !== null || $row->dutiable_type !== MorphMap::alias(User::class)) {
             return [];
@@ -287,7 +348,13 @@ class DutyAssignmentService
 
         $after = DutiableQuotaPeriods::dates($startDate ?? $row->start_date->toDateString(), $endDate);
 
-        return $row->tenant_id !== $tenantId ? [$after] : DutiableQuotaPeriods::addedDays(DutiablePeriods::dates($row), $after);
+        if ($targetDutyId !== null && $after['end_date'] !== null && $after['end_date'] < today()->toDateString()) {
+            return [];
+        }
+
+        return $targetDutyId !== null || $row->tenant_id !== $tenantId
+            ? [$after]
+            : DutiableQuotaPeriods::addedDays(DutiablePeriods::dates($row), $after);
     }
 
     public function wizardTermToEdit(Duty $duty, string $userId, ?int $tenantId, ?string $termId, bool $lock = false): ?Dutiable

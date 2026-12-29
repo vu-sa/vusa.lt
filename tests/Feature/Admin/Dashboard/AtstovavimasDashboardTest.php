@@ -363,7 +363,7 @@ describe('atstovavimas dashboard authorization', function (): void {
 
     test('rows say whether the user may record there: members may, a secretary without a duty may not', function (): void {
         $secretaried = Institution::factory()->for($this->tenant)->create();
-        $cadence = Cadence::factory()->current()->create(['institution_id' => $secretaried->id]);
+        $cadence = Cadence::factory()->current()->create();
         $this->user->secretariedInstitutions()->attach($secretaried, ['cadence_id' => $cadence->id]);
         $memberOf = $this->user->current_duties()->first()->institution_id;
 
@@ -376,7 +376,7 @@ describe('atstovavimas dashboard authorization', function (): void {
 
     test('an institution where the user serves as secretary is included in user institutions as secretary', function (): void {
         $secretariedInstitution = Institution::factory()->for($this->tenant)->create();
-        $cadence = Cadence::factory()->current()->create(['institution_id' => $secretariedInstitution->id]);
+        $cadence = Cadence::factory()->current()->create();
         $this->user->secretariedInstitutions()->attach($secretariedInstitution, ['cadence_id' => $cadence->id]);
 
         asUserWithInertia($this->user)
@@ -392,7 +392,7 @@ describe('atstovavimas dashboard authorization', function (): void {
         $secretary = User::factory()->create();
         $source = Institution::factory()->for($this->tenant)->create();
         $target = Institution::factory()->for($this->tenant)->create();
-        $cadence = Cadence::factory()->current()->for($source)->create();
+        $cadence = Cadence::factory()->current()->create();
         InstitutionSecretary::create([
             'institution_id' => $source->id,
             'cadence_id' => $cadence->id,

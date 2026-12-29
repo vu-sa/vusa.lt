@@ -117,7 +117,7 @@ describe('representative meetings window', function (): void {
     test('a secretary-only nomination gives 403 for meetings of an outgoing linked institution', function (): void {
         $secretary = User::factory()->create();
         $source = Institution::factory()->for($this->tenant)->create();
-        $cadence = Cadence::factory()->current()->for($source)->create();
+        $cadence = Cadence::factory()->current()->create();
         InstitutionSecretary::create([
             'institution_id' => $source->id,
             'cadence_id' => $cadence->id,
@@ -281,7 +281,7 @@ test('a secretary-only nomination does not grant tenant Gantt access to an outgo
     $secretary = User::factory()->create();
     $source = $this->institution;
     $target = Institution::factory()->for($this->tenant)->create();
-    $cadence = Cadence::factory()->current()->for($source)->create();
+    $cadence = Cadence::factory()->current()->create();
     InstitutionSecretary::create([
         'institution_id' => $source->id,
         'cadence_id' => $cadence->id,
@@ -782,7 +782,7 @@ test('status history serves stored days summed over padaliniai and replays only 
 });
 
 test('rep metrics are measured per padalinys across global cadencies', function (): void {
-    Cadence::query()->globalLadder()->delete();
+    Cadence::query()->delete();
     Cadence::factory()->create(['start_date' => now()->subYear()->toDateString(), 'end_date' => now()->addYear()->toDateString()]);
     $other = Tenant::factory()->create(['type' => 'padalinys']);
     $otherInstitution = Institution::factory()->for($other)->create();
@@ -802,7 +802,7 @@ test('rep metrics are measured per padalinys across global cadencies', function 
 });
 
 test('unit and type filters scope representative activity and cadence metrics', function (): void {
-    Cadence::query()->globalLadder()->delete();
+    Cadence::query()->delete();
     Cadence::factory()->create(['start_date' => now()->subYear()->toDateString(), 'end_date' => now()->addYear()->toDateString()]);
     $selected = InstitutionType::factory()->create();
     $excluded = InstitutionType::factory()->create();

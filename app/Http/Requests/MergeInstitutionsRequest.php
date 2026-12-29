@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Rules\SoftDeleteRules;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class MergeInstitutionsRequest extends FormRequest
 {
@@ -13,7 +14,7 @@ class MergeInstitutionsRequest extends FormRequest
         return [
             'target_institution_id' => ['required', 'ulid', SoftDeleteRules::existsOpen('institutions')],
             'source_institution_ids' => ['required', 'array', 'list', 'min:1', 'max:20'],
-            'source_institution_ids.*' => ['required', 'ulid', 'distinct', 'different:target_institution_id', SoftDeleteRules::existsOpen('institutions')],
+            'source_institution_ids.*' => ['required', 'ulid', 'distinct:ignore_case', 'different:target_institution_id', Rule::exists('institutions', 'id')->withoutTrashed()],
         ];
     }
 }

@@ -18,7 +18,7 @@ paths:
 ## Task assignment is stored, so every path that revives or re-scopes a task must re-resolve it
 `task_user` is a snapshot. `ResolveTaskAudience` only drops assignees who have left the body, so it cannot rescue a roster that predates a nomination. For persisted meeting agenda tasks, use `MeetingAgendaTaskRoster::refresh()`.
 - `AgendaCompletionTaskHandler::reopenIfNeeded()` re-resolves, because `ResyncTaskAssigneesForCadence` skips completed tasks.
-- `Cadence::booted()` re-staffs on a date change or delete, over the union of the old and new dates: a meeting that fell *out* goes back to the membership. It lives on the model because dates also move from the meeting side (`SyncCadenceDatesFromAnchors`).
+- `Cadence::booted()` re-staffs on a date change or delete, over the union of the old and new dates: a meeting that fell *out* goes back to the membership. It lives on the model because dates also move from the meeting side (`SyncCadenceStartsFromMeeting`).
 
 Coverage: `tests/Feature/Tasks/InstitutionSecretaryMailScopeTest.php`, which asserts real `notification_digest_queue` rows.
 

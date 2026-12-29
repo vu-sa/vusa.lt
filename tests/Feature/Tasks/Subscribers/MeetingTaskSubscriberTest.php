@@ -712,7 +712,6 @@ describe('MeetingTaskSubscriber', function (): void {
         test('a secretary who carries the agenda task hears about the meeting once, not from the task', function (): void {
             $institution = Institution::factory()->for(Tenant::query()->first())->create();
             $cadence = Cadence::factory()->create([
-                'institution_id' => $institution->id,
                 'start_date' => now()->subMonth()->toDateString(),
                 'end_date' => now()->addMonth()->toDateString(),
             ]);
@@ -1437,7 +1436,7 @@ describe('restoring a trashed meeting', function (): void {
         $meeting->delete();
 
         $institution = $meeting->institutions->sole();
-        $cadence = Cadence::factory()->for($institution)->create([
+        $cadence = Cadence::factory()->create([
             'start_date' => now()->subMonth()->toDateString(),
             'end_date' => now()->addMonth()->toDateString(),
         ]);

@@ -53,7 +53,8 @@ const patternMatches = (pattern: string, routeName: string): boolean =>
  * carrying `routeParams` claims a route only when every param agrees (that is what tells the
  * registration forms from Formos on `forms.show`), and an exact route name beats a wildcard.
  * Mirrors `catalogCandidates()` in AdminNavigationCatalogTest. A section listed in two
- * workspaces (Dokumentai) resolves to `preferredWorkspaceKey` on a tie, so it never jumps.
+ * workspaces (Dokumentai) resolves to `preferredWorkspaceKey` on a tie, so it never jumps, and
+ * otherwise to the workspace that did not borrow it.
  */
 export function resolveActive(
   workspaces: AdminWorkspace[],
@@ -95,7 +96,8 @@ export function resolveActive(
     const rank = (item: typeof candidate) =>
       Number(item.withParams) * 4 +
       Number(item.exact) * 2 +
-      Number(item.workspace.key === preferredWorkspaceKey);
+      Number(item.workspace.key === preferredWorkspaceKey) -
+      Number(item.section.borrowed ?? false) / 2;
 
     return rank(candidate) > rank(winner) ? candidate : winner;
   }, undefined);

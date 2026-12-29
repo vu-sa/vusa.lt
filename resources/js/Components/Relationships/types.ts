@@ -18,7 +18,6 @@ export interface RelationshipLinkRow {
   kind_label: string;
   mutual: boolean;
   scope?: InstitutionTypeLinkScope;
-  scope_label?: string;
   passes?: PassRules | null;
 }
 

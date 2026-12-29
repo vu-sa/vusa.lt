@@ -410,6 +410,7 @@ $settings = [
                         ['name' => 'calendar_event_id', 'type' => 'int64', 'optional' => true],
                         ['name' => 'calendar_event_public_url', 'type' => 'string', 'optional' => true],
                         ['name' => 'is_active', 'type' => 'bool', 'facet' => true],
+                        ['name' => 'has_thumbnail', 'type' => 'bool', 'optional' => true, 'index' => false],
                         // Enhanced faceting fields (produced by Document::toSearchableArray)
                         ['name' => 'content_type_category', 'type' => 'string', 'facet' => true, 'optional' => true],
                         ['name' => 'language_code', 'type' => 'string', 'facet' => true, 'optional' => true],
@@ -847,6 +848,7 @@ $settings = [
                         ['name' => 'name', 'type' => 'string', 'infix' => true, 'sort' => true],
                         ['name' => 'email', 'type' => 'string', 'infix' => true, 'optional' => true],
                         ['name' => 'phone', 'type' => 'string', 'optional' => true],
+                        ['name' => 'profile_photo_url', 'type' => 'string', 'optional' => true, 'index' => false],
 
                         // Tenant filtering (CRITICAL for scoped API keys)
                         ['name' => 'tenant_ids', 'type' => 'int32[]', 'facet' => true, 'optional' => true],

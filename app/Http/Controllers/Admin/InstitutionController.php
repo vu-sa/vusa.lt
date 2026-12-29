@@ -213,7 +213,7 @@ class InstitutionController extends AdminController
             'relationKinds' => fn () => InstitutionPresenter::relationKinds($request->user()->can('create', InstitutionLink::class)),
             'passTemplates' => fn () => InstitutionPassTemplatesPresenter::options($request->user()->can('create', InstitutionLink::class)),
             'can' => fn () => InstitutionPresenter::abilities($institution, $request->user(), $readOnly()),
-            'management' => Inertia::optional(fn () => $forManagers(fn () => InstitutionPresenter::management($institution), null)),
+            'management' => Inertia::optional(fn () => $forManagers(fn () => InstitutionPresenter::management($institution, request()->user()), null)),
             'assignmentTerms' => Inertia::optional(fn () => $forManagers(fn () => InstitutionPresenter::assignmentTerms($institution))),
             'assignmentPicker' => Inertia::optional(fn () => $forManagers(fn () => InstitutionPresenter::assignmentPicker($institution, $request->user()))),
             'subscription' => fn () => InstitutionPresenter::subscription($institution, $request->user()),

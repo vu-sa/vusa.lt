@@ -275,7 +275,7 @@ describe('validation', function (): void {
 
     test('align_to_cadence without a cadence is accepted and resolves per edge', function (): void {
         Cadence::factory()->create([
-            'institution_id' => null, 'start_date' => '2024-07-01', 'end_date' => '2025-06-30',
+            'start_date' => '2024-07-01', 'end_date' => '2025-06-30',
         ]);
 
         asUserWithInertia($this->manager)->post(route('dutiables.timeline.apply'), applyTimeline([[
@@ -312,10 +312,10 @@ describe('applying', function (): void {
      */
     test('align_to_cadence with no cadence aligns each edge to its own term', function (): void {
         Cadence::factory()->create([
-            'institution_id' => null, 'start_date' => '2024-07-01', 'end_date' => '2025-06-30',
+            'start_date' => '2024-07-01', 'end_date' => '2025-06-30',
         ]);
         Cadence::factory()->create([
-            'institution_id' => null, 'start_date' => '2025-07-01', 'end_date' => '2026-06-30',
+            'start_date' => '2025-07-01', 'end_date' => '2026-06-30',
         ]);
 
         $spanning = Dutiable::factory()->create([
@@ -344,7 +344,6 @@ describe('applying', function (): void {
 
     test('align_to_cadence leaves a row further out than the threshold alone', function (): void {
         $cadence = Cadence::factory()->create([
-            'institution_id' => null,
             'start_date' => '2024-07-01',
             'end_date' => '2025-06-30',
         ]);

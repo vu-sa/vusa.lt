@@ -7,13 +7,6 @@ use App\Models\Duty;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
-/**
- * Resolves which term a duty belongs to.
- *
- * An institution's own cadences win over the global ladder outright — a body that
- * defines its own boundaries never falls back per-year, or a missing 2027 row would
- * silently hand Parlamentas the July boundary it does not use.
- */
 class ResolveCadenceForDuty
 {
     public static function execute(Duty $duty, ?Carbon $reference = null): ?Cadence
@@ -22,8 +15,7 @@ class ResolveCadenceForDuty
     }
 
     /**
-     * Batch variant — one query for every institution in play. Mandatory for the
-     * institution scope, which can span 30+ duties.
+     * Resolve the current or closest cadence in batch.
      *
      * @param  Collection<int, Duty>  $duties
      * @return array<string, Cadence|null> keyed by duty id
@@ -38,7 +30,7 @@ class ResolveCadenceForDuty
     }
 
     /**
-     * Every term a duty runs on, oldest first: its institution's own overrides, else the global ladder.
+     * Every term a duty runs on, oldest first.
      *
      * @return Collection<int, Cadence>
      */
@@ -53,33 +45,7 @@ class ResolveCadenceForDuty
      */
     public static function applicableForDuties(Collection $duties): array
     {
-        $institutionIds = $duties->pluck('institution_id')->filter()->unique()->values();
-
-        $cadences = Cadence::query()
-            ->where(function ($query) use ($institutionIds): void {
-                $query->whereNull('institution_id');
-
-                if ($institutionIds->isNotEmpty()) {
-                    $query->orWhereIn('institution_id', $institutionIds->all());
-                }
-            })
-            ->orderBy('start_date')
-            ->get()
-            ->groupBy(fn (Cadence $cadence) => $cadence->institution_id ?? '');
-
-        $global = $cadences->get('', collect());
-
-        $applicable = [];
-
-        foreach ($duties as $duty) {
-            $candidates = $duty->institution_id
-                ? $cadences->get($duty->institution_id, collect())
-                : collect();
-
-            $applicable[$duty->id] = ($candidates->isEmpty() ? $global : $candidates)->values();
-        }
-
-        return $applicable;
+        return ResolveCadenceWindows::forRecords($duties)->all();
     }
 
     /**
@@ -87,7 +53,7 @@ class ResolveCadenceForDuty
      *
      * @param  Collection<int, Cadence>  $candidates
      */
-    private static function pick(Collection $candidates, Carbon $reference): ?Cadence
+    public static function pick(Collection $candidates, Carbon $reference): ?Cadence
     {
         if ($candidates->isEmpty()) {
             return null;

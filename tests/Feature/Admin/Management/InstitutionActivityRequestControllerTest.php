@@ -235,7 +235,7 @@ test('campaign type is required and unsupported campaigns are rejected', functio
 
 test('period starts at the current cadence clamped to each representative assignment', function (): void {
     $this->freezeTime();
-    Cadence::factory()->create(['institution_id' => $this->institution->id, 'start_date' => today()->subMonths(2), 'end_date' => today()->addMonth()]);
+    Cadence::factory()->create(['start_date' => today()->subMonths(2), 'end_date' => today()->addMonth()]);
     $newRep = activityRequestRep($this->institution);
     $newRep->duties()->updateExistingPivot($newRep->duties->first()->id, ['start_date' => today()->subWeek(), 'end_date' => today()]);
     $response = asUser($this->coordinator)->postJson(route('api.v1.admin.activityRequests.preview'), ['institution_ids' => [$this->institution->id], 'campaign_type' => 'activity_confirmation'])->assertOk();
@@ -247,7 +247,7 @@ test('period starts at the current cadence clamped to each representative assign
 });
 
 test('without a current cadence the period starts at the assignment, and former representatives are excluded', function (): void {
-    Cadence::factory()->create(['institution_id' => $this->institution->id, 'start_date' => today()->subYears(3), 'end_date' => today()->subYears(2)]);
+    Cadence::factory()->create(['start_date' => today()->subYears(3), 'end_date' => today()->subYears(2)]);
     $former = activityRequestRep($this->institution);
     $former->duties()->updateExistingPivot($former->duties->first()->id, ['end_date' => today()->subDay()]);
     $plan = app(SendInstitutionActivityRequests::class)->plan([$this->institution], $this->coordinator);
@@ -255,14 +255,15 @@ test('without a current cadence the period starts at the assignment, and former 
         ->and($plan[0]->recipientPeriods[$this->rep->id]['period_start'])->toBe(today()->subYear()->toDateString());
 });
 
-test('secretaries replace representatives and use the institution override rather than the global cadence', function (): void {
+test('secretaries replace representatives and use the institution’s recorded start', function (): void {
     Cadence::factory()->create(['start_date' => today()->subMonths(3), 'end_date' => today()->addMonths(3)]);
-    $cadence = Cadence::factory()->create(['institution_id' => $this->institution->id, 'start_date' => today()->subMonths(2), 'end_date' => today()->addMonth()]);
+    $cadence = Cadence::factory()->create(['start_date' => today()->subMonth(), 'end_date' => today()->addMonth()]);
+    $this->institution->cadenceStarts()->create(['cadence_id' => $cadence->id, 'date' => today()->subMonths(2)]);
     $secretary = User::factory()->create();
     InstitutionSecretary::create(['institution_id' => $this->institution->id, 'cadence_id' => $cadence->id, 'user_id' => $secretary->id]);
     $plan = app(SendInstitutionActivityRequests::class)->plan([$this->institution], $this->coordinator);
     expect($plan[0]->recipients->pluck('id')->all())->toBe([$secretary->id])
-        ->and($plan[0]->recipientPeriods[$secretary->id]['period_start'])->toBe($cadence->start_date->toDateString());
+        ->and($plan[0]->recipientPeriods[$secretary->id]['period_start'])->toBe(today()->subMonths(2)->toDateString());
 });
 
 test('activity confirmation asks from the day after the last meeting, record completion from the term start', function (): void {
@@ -434,7 +435,7 @@ test('record completion targets missing agendas and excludes empty or completed 
 
 describe('picking people', function (): void {
     test('a picked representative is asked even when the term has a named secretary, and nobody else is', function (): void {
-        $cadence = Cadence::factory()->create(['institution_id' => $this->institution->id, 'start_date' => today()->subMonths(2), 'end_date' => today()->addMonth()]);
+        $cadence = Cadence::factory()->create(['start_date' => today()->subMonths(2), 'end_date' => today()->addMonth()]);
         $secretary = User::factory()->create();
         InstitutionSecretary::create(['institution_id' => $this->institution->id, 'cadence_id' => $cadence->id, 'user_id' => $secretary->id]);
         $other = activityRequestRep($this->institution);
@@ -545,7 +546,7 @@ test('activity requests exclude upcoming meetings and inactive institutions', fu
 test('automatic no-history requests wait for each recipients interval and leave the dashboard without activity', function (): void {
     $this->travelTo('2026-12-02 12:00:00');
     $this->institution->update(['meeting_periodicity_days' => 30]);
-    Cadence::factory()->create(['institution_id' => $this->institution->id, 'start_date' => '2026-11-01', 'end_date' => '2027-08-31']);
+    Cadence::factory()->create(['start_date' => '2026-11-01', 'end_date' => '2027-08-31']);
     $this->rep->duties()->updateExistingPivot($this->rep->duties->first()->id, ['start_date' => '2026-11-01']);
     $newRep = activityRequestRep($this->institution);
     $newRep->duties()->updateExistingPivot($newRep->duties->first()->id, ['start_date' => '2026-11-15']);
@@ -588,7 +589,7 @@ describe('a representative continuing into a new term', function (): void {
     beforeEach(function (): void {
         $this->travelTo('2026-09-10 12:00:00');
         $this->institution->update(['meeting_periodicity_days' => 30]);
-        Cadence::factory()->create(['institution_id' => $this->institution->id, 'start_date' => '2026-09-01', 'end_date' => '2027-06-30']);
+        Cadence::factory()->create(['start_date' => '2026-09-01', 'end_date' => '2027-06-30']);
         $this->rep->duties()->updateExistingPivot($this->rep->duties->first()->id, ['start_date' => '2026-03-01']);
     });
 
@@ -693,7 +694,7 @@ test('sending recalculates eligibility after a successful preview', function ():
 test('no-history activity requests exclude vacation days from the recipients waiting interval', function (): void {
     $this->travelTo('2027-09-01 12:00:00');
     $this->institution->update(['meeting_periodicity_days' => 30]);
-    Cadence::factory()->create(['institution_id' => $this->institution->id, 'start_date' => '2027-06-20', 'end_date' => '2028-06-19']);
+    Cadence::factory()->create(['start_date' => '2027-06-20', 'end_date' => '2028-06-19']);
     $this->rep->duties()->updateExistingPivot($this->rep->duties->first()->id, ['start_date' => '2027-06-20']);
 
     expect(app(SendInstitutionActivityRequests::class)->plan([$this->institution], null)[0]->skipReason)->toBe(ActivityRequestSkipReason::RecentActivity);

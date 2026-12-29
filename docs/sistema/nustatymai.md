@@ -27,14 +27,13 @@ tests:
 
 Skiltis **Nustatymai** (`/mano/settings`) skirta platformos formų, posėdžių, kadencijų ir kitiems
 nustatymams tvarkyti. Ją gali atverti superadministratorius ir nariai, turintys nustatymų peržiūros
-arba valdymo teisę. Institucijų kadencijas taip pat galima tvarkyti turint teisę redaguoti instituciją.
+arba valdymo teisę.
 
 <DocScreenshot name="sistema-settings" alt="Platformos nustatymų puslapis su sričių kortelėmis" caption="Nustatymai suskirstyti į atskiras sritis: kadencijos, paskirtys, formos, posėdžiai, atstovavimas, dokumentai ir svetainė." href="/mano/settings" />
 
 ## Kaip tai veikia
 
-Nustatymai suskirstyti pagal sritis. Bendri nustatymai taikomi visai platformai, o institucijos
-kadencijos leidžia aprašyti konkrečios institucijos rinkimų ciklą.
+Nustatymai suskirstyti pagal sritis ir taikomi visai platformai.
 
 ## Nustatymų sritys {#sritys}
 
@@ -44,22 +43,12 @@ kadencijos leidžia aprašyti konkrečios institucijos rinkimų ciklą.
 birželio 30 d. Kadencijos tvarkomos adresu `/mano/settings/cadences`.
 
 - **Bendros VU SA kadencijos** galioja visoms institucijoms. Jas kurti, keisti ir trinti gali
-  superadministratorius ir narys, kurio atsakomybė turi teisę keisti nustatymus. Dvi bendros
-  kadencijos negali prasidėti tą pačią dieną.
-- **Institucijos kadencijos** – kai institucija renkama kitu ritmu. Jas savo padalinio institucijoms
-  kuria **Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio informaciją**,
-  **Koordinuoti studentų (-čių) atstovus (-es) padalinyje** ir **Redaguoti savo iniciatyvų
-  informaciją ir resursus**, o visų padalinių – **Pilnai administruoti ir matyti vusa.lt** bei
-  superadministratorius. Kitų padalinių institucijų ir bendrų kadencijų padalinio atsakomybės keisti
-  negali. Jei institucija turi bent vieną savą kadenciją, bendros jai **visai nebetaikomos**.
-- Kadencijos ribą galima susieti su **posėdžiu** (pvz., rinkimų konferencija): tada jos data imama iš
-  posėdžio ir pasikeičia, kai perkeliamas posėdis. Kadencija baigiasi dieną prieš ją užbaigiantį posėdį,
-  todėl tas pats posėdis gali pradėti kitą.
-- Tos pačios institucijos kadencijos, kaip ir bendros, **negali persidengti**. Jei perkėlus posėdį jos
-  persidengtų, kadencijų datos lieka tokios, kokios buvo.
-- Numatytosios pradžios ir pabaigos dienos (mėnuo ir diena) nurodomos tame pačiame puslapyje ir
-  siūlomos kuriant naują kadenciją.
+  superadministratorius ir narys, kurio atsakomybė turi teisę keisti nustatymus.
+- Bendros kadencijos **negali persidengti**. Nauja kadencija siūloma nuo kitos dienos po paskutinės.
 - Dvejus kalendorinius metus apimanti kadencija vadinama abiem metais (pvz., „2025–2026“).
+
+Kai pareigos prasideda kitą dieną, pavyzdžiui, konferencijoje, atskirų kadencijų kurti nereikia:
+institucijos puslapyje nurodoma [kadencijos pradžia](/visak/institucijos#kadenciju-pradzia).
 
 Kadencijos rodomos [Laikotarpių tvarkyklėje](/visak/pareigybiu-laikotarpiai#kadencijos) ir padeda
 derinti pareigybių laikotarpių datas. Pagal jas pabaigos datą siūlo ir
@@ -126,7 +115,7 @@ Adresas: `/mano/settings/meetings`. Čia nustatomas posėdžių atvaizdavimas ir
 
 ### Atstovavimo nustatymai {#atstovavimas}
 
-**Palyginimo kadencija** nustato, su kuria visa baigta bendra kadencija lyginami [padalinių rodikliai](/visak/padaliniai#atstovavimo-rodikliai). Automatinė parinktis naudoja ankstesnę kadenciją. Nustatymą keičia tik sistemos nustatymus tvarkantys nariai; vien peržiūros teisės neužtenka. Parinktyje matyti kadencijos datos. Institucijų kadencijų išimtys šio palyginimo nekeičia.
+**Palyginimo kadencija** nustato, su kuria visa baigta bendra kadencija lyginami [padalinių rodikliai](/visak/padaliniai#atstovavimo-rodikliai). Automatinė parinktis naudoja ankstesnę kadenciją. Nustatymą keičia tik sistemos nustatymus tvarkantys nariai; vien peržiūros teisės neužtenka. Parinktyje matyti kadencijos datos. Institucijų kadencijų pradžios šio palyginimo nekeičia.
 
 **Kurie organai skaičiuojami rodikliuose** nustato, kurių organų institucijos ir atstovai
 įtraukiami į [padalinių rodiklius](/visak/padaliniai#skaiciuojamos-institucijos): VU organai,
@@ -239,7 +228,7 @@ ir paspausk **Išsaugoti**.
 | Keisti formų, posėdžių, dokumentų, atstovavimo, svetainės nustatymus ir sistemos paskirtis | –                          | –                                                           | ✓                     |
 | Matyti ir keisti raktų galiojimo datas                                                     | –                          | –                                                           | ✓                     |
 | Kurti ir keisti bendras VU SA kadencijas                                                   | –                          | –                                                           | ✓                     |
-| Kurti ir keisti institucijų kadencijas                                                     | ✓, savo padalinyje         | **Pilnai administruoti ir matyti vusa.lt** – visų padalinių | ✓                     |
+| Nurodyti, kada institucijoje prasideda kadencija                                           | ✓, savo padalinyje         | **Pilnai administruoti ir matyti vusa.lt** – visų padalinių | ✓                     |
 
 Šias atsakomybes turi:
 
@@ -249,7 +238,7 @@ ir paspausk **Išsaugoti**.
 Nustatymus ir bendras kadencijas taip pat gali keisti narys, kurio atsakomybei atskirai suteikta
 teisė **Nustatymai · redaguoti · visur**. Raktų galiojimo datoms jos nepakanka.
 
-Superadministratorius gali tvarkyti visus nustatymus. Institucijų kadencijoms kurti pakanka
+Superadministratorius gali tvarkyti visus nustatymus. Kadencijos pradžiai institucijoje nurodyti pakanka
 teisės redaguoti instituciją. Vien teisės keisti nustatymus tam nepakanka.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
@@ -258,5 +247,5 @@ teisės redaguoti instituciją. Vien teisės keisti nustatymus tam nepakanka.
   talpyklą, kad nuorodos į registracijos formas kairėje juostoje atsinaujintų.
 - **Paieškos atnaujinimas**: pakeitus viešų posėdžių tipus, foninė užduotis atnaujina
   viešųjų posėdžių ir institucijų paieškos indeksus.
-- **Susietų posėdžių sinchronizavimas**: pakeitus su kadencija susieto posėdžio laiką, automatiškai
-  perskaičiuojamos ir atnaujinamos su juo susietos kadencijos datos.
+- **Kadencijos pradžios atnaujinimas**: perkėlus posėdį, nuo kurio prasideda kadencija, automatiškai
+  pasikeičia ir jos pradžia.

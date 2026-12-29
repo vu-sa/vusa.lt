@@ -195,6 +195,7 @@
     :open="mergeRecords.length > 0"
     type="institutions"
     :records="mergeRecords"
+    :keepable-ids="keepableMergeIds"
     :submit-url="route('institutions.mergeInstitutions')"
     target-field="target_institution_id"
     source-field="source_institution_ids"
@@ -323,21 +324,25 @@ const selection = ref<string[]>([]);
 const subscriptions = useInstitutionSubscription();
 const canMerge = computed(() => !isTrash && hasCollectionAction('institutions.index', 'merge'));
 const mergeRecords = ref<MergeRecord[]>([]);
+const keepableMergeIds = ref<string[]>([]);
 
 /** One kept institution and up to twenty merged into it, as MergeInstitutionsRequest allows. */
 const MERGE_LIMIT = 21;
 
 function mergeBlockedReason(records: InstitutionRow[]): string | null {
   if (records.length < 2) return null;
-  if (records.some(isInactive)) return $t('institutions.merge.archived');
-  if (records.some((record) => record.tenant_id !== records[0]?.tenant_id))
-    return $t('institutions.merge.tenant');
+  if (records.every(isInactive)) return $t('institutions.merge.target_archived');
+  const tenantIds = new Set(records.map((record) => record.tenant_id).filter((id) => id != null));
+  if (tenantIds.size > 1) return $t('institutions.merge.tenant');
   return records.length > MERGE_LIMIT
     ? $t('institutions.merge.limit', { count: String(MERGE_LIMIT) })
     : null;
 }
 
 function openMerge(records: InstitutionRow[]): void {
+  keepableMergeIds.value = records
+    .filter((record) => !isInactive(record))
+    .map((record) => record.id);
   mergeRecords.value = records.map((record) => ({
     id: record.id,
     label: nameOf(record),

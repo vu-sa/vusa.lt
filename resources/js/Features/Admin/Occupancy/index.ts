@@ -1,4 +1,5 @@
 export { default as AssignDutyUserSheet, type QuotaTenant } from './AssignDutyUserSheet.vue';
+export { default as CadenceHistory } from './CadenceHistory.vue';
 export { default as DutyPredecessorDialogs } from './DutyPredecessorDialogs.vue';
 export { default as DutySearchField, type DutyHit } from './DutySearchField.vue';
 export {
@@ -6,7 +7,7 @@ export {
   type DutySplitSuggestion,
 } from './SplitDutyHistorySheet.vue';
 export {
-  groupFormerTermsByCadence,
+  groupTermsByCadence,
   type CadenceFormerGroup,
   type DutyCadence,
   type ServedCadence,

@@ -13,7 +13,6 @@ use App\Models\InstitutionSecretary;
 use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\News;
-use App\Models\Page;
 use App\Models\ReservationDraft;
 use App\Models\ReservationDraftItem;
 use App\Models\Resource;
@@ -44,24 +43,20 @@ describe('dashboard access', function (): void {
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/ShowAdminHome')
-                ->has('pendingInstitutionRequests')
+                ->has('homeInstitutions.items')
+                ->has('homeInstitutions.followedTotal')
+                ->has('homeInstitutions.requestsTotal')
                 ->has('taskStats')
                 ->has('upcomingTasks')
                 ->has('upcomingMeetings')
-                ->missing('homeInstitutions')
                 ->missing('upcomingCalendarEvents')
                 ->missing('latestNews')
                 ->missing('institutionsNeedingAttention')
                 ->missing('followedInstitutions')
                 ->missing('activeActivityRequests')
                 ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->has('homeInstitutions')
-                    ->has('homeInstitutions.items')
-                    ->has('homeInstitutions.followedTotal')
-                    ->has('homeInstitutions.requestsTotal')
                     ->has('upcomingCalendarEvents')
                     ->has('latestNews')
-                    ->has('recentlyEdited')
                     ->missing('coordinator')
                 )
             );
@@ -73,7 +68,7 @@ describe('dashboard access', function (): void {
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/ShowAdminHome')
-                ->has('pendingInstitutionRequests')
+                ->has('homeInstitutions')
                 ->has('taskStats')
                 ->has('taskStats.total')
                 ->has('taskStats.overdue')
@@ -81,7 +76,6 @@ describe('dashboard access', function (): void {
                 ->has('upcomingTasks')
                 ->has('upcomingMeetings')
                 ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->has('homeInstitutions')
                     ->has('upcomingCalendarEvents')
                     ->has('latestNews')
                 )
@@ -135,17 +129,15 @@ describe('followed institutions', function (): void {
         asUserWithInertia($this->user)
             ->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->has('homeInstitutions.items', 5)
-                    ->where('homeInstitutions.followedTotal', 7)
-                    ->where('homeInstitutions.items', function ($items) use ($institutions): bool {
-                        $followedIds = $institutions->pluck('id')->map(fn ($id): string => (string) $id);
-                        $followedRows = collect($items)->filter(fn ($row): bool => $followedIds->contains((string) $row['id']));
+                ->has('homeInstitutions.items', 5)
+                ->where('homeInstitutions.followedTotal', 7)
+                ->where('homeInstitutions.items', function ($items) use ($institutions): bool {
+                    $followedIds = $institutions->pluck('id')->map(fn ($id): string => (string) $id);
+                    $followedRows = collect($items)->filter(fn ($row): bool => $followedIds->contains((string) $row['id']));
 
-                        return $followedRows->isNotEmpty()
-                            && $followedRows->every(fn ($row): bool => $row['is_followed'] === true && $row['can_record'] === false);
-                    })
-                )
+                    return $followedRows->isNotEmpty()
+                        && $followedRows->every(fn ($row): bool => $row['is_followed'] === true && $row['can_record'] === false);
+                })
             );
     });
 });
@@ -538,29 +530,27 @@ describe('institutions needing attention', function (): void {
             ->get(route('dashboard'))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->where('homeInstitutions.items', function ($institutions) use ($institution) {
-                        $entry = collect($institutions)->firstWhere('id', $institution->id);
+                ->where('homeInstitutions.items', function ($institutions) use ($institution) {
+                    $entry = collect($institutions)->firstWhere('id', $institution->id);
 
-                        return $entry !== null
-                            && $entry['status'] === 'overdue'
-                            && $entry['effective_days_since_activity'] === 45
-                            && $entry['requires_action'] === true
-                            && $entry['can_record'] === true;
-                    })
-                )
+                    return $entry !== null
+                        && $entry['status'] === 'overdue'
+                        && $entry['effective_days_since_activity'] === 45
+                        && $entry['requires_action'] === true
+                        && $entry['can_record'] === true;
+                })
             );
     });
 
     test('includes a current secretary without a duty in the institution', function (): void {
         $this->travelTo('2025-11-15');
         [, $institution] = institutionForUserWithMeeting('2025-10-01 10:00:00');
-        $cadence = Cadence::factory()->for($institution)->create(['start_date' => '2025-09-01', 'end_date' => '2026-06-30']);
+        $cadence = Cadence::factory()->create(['start_date' => '2025-09-01', 'end_date' => '2026-06-30']);
         InstitutionSecretary::create(['institution_id' => $institution->id, 'cadence_id' => $cadence->id, 'user_id' => $this->user->id]);
 
         asUserWithInertia($this->user)->get(route('dashboard'))
-            ->assertInertia(fn (Assert $page) => $page->loadDeferredProps('secondary', fn (Assert $page) => $page
-                ->where('homeInstitutions.items', fn ($institutions) => collect($institutions)->contains('id', $institution->id))));
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('homeInstitutions.items', fn ($institutions) => collect($institutions)->contains('id', $institution->id)));
     });
 
     test('does not flag an institution whose gap is made up of vacation days', function (): void {
@@ -573,9 +563,7 @@ describe('institutions needing attention', function (): void {
             ->get(route('dashboard'))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->where('homeInstitutions.items', fn ($institutions) => collect($institutions)->firstWhere('id', $institution->id) === null)
-                )
+                ->where('homeInstitutions.items', fn ($institutions) => collect($institutions)->firstWhere('id', $institution->id) === null)
             );
     });
 
@@ -589,9 +577,7 @@ describe('institutions needing attention', function (): void {
             ->get(route('dashboard'))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->where('homeInstitutions.items', fn ($institutions) => collect($institutions)->firstWhere('id', $institution->id) === null)
-                )
+                ->where('homeInstitutions.items', fn ($institutions) => collect($institutions)->firstWhere('id', $institution->id) === null)
             );
     });
 
@@ -615,9 +601,7 @@ describe('institutions needing attention', function (): void {
             ->get(route('dashboard'))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->where('homeInstitutions.items', fn ($institutions) => collect($institutions)->firstWhere('id', $institution->id) === null)
-                )
+                ->where('homeInstitutions.items', fn ($institutions) => collect($institutions)->firstWhere('id', $institution->id) === null)
             );
     });
 
@@ -676,31 +660,27 @@ describe('institutions needing attention', function (): void {
         asUserWithInertia($user)
             ->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('pendingInstitutionRequests.total', 2)
-                ->has('pendingInstitutionRequests.items', 1)
-                ->where('pendingInstitutionRequests.items.0.id', $requestedInst->id)
-                ->where('pendingInstitutionRequests.items.0.activity_request.id', $olderRequest->id)
-                ->where('pendingInstitutionRequests.items.0.activity_request.pending_count', 2)
-                ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->where('homeInstitutions.requestsTotal', 2)
-                    ->where('homeInstitutions.followedTotal', 3)
-                    ->where('homeInstitutions.items', function ($items) use ($requestedInst, $overdueInst, $approachingInst, $followedOnly, $olderRequest): bool {
-                        $rows = collect($items);
+                ->where('homeInstitutions.items.0.id', $requestedInst->id)
+                ->where('homeInstitutions.items.0.activity_request.id', $olderRequest->id)
+                ->where('homeInstitutions.items.0.activity_request.pending_count', 2)
+                ->where('homeInstitutions.requestsTotal', 2)
+                ->where('homeInstitutions.followedTotal', 3)
+                ->where('homeInstitutions.items', function ($items) use ($requestedInst, $overdueInst, $approachingInst, $followedOnly, $olderRequest): bool {
+                    $rows = collect($items);
 
-                        return $rows->pluck('id')->all() === [$requestedInst->id, $overdueInst->id, $approachingInst->id, $followedOnly->id]
-                            && $rows[0]['activity_request']['id'] === $olderRequest->id
-                            && $rows[0]['activity_request']['pending_count'] === 2
-                            && $rows[0]['is_followed'] === true
-                            && $rows[1]['status'] === 'overdue'
-                            && $rows[1]['can_record'] === true
-                            && $rows[1]['is_followed'] === true
-                            && $rows[2]['status'] === 'approaching'
-                            && $rows[2]['can_record'] === true
-                            && $rows[2]['is_followed'] === false
-                            && $rows[3]['can_record'] === false
-                            && $rows[3]['is_followed'] === true;
-                    })
-                )
+                    return $rows->pluck('id')->all() === [$requestedInst->id, $overdueInst->id, $approachingInst->id, $followedOnly->id]
+                        && $rows[0]['activity_request']['id'] === $olderRequest->id
+                        && $rows[0]['activity_request']['pending_count'] === 2
+                        && $rows[0]['is_followed'] === true
+                        && $rows[1]['status'] === 'overdue'
+                        && $rows[1]['can_record'] === true
+                        && $rows[1]['is_followed'] === true
+                        && $rows[2]['status'] === 'approaching'
+                        && $rows[2]['can_record'] === true
+                        && $rows[2]['is_followed'] === false
+                        && $rows[3]['can_record'] === false
+                        && $rows[3]['is_followed'] === true;
+                })
             );
     });
 
@@ -721,13 +701,9 @@ describe('institutions needing attention', function (): void {
         asUserWithInertia($this->user)
             ->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->has('pendingInstitutionRequests.items', 6)
-                ->where('pendingInstitutionRequests.total', 6)
-                ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->has('homeInstitutions.items', 6)
-                    ->where('homeInstitutions.requestsTotal', 6)
-                    ->where('homeInstitutions.followedTotal', 1)
-                )
+                ->has('homeInstitutions.items', 6)
+                ->where('homeInstitutions.requestsTotal', 6)
+                ->where('homeInstitutions.followedTotal', 1)
             );
     });
 });
@@ -739,54 +715,8 @@ describe('Pradžia secondary panels', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->has('upcomingTasks')
                 ->has('upcomingMeetings')
-                ->missing('recentlyEdited')
+                ->missing('latestNews')
                 ->missing('coordinator')
-            );
-    });
-
-    test('recently edited lists only records the user changed and can still view, newest first', function (): void {
-        $institution = $this->user->duties()->first()->institution;
-        $mine = Meeting::factory()->hasAttached($institution)->create(['title' => 'Mano posėdis']);
-        $older = Meeting::factory()->hasAttached($institution)->create(['title' => 'Senesnis posėdis']);
-        $notMine = Meeting::factory()->hasAttached($institution)->create(['title' => 'Svetimas posėdis']);
-        $noAccess = Meeting::factory()->create(['title' => 'Nematomas posėdis']);
-
-        activity()->performedOn($older)->causedBy($this->user)->log('updated');
-        activity()->performedOn($noAccess)->causedBy($this->user)->log('updated');
-        activity()->performedOn($notMine)->causedBy($this->admin)->log('updated');
-        $this->travel(1)->minute();
-        activity()->performedOn($mine)->causedBy($this->user)->log('updated');
-
-        asUserWithInertia($this->user)
-            ->get(route('dashboard'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->where('recentlyEdited', fn ($records) => collect($records)->pluck('title')->all() === ['Mano posėdis', 'Senesnis posėdis'])
-                    ->where('recentlyEdited.0.href', route('meetings.show', $mine))
-                )
-            );
-    });
-
-    test('recently edited keeps distinct records when one record has many edits', function (): void {
-        $institution = $this->user->duties()->first()->institution;
-        $meeting = Meeting::factory()->hasAttached($institution)->create(['title' => 'Vienas posėdis']);
-
-        $older = Meeting::factory()->hasAttached($institution)->create(['title' => 'Senesnis posėdis']);
-        activity()->performedOn($older)->causedBy($this->user)->log('updated');
-        $this->travel(1)->minute();
-
-        foreach (range(1, 46) as $ignored) {
-            activity()->performedOn($meeting)->causedBy($this->user)->log('updated');
-        }
-
-        asUserWithInertia($this->user)
-            ->get(route('dashboard'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->loadDeferredProps('secondary', fn (Assert $page) => $page
-                    ->has('recentlyEdited', 2)
-                    ->where('recentlyEdited.0.title', 'Vienas posėdis')
-                    ->where('recentlyEdited.1.title', 'Senesnis posėdis')
-                )
             );
     });
 });

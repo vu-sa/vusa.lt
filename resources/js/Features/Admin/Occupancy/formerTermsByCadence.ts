@@ -1,3 +1,5 @@
+import { todayIso } from '@/Utils/dateTime';
+
 export interface DutyCadence {
   id: string;
   label: string;
@@ -7,12 +9,14 @@ export interface DutyCadence {
 
 export interface ServedCadence {
   id: string;
-  ordinal: number;
+  /** Which of the person's cadences in that institution this is. */
+  ordinal?: number;
 }
 
 export interface DatedFormerTerm {
   key: string;
   cadences?: readonly ServedCadence[];
+  /** Listed elsewhere on the page, so left out of the running cadence. */
   current?: boolean;
   pivot?: {
     start_date?: string | null;
@@ -30,15 +34,15 @@ export interface CadenceFormerGroup<T extends DatedFormerTerm> {
 
 function compareTermsNewestFirst(a: DatedFormerTerm, b: DatedFormerTerm): number {
   return (
-    (b.pivot?.end_date ?? '').localeCompare(a.pivot?.end_date ?? '') ||
+    (b.pivot?.end_date ?? '9999').localeCompare(a.pivot?.end_date ?? '9999') ||
     (b.pivot?.start_date ?? '').localeCompare(a.pivot?.start_date ?? '')
   );
 }
 
-export function groupFormerTermsByCadence<T extends DatedFormerTerm>(
+export function groupTermsByCadence<T extends DatedFormerTerm>(
   terms: readonly T[],
   cadences: readonly DutyCadence[],
-  today: string,
+  today: string = todayIso(),
 ): CadenceFormerGroup<T>[] {
   const groups = new Map(
     [...cadences]

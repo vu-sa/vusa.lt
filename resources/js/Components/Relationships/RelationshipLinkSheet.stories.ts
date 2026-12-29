@@ -1,8 +1,10 @@
+import { expect, screen, userEvent, waitFor } from 'storybook/test';
+
 import preview from '#storybook/preview';
 import { relationshipSetUp } from '@/mocks/agendaHandoffFixtures';
 import { institutionTypes, timestamps } from '@/mocks/formFixtures';
 import { sheetForm } from '@/mocks/formStory';
-import { overlayStory } from '@/mocks/overlayStory';
+import { inDocsFrame, openOverlay, overlayStory } from '@/mocks/overlayStory';
 import { InstitutionRelationKind } from '@/Types/enums';
 
 import RelationshipLinkSheet from './RelationshipLinkSheet.vue';
@@ -55,6 +57,21 @@ export const Types = meta.story({
       name: type.title,
       parent_id: type.parent_id === null ? null : String(type.parent_id),
     })),
+  },
+});
+
+/** The callout rewrites itself with every choice. */
+export const SentenceFollowsChoices = Types.extend({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    await openOverlay({ canvasElement });
+
+    const callout = await screen.findByTestId('relationship-callout');
+    const before = callout.textContent;
+    await userEvent.click(screen.getByTestId('relationship-scope-main_to_units'));
+    await waitFor(() => expect(callout.textContent).not.toBe(before));
+    await expect(callout).toHaveTextContent('Centrinio biuro');
   },
 });
 

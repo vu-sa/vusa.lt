@@ -297,6 +297,7 @@ export const mapDuty: Mapper<DutySearchResult> = (d: DutySearchResult, ctx?: Map
 export const mapDocument: Mapper<DocumentSearchResult> = (d: DocumentSearchResult) => ({
   recordId: String(d.id),
   title: d.title ?? $t('Be pavadinimo'),
+  imageUrl: d.has_thumbnail ? route('documents.thumbnail', d.id) : undefined,
   subtitle: d.content_type,
   badge: d.tenant_shortname,
   meta: formatSearchDate(d.document_date),
@@ -306,6 +307,7 @@ export const mapDocument: Mapper<DocumentSearchResult> = (d: DocumentSearchResul
 export const mapNews: Mapper<NewsSearchResult> = (n: NewsSearchResult) => ({
   recordId: String(n.id),
   title: n.title ?? $t('Be pavadinimo'),
+  imageUrl: n.image || undefined,
   badge: n.tenant_name,
   meta: formatSearchDate(n.publish_time),
   href: route('news.edit', n.id),
@@ -327,6 +329,7 @@ export const mapPage: Mapper<PageSearchResult> = (p: PageSearchResult) => ({
 export const mapCalendar: Mapper<CalendarSearchResult> = (c: CalendarSearchResult) => ({
   recordId: String(c.id),
   title: c.title_lt || c.title || $t('Be pavadinimo'),
+  imageUrl: c.main_image_url || undefined,
   badge: c.tenant_name,
   meta: formatSearchDate(c.date),
   href: route('calendar.edit', c.id),
@@ -335,6 +338,7 @@ export const mapCalendar: Mapper<CalendarSearchResult> = (c: CalendarSearchResul
 export const mapUser: Mapper<UserSearchResult> = (u: UserSearchResult) => ({
   recordId: String(u.id),
   title: u.name || $t('Be pavadinimo'),
+  imageUrl: u.profile_photo_url || undefined,
   subtitle: getUserDuties(u, 'current', usePage().props.app.locale)[0]?.name ?? u.email,
   badge: u.tenant_shortname,
   aside: userYearSpan(u) ?? undefined,

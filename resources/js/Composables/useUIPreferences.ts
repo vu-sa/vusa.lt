@@ -10,6 +10,7 @@ import {
   computed,
   provide,
   inject,
+  watch,
   type ComputedRef,
   type InjectionKey,
 } from 'vue';
@@ -17,8 +18,9 @@ import {
 import { apiRequest } from '@/Composables/apiRequest';
 import { resolveActive, type AdminWorkspace } from '@/Composables/useAdminNavigation';
 import type { RecentItem } from '@/Composables/useCommandPalette';
+import { setSmoothEffects } from '@/Composables/useEffectFrames';
 import type { PageProps, StoredPage, StoredRecentPage } from '@/Types';
-import type { AppBackground, AppPrecipitation, HeroHeight } from '@/Types/enums';
+import type { AnimationPace, AppBackground, AppPrecipitation, HeroHeight } from '@/Types/enums';
 import { safeHref } from '@/Utils/safeHref';
 
 interface UIPreferencesContext {
@@ -29,6 +31,9 @@ interface UIPreferencesContext {
   setBackground: (background: `${AppBackground}`) => void;
   precipitation: ComputedRef<`${AppPrecipitation}`>;
   setPrecipitation: (precipitation: `${AppPrecipitation}`) => void;
+  /** How smoothly decoration that never ends moves (`useEffectFrames`). */
+  animations: ComputedRef<`${AnimationPace}`>;
+  setAnimations: (animations: `${AnimationPace}`) => void;
   /** The weather beside Pradžia's date. */
   heroWeather: ComputedRef<boolean>;
   setHeroWeather: (on: boolean) => void;
@@ -60,6 +65,7 @@ interface ServerPrefs {
   seasonalDecorations: boolean;
   background: `${AppBackground}`;
   precipitation: `${AppPrecipitation}`;
+  animations: `${AnimationPace}`;
   heroWeather: boolean;
   heroHeight: `${HeroHeight}`;
   heroPhoto: string;
@@ -74,6 +80,7 @@ function readServerPrefs(): ServerPrefs {
     seasonalDecorations: prefs?.seasonal_decorations !== false,
     background: prefs?.background ?? 'auto',
     precipitation: prefs?.precipitation ?? 'weather',
+    animations: prefs?.animations ?? 'saving',
     heroWeather: prefs?.hero_weather !== false,
     heroHeight: prefs?.hero_height ?? 'low',
     heroPhoto: prefs?.hero_photo ?? 'auto',
@@ -205,6 +212,8 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
   const decorations = savedPreference('seasonal_decorations', server.seasonalDecorations);
   const background = savedPreference('background', server.background);
   const precipitation = savedPreference('precipitation', server.precipitation);
+  const animations = savedPreference('animations', server.animations);
+  watch(animations.value, (pace) => setSmoothEffects(pace === 'smooth'), { immediate: true });
   const heroWeather = savedPreference('hero_weather', server.heroWeather);
   const heroHeight = savedPreference('hero_height', server.heroHeight);
   const heroPhoto = savedPreference('hero_photo', server.heroPhoto, refreshHeroPhoto);
@@ -318,6 +327,8 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
     setBackground: background.set,
     precipitation: precipitation.value,
     setPrecipitation: precipitation.set,
+    animations: animations.value,
+    setAnimations: animations.set,
     heroWeather: heroWeather.value,
     setHeroWeather: heroWeather.set,
     heroHeight: heroHeight.value,
@@ -362,6 +373,8 @@ export function useUIPreferences(): UIPreferencesContext {
       setBackground: noop,
       precipitation: computed(() => 'weather' as const),
       setPrecipitation: noop,
+      animations: computed(() => 'saving' as const),
+      setAnimations: noop,
       heroWeather: computed(() => true),
       setHeroWeather: noop,
       heroHeight: computed(() => 'low' as const),

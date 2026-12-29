@@ -95,6 +95,7 @@
       :style="{ transform: `translateX(${position}px)` }"
     >
       <TurtleMascot
+        ref="mascot"
         v-model:hidden="hidden"
         :class="['turtle-body', dusk && 'dusk', facing === 'right' && '-scale-x-100']"
         :mirrored="facing === 'right'"
@@ -119,12 +120,13 @@
 </template>
 
 <script setup lang="ts">
-import { useDark, useRafFn } from '@vueuse/core';
+import { useDark } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import type { HTMLAttributes } from 'vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import { useEffectFrames } from '@/Composables/useEffectFrames';
 import {
   leaveQuietMode,
   offerQuietTurtle,
@@ -137,14 +139,13 @@ import { cn } from '@/Utils/Shadcn/utils';
 import { easeFromCurrent } from './easeFromCurrent';
 import { turtleMood } from './turtle';
 import TurtleMascot from './TurtleMascot.vue';
-import { createTurtleNod } from './turtleNod';
 import { useTurtleFeeding } from './useTurtleFeeding';
 import { useTurtleVisitor } from './useTurtleVisitor';
 
 /**
  * The turtle of an `EmptyState` and its small world. It sleeps in the dark theme until its lamp is
  * lit, and walks over to lettuce leaves dropped by clicking beside it.
- * While START FM plays, it puts on headphones and nods to the bass, lying down in the dark theme.
+ * While START FM plays, it puts on headphones and nods to the beat, lying down in the dark theme.
  * Its switch lies beside the turtle: it shows faintly around the pointer, and fully to one that lingers. The lit lamp comes down from the
  * top edge of the box, so the space above the turtle belongs to the scene.
  */
@@ -155,7 +156,7 @@ const props = defineProps<{
 const scene = useTemplateRef<HTMLElement>('scene');
 const { isReducedMotion } = useAccessibilityPreferences();
 const dark = useDark();
-const { isListening, hasLevels, readLevels } = useStartFm();
+const { isListening, hasLevels, readMusic } = useStartFm();
 
 const lampOn = ref(false);
 /** Quiet mode has no lamp: a lit one goes up, and comes back with the page. */
@@ -222,15 +223,11 @@ const nod = computed(() => {
   return hasLevels.value ? 'beat' : 'steady';
 });
 
-const nextNod = createTurtleNod();
-const { pause, resume } = useRafFn(
-  ({ delta }) => {
-    const levels = readLevels();
-    // Written straight to the element: a re-render on every frame would redraw the whole turtle.
-    if (levels) scene.value?.style.setProperty('--nod', nextNod(levels.bass, delta).toFixed(3));
-  },
-  { immediate: false },
-);
+const mascot = useTemplateRef('mascot');
+const { pause, resume } = useEffectFrames(() => {
+  const now = readMusic();
+  if (now) mascot.value?.nodTo(now.nod);
+});
 watch(nod, (now) => (now === 'beat' ? resume() : pause()), { immediate: true });
 
 const { leaves, eatingId, errand, position, facing, feed, finish } = useTurtleFeeding(hidden);

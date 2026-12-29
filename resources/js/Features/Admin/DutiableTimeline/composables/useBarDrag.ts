@@ -2,9 +2,8 @@ import type * as d3 from 'd3';
 import { addMonths, startOfDay, startOfMonth } from 'date-fns';
 import { computed, onUnmounted, type ComputedRef, type Ref } from 'vue';
 
-import { applicableCadences } from '../cadencePools';
 import { DRAG_THRESHOLD_PX, SNAP_PX } from '../constants';
-import type { ParsedCadence, ParsedRow, StagedDates } from '../types';
+import type { ParsedRow, StagedDates } from '../types';
 import { parseTimelineDate, toDateString } from './useDutiableTimelineData';
 
 export type DragMode = 'body' | 'start' | 'end';
@@ -81,7 +80,6 @@ interface BarDragOptions {
   scale: ComputedRef<d3.ScaleTime<number, number>>;
   monthWidthPx: Ref<number>;
   rows: Ref<ParsedRow[]>;
-  cadences: Ref<ParsedCadence[]>;
   staged: Ref<Map<string, StagedDates>>;
   selectedIds: Ref<Set<string>>;
   onUpdate: (state: BarDragState | null) => void;
@@ -106,8 +104,7 @@ interface BarDragOptions {
  * meetings chart and re-purposing it here would be a cross-feature trap.
  */
 export function useBarDrag(options: BarDragOptions) {
-  const { svg, scale, monthWidthPx, rows, cadences, staged, selectedIds, onUpdate, onCommit } =
-    options;
+  const { svg, scale, monthWidthPx, rows, staged, selectedIds, onUpdate, onCommit } = options;
 
   const rowsById = computed(() => {
     const map = new Map<string, ParsedRow>();
@@ -124,10 +121,7 @@ export function useBarDrag(options: BarDragOptions) {
   function cadenceSnapTargets(rowId: string): Date[] {
     const row = rowsById.value.get(rowId);
 
-    return applicableCadences(cadences.value, row?.institution_id ?? null).flatMap((cadence) => [
-      cadence.startDate,
-      cadence.endDate,
-    ]);
+    return (row?.cadence_windows ?? []).flatMap((cadence) => [cadence.startDate, cadence.endDate]);
   }
 
   function resolved(row: ParsedRow): { start: Date; end: Date | null } {

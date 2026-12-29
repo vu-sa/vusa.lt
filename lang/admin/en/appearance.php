@@ -26,6 +26,12 @@ return [
         'snow' => 'Always snowing',
         'reduced_motion' => 'Motion is reduced on your device or in the accessibility settings, so snow and rain are not shown.',
     ],
+    'animations' => [
+        'title' => 'Animations',
+        'hint' => 'Falling snow and rain, the turtle and the START FM sound bars. Smooth ones use more energy.',
+        'saving' => 'Energy saving',
+        'smooth' => 'Smooth',
+    ],
     'hero_photo' => [
         'title' => 'Home photo',
         'own' => 'My tenant',

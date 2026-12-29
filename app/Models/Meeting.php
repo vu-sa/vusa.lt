@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Actions\AnnounceMeetingInCalendar;
-use App\Actions\Cadences\SyncCadenceDatesFromAnchors;
+use App\Actions\Cadences\SyncCadenceStartsFromMeeting;
 use App\Actions\GetInstitutionMembers;
 use App\Contracts\Commentable;
 use App\Contracts\LockedByArchive;
@@ -660,23 +660,23 @@ class Meeting extends Model implements Commentable, LockedByArchive, SharepointF
         return Attribute::make(get: fn () => $this->calendarEvent !== null);
     }
 
-    public function syncCalendarAndAnchoredCadences(): void
+    public function syncCalendarAndCadenceStarts(): void
     {
         $this->syncCalendarEventTiming();
-        $this->syncAnchoredCadences();
+        $this->syncCadenceStarts();
     }
 
     /**
      * A term anchored to this sitting moves with it. Same direction of truth as the calendar
      * announcement: the meeting owns the date, the thing pointing at it follows.
      */
-    private function syncAnchoredCadences(): void
+    private function syncCadenceStarts(): void
     {
         if (! $this->wasChanged('start_time')) {
             return;
         }
 
-        SyncCadenceDatesFromAnchors::forMeeting($this);
+        SyncCadenceStartsFromMeeting::execute($this);
     }
 
     /** The announcement follows the meeting’s timing and title wording. */

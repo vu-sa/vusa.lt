@@ -30,6 +30,7 @@ final class MorphMap
         'approval_flow' => Models\ApprovalFlow::class,
         'banner' => Models\Banner::class,
         'cadence' => Models\Cadence::class,
+        'cadence_start' => Models\CadenceStart::class,
         'calendar' => Models\Calendar::class,
         'comment' => Models\Comment::class,
         'comment_poll_vote' => Models\CommentPollVote::class,

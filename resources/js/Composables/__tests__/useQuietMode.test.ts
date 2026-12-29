@@ -116,7 +116,16 @@ describe('useQuietMode', () => {
     await vi.advanceTimersByTimeAsync(QUIET_TIMES.return);
     expect(quietPhase.value).toBe('off');
     expect(byId('main').dataset.quietPath).toBeUndefined();
-    // Asked for, so it does not fade away again by itself.
+  });
+
+  it('starts again after another quiet while, but not once its layout is gone', async () => {
+    await becomeQuiet();
+    leaveQuietMode();
+    await vi.advanceTimersByTimeAsync(QUIET_TIMES.return + QUIET_TIMES.idle - 1);
+    expect(quietPhase.value).toBe('off');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(quietPhase.value).toBe('leaving');
+    scope.stop();
     await vi.advanceTimersByTimeAsync(QUIET_TIMES.idle * 2);
     expect(quietPhase.value).toBe('off');
   });
@@ -135,14 +144,17 @@ describe('useQuietMode', () => {
     expect(quietPhase.value).toBe('returning');
     await vi.advanceTimersByTimeAsync(QUIET_TIMES.return);
 
-    isListening.value = false;
-    status.value = 'paused';
-    await nextTick();
-    isListening.value = true;
-    status.value = 'playing';
-    await nextTick();
     await becomeQuiet();
     withdraw();
+    await nextTick();
+    expect(quietPhase.value).toBe('returning');
+    await vi.advanceTimersByTimeAsync(QUIET_TIMES.return);
+
+    offerQuietTurtle(byId('turtle'));
+    await nextTick();
+    await becomeQuiet();
+    isListening.value = false;
+    status.value = 'paused';
     await nextTick();
     expect(quietPhase.value).toBe('returning');
   });

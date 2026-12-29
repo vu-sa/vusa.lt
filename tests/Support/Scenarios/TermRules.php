@@ -13,11 +13,12 @@ final readonly class TermRules
 {
     /**
      * @param  array<string, array{user: string, duty: string, body: string, start: string, end: ?string, email: ?string}>  $terms
-     * @param  array<string, array{body: ?string, start: string, end: string, start_meeting: ?string, end_meeting: ?string}>  $cadences
+     * @param  array<string, array{start: string, end: string}>  $cadences
      * @param  list<array{body: string, cadence: string, user: string}>  $secretaries
+     * @param  array<string, array<string, string>>  $starts
      * @param  array<string, array{body: string, day: string}>  $meetings
      */
-    private function __construct(public array $terms, public array $cadences, public array $secretaries, public array $meetings) {}
+    private function __construct(public array $terms, public array $cadences, public array $secretaries, public array $meetings, public array $starts) {}
 
     /** @param  list<string>  $bodies */
     public static function read(array $bodies): self
@@ -32,25 +33,47 @@ final readonly class TermRules
                     'start' => $day($row->start_date), 'end' => $day($row->end_date), 'email' => $row->additional_email,
                 ]])->all(),
             DB::table('cadences')->orderBy('id')->get()->mapWithKeys(fn (object $row): array => [$row->id => [
-                'body' => $row->institution_id, 'start' => $day($row->start_date), 'end' => $day($row->end_date),
-                'start_meeting' => $row->start_meeting_id, 'end_meeting' => $row->end_meeting_id,
+                'start' => $day($row->start_date), 'end' => $day($row->end_date),
             ]])->all(),
             DB::table('institution_secretaries')->orderBy('cadence_id')->orderBy('institution_id')->orderBy('user_id')->get()
                 ->map(fn (object $row): array => ['body' => $row->institution_id, 'cadence' => $row->cadence_id, 'user' => $row->user_id])->all(),
             DB::table('meetings')->join('institution_meeting', 'institution_meeting.meeting_id', '=', 'meetings.id')->orderBy('meetings.id')
                 ->get(['meetings.id', 'meetings.start_time', 'institution_meeting.institution_id'])
                 ->mapWithKeys(fn (object $row): array => [$row->id => ['body' => $row->institution_id, 'day' => $day($row->start_time)]])->all(),
+            DB::table('cadence_starts')->whereIn('institution_id', $bodies)->get()
+                ->groupBy('institution_id')->map(fn ($rows) => $rows->pluck('date', 'cadence_id')->all())->all(),
         );
     }
 
-    /** A body with its own cadences never looks at the shared ones. @return array<string, array<string, ?string>> */
+    /** @return array<string, array{start: string, end: string}> */
     public function cadencesOf(string $body): array
     {
-        $own = array_filter($this->cadences, fn (array $cadence): bool => $cadence['body'] === $body);
-        $applicable = $own === [] ? array_filter($this->cadences, fn (array $cadence): bool => $cadence['body'] === null) : $own;
-        uasort($applicable, fn (array $a, array $b): int => $a['start'] <=> $b['start']);
+        $windows = $this->cadences;
+        uasort($windows, fn (array $a, array $b): int => $a['start'] <=> $b['start']);
+        $recorded = $this->starts[$body] ?? [];
+        if ($recorded === []) {
+            return $windows;
+        }
 
-        return $applicable;
+        $last = array_key_last(array_intersect_key($windows, $recorded));
+        $afterLast = false;
+        $prior = null;
+        foreach ($windows as $id => $window) {
+            if ($afterLast) {
+                $years = (int) substr($window['start'], 0, 4) - (int) substr($this->cadences[$last]['start'], 0, 4);
+                $windows[$id]['start'] = Carbon::parse($recorded[$last])->addYearsNoOverflow($years)->toDateString();
+            } elseif (isset($recorded[$id])) {
+                $windows[$id]['start'] = $recorded[$id];
+            }
+            if ($prior !== null) {
+                $windows[$prior]['end'] = Carbon::parse($windows[$id]['start'])->subDay()->toDateString();
+            }
+            $afterLast = $afterLast || $id === $last;
+            $prior = $id;
+        }
+        $windows[$prior]['end'] = Carbon::parse($windows[$prior]['start'])->addYearNoOverflow()->subDay()->toDateString();
+
+        return $windows;
     }
 
     /** @return list<string> */
@@ -92,17 +115,19 @@ final readonly class TermRules
     /** Secretary of a cadence that is running or yet to begin. */
     public function hasUnendedNomination(string $user, string $body, string $today): bool
     {
+        $windows = $this->cadencesOf($body);
+
         return array_any($this->secretaries, fn (array $row): bool => $row['user'] === $user && $row['body'] === $body
-            && $this->cadences[$row['cadence']]['end'] >= $today);
+            && $windows[$row['cadence']]['end'] >= $today);
     }
 
     /**
-     * @param  array<string, array{body: ?string, start: string, end: string, ...}>  $cadences
-     * @param  array{body: ?string, start: string, end: string, ...}  $row
+     * @param  array<string, array{start: string, end: string}>  $cadences
+     * @param  array{start: string, end: string}  $row
      */
     public static function overlapsAny(array $cadences, array $row, ?string $except = null): bool
     {
-        return array_any($cadences, fn (array $other, string $id): bool => $id !== $except && $other['body'] === $row['body']
+        return array_any($cadences, fn (array $other, string $id): bool => $id !== $except
             && $other['start'] <= $row['end'] && $row['start'] <= $other['end']);
     }
 

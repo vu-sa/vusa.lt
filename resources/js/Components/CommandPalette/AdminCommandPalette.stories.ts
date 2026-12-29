@@ -37,6 +37,23 @@ const meta = preview.meta({
           },
         ],
       },
+      'commandPalette.records': {
+        data: {
+          groups: [
+            {
+              key: 'institutionTypes',
+              items: [
+                {
+                  id: '1',
+                  title: 'Fakulteto taryba',
+                  alt: 'Faculty council',
+                  url: '/mano/institutionTypes/1',
+                },
+              ],
+            },
+          ],
+        },
+      },
       'knowledgeItems.linkOptions': { data: [] },
     },
   }),
@@ -71,6 +88,7 @@ export const Results = meta.story({
     await openPalette();
     await userEvent.keyboard('taryb');
     await expect((await screen.findAllByText(/IF taryba/))[0]).toBeVisible();
+    await expect(await screen.findByText('Fakulteto taryba')).toBeVisible();
   },
 });
 

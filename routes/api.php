@@ -219,6 +219,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         // Guided action window ("Veiksmų langas") personalised choices
         Route::get('action-window/context', [ActionWindowApiController::class, 'context'])->name('actionWindow.context');
         Route::get('command-palette/personal-records', [CommandPaletteApiController::class, 'personalRecords'])->name('commandPalette.personalRecords');
+        Route::get('command-palette/records', [CommandPaletteApiController::class, 'records'])->name('commandPalette.records');
         Route::get('activity-requests/candidates', [InstitutionActivityRequestApiController::class, 'candidates'])->name('activityRequests.candidates');
         Route::get('activity-requests/people', [InstitutionActivityRequestApiController::class, 'people'])->name('activityRequests.people');
         Route::post('activity-requests/preview', [InstitutionActivityRequestApiController::class, 'preview'])->name('activityRequests.preview');
@@ -234,6 +235,9 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         // Institutions
         Route::get('institutions/{institution}/preview', [InstitutionApiController::class, 'preview'])->withTrashed()->name('institutions.preview');
         Route::get('institutions/{institution}/pending-agenda-items', [InstitutionApiController::class, 'pendingAgendaItems'])->name('institutions.pendingAgendaItems');
+        Route::get('institutions/{institution}/cadence-starts', [InstitutionApiController::class, 'cadenceStarts'])->name('institutions.cadenceStarts.index');
+        Route::get('institutions/{institution}/cadence-followers', [InstitutionApiController::class, 'cadenceFollowers'])->name('institutions.cadenceFollowers.index');
+        Route::get('institutions/{institution}/meeting-cadence-suggestion', [InstitutionApiController::class, 'meetingCadenceSuggestion'])->name('institutions.meetingCadenceSuggestion');
         Route::get('institutions/{institution}/agenda-templates', [InstitutionApiController::class, 'agendaTemplates'])->name('institutions.agendaTemplates');
         Route::get('institutions/{institution}/member-terms', [InstitutionApiController::class, 'memberTerms'])->name('institutions.memberTerms');
 

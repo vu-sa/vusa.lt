@@ -19,7 +19,7 @@ enum InstitutionTypeLinkScope: string
     {
         return match ($this) {
             self::SameTenant => __('Padalinio viduje'),
-            self::MainToUnits => __('Centrinis → padaliniai'),
+            self::MainToUnits => __('relationships.scope_main_to_units'),
             self::AllTenants => __('Tarp visų padalinių'),
         };
     }

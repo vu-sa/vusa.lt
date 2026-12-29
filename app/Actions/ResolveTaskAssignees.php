@@ -91,12 +91,29 @@ class ResolveTaskAssignees
      */
     public static function forInstitution(Institution $institution, ?Carbon $date = null): Collection
     {
-        $secretaries = GetInstitutionSecretaries::execute($institution, $date);
+        return self::forInstitutions(collect([$institution->id]), $date)[$institution->id];
+    }
 
-        if ($secretaries->isNotEmpty()) {
-            return $secretaries;
+    /**
+     * @param  Collection<int, string>  $ids
+     * @return Collection<string, Collection<int, User>>
+     */
+    public static function forInstitutions(Collection $ids, ?Carbon $date = null): Collection
+    {
+        $rosters = GetInstitutionSecretaries::forInstitutions($ids, $date);
+        $unstaffed = $rosters->filter(fn (Collection $users): bool => $users->isEmpty())->keys();
+
+        if ($unstaffed->isEmpty()) {
+            return $rosters;
         }
 
-        return collect(GetInstitutionRepresentatives::execute($institution, $date)->all());
+        $representatives = Dutiable::query()->where('dutiable_type', MorphMap::alias(User::class))
+            ->whereHas('duty', fn ($query) => $query->whereIn('institution_id', $unstaffed)
+                ->holdingPurpose(ResponsibilityPurpose::StudentRepresentation))
+            ->activeOn($date?->toDateString())
+            ->with(['user', 'duty'])->get()->groupBy(fn (Dutiable $term) => $term->duty->institution_id)
+            ->map(fn (Collection $terms): Collection => $terms->pluck('user')->whereInstanceOf(User::class)->unique('id')->values());
+
+        return $rosters->replace($representatives);
     }
 }

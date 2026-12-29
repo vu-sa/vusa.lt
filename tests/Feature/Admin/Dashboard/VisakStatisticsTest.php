@@ -95,7 +95,7 @@ test('an empty period without visible institutions returns every chart outcome b
 test('statistics sends filter options without preloading chart data', function (): void {
     $older = Cadence::factory()->forYear(2025)->create();
     $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Statistikos SPK');
-    Cadence::factory()->forYear(2026)->for($institution)->create();
+    $institution->cadenceStarts()->create(['cadence_id' => $this->cadence->id, 'date' => '2026-09-01']);
 
     asUserWithInertia($this->coordinator)->get(route('dashboard.atstovavimas.statistika'))
         ->assertOk()
@@ -346,9 +346,9 @@ test('statistics is hidden in navigation and unavailable for export without visi
         ->and($sectionKeys($this->coordinator))->toContain('statistika');
 });
 
-test('statistics rejects an institution cadence and reversed date filters', function (): void {
+test('statistics rejects a start ID and reversed date filters', function (): void {
     $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Statistikos SPK');
-    $override = Cadence::factory()->forYear(2026)->for($institution)->create();
+    $override = $institution->cadenceStarts()->create(['cadence_id' => $this->cadence->id, 'date' => '2026-09-01']);
 
     asUser($this->coordinator)->getJson(route('dashboard.atstovavimas.statistika', ['cadence_id' => $override->id]))
         ->assertUnprocessable()

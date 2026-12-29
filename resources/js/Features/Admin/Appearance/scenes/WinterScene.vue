@@ -5,6 +5,10 @@
       :wind
       class="absolute inset-0 h-full w-full"
     />
+    <template v-if="!preview">
+      <ForestGlow :wind class="absolute inset-0" />
+      <TwinklingStars class="absolute inset-0" />
+    </template>
     <SkyClouds
       :strength="preview ? 'full' : 'ambient'"
       :cover="cloudCover"
@@ -15,7 +19,9 @@
 
 <script setup lang="ts">
 import ForestBackdrop from './ForestBackdrop.vue';
+import ForestGlow from './ForestGlow.vue';
 import SkyClouds from './SkyClouds.vue';
+import TwinklingStars from './TwinklingStars.vue';
 import type { SceneProps } from './types';
 
 defineProps<SceneProps>();

@@ -23,4 +23,13 @@ describe('TurtleMascot', () => {
     expect(wrapper.attributes('data-state')).toBe(state);
     wrapper.unmount();
   });
+
+  it('nods with its head alone', () => {
+    const wrapper = mount(TurtleMascot, { props: { nod: 'beat' } });
+    wrapper.vm.nodTo(0.456);
+
+    expect(wrapper.get<SVGGElement>('.nod').element.style.getPropertyValue('--nod')).toBe('0.46');
+    expect(wrapper.attributes('style')).toBeUndefined();
+    wrapper.unmount();
+  });
 });

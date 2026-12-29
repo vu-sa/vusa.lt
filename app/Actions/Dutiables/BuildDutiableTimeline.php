@@ -3,6 +3,7 @@
 namespace App\Actions\Dutiables;
 
 use App\Actions\Cadences\ResolveCadenceForDuty;
+use App\Actions\Cadences\ResolveCadenceWindows;
 use App\Models\Cadence;
 use App\Models\Duty;
 use App\Models\Institution;
@@ -10,7 +11,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\StudyProgram;
 use App\Models\User;
 use App\Policies\DutyPolicy;
-use App\Settings\CadenceSettings;
+use App\Services\Cadences\CadencePresenter;
 use App\Support\Dutiables\CadenceMatcher;
 use App\Support\Dutiables\DutiablePeriods;
 use App\Support\Dutiables\ExOfficioSeatDates;
@@ -47,9 +48,16 @@ class BuildDutiableTimeline
         $truncated = $rows->count() > self::MAX_ROWS;
         $rows = $rows->take(self::MAX_ROWS);
 
-        $duties = $rows->pluck('duty')->filter()->unique('id')->values();
-        /** @var Collection<int, Duty> $duties */
-        $cadenceByDuty = ResolveCadenceForDuty::forDuties($duties);
+        $duties = $rows->pluck('duty')->whereInstanceOf(Duty::class)->unique('id')->values();
+        $scopeRecord = match ($scope) {
+            'duty' => $duties->firstWhere('id', $scopeId) ?? Duty::find($scopeId),
+            'institution' => Institution::find($scopeId),
+            default => null,
+        };
+        $cadences = ResolveCadenceWindows::forTerms($rows, collect([$scopeRecord])->filter()->values());
+        $bands = $scopeRecord === null ? ResolveCadenceWindows::shared() : $cadences[$scopeId];
+        $today = today();
+        $cadenceByDuty = $cadences->map(fn (Collection $windows): ?Cadence => ResolveCadenceForDuty::pick($windows, $today))->all();
 
         $editable = self::editabilityMap($rows, $actor);
         $rulePairs = DB::table('ex_officio_duties')
@@ -63,7 +71,6 @@ class BuildDutiableTimeline
             ->whereHas('duty.exOfficioTargetDuties', fn ($query) => $query->whereKey($rows->pluck('duty_id')))
             ->get()->filter(fn (Dutiable $source) => $actor->can('manageDutiable', $source)
                 && ! $source->duty->isArchived() && $source->duty->institution !== null);
-        $cadences = self::cadences($duties);
         ['primary' => $cadenceByRow, 'spanned' => $cadenceIdsByRow] = self::cadenceByRow($rows, $cadences);
 
         $derivedBySource = $rows
@@ -74,11 +81,14 @@ class BuildDutiableTimeline
             'scope' => self::scopeDescriptor($scope, $scopeId),
             'groups' => self::groups($scope, $rows, $cadenceByDuty)->values()->all(),
             'rows' => self::sortRows($rows, $cadenceByRow)
-                ->map(fn (Dutiable $row) => self::row($row, $scope, $editable, $derivedBySource, $cadenceByRow, $cadenceIdsByRow, $reviewSources, $rulePairs))
+                ->map(fn (Dutiable $row) => self::row(
+                    $row, $scope, $editable, $derivedBySource, $cadenceByRow, $cadenceIdsByRow, $reviewSources, $rulePairs,
+                ))
                 ->values()
                 ->all(),
-            'cadences' => $cadences->map(fn (Cadence $cadence) => self::cadencePayload($cadence))->all(),
-            'cadence_defaults' => self::cadenceDefaults(),
+            'cadences' => $bands->map(self::cadencePayload(...))->all(),
+            'cadence_windows' => (object) $cadences->only($rows->pluck('duty_id')->unique()->all())
+                ->map(fn (Collection $windows): array => $windows->map(self::cadencePayload(...))->all())->all(),
             'diagnostics' => AnalyzeDutiableTimeline::execute($rows, $cadences),
             'meta' => [
                 'row_count' => $rows->count(),
@@ -97,7 +107,7 @@ class BuildDutiableTimeline
         $query = Dutiable::query()
             ->where('dutiable_type', MorphMap::alias(User::class))
             ->with([
-                'duty:id,name,institution_id,order,base_duty_id',
+                'duty:id,name,institution_id,order,base_duty_id,cadence_institution_id',
                 'duty.institution:id,name,alias,tenant_id',
                 'user:id,name,profile_photo_path,pronouns',
                 'tenant:id,shortname',
@@ -122,7 +132,8 @@ class BuildDutiableTimeline
             $query->notEnded();
         }
 
-        return $query->orderBy('start_date')->get();
+        // One over the cap, so the caller can tell the list was cut.
+        return $query->orderBy('start_date')->orderBy('id')->limit(self::MAX_ROWS + 1)->get();
     }
 
     /**
@@ -180,14 +191,14 @@ class BuildDutiableTimeline
                         'label' => $first->user?->name ?? '—', // @phpstan-ignore nullsafe.neverNull (soft-deleted holder)
                         'sublabel' => $first->tenant?->shortname,
                         'photo' => $first->user?->profile_photo_path,
-                        'cadence_id' => $cadenceByDuty[$first->duty_id]?->id,
+                        'cadence_id' => ($cadenceByDuty[$first->duty_id] ?? null)?->id,
                     ]
                     : [
                         'key' => $key,
                         'kind' => 'duty',
                         'label' => $first->duty?->name ?? '—', // @phpstan-ignore nullsafe.neverNull (soft-deleted duty)
                         'sublabel' => $first->duty?->institution?->name,
-                        'cadence_id' => $cadenceByDuty[$first->duty_id]?->id,
+                        'cadence_id' => ($cadenceByDuty[$first->duty_id] ?? null)?->id,
                     ];
             });
     }
@@ -304,7 +315,7 @@ class BuildDutiableTimeline
      * single term is only what the chart sorts by.
      *
      * @param  EloquentCollection<int, Dutiable>  $rows
-     * @param  Collection<int, Cadence>  $cadences
+     * @param  Collection<string, Collection<int, Cadence>>  $cadences
      * @return array{primary: array<string, Cadence|null>, spanned: array<string, list<string>>}
      */
     private static function cadenceByRow(EloquentCollection $rows, Collection $cadences): array
@@ -313,7 +324,7 @@ class BuildDutiableTimeline
         $spanned = [];
 
         foreach ($rows as $row) {
-            $pool = CadenceMatcher::applicable($cadences, $row->duty?->institution_id);
+            $pool = $cadences->get($row->duty_id, collect());
 
             $primary[$row->id] = CadenceMatcher::primary($pool, $row->start_date, $row->end_date);
             $spanned[$row->id] = CadenceMatcher::overlapping($pool, $row->start_date, $row->end_date)
@@ -369,54 +380,14 @@ class BuildDutiableTimeline
         ));
     }
 
-    /**
-     * Every cadence the drawn duties could be measured against — the institution ladders
-     * in play plus the global one they fall back to.
-     *
-     * @param  Collection<int, Duty>  $duties
-     * @return Collection<int, Cadence>
-     */
-    private static function cadences(Collection $duties): Collection
-    {
-        $institutionIds = $duties->pluck('institution_id')->filter()->unique()->values();
-
-        return Cadence::query()
-            ->where(function ($query) use ($institutionIds): void {
-                $query->whereNull('institution_id');
-
-                if ($institutionIds->isNotEmpty()) {
-                    $query->orWhereIn('institution_id', $institutionIds->all());
-                }
-            })
-            ->orderBy('start_date')
-            ->get();
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array{id: string, start_date: string, end_date: string, label: string, projected: bool} */
     private static function cadencePayload(Cadence $cadence): array
     {
         return [
-            'id' => $cadence->id,
-            'label' => $cadence->label,
-            'start_date' => $cadence->start_date->toDateString(),
-            'end_date' => $cadence->end_date->toDateString(),
-            'institution_id' => $cadence->institution_id,
-            'is_global' => $cadence->institution_id === null,
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private static function cadenceDefaults(): array
-    {
-        $settings = app(CadenceSettings::class);
-
-        return [
-            'start_month_day' => $settings->default_start_month_day,
-            'end_month_day' => $settings->default_end_month_day,
+            ...CadencePresenter::row($cadence),
+            'projected' => $cadence->projected,
+            'shifted' => $cadence->fromInstitutionStarts,
+            'threshold_days' => AnalyzeDutiableTimeline::cadenceThreshold($cadence),
         ];
     }
 

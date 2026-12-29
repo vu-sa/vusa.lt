@@ -2,6 +2,7 @@
 
 namespace App\Services\Institutions;
 
+use App\Actions\Cadences\ResolveCadenceForInstitution;
 use App\Models\Cadence;
 use App\Models\Institution;
 use App\Models\InstitutionSecretary;
@@ -14,16 +15,11 @@ class InstitutionSecretaryPresenter
     /**
      * The roster of every term that applies to this institution, for the edit form.
      *
-     * The institution's own overrides when
-     * it has any, otherwise the global ladder it inherits.
-     *
      * @return list<array{cadence_id: string, label: string, start_date: string, end_date: string, is_global: bool, is_current: bool, is_past: bool, secretaries: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>}>
      */
     public static function rosters(Institution $institution): array
     {
-        $cadences = $institution->cadences()->exists()
-            ? Cadence::query()->forInstitution($institution->id)->get()
-            : Cadence::query()->globalLadder()->get();
+        $cadences = ResolveCadenceForInstitution::candidatesFor(collect([$institution->id]))[$institution->id];
 
         $assignments = $institution->secretaryAssignments()
             ->with('user:id,name,email,profile_photo_path')
@@ -47,7 +43,7 @@ class InstitutionSecretaryPresenter
                     'label' => $cadence->label,
                     'start_date' => $cadence->start_date->toDateString(),
                     'end_date' => $cadence->end_date->toDateString(),
-                    'is_global' => $cadence->institution_id === null,
+                    'is_global' => ! $cadence->fromInstitutionStarts,
                     'is_current' => $cadence->contains($today),
                     'is_past' => $cadence->end_date->lt($today),
                     'secretaries' => $secretaryList,

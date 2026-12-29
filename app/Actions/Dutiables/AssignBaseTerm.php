@@ -24,7 +24,7 @@ final class AssignBaseTerm
             return ['base_term_missing' => null, 'can_add_base_term' => false];
         }
 
-        $terms = self::overlappingTerms($base, $member, $start, $end);
+        $terms = self::overlappingTerms($base, $member?->id, $start, $end);
         if (self::covers($terms, $start, $end)) {
             return ['base_term_missing' => null, 'can_add_base_term' => false];
         }
@@ -44,7 +44,7 @@ final class AssignBaseTerm
 
         $start = $dates['start_date'];
         $end = $dates['end_date'] ?? null;
-        $terms = self::overlappingTerms($base, $member, $start, $end, lock: true);
+        $terms = self::overlappingTerms($base, $member->id, $start, $end, lock: true);
 
         if (self::covers($terms, $start, $end)) {
             return;
@@ -75,17 +75,51 @@ final class AssignBaseTerm
             && app(DutyPolicy::class)->managePeople($actor, $base, $member);
     }
 
-    /** @return Collection<int, Dutiable> */
-    private static function overlappingTerms(?Duty $base, ?User $member, string $start, ?string $end, bool $lock = false): Collection
+    public static function requireCoverageForMove(Dutiable $term, Duty $duty, string $start, ?string $end): void
     {
-        if ($base === null || $member === null) {
+        if ($duty->base_duty_id === null) {
+            return;
+        }
+
+        $memberId = $term->dutiable_type === MorphMap::alias(User::class) ? $term->dutiable_id : null;
+        $terms = self::overlappingTerms($duty->baseDuty()->first(), $memberId, $start, $end, lock: true)
+            ->where('id', '!=', $term->id)->where('via_dutiable_id', '!=', $term->id);
+
+        if (! self::covers($terms, $start, $end)) {
+            throw ValidationException::withMessages(['duty_id' => __('dutiables.nesting.base_term_required')]);
+        }
+    }
+
+    /** Whoever was chosen from this duty needs its term for as long as they hold the nested one. */
+    public static function requireNestedCoverageWithout(Dutiable $term): void
+    {
+        $nested = Dutiable::query()->notEnded()
+            ->whereIn('duty_id', Duty::query()->where('base_duty_id', $term->duty_id)->select('id'))
+            ->where('dutiable_type', MorphMap::alias(User::class))->where('dutiable_id', $term->dutiable_id)
+            ->overlapping($term->start_date->toDateString(), $term->end_date?->toDateString())
+            ->with('duty')->lockForUpdate()->get();
+
+        foreach ($nested as $row) {
+            [$start, $end] = [$row->start_date->toDateString(), $row->end_date?->toDateString()];
+            $terms = self::overlappingTerms($term->duty, $term->dutiable_id, $start, $end, lock: true);
+
+            if (self::covers($terms, $start, $end) && ! self::covers($terms->where('id', '!=', $term->id), $start, $end)) {
+                throw ValidationException::withMessages(['duty_id' => __('dutiables.nesting.move_leaves_nested', ['duty' => (string) $row->duty->name])]);
+            }
+        }
+    }
+
+    /** @return Collection<int, Dutiable> */
+    private static function overlappingTerms(?Duty $base, ?string $memberId, string $start, ?string $end, bool $lock = false): Collection
+    {
+        if ($base === null || $memberId === null) {
             return collect();
         }
 
         return $base->dutiables()->where('dutiable_type', MorphMap::alias(User::class))
-            ->where('dutiable_id', $member->id)->overlapping($start, $end)
+            ->where('dutiable_id', $memberId)->overlapping($start, $end)
             ->orderBy('id')->when($lock, fn ($query) => $query->lockForUpdate())
-            ->get(['id', 'start_date', 'end_date']);
+            ->get(['id', 'start_date', 'end_date', 'via_dutiable_id']);
     }
 
     /** @param Collection<int, Dutiable> $terms */

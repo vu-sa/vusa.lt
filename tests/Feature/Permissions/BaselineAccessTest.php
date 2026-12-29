@@ -78,7 +78,7 @@ test('reads an institution that their own institution links to, and not one that
 
 test('a secretary sees the nominated institution in full and all its meetings and agenda items without editing rights', function (): void {
     $secretaried = Institution::factory()->for($this->otherTenant)->archived()->create();
-    $cadence = Cadence::factory()->current()->create(['institution_id' => $secretaried->id]);
+    $cadence = Cadence::factory()->current()->create();
     InstitutionSecretary::create(['institution_id' => $secretaried->id, 'cadence_id' => $cadence->id, 'user_id' => $this->member->id]);
     $meeting = Meeting::factory()->hasAttached($secretaried)->create(['start_time' => '2021-03-01 10:00:00']);
     $item = AgendaItem::factory()->for($meeting)->create(['is_private' => true]);
@@ -93,12 +93,15 @@ test('a secretary sees the nominated institution in full and all its meetings an
         ->and($this->member->can('update', $item))->toBeFalse();
 });
 
-test('a secretary loses the institution after the cadence, but still reads the meetings held in it', function (): void {
-    $this->travelTo('2027-06-30 12:00');
+test('a secretary reads the institution from nomination to the shifted end of the cadence, and later only the meetings held in it', function (): void {
+    $this->travelTo('2026-05-17 23:50');
     $body = Institution::factory()->for($this->otherTenant)->archived()->create();
-    $cadence = Cadence::factory()->forYear(2026)->create(['institution_id' => $body->id]);
+    $cadence = Cadence::factory()->forYear(2026)->create();
+    $conference = Institution::factory()->create();
+    $body->update(['cadence_institution_id' => $conference->id]);
+    $conference->cadenceStarts()->create(['cadence_id' => $cadence->id, 'date' => '2026-05-18']);
     InstitutionSecretary::create(['institution_id' => $body->id, 'cadence_id' => $cadence->id, 'user_id' => $this->member->id]);
-    $meetings = collect(['2026-06-30 23:00', '2026-07-01 10:00', '2027-06-30 23:00', '2027-07-01 10:00'])
+    $meetings = collect(['2026-05-17 23:00', '2026-05-18 00:00', '2027-05-17 23:59', '2027-05-18 00:00'])
         ->map(fn (string $start) => Meeting::factory()->hasAttached($body)->create(['start_time' => $start]));
     $readable = function () use ($meetings): array {
         $user = $this->member->fresh();
@@ -114,7 +117,11 @@ test('a secretary loses the institution after the cadence, but still reads the m
 
     expect($this->member->can('view', $body))->toBeTrue()->and($readable())->toBe([true, true, true, true]);
 
-    $this->travelTo('2027-07-01 00:01');
+    $this->travelTo('2027-05-17 23:50');
+    ScenarioClock::startFreshRequest();
+    expect($this->member->fresh()->can('view', $body))->toBeTrue();
+
+    $this->travelTo('2027-05-18 00:00');
     ScenarioClock::startFreshRequest();
     expect($this->member->fresh()->can('view', $body))->toBeFalse()->and($readable())->toBe([false, true, true, false]);
 });

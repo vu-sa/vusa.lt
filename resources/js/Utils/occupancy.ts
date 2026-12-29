@@ -120,16 +120,16 @@ export interface TermRow<T> {
 }
 
 /**
- * Orders terms by start date with each ex officio seat right under the term that grants it.
+ * Orders terms by start date, or keeps their order, with each ex officio seat right under the term that grants it.
  * A seat whose granting term is not in the list stands alone and names it in `sourceId`.
  */
 export function nestSeats<T extends WithTerm>(
   items: readonly T[],
-  newestFirst = false,
+  order: 'oldest' | 'given' = 'oldest',
 ): TermRow<T>[] {
   const ids = new Set(items.map((item) => item.pivot?.id).filter(Boolean));
   const byStart = (a: T, b: T) =>
-    (newestFirst ? -1 : 1) * (a.pivot?.start_date ?? '').localeCompare(b.pivot?.start_date ?? '');
+    order === 'given' ? 0 : (a.pivot?.start_date ?? '').localeCompare(b.pivot?.start_date ?? '');
   const parentOf = (item: T) => item.pivot?.via_dutiable_id ?? null;
   const isNested = (item: T) => ids.has(parentOf(item) ?? undefined);
 
