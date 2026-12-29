@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, within, waitFor } from 'storybook/test';
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
@@ -73,13 +73,17 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       attentionInstitutionIds: state === 'attention' ? [institutionRows[3]!.id] : null,
       publicMeetingTypeIds: [1],
     }),
-    routes: (state) =>
-      searchCollection(
+    routes: (state) => ({
+      'mergeCandidates.index': {
+        data: [{ id: 'kept', label: '', warnings: ['archived', 'meetings_become_public'] }],
+      },
+      ...searchCollection(
         'institutions',
         rowsByState[state] ?? institutionRows,
         state,
         institutionTrash,
       ),
+    }),
   }),
   title: 'Admin/Institutions/Institution list',
   component: IndexInstitution as Component,
@@ -114,6 +118,8 @@ export const MergeInstitutions = meta.story({
       dialog.getByRole('button', { name: new RegExp(institutionRows[1]!.name_lt) }),
     ).toBeDisabled();
     await expect(dialog.getByRole('button', { name: /^Sujungti$/ })).toBeEnabled();
+    await waitFor(() => expect(dialog.getByRole('alert')).toBeVisible());
+    await expect(dialog.getByRole('alert').querySelectorAll('li')).toHaveLength(2);
   },
 });
 

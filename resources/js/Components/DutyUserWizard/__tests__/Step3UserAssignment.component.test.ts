@@ -5,6 +5,7 @@ import { computed, nextTick, ref } from 'vue';
 
 import Step3UserAssignment from '@/Components/DutyUserWizard/Step3UserAssignment.vue';
 import { DUTY_WIZARD_CONTEXT } from '@/Components/DutyUserWizard/wizardContext';
+import { apiRequest } from '@/Composables/useApi';
 import { useDutyUserWizard, type DutyAssignmentQuota } from '@/Composables/useDutyUserWizard';
 import { commonStubs } from '@/tests/stubs';
 
@@ -264,5 +265,29 @@ describe('Step3UserAssignment.vue', () => {
     expect(wizard.state.sharedDates.startDate).toBe('2099-07-01');
     expect(wizard.quotaReached.value).toBe(false);
     expect(wrapper.findComponent(PersonPicker).exists()).toBe(true);
+  });
+
+  it('suggests the day of the conference the duty begins with and names it', async () => {
+    vi.mocked(apiRequest).mockResolvedValueOnce({
+      data: [
+        {
+          id: 'c-1',
+          label: '2020–2099',
+          start_date: '2020-04-18',
+          end_date: '2099-04-17',
+          is_current: true,
+          projected: false,
+          follows_other: true,
+          start_meeting: { id: 'm-1', title: 'VU SA konferencija', institution: null },
+        },
+      ],
+    } as unknown as Awaited<ReturnType<typeof apiRequest>>);
+    const { wizard, wrapper } = await mountStep(makeDuty([]));
+
+    expect(wizard.state.sharedDates).toMatchObject({
+      startDate: '2020-04-18',
+      endDate: '2099-04-17',
+    });
+    expect(wrapper.get('[data-testid="start-meeting"]').text()).toContain('cadences.begins_with');
   });
 });

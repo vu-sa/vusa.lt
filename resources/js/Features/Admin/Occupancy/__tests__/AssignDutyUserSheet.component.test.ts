@@ -142,6 +142,28 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(lastForm().end_date).toBe('2027-06-30');
     });
 
+    it('starts on the conference day when the cadence begins with a meeting, unless that day is a guess', async () => {
+      const conference = {
+        ...cadences[0]!,
+        start_date: '2026-04-18',
+        end_date: '2027-04-17',
+        follows_other: true,
+        start_meeting: { id: 'm-1', title: 'VU SA konferencija', institution: null },
+      };
+      respondWithCadences([conference]);
+      const wrapper = mountSheet();
+      await flushPromises();
+      expect(lastForm().start_date).toBe('2026-04-18');
+      expect(wrapper.get('[data-testid="assign-cadence"]').text()).toContain(
+        'cadences.begins_with',
+      );
+
+      respondWithCadences([{ ...conference, projected: true, start_meeting: null }]);
+      mountSheet();
+      await flushPromises();
+      expect(lastForm().start_date).toBe('2026-09-20');
+    });
+
     it('spans a previous cadence in full', async () => {
       respondWithCadences();
       const wrapper = mountSheet();

@@ -218,6 +218,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
         'Link previous institution',
         'Past members',
         'Cadence form',
+        'Cadence beginnings',
         'Tenant form',
         'Mailing list',
         'Mailing list form',

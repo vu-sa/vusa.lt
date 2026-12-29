@@ -10,10 +10,12 @@ import {
   type ActionWindowContext,
   type ActionWindowInstitutionRef,
 } from '@/Composables/useActionWindow';
+import { apiRequest } from '@/Composables/useApi';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
+vi.mock('@/Composables/useApi', () => ({ apiRequest: vi.fn() }));
 
 const apiInstitutions: unknown[] = [];
 
@@ -62,6 +64,7 @@ describe('MeetingReviewScreen.vue', () => {
   beforeEach(() => {
     apiInstitutions.length = 0;
     vi.mocked(usePage).mockReset();
+    vi.mocked(apiRequest).mockResolvedValue({ data: { suggested_cadence: null } } as never);
   });
 
   it('offers the calendar announcement for a VU SA body', async () => {
@@ -138,5 +141,26 @@ describe('MeetingReviewScreen.vue', () => {
     await flushPromises();
 
     expect(wrapper.text()).toContain('action_window.meeting.review.agenda_bulk');
+  });
+
+  it('begins the suggested cadence with the meeting unless it is switched off', async () => {
+    vi.mocked(apiRequest).mockResolvedValue({
+      data: { suggested_cadence: { id: 'c-1', label: '2027–2028' } },
+    } as unknown as Awaited<ReturnType<typeof apiRequest>>);
+    const { wrapper, window } = mountReview({ id: '1', name: 'VU SA konferencija' });
+    window.updateMeeting({ start_time: '2027-04-17T10:00:00' });
+    await flushPromises();
+    expect(window.draft.meeting.starts_cadence_id).toBe('c-1');
+
+    await wrapper.get('[data-testid="starts-cadence"] button[role="switch"]').trigger('click');
+    expect(window.draft.meeting.starts_cadence_id).toBeUndefined();
+  });
+
+  it('offers no cadence when the server suggests none', async () => {
+    const { wrapper, window } = mountReview({ id: '1', name: 'MIF taryba' });
+    window.updateMeeting({ start_time: '2026-12-10T10:00:00' });
+    await flushPromises();
+
+    expect(wrapper.find('[data-testid="starts-cadence"]').exists()).toBe(false);
   });
 });
