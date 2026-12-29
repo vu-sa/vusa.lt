@@ -110,6 +110,16 @@ html[data-quiet='quiet'] body * {
   backdrop-filter: none !important;
 }
 
+/* What has faded away would go on moving, and be drawn again for nobody. Hiding it would lose the keyboard's place. */
+html[data-quiet='quiet']
+  :is(
+    [data-slot='shell-chrome'],
+    [data-quiet-path] > :not([data-quiet-path], [data-quiet-turtle], [data-slot='app-background'])
+  )
+  * {
+  animation-play-state: paused !important;
+}
+
 /* Out of sight, so out of reach: the keyboard brings everything back before it can press anything. */
 html[data-quiet='quiet'] {
   [data-slot='admin-shell'],

@@ -1,7 +1,7 @@
-import { useRafFn } from '@vueuse/core';
 import { type MaybeRefOrGetter, toValue, watch } from 'vue';
 
 import { createTurtleNod } from '@/Components/Patterns/turtleNod';
+import { useEffectFrames } from '@/Composables/useEffectFrames';
 import { useStartFm } from '@/Composables/useStartFm';
 
 export interface QuietFrame {
@@ -22,14 +22,11 @@ export function useQuietBeat(
   let nextNod = createTurtleNod();
   let draw = begin();
 
-  const { pause, resume } = useRafFn(
-    ({ delta }) => {
-      time += delta;
-      const nod = hasLevels.value ? nextNod(readLevels()?.bass ?? 0, delta) : 0;
-      draw({ nod, delta, time });
-    },
-    { immediate: false },
-  );
+  const { pause, resume } = useEffectFrames(({ delta }) => {
+    time += delta;
+    const nod = hasLevels.value ? nextNod(readLevels()?.bass ?? 0, delta) : 0;
+    draw({ nod, delta, time });
+  });
   watch(
     () => toValue(active),
     (now) => {

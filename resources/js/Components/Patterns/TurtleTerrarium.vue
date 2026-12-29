@@ -95,6 +95,7 @@
       :style="{ transform: `translateX(${position}px)` }"
     >
       <TurtleMascot
+        ref="mascot"
         v-model:hidden="hidden"
         :class="['turtle-body', dusk && 'dusk', facing === 'right' && '-scale-x-100']"
         :mirrored="facing === 'right'"
@@ -119,12 +120,13 @@
 </template>
 
 <script setup lang="ts">
-import { useDark, useRafFn } from '@vueuse/core';
+import { useDark } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import type { HTMLAttributes } from 'vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import { useEffectFrames } from '@/Composables/useEffectFrames';
 import {
   leaveQuietMode,
   offerQuietTurtle,
@@ -223,14 +225,11 @@ const nod = computed(() => {
 });
 
 const nextNod = createTurtleNod();
-const { pause, resume } = useRafFn(
-  ({ delta }) => {
-    const levels = readLevels();
-    // Written straight to the element: a re-render on every frame would redraw the whole turtle.
-    if (levels) scene.value?.style.setProperty('--nod', nextNod(levels.bass, delta).toFixed(3));
-  },
-  { immediate: false },
-);
+const mascot = useTemplateRef('mascot');
+const { pause, resume } = useEffectFrames(({ delta }) => {
+  const levels = readLevels();
+  if (levels) mascot.value?.nodTo(nextNod(levels.bass, delta));
+});
 watch(nod, (now) => (now === 'beat' ? resume() : pause()), { immediate: true });
 
 const { leaves, eatingId, errand, position, facing, feed, finish } = useTurtleFeeding(hidden);

@@ -69,7 +69,7 @@
         <g class="head">
           <g transform="translate(1.6 0) rotate(7 22 23.5)">
             <!-- The neck turns on a joint inside the shell and the head on its end, so neither shows below the rim. -->
-            <g class="nod">
+            <g ref="nodding" class="nod">
               <g class="neck" :style="{ transform: neckTransform }">
                 <path
                   class="skin"
@@ -165,6 +165,7 @@ import type { HTMLAttributes } from 'vue';
 import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import { useSteppedAnimations } from '@/Composables/useSteppedAnimations';
 import { cn } from '@/Utils/Shadcn/utils';
 
 import { easeFromCurrent } from './easeFromCurrent';
@@ -187,7 +188,7 @@ const props = withDefaults(
     mirrored?: boolean;
     /** Wears headphones. */
     listening?: boolean;
-    /** Nods as far as `--nod` (0–1) says, or steadily by itself. */
+    /** Nods as far as `nodTo` says, or steadily by itself. */
     nod?: 'beat' | 'steady';
   }>(),
   {
@@ -223,6 +224,8 @@ const MAX_STRETCH = 3;
 
 const turtle = useTemplateRef<SVGSVGElement>('turtle');
 const { isReducedMotion } = useAccessibilityPreferences();
+// Its walk needs every frame.
+useSteppedAnimations(turtle, { active: () => !props.busy });
 
 /** The pointer as seen from the snout; kept a while after it has gone. */
 const target = shallowRef({ dx: 0, dy: 0 });
@@ -411,6 +414,13 @@ watch(
   },
 );
 
+const nodding = useTemplateRef<SVGGElement>('nodding');
+
+defineExpose({
+  /** 0–1. Written straight to the element: a re-render on every frame would redraw the whole turtle. */
+  nodTo: (nod: number) => nodding.value?.style.setProperty('--nod', nod.toFixed(2)),
+});
+
 const state = computed(() => {
   if (hidden.value) return 'hidden';
   if (lunging.value) return 'nibbling';
@@ -530,6 +540,12 @@ const state = computed(() => {
   fill: color-mix(in oklab, var(--turtle-ear) 60%, var(--turtle-glint));
 }
 
+/* Not inherited, so a nod restyles one element and not the whole head. */
+@property --nod {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
 /* Between the head and the neck, whose own transforms follow its state and the pointer. */
 .nod {
   transform-origin: 27px 22.5px;

@@ -1,7 +1,6 @@
 <template>
   <Transition name="night" :duration="{ enter: 9000, leave: 600 }">
     <div v-if="shown" ref="night" class="night" aria-hidden="true" data-slot="quiet-night">
-      <div class="layer tint" />
       <div class="layer shade" />
       <div class="layer beat" />
     </div>
@@ -37,13 +36,13 @@ useQuietBeat(shown, () => {
   return ({ nod, delta, time }) => {
     // Whole degrees: every change repaints the screen, and nobody sees less than one.
     night.value?.style.setProperty('--hue', String(Math.round(nightHue(time))));
-    night.value?.style.setProperty('--beat', nextLight(nod, delta, 0)[0].toFixed(3));
+    night.value?.style.setProperty('--beat', nextLight(nod, delta, 0)[0].toFixed(2));
   };
 });
 </script>
 
 <style scoped>
-/* No box of its own, so that the tint blends with the scene behind it. */
+/* No box of its own: each layer lies straight on the scene. */
 .night {
   display: contents;
 }
@@ -53,15 +52,11 @@ useQuietBeat(shown, () => {
   z-index: -10;
   pointer-events: none;
 }
-.tint {
-  background: oklch(0.5 0.06 var(--hue, 247));
-  mix-blend-mode: color;
-  opacity: 0.55;
-}
-/* Darker than the scene behind working pages: an HDR screen shows far more of its light. */
+/* Darker than the scene behind working pages: an HDR screen shows far more of its light. Not a blend mode:
+   the browser would draw the whole page apart to mix it in, again with every snowflake. */
 .shade {
-  background: black;
-  opacity: 0.35;
+  background: oklch(0.12 0.035 var(--hue, 247));
+  opacity: 0.45;
 }
 .beat {
   background: oklch(0.5 0.06 var(--hue, 247) / 5%);

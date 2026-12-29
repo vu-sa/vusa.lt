@@ -1,6 +1,7 @@
 <template>
   <svg
     v-if="clouds.length > 0"
+    ref="sky"
     viewBox="0 0 1600 900"
     preserveAspectRatio="xMidYMin slice"
     class="pointer-events-none"
@@ -33,7 +34,6 @@
       :style="{
         animationDuration: `${cloud.drift}s`,
         animationDelay: `-${cloud.delay}s`,
-        animationTimingFunction: `steps(${Math.round(cloud.drift * 10)})`,
       }"
     >
       <g :clip-path="`url(#${uid}-base-${cloud.key})`" :fill="`url(#${uid}-cloud)`">
@@ -44,8 +44,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useId } from 'vue';
+import { computed, useId, useTemplateRef } from 'vue';
 
+import { useSteppedAnimations } from '@/Composables/useSteppedAnimations';
 import { seededRandom } from '@/Utils/seededRandom';
 
 const props = defineProps<{
@@ -59,6 +60,7 @@ const props = defineProps<{
 const MAX_CLOUDS = 6;
 
 const uid = useId();
+useSteppedAnimations(useTemplateRef<SVGSVGElement>('sky'));
 
 interface Puff {
   x: number;
@@ -113,9 +115,7 @@ const clouds = computed(() =>
 </script>
 
 <style scoped>
-/* Keyframes are the one thing utilities can't express here: a slow drift back and forth across the sky,
-   stepped ten times a second (the inline timing function) — under half a pixel a step, so it still looks
-   smooth without repainting every frame. */
+/* Keyframes are the one thing utilities can't express here: a slow drift back and forth across the sky. */
 @keyframes season-cloud-drift {
   from {
     transform: translateX(-140px);
@@ -127,6 +127,18 @@ const clouds = computed(() =>
 
 .season-cloud {
   animation: season-cloud-drift linear infinite alternate;
+}
+
+stop {
+  transition: stop-color 600ms ease-out;
+}
+/* The firs of a quiet night step forward in blue (`ForestBackdrop`), and the clouds go with them. */
+:global(html.dark:is([data-quiet='leaving'], [data-quiet='quiet']) [data-slot='sky-clouds']) {
+  --season-cloud: oklch(0.38 0.055 240);
+  --season-cloud-shade: oklch(0.27 0.05 245);
+}
+:global(html.dark:is([data-quiet='leaving'], [data-quiet='quiet']) [data-slot='sky-clouds'] stop) {
+  transition: stop-color 9s ease-in-out 3s;
 }
 
 @media (prefers-reduced-motion: reduce) {

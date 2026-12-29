@@ -54,12 +54,7 @@
       :data-depth="row.depth"
       :opacity="row.opacity * fade"
     >
-      <path
-        v-for="(path, group) in row.paths"
-        :key="group"
-        :d="path"
-        :transform="lean(row, group)"
-      />
+      <path v-for="(path, group) in row.paths" :key="group" ref="firs" :d="path" />
     </g>
 
     <!-- Snow under a night sky only catches a little light. -->
@@ -68,10 +63,10 @@
 </template>
 
 <script setup lang="ts">
-import { useRafFn } from '@vueuse/core';
-import { computed, ref, useId, watch } from 'vue';
+import { computed, useId, useTemplateRef, watch } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import { useEffectFrames } from '@/Composables/useEffectFrames';
 import { quietPhase } from '@/Composables/useQuietMode';
 import { seededRandom } from '@/Utils/seededRandom';
 
@@ -148,39 +143,46 @@ const stars = Array.from({ length: 40 }, () => ({
 
 const { isReducedMotion } = useAccessibilityPreferences();
 const isAway = computed(() => quietPhase.value === 'leaving' || quietPhase.value === 'quiet');
-const quietTime = ref(0);
+const firs = useTemplateRef<SVGPathElement[]>('firs');
+let quietTime = 0;
 /** 1 while it is quiet, back to 0 as the page returns, so no fir jumps upright. */
-const hold = ref(0);
+let hold = 0;
 
 // So slow a sway needs no more frames, and each one repaints the forest.
-const { pause, resume } = useRafFn(
+const { pause, resume } = useEffectFrames(
   ({ delta }) => {
-    if (isAway.value) {
-      quietTime.value += delta;
-      return;
-    }
-    hold.value = Math.max(0, hold.value - delta / 600);
-    if (hold.value === 0) pause();
+    if (isAway.value) quietTime += delta;
+    else hold = Math.max(0, hold - delta / 600);
+    leanAll();
+    if (hold === 0) pause();
   },
-  { immediate: false, fpsLimit: 20 },
+  { every: 3 },
 );
 watch(
   () => isAway.value && !isReducedMotion.value,
   (sways) => {
     if (!sways) return;
-    quietTime.value = 0;
-    hold.value = 1;
+    quietTime = 0;
+    hold = 1;
     resume();
   },
   { immediate: true },
 );
 
-/** Leans a group from its base, so the trunks stay where they are. */
-function lean(row: (typeof rows)[number], group: number): string | undefined {
-  if (hold.value === 0) return undefined;
-  const slope = (tipShift(row.depth, group, quietTime.value, props.wind) * hold.value) / row.height;
-  if (slope === 0) return undefined;
-  return `matrix(1 0 ${(-slope).toFixed(5)} 1 ${(slope * row.base).toFixed(3)} 0)`;
+/** Leans each group from its base, so the trunks stay where they are. Written directly: a re-render compares every star. */
+function leanAll() {
+  const groups = rows.flatMap((row) => row.paths.map((_, group) => ({ row, group })));
+  groups.forEach(({ row, group }, index) => {
+    const slope = (tipShift(row.depth, group, quietTime, props.wind) * hold) / row.height;
+    const element = firs.value?.[index];
+    if (slope === 0) element?.removeAttribute('transform');
+    else {
+      element?.setAttribute(
+        'transform',
+        `matrix(1 0 ${(-slope).toFixed(5)} 1 ${(slope * row.base).toFixed(3)} 0)`,
+      );
+    }
+  });
 }
 </script>
 
@@ -205,10 +207,10 @@ function lean(row: (typeof rows)[number], group: number): string | undefined {
   transition-property: fill, opacity;
 }
 .fir[data-depth='3'] {
-  --night-fir: oklch(0.225 0.02 250);
+  --night-fir: oklch(0.24 0.05 245);
 }
 .fir[data-depth='2'] {
-  --night-fir: oklch(0.175 0.018 250);
+  --night-fir: oklch(0.18 0.045 248);
 }
 .fir[data-depth='1'] {
   --night-fir: oklch(0.11 0.012 250);

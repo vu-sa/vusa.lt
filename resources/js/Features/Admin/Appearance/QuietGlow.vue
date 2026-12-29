@@ -43,8 +43,8 @@ const shown = computed(
 const FADE_IN = 3000;
 /** Where two colours part to, in degrees. They do so while the hue is at its bluest, so they are blue and violet. */
 const APART = [-15, 50] as const;
-/** Two overlapping sides add up, so as one colour each of them is fainter. */
-const STRENGTH = { together: 0.55, apart: 0.8 };
+/** Two overlapping sides add up, so as one colour each of them is fainter. All of the fading is here: a gradient that is itself faint shows rings. */
+const STRENGTH = { together: 0.25, apart: 0.36 };
 
 useQuietBeat(shown, () => {
   const nextLight = createSkyBeat();
@@ -58,7 +58,7 @@ useQuietBeat(shown, () => {
 
     sky.value?.style.setProperty('--split', split.toFixed(3));
     sides.value?.forEach((element, index) => {
-      element.style.opacity = ((light[index] ?? 0) * strength).toFixed(3);
+      element.style.opacity = ((light[index] ?? 0) * strength).toFixed(2);
       // Whole degrees: every change repaints the colour, and nobody sees less than one.
       element.style.setProperty('--hue', String(Math.round(hue + split * (APART[index] ?? 0))));
     });
@@ -68,18 +68,16 @@ useQuietBeat(shown, () => {
 
 <style scoped>
 .sky {
-  --glow: 0.7 0.13;
-  --alpha: 45%;
-
-  /* Changes the hue alone, so the page never gets brighter. */
-  mix-blend-mode: color;
+  /* As light as the sky behind it, so the page never gets brighter. Not a blend mode, which the browser
+     can only mix in by drawing the whole page apart. */
+  --glow: 0.94 0.04;
 }
 .side {
   position: absolute;
-  inset: 0 -50vw;
+  inset: 0 -30vw;
   background: radial-gradient(
-    ellipse 80vw 65vh at 50% 25%,
-    oklch(var(--glow) var(--hue, 270) / var(--alpha)),
+    ellipse 80vw 65vh at 50% 25% in srgb,
+    oklch(var(--glow) var(--hue, 270)),
     transparent
   );
   opacity: 0;

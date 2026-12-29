@@ -1,12 +1,11 @@
 import { useDark, useDocumentVisibility, useElementSize } from '@vueuse/core';
-import { onBeforeUnmount, watch, type Ref } from 'vue';
+import { watch, type Ref } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import { useEffectFrames } from '@/Composables/useEffectFrames';
 
-/** Small soft marks gain nothing from a full Retina canvas, which is four times the pixels to clear and composite. */
-const MAX_PIXEL_RATIO = 1.5;
-/** Every frame makes the panels over the canvas blur again, so a 144 Hz screen must not set the pace. */
-const FRAME_MS = 1000 / 30;
+/** Small soft marks need no Retina canvas. All of it is copied on every frame: in Firefox 1.5 cost over twice as much. */
+const PIXEL_RATIO = 1;
 /** How often the colour is read again (it follows the theme); reading styles every frame forces a recalc. */
 const COLOUR_MS = 2000;
 
@@ -45,9 +44,6 @@ export function useFallingCanvas<P extends FallingParticle>(
   const { margin } = falling;
 
   let particles: P[] = [];
-  let frame: number | null = null;
-  let lastTime = 0;
-  let lastSlot = -1;
   let colour = '#ffffff';
   let colourReadAt = -Infinity;
   let lastWidth = 0;
@@ -63,50 +59,22 @@ export function useFallingCanvas<P extends FallingParticle>(
   });
   const spawn = (start: FallingStart) => ({ ...falling.create(), ...place(start) }) as P;
 
-  const stop = () => {
-    if (frame !== null) {
-      cancelAnimationFrame(frame);
-      frame = null;
-    }
-    lastTime = 0;
-    lastSlot = -1;
-  };
-
-  const tick = (time: number) => {
-    frame = null;
+  const { pause, resume } = useEffectFrames(({ delta, time }) => {
     const element = canvas.value;
-    if (
-      !element ||
-      width.value === 0 ||
-      height.value === 0 ||
-      visibility.value === 'hidden' ||
-      isReducedMotion.value
-    ) {
-      stop();
+    const context = element?.getContext('2d');
+    if (!element || !context) {
+      pause();
       return;
     }
-    // Counted from the page's clock, not the last frame, so several canvases repaint together.
-    const slot = Math.floor(time / FRAME_MS);
-    if (slot === lastSlot) {
-      frame = requestAnimationFrame(tick);
-      return;
-    }
-    lastSlot = slot;
-    const context = element.getContext('2d');
-    if (!context) {
-      return;
-    }
-    const dt = lastTime ? Math.min((time - lastTime) / 1000, 1 / 20) : 0;
-    lastTime = time;
+    const dt = Math.min(delta / 1000, 1 / 20);
 
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-    const pixelWidth = Math.round(width.value * ratio);
-    const pixelHeight = Math.round(height.value * ratio);
+    const pixelWidth = Math.round(width.value * PIXEL_RATIO);
+    const pixelHeight = Math.round(height.value * PIXEL_RATIO);
     if (element.width !== pixelWidth || element.height !== pixelHeight) {
       element.width = pixelWidth;
       element.height = pixelHeight;
     }
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.setTransform(PIXEL_RATIO, 0, 0, PIXEL_RATIO, 0, 0);
     context.clearRect(0, 0, width.value, height.value);
     if (time - colourReadAt > COLOUR_MS) {
       colour = getComputedStyle(element).getPropertyValue(falling.colour) || '#ffffff';
@@ -133,9 +101,7 @@ export function useFallingCanvas<P extends FallingParticle>(
         particle.x = width.value + margin;
       }
     }
-
-    frame = requestAnimationFrame(tick);
-  };
+  });
 
   // Re-read the colour right away when dark mode flips.
   watch(isDark, () => {
@@ -146,7 +112,7 @@ export function useFallingCanvas<P extends FallingParticle>(
     [canvas, width, height, visibility, isReducedMotion],
     ([element, measuredWidth, measuredHeight, vis, reduced], [prevElement]) => {
       if (!element || measuredWidth === 0 || measuredHeight === 0 || vis === 'hidden' || reduced) {
-        stop();
+        pause();
         if (!element) {
           particles = [];
           lastWidth = 0;
@@ -168,13 +134,9 @@ export function useFallingCanvas<P extends FallingParticle>(
       }
       lastWidth = measuredWidth;
       lastHeight = measuredHeight;
-      if (frame === null) {
-        frame = requestAnimationFrame(tick);
-      }
+      resume();
     },
   );
-
-  onBeforeUnmount(stop);
 
   return { isReducedMotion };
 }

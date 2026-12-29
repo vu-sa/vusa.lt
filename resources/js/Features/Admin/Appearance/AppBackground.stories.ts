@@ -1,6 +1,10 @@
+import { expect, waitFor } from 'storybook/test';
 import { defineComponent, onBeforeUnmount } from 'vue';
 
 import preview from '#storybook/preview';
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
+import { QUIET_TIMES, useQuietMode } from '@/Composables/useQuietMode';
+import { createStartFmProvider } from '@/Composables/useStartFm';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { stubApi } from '@/mocks/emptyApi';
 import { usePage } from '@/mocks/inertia.storybook';
@@ -131,3 +135,36 @@ export const AlwaysSnowing = meta.story({
 
 /** Nothing falls on plain paper, even while it snows outside. */
 export const Plain = meta.story({ args: { background: 'plain' } });
+
+/** With START FM on and nobody there, only the turtle stays and the sky takes its colour from the beat. */
+export const QuietMode = meta.story({
+  render: (args) => ({
+    components: { Host, EmptyState },
+    setup() {
+      const times = { ...QUIET_TIMES };
+      Object.assign(QUIET_TIMES, { idle: 600, leave: 1200 });
+      const radio = createStartFmProvider();
+      radio.status.value = 'playing';
+      radio.hasLevels.value = true;
+      radio.readLevels = () => ({ bars: [], bass: Math.exp(-(performance.now() % 500) / 90) });
+      useQuietMode(radio);
+      onBeforeUnmount(() => Object.assign(QUIET_TIMES, times));
+      return { args };
+    },
+    template: `
+      <div data-slot="admin-shell" class="isolate min-h-svh bg-background text-foreground">
+        <Host :args />
+        <main class="p-8"><EmptyState title="Viskas atlikta" heading-tag="h2" /></main>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement, globals }) => {
+    await waitFor(() => expect(document.documentElement.dataset.quiet).toBe('quiet'), {
+      timeout: 8000,
+    });
+    const sky = globals.theme === 'dark' ? 'quiet-night' : 'quiet-glow';
+    await waitFor(() =>
+      expect(canvasElement.querySelector(`[data-slot="${sky}"]`)).toBeInTheDocument(),
+    );
+  },
+});
