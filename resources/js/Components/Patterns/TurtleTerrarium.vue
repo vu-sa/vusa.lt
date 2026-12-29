@@ -12,6 +12,7 @@
     :data-lamp="lit ? 'on' : 'off'"
     :data-switch="isQuiet ? 'hidden' : switchState"
     :data-feedable="!isReducedMotion && !isQuiet"
+    :data-calm="isReducedMotion || undefined"
     aria-hidden="true"
     data-slot="turtle-terrarium"
     @pointerenter="look"
@@ -306,13 +307,13 @@ function dropLeaf(event: MouseEvent) {
 }
 
 /* Reduced motion: it fades in place. */
-[data-feedable='false'] .hanging {
+[data-calm] .hanging {
   translate: none;
   opacity: 0;
   transition: opacity 300ms ease;
   animation: none;
 }
-[data-feedable='false'][data-lamp='on'] .hanging {
+[data-calm][data-lamp='on'] .hanging {
   opacity: 1;
 }
 
