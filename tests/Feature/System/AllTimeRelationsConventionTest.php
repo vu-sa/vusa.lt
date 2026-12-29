@@ -81,7 +81,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Duty record route.
     'app/Actions/GetUserAccessSummary.php' => ["'duties" => 1],
     // Catalog foreign keys moved as a unit, including ended and trashed records.
-    'app/Actions/Institutions/MergeInstitutions.php' => ["'duties" => 2, "'tenants'" => 1],
+    'app/Actions/Institutions/MergeInstitutions.php' => ["'duties" => 3, "'tenants'" => 1],
     // Duty merge audit, ex officio projections and the self-referencing duty table.
     // Deleting an institution takes its own duty catalog along.
     'app/Actions/Institutions/TrashInstitution.php' => ['->duties' => 1],
