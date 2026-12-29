@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\MorphMap;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 
 pest()->use(RefreshDatabase::class);
 
@@ -49,18 +50,24 @@ test('acknowledged destroy proceeds', function (): void {
     expect(Dutiable::find($this->adminDutiable->id))->toBeNull();
 });
 
-test('moving an own duty period away from a responsibility asks first', function (): void {
+test('moving an own duty period applies the staged photo only after acknowledgement', function (): void {
+    Storage::fake('spatieMediaLibrary');
+    $photo = stageImage($this->admin);
     $target = Duty::factory()->for($this->adminDuty->institution)->create();
+    $payload = ['duty_id' => $target->id, 'photo_media' => ['id' => $photo->id]];
 
-    asUserWithInertia($this->admin)->patch(route('dutiables.update', $this->adminDutiable), ['duty_id' => $target->id])
+    asUserWithInertia($this->admin)->patch(route('dutiables.update', $this->adminDutiable), $payload)
         ->assertSessionHas('access_change_warning');
-    expect($this->adminDutiable->fresh()->duty_id)->toBe($this->adminDuty->id);
+    expect($this->adminDutiable->fresh()->duty_id)->toBe($this->adminDuty->id)
+        ->and($this->adminDutiable->fresh()->getFirstMedia('photo'))->toBeNull();
 
     asUserWithInertia($this->admin)->patch(route('dutiables.update', $this->adminDutiable), [
-        'duty_id' => $target->id,
+        ...$payload,
         'acknowledge_access_change' => true,
-    ])->assertSessionMissing('access_change_warning');
-    expect($this->adminDutiable->fresh()->duty_id)->toBe($target->id);
+    ])->assertRedirect(route('dashboard'))->assertSessionMissing('access_change_warning');
+    $term = $this->adminDutiable->fresh();
+    expect($term->duty_id)->toBe($target->id)
+        ->and($term->getFirstMedia('photo')?->id)->toBe($photo->id);
 });
 
 test('destroying another users dutiable is not guarded', function (): void {

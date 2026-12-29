@@ -249,6 +249,7 @@ return [
         'duty_deleted' => 'This duty has been deleted, so members cannot be assigned to it.',
         'move_hint' => 'The whole duty period moves: its dates, photo, study programmes and description stay.',
         'move_ex_officio' => 'An ex officio duty period follows its source and cannot be moved.',
+        'move_closed_period' => 'This duty period ended when its institution was archived and cannot be moved.',
         'move_stale' => 'The duty changed while you were editing. Reload the page and try again.',
         'finish_terms_before_retiring' => 'End the members’ duty periods before archiving the duty.',
         'no_manual_term' => 'This member has no duty period to end here. An ex officio seat ends with its source duty.',

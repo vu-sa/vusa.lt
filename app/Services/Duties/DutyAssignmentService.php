@@ -171,10 +171,13 @@ class DutyAssignmentService
         return $result;
     }
 
-    public function validateTermMove(Dutiable $row, Duty $source, Duty $target, ?string $startDate, ?string $endDate, ?int $tenantId, User $actor): ?int
+    public function validateTermMove(Dutiable $row, Duty $source, Duty $target, ?string $startDate, ?string $endDate, ?int $tenantId, User $actor, bool $explicitTenant): ?int
     {
         if ($row->via_dutiable_id !== null) {
             throw ValidationException::withMessages(['duty_id' => __('dutiables.assign.move_ex_officio')]);
+        }
+        if ($row->ended_by_institution_deactivation) {
+            throw ValidationException::withMessages(['duty_id' => __('dutiables.assign.move_closed_period')]);
         }
 
         $institution = $target->archiveInstitution;
@@ -191,15 +194,21 @@ class DutyAssignmentService
         AuthorizeDutyAssignment::execute($actor, $source, $row->dutiable_id);
         AuthorizeDutyAssignment::execute($actor, $target, $row->dutiable_id);
 
-        if ($tenantId === null && $member !== null) {
-            $tenantId = $policy->delegatedTenantId($actor, $target, $member);
+        $ownsTarget = $actor->can('update', $target);
+        $sharedTenants = $ownsTarget ? collect() : $policy->sharedAssignableTenantIds($actor, $target);
+        $memberTenants = $ownsTarget ? collect() : ($member?->current_or_upcoming_tenants()->pluck('tenants.id') ?? collect());
+        $eligibleTenants = $sharedTenants->intersect($memberTenants);
+        $offeredTenants = $target->assignableTenants()->newPivotQuery()->lockForUpdate()->pluck('tenant_id')->map(fn ($id): int => (int) $id);
+
+        if ($explicitTenant) {
+            if ($tenantId !== null && ! $offeredTenants->contains($tenantId)) {
+                throw ValidationException::withMessages(['tenant_id' => __('validation.in', ['attribute' => __('forms.fields.tenant')])]);
+            }
+        } elseif (! $offeredTenants->contains($tenantId) || (! $ownsTarget && ! $eligibleTenants->contains($tenantId))) {
+            $delegateTenant = $eligibleTenants->intersect($offeredTenants)->first();
+            $tenantId = $delegateTenant === null ? null : (int) $delegateTenant;
         }
-        if ($tenantId !== null && ! $target->assignableTenants()->whereKey($tenantId)->exists()) {
-            throw ValidationException::withMessages(['tenant_id' => __('validation.in', ['attribute' => __('forms.fields.tenant')])]);
-        }
-        abort_unless($actor->can('update', $target) || ($member !== null && $tenantId !== null
-            && $policy->sharedAssignableTenantIds($actor, $target)->contains($tenantId)
-            && $member->current_or_upcoming_tenants()->where('tenants.id', $tenantId)->exists()), 403);
+        abort_unless($ownsTarget || ($tenantId !== null && $eligibleTenants->contains($tenantId)), 403);
 
         $this->validateTermEdit($row, $startDate, $endDate, $tenantId, 'duty_id', $target->id);
         AssignBaseTerm::requireCoverageForMove($row, $target, $startDate ?? $row->start_date->toDateString(), $endDate);

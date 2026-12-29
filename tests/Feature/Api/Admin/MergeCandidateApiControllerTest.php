@@ -68,8 +68,15 @@ test('institution candidates report visibility changes and allow archived and te
 
     $chosen = asUser($admin)->getJson(route('api.v1.admin.mergeCandidates.index', [
         'type' => 'institutions', 'source_ids' => [$source->id, $other->id], 'target_id' => $hidden->id,
-    ]))->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $hidden->id);
+    ]).'&query=')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $hidden->id);
     expect($chosen->json('data.0.warnings'))->toEqualCanonicalizing($warnings[$hidden->id]);
+    asUser($admin)->getJson($url.'&target_id=')->assertOk()->assertJsonCount(2, 'data');
+
+    $tenantless = Institution::factory()->create(['tenant_id' => null, 'is_public' => false]);
+    $chosenWithoutTenant = asUser($admin)->getJson(route('api.v1.admin.mergeCandidates.index', [
+        'type' => 'institutions', 'source_ids' => [$source->id, $other->id], 'target_id' => $tenantless->id,
+    ]))->assertOk();
+    expect($chosenWithoutTenant->json('data.0.warnings'))->toEqualCanonicalizing(['archived', 'meetings_become_hidden', 'loses_tenant']);
 
     $source->delete();
     asUser($admin)->getJson($url)->assertUnprocessable()->assertJsonValidationErrors('source_ids');

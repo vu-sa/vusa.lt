@@ -749,6 +749,34 @@ test('drops a carried seat tenant the target duty does not offer, and refuses on
         ->and($this->dutiable->fresh()->tenant_id)->toBeNull();
 });
 
+test('resolves a delegated seat when the old seat tenant is offered but outside the actor’s scope', function (): void {
+    [$host, $oldSeatTenant] = Tenant::query()->whereKeyNot($this->tenant->id)->limit(2)->get();
+    $target = Duty::factory()->for(Institution::factory()->for($host))->create();
+    $otherDuty = Duty::factory()->for(Institution::factory()->for($oldSeatTenant))->create();
+    Dutiable::factory()->forDuty($otherDuty)->forUser($this->regularUser)->active()->create();
+    $target->assignableTenants()->attach([$this->tenant->id, $oldSeatTenant->id]);
+    $this->dutiable->update(['tenant_id' => $oldSeatTenant->id]);
+
+    asUser($this->dutyManager)->patch(route('dutiables.update', $this->dutiable), ['duty_id' => $target->id])
+        ->assertSessionHasNoErrors();
+
+    expect($this->dutiable->fresh()->duty_id)->toBe($target->id)
+        ->and($this->dutiable->fresh()->tenant_id)->toBe($this->tenant->id);
+});
+
+test('keeps an institution-closed period on its duty after the institution is unarchived', function (): void {
+    $target = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
+    $this->dutiable->forceFill([
+        'start_date' => today()->subWeek(),
+        'end_date' => today()->subDay(),
+        'ended_by_institution_deactivation' => true,
+    ])->save();
+
+    asUser($this->dutyManager)->patchJson(route('dutiables.update', $this->dutiable), ['duty_id' => $target->id])
+        ->assertUnprocessable()->assertJsonValidationErrors(['duty_id' => __('dutiables.assign.move_closed_period')]);
+    expect($this->dutiable->fresh()->duty_id)->toBe($this->dutyManagerDuty->id);
+});
+
 test('a move into a nested duty requires coverage after removing the old period', function (): void {
     $base = $this->dutyManagerDuty;
     $nested = Duty::factory()->for($base->institution)->create(['base_duty_id' => $base->id]);

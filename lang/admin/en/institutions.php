@@ -36,6 +36,7 @@ return [
         'members_become_public' => 'Members of the merged institution may appear on the public site.',
         'archived' => 'The archived institution will be merged into the institution you keep.',
         'no_tenant' => 'The merged institution has no tenant. Its records will follow the institution you keep.',
+        'loses_tenant' => 'The merged institution’s records will move to an institution without a tenant. Access based on its former tenant may change.',
         'links' => 'Resolve the conflicting institution links before merging.',
         'handoffs' => 'Resolve the conflicting agenda item handoffs before merging.',
     ],

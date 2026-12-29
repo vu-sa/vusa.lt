@@ -147,7 +147,7 @@ class DutiableController extends AdminController
                 if (array_key_exists('end_date', $data) && $data['end_date'] === $storedEnd) {
                     unset($data['end_date']);
                 }
-                if (array_key_exists('tenant_id', $data) && $data['tenant_id'] === $storedTenant) {
+                if (! $moving && array_key_exists('tenant_id', $data) && $data['tenant_id'] === $storedTenant) {
                     unset($data['tenant_id']);
                 }
             }
@@ -157,11 +157,8 @@ class DutiableController extends AdminController
             $attribute = $moving ? 'duty_id' : (array_key_exists('tenant_id', $data) ? 'tenant_id' : 'end_date');
             $termChanged = Arr::hasAny($data, ['start_date', 'end_date', 'tenant_id']);
             if ($moving) {
-                // A seat counted toward another padalinys means nothing on a duty that offers it none.
-                if (! array_key_exists('tenant_id', $data) && ! $duty->assignableTenants()->whereKey($tenantId)->exists()) {
-                    $tenantId = null;
-                }
-                $tenantId = $assignments->validateTermMove($dutiable, $source, $duty, $data['start_date'] ?? null, $endDate, $tenantId, $actor);
+                $tenantId = $assignments->validateTermMove($dutiable, $source, $duty, $data['start_date'] ?? null, $endDate, $tenantId, $actor,
+                    explicitTenant: array_key_exists('tenant_id', $data));
                 $data['duty_id'] = $duty->id;
                 $data['tenant_id'] = $tenantId;
                 if (! isset($data['start_date'])) {
@@ -179,11 +176,16 @@ class DutiableController extends AdminController
                     $assignments->endTerms($dutiable->derivedDutiables()->getQuery()->notEnded()
                         ->where('ended_by_institution_deactivation', false)
                         ->whereNotIn('duty_id', $duty->exOfficioTargetDuties->modelKeys()), actor: $actor);
+                    $dutiable->setRelation('duty', $duty);
                 }
                 $dutiable->fill(Arr::except($data, ['photo_media']))->save();
                 $assignments->enforceTenantQuota($duty, $tenantId, $actor, $attribute, $windows);
 
-                if (! $moving) {
+                if ($moving) {
+                    if (array_key_exists('photo_media', $data)) {
+                        DB::afterCommit(fn () => app(SyncImageMedia::class)->fromValidated($dutiable, 'photo', $data, 'photo_media', $actor));
+                    }
+                } else {
                     app(SyncImageMedia::class)->fromValidated($dutiable, 'photo', $data, 'photo_media', $actor);
                 }
             }, actor: $actor);
@@ -197,8 +199,6 @@ class DutiableController extends AdminController
 
         $response = $this->savedResponse('updated', $dutiable->tenant_id, $dutiable->dutiable_id);
         if ($moving) {
-            $dutiable->unsetRelation('duty');
-            app(SyncImageMedia::class)->fromValidated($dutiable, 'photo', $data, 'photo_media', $actor);
             $destination = $dutiable->duty !== null && $actor->can('view', $dutiable->duty)
                 ? route('duties.show', $dutiable->duty_id)
                 : route('dashboard');

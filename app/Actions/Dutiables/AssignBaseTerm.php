@@ -24,7 +24,7 @@ final class AssignBaseTerm
             return ['base_term_missing' => null, 'can_add_base_term' => false];
         }
 
-        $terms = self::overlappingTerms($base, $member, $start, $end);
+        $terms = self::overlappingTerms($base, $member?->id, $start, $end);
         if (self::covers($terms, $start, $end)) {
             return ['base_term_missing' => null, 'can_add_base_term' => false];
         }
@@ -44,7 +44,7 @@ final class AssignBaseTerm
 
         $start = $dates['start_date'];
         $end = $dates['end_date'] ?? null;
-        $terms = self::overlappingTerms($base, $member, $start, $end, lock: true);
+        $terms = self::overlappingTerms($base, $member->id, $start, $end, lock: true);
 
         if (self::covers($terms, $start, $end)) {
             return;
@@ -81,7 +81,8 @@ final class AssignBaseTerm
             return;
         }
 
-        $terms = self::overlappingTerms($duty->baseDuty()->first(), $term->user, $start, $end, lock: true)
+        $memberId = $term->dutiable_type === MorphMap::alias(User::class) ? $term->dutiable_id : null;
+        $terms = self::overlappingTerms($duty->baseDuty()->first(), $memberId, $start, $end, lock: true)
             ->where('id', '!=', $term->id)->where('via_dutiable_id', '!=', $term->id);
 
         if (! self::covers($terms, $start, $end)) {
@@ -90,14 +91,14 @@ final class AssignBaseTerm
     }
 
     /** @return Collection<int, Dutiable> */
-    private static function overlappingTerms(?Duty $base, ?User $member, string $start, ?string $end, bool $lock = false): Collection
+    private static function overlappingTerms(?Duty $base, ?string $memberId, string $start, ?string $end, bool $lock = false): Collection
     {
-        if ($base === null || $member === null) {
+        if ($base === null || $memberId === null) {
             return collect();
         }
 
         return $base->dutiables()->where('dutiable_type', MorphMap::alias(User::class))
-            ->where('dutiable_id', $member->id)->overlapping($start, $end)
+            ->where('dutiable_id', $memberId)->overlapping($start, $end)
             ->orderBy('id')->when($lock, fn ($query) => $query->lockForUpdate())
             ->get(['id', 'start_date', 'end_date', 'via_dutiable_id']);
     }
