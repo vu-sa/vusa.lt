@@ -34,6 +34,29 @@
   --turtle-seam: oklch(0.26 0.038 54);
 }
 
+/* What both drawings are filled with. */
+.turtle-loader {
+  --skin: var(--turtle-skin);
+  --skin-shade: var(--turtle-skin-shade);
+  --shell: var(--turtle-shell);
+  --shell-light: var(--turtle-shell-light);
+  --shell-shade: var(--turtle-shell-shade);
+  --marking: var(--turtle-marking);
+  --ear: var(--turtle-ear);
+}
+
+/* The empty-state turtle, and the loader above it in admin: quietened towards the muted text, in both themes. */
+.turtle,
+html[data-surface='admin'] .turtle-loader {
+  --skin: color-mix(in oklab, var(--turtle-skin) 65%, var(--muted-foreground));
+  --skin-shade: color-mix(in oklab, var(--turtle-skin-shade) 65%, var(--muted-foreground));
+  --shell: color-mix(in oklab, var(--turtle-shell) 65%, var(--muted-foreground));
+  --shell-light: color-mix(in oklab, var(--turtle-shell-light) 70%, var(--muted-foreground));
+  --shell-shade: color-mix(in oklab, var(--turtle-shell-shade) 65%, var(--muted-foreground));
+  --marking: color-mix(in oklab, var(--turtle-marking) 80%, var(--muted-foreground));
+  --ear: color-mix(in oklab, var(--turtle-ear) 85%, var(--muted-foreground));
+}
+
 .turtle-loader {
   position: fixed;
   top: 11px;
@@ -64,31 +87,56 @@ html.nprogress-busy .turtle-loader {
   height: 23.1px;
 }
 
+/* In admin it stands in the middle of the shell's first row (`ShellTopBar`, `MobileContextBar`),
+   below the status bar of an installed app. */
+html[data-surface='admin'] .turtle-loader {
+  top: env(safe-area-inset-top, 0px);
+  display: flex;
+  align-items: center;
+  height: 3rem;
+
+  @media (width >= 48rem) {
+    height: 4rem;
+  }
+}
+
+/* A form keeps its taller bar on phones. */
+html[data-surface='admin']:has([data-slot='admin-shell'][data-focused]) .turtle-loader {
+  @media (width < 48rem) {
+    height: 3.5rem;
+  }
+}
+
+/* The drawing has its empty space above the shell. */
+html[data-surface='admin'] .turtle-loader__svg {
+  margin-bottom: 4px;
+}
+
 .turtle-loader__svg {
-  fill: var(--turtle-skin);
+  fill: var(--skin);
 }
 .turtle-loader__leg--far-front,
 .turtle-loader__leg--far-hind {
-  fill: var(--turtle-skin-shade);
+  fill: var(--skin-shade);
 }
 .turtle-loader__shell {
-  fill: var(--turtle-shell);
+  fill: var(--shell);
 }
 .turtle-loader__shell-light {
-  fill: var(--turtle-shell-light);
+  fill: var(--shell-light);
 }
 .turtle-loader__rim {
-  fill: var(--turtle-shell-shade);
+  fill: var(--shell-shade);
 }
 .turtle-loader__plastron {
-  fill: var(--turtle-marking);
+  fill: var(--marking);
 }
 .turtle-loader__blotch {
   fill: var(--turtle-seam);
   opacity: 0.6;
 }
 .turtle-loader__ear {
-  fill: var(--turtle-ear);
+  fill: var(--ear);
 }
 .turtle-loader__glint {
   fill: var(--turtle-glint);
@@ -113,13 +161,13 @@ html.nprogress-busy .turtle-loader {
 }
 
 .turtle-loader__pattern {
-  stroke: var(--turtle-marking);
+  stroke: var(--marking);
   stroke-width: 0.9;
   opacity: 0.85;
 }
 
 .turtle-loader__stripe {
-  stroke: var(--turtle-marking);
+  stroke: var(--marking);
   stroke-width: 1.1;
 }
 
@@ -129,7 +177,7 @@ html.nprogress-busy .turtle-loader {
 }
 
 .turtle-loader__claws {
-  stroke: var(--turtle-marking);
+  stroke: var(--marking);
   stroke-width: 0.7;
 }
 
@@ -335,7 +383,7 @@ html[data-season-loader] .turtle-loader__hat {
 }
 
 .turtle-loader__hat-rib {
-  stroke: var(--turtle-shell-light);
+  stroke: var(--shell-light);
   stroke-width: 0.5;
   opacity: 0.7;
 }

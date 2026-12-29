@@ -429,14 +429,8 @@ const state = computed(() => {
 </script>
 
 <style scoped>
-/* The loader's palette, quietened towards the muted text it stands beside. */
+/* The other colours are the loader's too: `turtle-loader.css`. */
 .turtle {
-  --skin: color-mix(in oklab, var(--turtle-skin) 65%, var(--muted-foreground));
-  --skin-shade: color-mix(in oklab, var(--turtle-skin-shade) 65%, var(--muted-foreground));
-  --shell: color-mix(in oklab, var(--turtle-shell) 65%, var(--muted-foreground));
-  --shell-light: color-mix(in oklab, var(--turtle-shell-light) 70%, var(--muted-foreground));
-  --shell-shade: color-mix(in oklab, var(--turtle-shell-shade) 65%, var(--muted-foreground));
-  --marking: color-mix(in oklab, var(--turtle-marking) 80%, var(--muted-foreground));
   --headphones: color-mix(in oklab, var(--foreground) 80%, var(--muted-foreground));
 }
 
@@ -459,7 +453,7 @@ const state = computed(() => {
   fill: var(--marking);
 }
 .ear {
-  fill: color-mix(in oklab, var(--turtle-ear) 85%, var(--muted-foreground));
+  fill: var(--ear);
 }
 .blotch {
   fill: var(--turtle-seam);
