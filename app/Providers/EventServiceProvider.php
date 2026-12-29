@@ -36,6 +36,7 @@ use App\Listeners\SyncInstitutionActivityIndex;
 use App\Listeners\SyncRelationSearchIndex;
 use App\Listeners\UpdateSharepointFolder;
 use App\Models\Cadence;
+use App\Models\CadenceStart;
 use App\Models\Calendar;
 use App\Models\Document;
 use App\Models\Duty;
@@ -196,7 +197,7 @@ class EventServiceProvider extends ServiceProvider
             }
         });
 
-        foreach ([Cadence::class, Institution::class, InstitutionType::class, Duty::class, Role::class, ResponsibilityGrant::class, ResponsibilityExemption::class, Meeting::class, InstitutionCheckIn::class, InstitutionActivityRequest::class, Task::class, AgendaItem::class, Vote::class, Dutiable::class, InstitutionSecretary::class, Calendar::class, FileableFile::class] as $model) {
+        foreach ([Cadence::class, CadenceStart::class, Institution::class, InstitutionType::class, Duty::class, Role::class, ResponsibilityGrant::class, ResponsibilityExemption::class, Meeting::class, InstitutionCheckIn::class, InstitutionActivityRequest::class, Task::class, AgendaItem::class, Vote::class, Dutiable::class, InstitutionSecretary::class, Calendar::class, FileableFile::class] as $model) {
             $model::observe(RepStatisticsObserver::class);
         }
         foreach ([Duty::class, User::class, Institution::class, DutyType::class, InstitutionType::class, ResponsibilityGrant::class, ResponsibilityExemption::class] as $model) {

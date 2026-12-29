@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\MeetingKind;
 use App\Enums\MeetingType;
 use App\Http\Requests\Concerns\NormalizesTranslatableInput;
+use App\Models\Cadence;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,6 +28,7 @@ class UpdateMeetingRequest extends FormRequest
     {
         return [
             'start_time' => 'required|date',
+            'starts_cadence_id' => ['nullable', 'ulid', Rule::exists(Cadence::class, 'id')],
             'type' => ['nullable', new Enum(MeetingType::class)],
             'meeting_kind' => ['nullable', Rule::enum(MeetingKind::class)],
             'description' => 'nullable|array',

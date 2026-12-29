@@ -20,7 +20,6 @@ class CadenceFactory extends Factory
         $startYear = $this->faker->numberBetween(2020, 2027);
 
         return [
-            'institution_id' => null,
             'start_date' => sprintf('%d-07-01', $startYear),
             'end_date' => sprintf('%d-06-30', $startYear + 1),
         ];

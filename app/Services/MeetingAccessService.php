@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
-use App\Models\InstitutionSecretary;
 use App\Models\Meeting;
 use App\Models\User;
 use App\Settings\MeetingSettings;
+use App\Support\AuthorityCacheExpiry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -32,7 +32,7 @@ class MeetingAccessService
     public function hasBaselineAccess(User $user, Meeting $meeting): bool
     {
         $memo = $this->baselineAccess[$meeting] ?? [];
-        $key = $user->getKey().':'.$meeting->start_time->toDateString();
+        $key = $user->getKey().':'.$meeting->start_time->toDateString().':'.today()->toDateString();
 
         if (! array_key_exists($key, $memo)) {
             $memo[$key] = $this->institutions->getAccessibleInstitutionIds($user)->intersect($meeting->institutions->modelKeys())->isNotEmpty()
@@ -69,7 +69,7 @@ class MeetingAccessService
      */
     private function historicalPeriods(User $user): Collection
     {
-        $key = $user->id.':'.InstitutionRelationService::version();
+        $key = $user->id.':'.InstitutionRelationService::version().':'.today()->toDateString();
 
         if (isset($this->historicalPeriods[$key])) {
             return $this->historicalPeriods[$key];
@@ -77,11 +77,13 @@ class MeetingAccessService
 
         $accessible = $this->institutions->getAccessibleInstitutionIds($user);
 
-        $secretaryPeriods = InstitutionSecretary::query()->where('user_id', $user->id)->whereNotIn('institution_id', $accessible)->with('cadence')->get()
-            ->toBase()->map(fn (InstitutionSecretary $nomination): array => [
-                'institution_id' => $nomination->institution_id,
-                'start' => $nomination->cadence->start_date->copy()->startOfDay(),
-                'end' => $nomination->cadence->end_date->copy()->addDay()->startOfDay(),
+        $today = today();
+        $secretaryPeriods = app(AuthorityCacheExpiry::class)->secretaryWindows($user)
+            ->filter(fn (array $window): bool => ! $accessible->contains($window['institution_id']) && $window['cadence']->start_date->lte($today))
+            ->map(fn (array $window): array => [
+                'institution_id' => $window['institution_id'],
+                'start' => $window['cadence']->start_date->startOfDay(),
+                'end' => $window['cadence']->end_date->addDay()->startOfDay(),
             ]);
 
         return $this->historicalPeriods[$key] = $user->duties()->whereNotNull('duties.institution_id')->whereNotNull('dutiables.start_date')->get()

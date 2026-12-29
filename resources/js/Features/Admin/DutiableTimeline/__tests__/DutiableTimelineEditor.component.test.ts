@@ -56,6 +56,10 @@ function makePayload(overrides: Partial<TimelinePayload> = {}): TimelinePayload 
         tenant_shortname: null,
         cadence_id: 'cad-1',
         cadence_ids: ['cad-1'],
+        cadence_windows: [
+          { id: 'cad-1', label: '2025–2026', start_date: '2025-07-01', end_date: '2026-06-30', projected: false },
+        ],
+        cadence_threshold_days: 45,
         start_date: '2025-05-18',
         end_date: '2026-06-30',
         via_dutiable_id: null,
@@ -73,11 +77,9 @@ function makePayload(overrides: Partial<TimelinePayload> = {}): TimelinePayload 
         label: '2025–2026',
         start_date: '2025-07-01',
         end_date: '2026-06-30',
-        institution_id: null,
-        is_global: true,
+        projected: false,
       },
     ],
-    cadence_defaults: { start_month_day: '07-01', end_month_day: '06-30' },
     diagnostics: [],
     meta: { row_count: 1, truncated: false, max_rows: 1500 },
     ...overrides,
@@ -101,7 +103,6 @@ const stubs = {
       'layoutRows',
       'rows',
       'cadences',
-      'bandCadences',
       'highlightedCadenceIds',
       'domain',
       'totalHeight',
@@ -153,36 +154,19 @@ describe('DutiableTimelineEditor', () => {
     expect(cadences[0].startDate.getDate()).toBe(1);
   });
 
-  it('draws only the institution own ladder when it overrides the global one', () => {
+  it('draws the scope windows and keeps each row’s snapping dates', () => {
+    const base = makePayload();
     payload.value = makePayload({
       scope: { type: 'institution', id: 'inst-1', label: 'Parlamentas', institution_id: 'inst-1' },
-      cadences: [
-        {
-          id: 'global-1',
-          label: '2025–2026',
-          start_date: '2025-07-01',
-          end_date: '2026-06-30',
-          institution_id: null,
-          is_global: true,
-        },
-        {
-          id: 'parl-1',
-          label: '2025–2026',
-          start_date: '2025-05-18',
-          end_date: '2026-05-17',
-          institution_id: 'inst-1',
-          is_global: false,
-        },
-      ],
+      rows: [{
+        ...base.rows[0]!,
+        cadence_windows: [{ ...base.cadences[0]!, start_date: '2025-05-18', end_date: '2026-05-17' }],
+      }],
     });
 
     const gantt = mountEditor().findComponent({ name: 'DutiableGantt' });
-
-    // Matching still needs both ladders; only one of them is ever painted.
-    expect(gantt.props('cadences')).toHaveLength(2);
-    expect((gantt.props('bandCadences') as Array<{ id: string }>).map((c) => c.id)).toEqual([
-      'parl-1',
-    ]);
+    expect(gantt.props('cadences')).toMatchObject([{ start_date: '2025-07-01' }]);
+    expect(gantt.props('rows')).toMatchObject([{ cadence_windows: [{ start_date: '2025-05-18' }] }]);
   });
 
   it('offers the study-programme sort only where a programme is recorded', () => {
@@ -191,7 +175,7 @@ describe('DutiableTimelineEditor', () => {
     const base = makePayload();
     payload.value = {
       ...base,
-      rows: [{ ...base.rows[0], extras: { study_program: 'Programų sistemos' } }],
+      rows: [{ ...base.rows[0]!, extras: { study_program: 'Programų sistemos' } }],
     };
 
     expect(mountEditor().findComponent({ name: 'DutiableGantt' }).props('sortable')).toBe(true);

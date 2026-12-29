@@ -14,7 +14,7 @@ class TenantStatisticsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'cadence_id' => ['nullable', 'string', Rule::exists(Cadence::class, 'id')->whereNull('institution_id')],
+            'cadence_id' => ['nullable', 'string', Rule::exists(Cadence::class, 'id')],
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', Rule::when($this->filled('from'), 'after_or_equal:from')],
             'tenant_ids' => ['nullable', 'array'],
@@ -38,7 +38,7 @@ class TenantStatisticsRequest extends FormRequest
     public function period(): array
     {
         $today = CarbonImmutable::today('Europe/Vilnius');
-        $ladder = Cadence::query()->globalLadder();
+        $ladder = Cadence::query();
         $cadenceId = $this->validated('cadence_id');
         $cadence = $cadenceId === null
             ? app(RepMetricReportService::class)->currentCadence()

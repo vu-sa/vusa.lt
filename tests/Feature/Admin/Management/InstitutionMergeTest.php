@@ -84,30 +84,27 @@ test('moves history and shared relations to the surviving institution', function
     $this->assertDatabaseMissing('duties', ['institution_id' => $this->source->id]);
 });
 
-test('rejects a conflicting merge without moving data', function (): void {
-    $duty = Duty::factory()->for($this->source)->create();
-    foreach ([$this->source, $this->target] as $index => $institution) {
-        Cadence::factory()->for($institution)->create(['start_date' => '2025-01-01', 'end_date' => '2025-12-0'.($index + 1)]);
-    }
-
-    asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)
-        ->assertSessionHasErrors(['source_institution_ids' => __('institutions.merge.cadences')]);
-
-    expect($this->source->fresh())->not->toBeNull()
-        ->and($duty->fresh()->institution_id)->toBe($this->source->id);
-});
-
-test('combines equivalent cadences and preserves secretary assignments', function (): void {
-    $dates = ['start_date' => '2025-01-01', 'end_date' => '2025-12-01'];
-    $kept = Cadence::factory()->for($this->target)->create($dates);
-    $duplicate = Cadence::factory()->for($this->source)->create($dates);
-    $this->source->secretaryAssignments()->create(['cadence_id' => $duplicate->id, 'user_id' => $this->admin->id]);
+test('keeps the target start and repoints followers and secretary assignments', function (): void {
+    $cadence = Cadence::factory()->forYear(2025)->create();
+    $targetStart = $this->target->cadenceStarts()->create(['cadence_id' => $cadence->id, 'date' => '2025-05-18']);
+    $duplicate = $this->source->cadenceStarts()->create(['cadence_id' => $cadence->id, 'date' => '2025-06-01']);
+    $next = Cadence::factory()->forYear(2026)->create();
+    $moved = $this->source->cadenceStarts()->create(['cadence_id' => $next->id, 'date' => '2026-06-01']);
+    $this->target->update(['cadence_institution_id' => $this->source->id]);
+    $follower = Institution::factory()->for($this->tenant)->create(['cadence_institution_id' => $this->source->id]);
+    $duty = Duty::factory()->for($follower)->create(['cadence_institution_id' => $this->source->id]);
+    $this->source->secretaryAssignments()->create(['cadence_id' => $cadence->id, 'user_id' => $this->admin->id]);
 
     asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)
         ->assertRedirect(route('institutions.show', $this->target));
 
-    expect(Cadence::find($duplicate->id))->toBeNull()
-        ->and($this->target->secretaryAssignments()->sole()->cadence_id)->toBe($kept->id);
+    expect($targetStart->fresh()->date->toDateString())->toBe('2025-05-18')
+        ->and($duplicate->fresh())->toBeNull()
+        ->and($moved->fresh()->institution_id)->toBe($this->target->id)
+        ->and($this->target->fresh()->cadence_institution_id)->toBeNull()
+        ->and($follower->fresh()->cadence_institution_id)->toBe($this->target->id)
+        ->and($duty->fresh()->cadence_institution_id)->toBe($this->target->id)
+        ->and($this->target->secretaryAssignments()->sole()->cadence_id)->toBe($cadence->id);
 });
 
 test('restricts candidate search and submission to super admins and the same unit', function (): void {
@@ -247,7 +244,7 @@ test('a tenantless target cannot merge sources from two different tenants', func
 
 test('rejects conflicting access links and rolls back preceding changes', function (): void {
     $third = Institution::factory()->for($this->tenant)->create();
-    $cadence = Cadence::factory()->for($this->source)->create();
+    $cadence = $this->source->cadenceStarts()->create(['cadence_id' => Cadence::factory()->forYear(2025)->create()->id, 'date' => '2025-05-18']);
     InstitutionLink::factory()->create(['source_institution_id' => $this->source->id, 'target_institution_id' => $third->id, 'mutual' => false]);
     InstitutionLink::factory()->create(['source_institution_id' => $this->target->id, 'target_institution_id' => $third->id, 'mutual' => true]);
 
@@ -296,7 +293,7 @@ test('every column that can point at an institution is handled by the merge', fu
         ...array_map(fn (array $pair): string => implode('.', $pair), MergeInstitutions::REPOINT),
         ...array_map(fn (string $table): string => $table.'.institution_id', array_keys(MergeInstitutions::PIVOTS)),
         // Moved by their own steps of the merge.
-        'agenda_item_handoffs.institution_id', 'cadences.institution_id',
+        'agenda_item_handoffs.institution_id', 'cadence_starts.institution_id', 'duties.cadence_institution_id', 'institutions.cadence_institution_id',
         'institution_links.source_institution_id', 'institution_links.target_institution_id',
         'activity_log.subject_type', 'activity_log.root_subject_type', 'comments.commentable_type', 'fileable_files.fileable_type',
         'knowledge_item_subjects.subject_type', 'public_urls.urlable_type', 'responsibility_grants.grantee_type',

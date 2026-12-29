@@ -322,18 +322,16 @@ describe('tasks from finished terms', function (): void {
         $this->user->duties()->attach($duty, ['start_date' => today()->subMonth(), 'end_date' => null]);
 
         $currentCadence = Cadence::factory()->create([
-            'institution_id' => $secretaryBody->id,
             'start_date' => today()->subMonth(),
             'end_date' => today()->addMonth(),
         ]);
         $oldCadence = Cadence::factory()->create([
-            'institution_id' => $formerBody->id,
             'start_date' => today()->subYear(),
-            'end_date' => today()->subDay(),
+            'end_date' => today()->subMonths(2),
         ]);
-        foreach ([$currentCadence, $oldCadence] as $cadence) {
+        foreach ([[$currentCadence, $secretaryBody], [$oldCadence, $formerBody]] as [$cadence, $body]) {
             InstitutionSecretary::create([
-                'institution_id' => $cadence->institution_id, 'cadence_id' => $cadence->id, 'user_id' => $this->user->id,
+                'institution_id' => $body->id, 'cadence_id' => $cadence->id, 'user_id' => $this->user->id,
             ]);
         }
 

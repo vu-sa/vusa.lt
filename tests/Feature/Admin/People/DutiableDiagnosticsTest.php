@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Cadences\ResolveCadenceWindows;
 use App\Actions\Dutiables\AnalyzeDutiableTimeline;
 use App\Events\DutiableChanged;
 use App\Models\Cadence;
@@ -20,7 +21,6 @@ beforeEach(function (): void {
     $this->holder = User::factory()->create();
 
     $this->cadence = Cadence::factory()->create([
-        'institution_id' => null,
         'start_date' => '2024-07-01',
         'end_date' => '2025-06-30',
     ]);
@@ -30,7 +30,7 @@ function analyze(array $overrides = []): array
 {
     $rows = Dutiable::query()->with('duty')->get();
 
-    return AnalyzeDutiableTimeline::execute($rows, Cadence::query()->get(), $overrides);
+    return AnalyzeDutiableTimeline::execute($rows, ResolveCadenceWindows::forRecords($rows->pluck('duty')->filter()->unique('id')), $overrides);
 }
 
 function codes(array $findings): array
@@ -51,7 +51,6 @@ function makeRow(array $attributes = []): Dutiable
 
 test('a clean, cadence-aligned, currently-filled row reports nothing', function (): void {
     $cadence = Cadence::factory()->create([
-        'institution_id' => null,
         'start_date' => now()->subMonth()->toDateString(),
         'end_date' => now()->addYear()->toDateString(),
     ]);
@@ -123,7 +122,6 @@ test('an open-ended row whose term is long over is stale, and carries the date t
 test('an open-ended row inside the current term is left alone', function (): void {
     $year = now()->year;
     Cadence::factory()->create([
-        'institution_id' => null,
         'start_date' => now()->subMonth()->toDateString(),
         'end_date' => now()->addYear()->toDateString(),
     ]);
@@ -135,8 +133,8 @@ test('an open-ended row inside the current term is left alone', function (): voi
 
 test('an open-ended row starting on the day two cadences share belongs to the newer one', function (): void {
     $shared = today()->subMonth();
-    Cadence::factory()->for($this->institution)->create(['start_date' => $shared->copy()->subYear(), 'end_date' => $shared]);
-    Cadence::factory()->for($this->institution)->create(['start_date' => $shared, 'end_date' => $shared->copy()->addYear()]);
+    Cadence::factory()->create(['start_date' => $shared->copy()->subYear(), 'end_date' => $shared]);
+    Cadence::factory()->create(['start_date' => $shared, 'end_date' => $shared->copy()->addYear()]);
 
     makeRow(['start_date' => $shared->toDateString(), 'end_date' => null]);
 
@@ -173,7 +171,6 @@ test('a start a few weeks inside a cadence is informational drift', function ():
 
 test('a start in the gap between cadences gets no drift suggestion', function (): void {
     Cadence::factory()->create([
-        'institution_id' => null,
         'start_date' => '2025-08-01',
         'end_date' => '2026-06-30',
     ]);
@@ -205,15 +202,15 @@ test('projected state is analysed instead of stored state, which is what the dif
     expect(codes($aligned))->not->toContain('off_cadence');
 });
 
-test('an institution cadence wins over the global ladder outright', function (): void {
-    Cadence::factory()->create([
-        'institution_id' => $this->institution->id,
-        'start_date' => '2024-05-18',
-        'end_date' => '2025-05-17',
-    ]);
+test('a followed start increases the alignment threshold to 90 days', function (): void {
+    $source = Institution::factory()->create();
+    $this->duty->forceFill(['cadence_institution_id' => $source->id])->save();
+    $source->cadenceStarts()->create(['cadence_id' => $this->cadence->id, 'date' => '2024-09-01']);
+    makeRow(['start_date' => '2024-11-30', 'end_date' => null]);
 
-    // Aligned to the institution's own 05-18 boundary: correct here, drift under the global one.
-    makeRow(['start_date' => '2024-05-18', 'end_date' => '2025-05-17']);
+    expect(codes(analyze()))->toContain('off_cadence');
+
+    $this->duty->forceFill(['cadence_institution_id' => null])->save();
 
     expect(codes(analyze()))->not->toContain('off_cadence');
 });
@@ -221,7 +218,6 @@ test('an institution cadence wins over the global ladder outright', function ():
 describe('rows covering more than one term', function (): void {
     beforeEach(function (): void {
         $this->second = Cadence::factory()->create([
-            'institution_id' => null,
             'start_date' => '2025-07-01',
             'end_date' => '2026-06-30',
         ]);

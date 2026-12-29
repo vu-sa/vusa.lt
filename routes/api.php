@@ -235,6 +235,9 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         // Institutions
         Route::get('institutions/{institution}/preview', [InstitutionApiController::class, 'preview'])->withTrashed()->name('institutions.preview');
         Route::get('institutions/{institution}/pending-agenda-items', [InstitutionApiController::class, 'pendingAgendaItems'])->name('institutions.pendingAgendaItems');
+        Route::get('institutions/{institution}/cadence-starts', [InstitutionApiController::class, 'cadenceStarts'])->name('institutions.cadenceStarts.index');
+        Route::get('institutions/{institution}/cadence-followers', [InstitutionApiController::class, 'cadenceFollowers'])->name('institutions.cadenceFollowers.index');
+        Route::get('institutions/{institution}/meeting-cadence-suggestion', [InstitutionApiController::class, 'meetingCadenceSuggestion'])->name('institutions.meetingCadenceSuggestion');
         Route::get('institutions/{institution}/agenda-templates', [InstitutionApiController::class, 'agendaTemplates'])->name('institutions.agendaTemplates');
         Route::get('institutions/{institution}/member-terms', [InstitutionApiController::class, 'memberTerms'])->name('institutions.memberTerms');
 

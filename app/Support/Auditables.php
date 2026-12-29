@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\AgendaItemNote;
 use App\Models\Banner;
 use App\Models\Cadence;
+use App\Models\CadenceStart;
 use App\Models\Calendar;
 use App\Models\ContentPart;
 use App\Models\Document;
@@ -110,6 +111,7 @@ class Auditables
         'lecturerReview' => LecturerReview::class,
         'dutiable' => Dutiable::class,
         'cadence' => Cadence::class,
+        'cadence_start' => CadenceStart::class,
         'reservationResource' => ReservationResource::class,
     ];
 

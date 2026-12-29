@@ -36,7 +36,6 @@ return [
         'members_become_public' => 'Prijungiamos institucijos nariai gali būti rodomi svetainėje.',
         'archived' => 'Archyvuota institucija bus prijungta prie tos, kurią paliksi.',
         'no_tenant' => 'Prijungiama institucija neturi padalinio. Jos įrašai bus perkelti į paliekamą instituciją.',
-        'cadences' => 'Prieš sujungiant suderink nesutampančias kadencijas arba sekretorių sąrašus.',
         'links' => 'Prieš sujungiant suderink nesutampančius institucijų ryšius.',
         'handoffs' => 'Prieš sujungiant suderink nesutampančius darbotvarkės klausimų perdavimus.',
     ],

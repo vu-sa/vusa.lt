@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Actions\Cadences\ResolveCadenceForInstitution;
 use App\Models\Institution;
+use App\Models\InstitutionSecretary;
 use App\Models\Meeting;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -23,18 +24,29 @@ class GetInstitutionSecretaries
      */
     public static function execute(Institution $institution, ?Carbon $date = null): Collection
     {
-        $cadence = ResolveCadenceForInstitution::execute($institution->id, $date);
+        return self::forInstitutions(collect([$institution->id]), $date)[$institution->id];
+    }
 
-        if ($cadence === null) {
+    /**
+     * @param  Collection<int, string>  $ids
+     * @return Collection<string, Collection<int, User>>
+     */
+    public static function forInstitutions(Collection $ids, ?Carbon $date = null): Collection
+    {
+        if ($ids->isEmpty()) {
             return collect();
         }
 
-        /** @var Collection<int, User> $secretaries */
-        $secretaries = $institution->secretaries()
-            ->wherePivot('cadence_id', $cadence->id)
-            ->get();
+        $cadences = ResolveCadenceForInstitution::forInstitutions($ids, $date);
 
-        return $secretaries;
+        $nominations = InstitutionSecretary::query()->whereIn('institution_id', $ids)
+            ->whereIn('cadence_id', collect($cadences)->filter()->pluck('id'))
+            ->with('user')->get()->groupBy('institution_id');
+
+        return $ids->unique()->mapWithKeys(fn (string $id): array => [
+            $id => $nominations->get($id, collect())
+                ->where('cadence_id', $cadences[$id]?->id)->pluck('user')->whereInstanceOf(User::class)->values(),
+        ]);
     }
 
     /**
@@ -47,11 +59,7 @@ class GetInstitutionSecretaries
     {
         $meeting->loadMissing('institutions');
 
-        $date = Carbon::instance($meeting->start_time);
-
-        return $meeting->institutions
-            ->flatMap(fn (Institution $institution) => self::execute($institution, $date))
-            ->unique('id')
-            ->values();
+        return self::forInstitutions($meeting->institutions->pluck('id'), $meeting->start_time)
+            ->collapse()->unique('id')->values();
     }
 }

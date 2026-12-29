@@ -43,21 +43,26 @@ class CancelOwnerlessTasks extends Command
         $memo = collect();
         $cancelled = 0;
 
-        foreach ($tasks->lazyById(200) as $task) {
-            $progress?->advance();
-            if (! HasNoCurrentAgendaAssignees::execute($task, $memo)) {
-                continue;
-            }
+        $tasks->chunkById(200, function ($batch) use ($progress, $memo, $dryRun, $creation, $completion, &$cancelled): void {
+            HasNoCurrentAgendaAssignees::loadEligible($batch->pluck('taskable')->whereInstanceOf(Meeting::class)
+                ->flatMap(fn (Meeting $meeting): array => $meeting->institutions->modelKeys()), $memo);
 
-            $handler = $task->action_type === ActionType::AgendaCreation ? $creation : $completion;
-            if (! $dryRun && ! $this->cancelIfOpen($task, $handler)) {
-                continue;
-            }
+            foreach ($batch as $task) {
+                $progress?->advance();
+                if (! HasNoCurrentAgendaAssignees::execute($task, $memo)) {
+                    continue;
+                }
 
-            $cancelled++;
-            $action = $dryRun ? 'Would cancel' : 'Cancelled';
-            $this->line("    {$action}: {$task->name} (task {$task->id})", verbosity: $dryRun ? null : 'v');
-        }
+                $handler = $task->action_type === ActionType::AgendaCreation ? $creation : $completion;
+                if (! $dryRun && ! $this->cancelIfOpen($task, $handler)) {
+                    continue;
+                }
+
+                $cancelled++;
+                $action = $dryRun ? 'Would cancel' : 'Cancelled';
+                $this->line("    {$action}: {$task->name} (task {$task->id})", verbosity: $dryRun ? null : 'v');
+            }
+        });
 
         $progress?->finish();
         $this->newLine();

@@ -1,6 +1,5 @@
 import { computed, type Ref } from 'vue';
 
-import { applicableCadences as poolFor } from '../cadencePools';
 import type {
   ParsedCadence,
   ParsedRow,
@@ -10,16 +9,12 @@ import type {
 } from '../types';
 import { parseTimelineDate, toDateString } from './useDutiableTimelineData';
 
-/** Mirrors AnalyzeDutiableTimeline::OFF_CADENCE_MAX_DAYS. */
-export const OFF_CADENCE_MAX_DAYS = 45;
-
 /** The term a date belongs to: the one containing it, else the one whose start is nearest. */
 export function resolveCadenceFor(
-  cadences: ParsedCadence[],
-  row: Pick<ParsedRow, 'institution_id'>,
+  row: Pick<ParsedRow, 'cadence_windows'>,
   date: string,
 ): ParsedCadence | null {
-  const pool = poolFor(cadences, row.institution_id);
+  const pool = row.cadence_windows;
   const at = parseTimelineDate(date);
 
   return (
@@ -58,7 +53,6 @@ function dayBefore(date: string): string {
 /** Local cadence checks follow staged dates; link and seat diagnostics come from the server. */
 export function useDutiableDiagnostics(
   rows: Ref<ParsedRow[]>,
-  cadences: Ref<ParsedCadence[]>,
   staged: Ref<Map<string, StagedDates>>,
   serverDiagnostics: Ref<TimelineDiagnostic[]>,
 ) {
@@ -77,13 +71,6 @@ export function useDutiableDiagnostics(
     return map;
   });
 
-  function applicableCadences(row: ParsedRow): ParsedCadence[] {
-    return poolFor(cadences.value, row.institution_id);
-  }
-
-  function cadenceFor(row: ParsedRow, date: string): ParsedCadence | null {
-    return resolveCadenceFor(cadences.value, row, date);
-  }
 
   const findings = computed<TimelineDiagnostic[]>(() => {
     const result: TimelineDiagnostic[] = [];
@@ -103,7 +90,7 @@ export function useDutiableDiagnostics(
 
       if (row.via_dutiable_id !== null) continue;
 
-      const cadence = cadenceFor(row, period.start);
+      const cadence = resolveCadenceFor(row, period.start);
 
       if (cadence !== null && period.end === null && cadence.end_date < today) {
         result.push({
@@ -119,12 +106,12 @@ export function useDutiableDiagnostics(
       // otherwise report its end as a year adrift from the start's term.
       const drift: Record<string, number> = {};
       const cadenceIds: Record<string, string> = {};
-      const endCadence = period.end === null ? null : cadenceFor(row, period.end);
+      const endCadence = period.end === null ? null : resolveCadenceFor(row, period.end);
 
       if (cadence !== null) {
         const startDrift = daysBetween(period.start, cadence.start_date);
 
-        if (startDrift > 0 && startDrift <= OFF_CADENCE_MAX_DAYS) {
+        if (startDrift > 0 && startDrift <= row.cadence_threshold_days) {
           drift.start = startDrift;
           cadenceIds.start = cadence.id;
         }
@@ -133,7 +120,7 @@ export function useDutiableDiagnostics(
       if (period.end !== null && endCadence !== null) {
         const endDrift = daysBetween(period.end, endCadence.end_date);
 
-        if (endDrift > 0 && endDrift <= OFF_CADENCE_MAX_DAYS) {
+        if (endDrift > 0 && endDrift <= row.cadence_threshold_days) {
           drift.end = endDrift;
           cadenceIds.end = endCadence.id;
         }
@@ -154,7 +141,7 @@ export function useDutiableDiagnostics(
       }
 
       if (period.end !== null) {
-        const covered = applicableCadences(row).filter(
+        const covered = row.cadence_windows.filter(
           (entry) =>
             entry.startDate <= parseTimelineDate(period.end!) &&
             entry.endDate >= parseTimelineDate(period.start),
@@ -293,7 +280,6 @@ export function fixOperationFor(finding: TimelineDiagnostic): TimelineOperation 
         type: 'align_to_cadence',
         row_ids: finding.row_ids,
         edges: 'both',
-        threshold_days: OFF_CADENCE_MAX_DAYS,
       };
 
     default:

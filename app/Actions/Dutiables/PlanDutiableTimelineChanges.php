@@ -2,6 +2,7 @@
 
 namespace App\Actions\Dutiables;
 
+use App\Actions\Cadences\ResolveCadenceWindows;
 use App\Models\Cadence;
 use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
@@ -26,8 +27,6 @@ use Illuminate\Support\Collection;
 class PlanDutiableTimelineChanges
 {
     /** Beyond this an "off cadence" row is deliberate, not drift, and bulk align leaves it alone. */
-    public const int DEFAULT_ALIGN_THRESHOLD_DAYS = 45;
-
     /**
      * @param  list<array<string, mixed>>  $operations
      */
@@ -39,7 +38,7 @@ class PlanDutiableTimelineChanges
             app(DutyAssignmentService::class)->lockDuties(Duty::withTrashed()->whereIn('id', $dutyIds)->get());
         }
         $rows = self::loadRows($rowIds, $lockRows);
-        $cadences = self::cadencesFor($rows);
+        $cadences = ResolveCadenceWindows::forRecords($rows->pluck('duty')->filter()->unique('id'));
 
         /** @var array<string, array{start_date: string, end_date: string|null}> $state */
         $state = [];
@@ -62,7 +61,7 @@ class PlanDutiableTimelineChanges
                     continue;
                 }
 
-                $next = self::apply($operation, $state[$rowId], self::applicable($cadences, $rows->get($rowId)));
+                $next = self::apply($operation, $state[$rowId], $cadences->get($rows[$rowId]->duty_id, collect()));
 
                 if ($next !== $state[$rowId]) {
                     $state[$rowId] = $next;
@@ -118,7 +117,7 @@ class PlanDutiableTimelineChanges
     private static function alignToCadence(array $operation, array $current, Collection $cadences): array
     {
         $edges = $operation['edges'] ?? 'both';
-        $threshold = $operation['threshold_days'] ?? self::DEFAULT_ALIGN_THRESHOLD_DAYS;
+        $threshold = $operation['threshold_days'] ?? AnalyzeDutiableTimeline::cadenceThreshold($cadences);
         $named = isset($operation['cadence_id']) ? $cadences->firstWhere('id', $operation['cadence_id']) : null;
 
         // A term can span more than one cadence, in which case measuring both edges
@@ -202,7 +201,7 @@ class PlanDutiableTimelineChanges
      * @param  array<string, array{start_date: string, end_date: string|null}>  $original
      * @param  array<string, array{start_date: string, end_date: string|null}>  $state
      * @param  array<string, list<string>>  $reasons
-     * @param  Collection<int, Cadence>  $cadences
+     * @param  Collection<string, Collection<int, Cadence>>  $cadences
      */
     private static function buildPlan(
         Collection $rows,
@@ -294,44 +293,6 @@ class PlanDutiableTimelineChanges
         }
 
         return $changed;
-    }
-
-    /**
-     * Every cadence the touched duties could be measured against: the institution
-     * ladders in play plus the global one they fall back to.
-     *
-     * @param  Collection<string, Dutiable>  $rows
-     * @return Collection<int, Cadence>
-     */
-    private static function cadencesFor(Collection $rows): Collection
-    {
-        $institutionIds = $rows->map(fn (Dutiable $row) => $row->duty?->institution_id)
-            ->filter()
-            ->unique()
-            ->values();
-
-        return Cadence::query()
-            ->where(function ($query) use ($institutionIds): void {
-                $query->whereNull('institution_id');
-
-                if ($institutionIds->isNotEmpty()) {
-                    $query->orWhereIn('institution_id', $institutionIds->all());
-                }
-            })
-            ->orderBy('start_date')
-            ->get();
-    }
-
-    /**
-     * An institution that defines its own cadences never falls back to the global ladder —
-     * same rule as ResolveCadenceForDuty and AnalyzeDutiableTimeline.
-     *
-     * @param  Collection<int, Cadence>  $cadences
-     * @return Collection<int, Cadence>
-     */
-    private static function applicable(Collection $cadences, ?Dutiable $row): Collection
-    {
-        return CadenceMatcher::applicable($cadences, $row?->duty?->institution_id);
     }
 
     /**
@@ -430,7 +391,7 @@ class PlanDutiableTimelineChanges
         }
 
         return Dutiable::query()
-            ->with(['duty:id,name,institution_id,base_duty_id', 'user:id,name,pronouns', 'derivedDutiables.duty:id,name', 'derivedDutiables.media'])
+            ->with(['duty:id,name,institution_id,base_duty_id,cadence_institution_id', 'user:id,name,pronouns', 'derivedDutiables.duty:id,name', 'derivedDutiables.media'])
             ->whereIn('id', $rowIds)
             ->when($lockRows, fn ($rows) => $rows->orderBy('id')->lockForUpdate())
             ->get()

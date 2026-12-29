@@ -624,7 +624,7 @@ describe('a no-history institution when a new term starts', function (): void {
         $this->institution = institutionWithRepresentative();
         $this->duty = $this->institution->duties->sole();
         $this->rep = $this->duty->users->sole();
-        Cadence::factory()->create(['institution_id' => $this->institution->id, 'start_date' => '2026-09-01', 'end_date' => '2027-06-30']);
+        Cadence::factory()->create(['start_date' => '2026-09-01', 'end_date' => '2027-06-30']);
     });
 
     test('a continuing representative is asked about the term, and the question reaches them', function (): void {

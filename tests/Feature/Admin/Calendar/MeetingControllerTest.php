@@ -13,7 +13,6 @@ use App\Models\InstitutionSecretary;
 use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
-use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Typesense\MeetingSearchLock;
@@ -317,7 +316,6 @@ describe('meeting show payload', function (): void {
         $representative->duties()->attach($duty, ['start_date' => now()->subMonth()->toDateString(), 'end_date' => null]);
 
         $cadence = Cadence::factory()->create([
-            'institution_id' => $this->institution->id,
             'start_date' => now()->subMonth()->toDateString(),
             'end_date' => now()->addMonth()->toDateString(),
         ]);
@@ -1211,4 +1209,47 @@ describe('editing a meeting', function (): void {
 
         expect($this->meeting->fresh()->trashed())->toBeFalse();
     })->with(['https://evil.example/phish', '//evil.example/phish', 'javascript:alert(1)']);
+});
+
+test('suggests a start near the shared date and records it only when requested', function (): void {
+    $cadence = Cadence::factory()->forYear(2026)->create();
+    $this->admin->givePermissionTo('institutions.update.padalinys');
+    Duty::factory()->create(['cadence_institution_id' => $this->institution->id]);
+    $url = route('api.v1.admin.institutions.meetingCadenceSuggestion', $this->institution);
+
+    asUser($this->admin)->getJson($url.'?start_time=2026-12-01')
+        ->assertOk()->assertJsonPath('data.suggested_cadence', null);
+    asUser($this->admin)->post(route('meetings.store'), [
+        'institution_id' => $this->institution->id, 'start_time' => '2026-12-01 15:00:00',
+    ])->assertRedirect()->assertSessionHasNoErrors();
+    expect($this->institution->cadenceStarts()->count())->toBe(0);
+
+    asUser($this->admin)->getJson($url.'?start_time=2026-05-18')
+        ->assertOk()->assertJsonPath('data.suggested_cadence.id', $cadence->id);
+    asUser($this->admin)->post(route('meetings.store'), [
+        'institution_id' => $this->institution->id, 'start_time' => '2026-05-18 15:00:00',
+        'starts_cadence_id' => $cadence->id,
+    ])->assertRedirect()->assertSessionHasNoErrors();
+    $start = $this->institution->cadenceStarts()->sole();
+    expect($start->cadence_id)->toBe($cadence->id)->and($start->date->toDateString())->toBe('2026-05-18');
+    asUser($this->admin)->getJson($url.'?start_time=2026-05-20')
+        ->assertOk()->assertJsonPath('data.suggested_cadence', null);
+
+    $meeting = $this->institution->meetings()->findOrFail($start->meeting_id);
+    asUser($this->admin)->patch(route('meetings.update', $meeting), [
+        'start_time' => '2026-05-20 15:00:00', 'starts_cadence_id' => $cadence->id,
+    ])->assertRedirect()->assertSessionHasNoErrors();
+    expect($start->fresh()->date->toDateString())->toBe('2026-05-20');
+});
+
+test('meeting creation permission alone cannot mark a cadence start', function (): void {
+    $recorder = makeUser($this->tenant);
+    $recorder->givePermissionTo('meetings.create.padalinys');
+    $cadence = Cadence::factory()->forYear(2026)->create();
+
+    asUser($recorder)->post(route('meetings.store'), [
+        'institution_id' => $this->institution->id, 'start_time' => '2026-05-18 15:00:00',
+        'starts_cadence_id' => $cadence->id,
+    ])->assertForbidden();
+    expect($this->institution->cadenceStarts()->count())->toBe(0);
 });

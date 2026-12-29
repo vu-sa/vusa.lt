@@ -217,19 +217,16 @@ const activityRequests: InstitutionHistory = {
 
 const cadence = (id: number, offset: number) => ({
   id: `cadence-${id}`,
-  institution_id: null,
-  institution_name: null,
   start_date: dayAt(offset),
   end_date: dayAt(offset + 365),
-  start_meeting: null,
-  end_meeting: null,
   label: id === 1 ? '2026–2027' : '2025–2026',
 });
 
 const management: InstitutionManagement = {
-  cadences: [],
+  cadenceStarts: [],
   globalCadences: [cadence(1, -150), cadence(2, -515)],
-  cadenceDefaults: { default_start_month_day: '07-01', default_end_month_day: '06-30' },
+  cadenceFollowers: { duties: [], institutions: [] },
+  cadenceInstitution: null,
   secretaryRosters: [
     {
       cadence_id: 'cadence-1',

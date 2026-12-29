@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\AnnounceMeetingInCalendar;
+use App\Actions\Cadences\SetMeetingCadenceStart;
 use App\Actions\GetRecentlyChangedMeetings;
 use App\Actions\GetUserTenantShortnames;
 use App\Actions\Meetings\CreateAgendaItems;
@@ -45,6 +46,7 @@ use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -83,7 +85,7 @@ class MeetingController extends AdminController
     // Authorized in StoreMeetingRequest: meeting creation and any linked calendar event.
     public function store(StoreMeetingRequest $request)
     {
-        $validatedData = $request->safe();
+        $validatedData = $request->validated();
         $selections = $request->handoffSelections();
 
         DB::beginTransaction();
@@ -122,6 +124,10 @@ class MeetingController extends AdminController
                     $announcement->end_date = $meeting->end_time;
                 }
                 $announcement->save();
+            }
+
+            if (isset($validatedData['starts_cadence_id'])) {
+                SetMeetingCadenceStart::execute($meeting, $institution, $validatedData['starts_cadence_id']);
             }
 
             $meeting->attachAudited('institutions', $validatedData['institution_id']);
@@ -393,7 +399,19 @@ class MeetingController extends AdminController
     {
         $validated = $request->validated();
 
-        DB::transaction(fn () => $meeting->update($validated));
+        DB::transaction(function () use ($meeting, $validated): void {
+            $meeting = Meeting::query()->lockForUpdate()->findOrFail($meeting->id);
+            $meeting->update(Arr::except($validated, ['starts_cadence_id']));
+
+            if (array_key_exists('starts_cadence_id', $validated)) {
+                $institution = $meeting->institutions()->first();
+                if ($institution !== null) {
+                    SetMeetingCadenceStart::execute($meeting, $institution, $validated['starts_cadence_id']);
+                } elseif ($validated['starts_cadence_id'] !== null) {
+                    throw ValidationException::withMessages(['starts_cadence_id' => __('messages.meeting.institution_required')]);
+                }
+            }
+        });
 
         return back()->with('success', $this->entityMessage('updated', 'meeting'));
     }

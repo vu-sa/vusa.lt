@@ -33,7 +33,7 @@ function cadenceMeeting(Institution $institution, string $date, string $recorded
 }
 
 test('compares the current global term so far with the entire previous term', function (): void {
-    Cadence::factory()->for($this->institution)->create(['start_date' => '2026-09-01', 'end_date' => '2027-08-31']);
+    $this->institution->cadenceStarts()->create(['cadence_id' => $this->current->id, 'date' => '2026-09-01']);
     cadenceMeeting($this->institution, '2025-07-01 00:00:00', '2025-07-01');
     cadenceMeeting($this->institution, '2026-06-30 23:59:59', '2026-08-01');
     cadenceMeeting($this->institution, '2026-07-01 00:00:00', '2026-07-01');
@@ -116,10 +116,10 @@ test('settings permissions control baseline selection without a roles permission
     asUser($reader)->post(route('settings.atstovavimas.update'), ['baseline_cadence_id' => $older->id])->assertForbidden();
 });
 
-test('settings reject current future institution-specific and unknown cadencies', function (): void {
+test('settings reject current future start IDs and unknown cadence IDs', function (): void {
     $manager = makeAdminUser($this->tenant);
     $future = Cadence::factory()->forYear(2027)->create();
-    $override = Cadence::factory()->forYear(2025)->for($this->institution)->create();
+    $override = $this->institution->cadenceStarts()->create(['cadence_id' => $this->previous->id, 'date' => '2025-05-18']);
     foreach ([$this->current->id, $future->id, $override->id, 'unknown'] as $id) {
         asUser($manager)->post(route('settings.atstovavimas.update'), ['baseline_cadence_id' => $id])->assertSessionHasErrors('baseline_cadence_id');
     }

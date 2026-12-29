@@ -22,6 +22,11 @@ function makeRow(overrides: Partial<ParsedRow> = {}): ParsedRow {
     duty_name: 'Narys',
     institution_id: 'inst-1',
     institution_name: 'Parlamentas',
+    cadence_id: null,
+    cadence_ids: [],
+    extras: null,
+    cadence_windows: [],
+    cadence_threshold_days: 45,
     holder_id: 'u1',
     holder_name: 'Vardas',
     holder_photo: null,
@@ -48,8 +53,7 @@ function makeCadence(overrides: Partial<ParsedCadence> = {}): ParsedCadence {
   return {
     id: 'cad-1',
     label: '2024–2025',
-    institution_id: null,
-    is_global: true,
+    projected: false,
     ...overrides,
     start_date: start,
     end_date: end,
@@ -64,7 +68,7 @@ function analyze(
   staged: Map<string, StagedDates> = new Map(),
   server: TimelineDiagnostic[] = [],
 ) {
-  return useDutiableDiagnostics(ref(rows), ref(cadences), ref(staged), ref(server));
+  return useDutiableDiagnostics(ref(rows.map((row) => ({ ...row, cadence_windows: cadences }))), ref(staged), ref(server));
 }
 
 const codes = (findings: TimelineDiagnostic[]) =>
@@ -166,7 +170,6 @@ describe('useDutiableDiagnostics', () => {
           start_date: '2024-09-01',
         }),
       ]),
-      ref([]),
       ref(new Map()),
       ref([
         {
@@ -202,7 +205,7 @@ describe('useDutiableDiagnostics', () => {
   it('recomputes over staged state, which is what makes the panel live during a drag', () => {
     const rows = [makeRow({ start_date: '2024-06-01' })];
     const staged = ref(new Map<string, StagedDates>());
-    const { findings } = useDutiableDiagnostics(ref(rows), ref([makeCadence()]), staged, ref([]));
+    const { findings } = useDutiableDiagnostics(ref(rows.map((row) => ({ ...row, cadence_windows: [makeCadence()] }))), staged, ref([]));
 
     expect(codes(findings.value)).toContain('off_cadence');
 

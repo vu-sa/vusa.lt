@@ -16,25 +16,6 @@ use Illuminate\Support\Collection;
 final class CadenceMatcher
 {
     /**
-     * An institution that defines its own cadences never falls back to the global ladder —
-     * same rule as ResolveCadenceForDuty, or Parlamentas would be measured against a July
-     * boundary it does not use.
-     *
-     * @param  Collection<int, Cadence>  $cadences
-     * @return Collection<int, Cadence>
-     */
-    public static function applicable(Collection $cadences, ?string $institutionId): Collection
-    {
-        $scoped = $institutionId === null
-            ? collect()
-            : $cadences->where('institution_id', $institutionId);
-
-        return $scoped->isNotEmpty()
-            ? $scoped->values()
-            : $cadences->whereNull('institution_id')->values();
-    }
-
-    /**
      * The cadence an edge of a period belongs to. On a day two cadences share,
      * a start belongs to the newer one and an end to the older one.
      *

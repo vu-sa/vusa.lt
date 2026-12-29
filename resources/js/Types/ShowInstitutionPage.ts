@@ -176,9 +176,10 @@ export interface InstitutionLinkRow {
 }
 
 export interface InstitutionManagement {
-  cadences: InstitutionCadence[];
+  cadenceStarts: InstitutionCadenceStart[];
   globalCadences: InstitutionCadence[];
-  cadenceDefaults: { default_start_month_day: string; default_end_month_day: string };
+  cadenceFollowers: { institutions: CadenceFollower[]; duties: CadenceFollower[] };
+  cadenceInstitution: { id: string; name: string } | null;
   secretaryRosters: InstitutionSecretaryRoster[];
   studyPrograms: InstitutionStudyProgram[];
 }
@@ -214,25 +215,23 @@ export interface InstitutionHistory {
 
 export interface InstitutionCadence {
   id: string;
-  institution_id: string | null;
-  institution_name: string | null;
   start_date: string;
   end_date: string;
-  start_meeting: {
-    id: string;
-    title: string;
-    start_time: string;
-    institution_id: string | null;
-    institution_name: string | null;
-  } | null;
-  end_meeting: {
-    id: string;
-    title: string;
-    start_time: string;
-    institution_id: string | null;
-    institution_name: string | null;
-  } | null;
   label: string;
+}
+
+export interface InstitutionCadenceStart {
+  id: string;
+  cadence_id: string;
+  date: string;
+  start_meeting: { id: string; title: string; institution: { id: string; name: string } | null } | null;
+}
+
+export interface CadenceFollower {
+  id: string;
+  name: string;
+  context: string | null;
+  can_update: boolean;
 }
 
 export interface InstitutionSecretaryRoster {

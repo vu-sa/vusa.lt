@@ -203,6 +203,12 @@ Route::post('institutions/activity-requests', [InstitutionActivityRequestControl
     ->name('institutions.activity-requests.store');
 
 // One idempotent roster replacement per term; authorized by InstitutionPolicy::update (O22).
+Route::scopeBindings()->group(function (): void {
+    Route::post('institutions/{institution}/cadence-starts', [InstitutionCadenceStartController::class, 'store'])->name('institutions.cadenceStarts.store');
+    Route::patch('institutions/{institution}/cadence-starts/{cadenceStart}', [InstitutionCadenceStartController::class, 'update'])->name('institutions.cadenceStarts.update');
+    Route::delete('institutions/{institution}/cadence-starts/{cadenceStart}', [InstitutionCadenceStartController::class, 'destroy'])->name('institutions.cadenceStarts.destroy');
+});
+Route::put('institutions/{institution}/cadence-followers', [InstitutionCadenceFollowerController::class, 'update'])->name('institutions.cadenceFollowers.update');
 Route::put('institutions/{institution}/secretaries', [InstitutionSecretaryController::class, 'update'])->name('institutions.secretaries.update');
 
 Route::resource('resources', ResourceController::class);
@@ -407,7 +413,6 @@ Route::post('settings/site', [SettingsController::class, 'updateSiteSettings'])-
 Route::get('settings/season', [SettingsController::class, 'editSeason'])->name('settings.season.edit');
 Route::post('settings/season', [SettingsController::class, 'updateSeason'])->name('settings.season.update');
 Route::get('settings/cadences', [CadenceController::class, 'index'])->name('settings.cadences.index');
-Route::post('settings/cadences/defaults', [CadenceController::class, 'updateDefaults'])->name('settings.cadences.defaults');
 Route::post('settings/cadences', [CadenceController::class, 'store'])->name('settings.cadences.store');
 Route::patch('settings/cadences/{cadence}', [CadenceController::class, 'update'])->name('settings.cadences.update');
 Route::delete('settings/cadences/{cadence}', [CadenceController::class, 'destroy'])->name('settings.cadences.destroy');

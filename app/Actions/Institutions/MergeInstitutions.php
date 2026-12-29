@@ -120,7 +120,9 @@ final class MergeInstitutions
 
             app(ResponsibilityResolver::class)->flush();
             ProjectDutyResponsibilities::forDuties($scopedDutyIds->merge($dutyIds));
-            ResyncTaskAssigneesForCadence::forInstitution($target);
+            ResyncTaskAssigneesForCadence::institutionWindowsChanged(
+                Institution::query()->whereKey($targetId)->orWhere('cadence_institution_id', $targetId)->pluck('id'),
+            );
             ForgetUserAccess::execute($holders->merge($secretaries));
             InstitutionRelationService::flush();
             $taskSubscriber = app(MeetingTaskSubscriber::class);
@@ -243,29 +245,17 @@ final class MergeInstitutions
     /** @param list<string> $ids */
     private static function moveCadences(string $target, array $ids): void
     {
-        $cadences = DB::table('cadences')->whereIn('institution_id', $ids)->lockForUpdate()->get()
-            ->sortBy(fn (object $row): array => [$row->start_date, $row->institution_id !== $target, $row->id]);
-        if ($cadences->isNotEmpty() && DB::table('institution_secretaries')
-            ->whereIn('institution_id', $ids)->whereIn('cadence_id', DB::table('cadences')->whereNull('institution_id')->select('id'))->exists()) {
-            self::reject('cadences');
+        $sources = array_diff($ids, [$target]);
+        foreach ($sources as $source) {
+            MergeRepointer::deduped('cadence_starts', 'institution_id', ['cadence_id'], $target, $source);
         }
 
-        $previous = null;
-        foreach ($cadences as $row) {
-            if ($previous !== null && $previous->end_date >= $row->start_date) {
-                foreach (['start_date', 'end_date', 'start_meeting_id', 'end_meeting_id'] as $field) {
-                    if ($previous->{$field} !== $row->{$field}) {
-                        self::reject('cadences');
-                    }
-                }
-                MergeRepointer::deduped('institution_secretaries', 'cadence_id', ['institution_id', 'user_id'], $previous->id, $row->id);
-                DB::table('cadences')->where('id', $row->id)->delete();
+        DB::table('institutions')->where('id', $target)->whereIn('cadence_institution_id', $ids)
+            ->update(['cadence_institution_id' => null, 'updated_at' => DB::raw('updated_at')]);
 
-                continue;
-            }
-
-            DB::table('cadences')->where('id', $row->id)->update(['institution_id' => $target, 'updated_at' => DB::raw('updated_at')]);
-            $previous = $row;
+        foreach (['duties', 'institutions'] as $table) {
+            DB::table($table)->whereIn('cadence_institution_id', $sources)
+                ->update(['cadence_institution_id' => $target, 'updated_at' => DB::raw('updated_at')]);
         }
     }
 
@@ -326,7 +316,6 @@ final class MergeInstitutions
         $message = match ($reason) {
             'tenant' => __('institutions.merge.tenant'),
             'archived' => __('institutions.merge.target_archived'),
-            'cadences' => __('institutions.merge.cadences'),
             'links' => __('institutions.merge.links'),
             'handoffs' => __('institutions.merge.handoffs'),
             default => __('institutions.merge.invalid'),

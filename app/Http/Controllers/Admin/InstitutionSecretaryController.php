@@ -10,6 +10,7 @@ use App\Models\Institution;
 use App\Models\InstitutionSecretary;
 use App\Support\Activity\RelationLog;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -28,12 +29,14 @@ class InstitutionSecretaryController extends AdminController
      * fire and InstitutionSecretary's access-cache invalidation would be skipped.
      * Same trap as the dutiables pivot — see .ai/rules/app.md.
      */
+    #[Authorize('update', 'institution')]
     public function update(UpdateInstitutionSecretariesRequest $request, Institution $institution): RedirectResponse
     {
         $cadence = $request->cadence();
-        $userIds = collect($request->safe()->array('user_ids'))->unique()->values();
+        $userIds = collect($request->validated('user_ids'))->unique()->values();
 
         DB::transaction(function () use ($institution, $cadence, $userIds): void {
+            $institution = Institution::query()->lockForUpdate()->findOrFail($institution->id);
             $existing = $institution->secretaryAssignments()
                 ->where('cadence_id', $cadence->id)
                 ->get();
