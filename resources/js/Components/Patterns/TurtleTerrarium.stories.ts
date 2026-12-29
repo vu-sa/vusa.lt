@@ -1,23 +1,24 @@
-import { expect, fireEvent, waitFor } from 'storybook/test';
+import { expect, fireEvent, type userEvent as UserEventApi, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview';
+import { createStartFmProvider } from '@/Composables/useStartFm';
 
 import TurtleMascot from './TurtleMascot.vue';
 import TurtleTerrarium from './TurtleTerrarium.vue';
 
 /**
  * The turtle of an `EmptyState` without an icon. It nibbles at a mouse close to its head, hides when its
- * shell is pressed, basks under the lamp and walks to the leaves (up to three) dropped by clicking beside it. In the
- * dark theme it sleeps until the lamp is lit. The page loader's turtle is `Shared/Brand/Turtle loader`.
+ * shell is pressed, basks under the lamp and walks to the leaves (up to three) dropped by clicking beside it.
+ * It is awake in the light theme and sleeps in the dark one until the lamp is lit. The lamp's switch beside
+ * it shows faintly around the mouse, and fully once the mouse lingers close to it or after a tap. It hears
+ * START FM through headphones, lying down with its eyes closed in the dark theme. The page loader's turtle is `Shared/Brand/Turtle loader`.
  */
 const meta = preview.meta({
   title: 'Admin UI/Page layouts/Empty state turtle',
   component: TurtleTerrarium,
   subcomponents: { TurtleMascot },
   globals: { surface: 'admin' },
-  args: { hour: 12, class: 'pt-16' },
-  argTypes: { hour: { control: { type: 'range', min: 0, max: 23 } } },
-  parameters: { controls: { include: ['hour'] } },
+  args: { class: 'pt-16' },
   decorators: [
     () => ({
       template:
@@ -27,6 +28,14 @@ const meta = preview.meta({
 });
 
 export default meta;
+
+/** The radio as if it played, without the live stream. */
+const radioOn = () => ({
+  setup() {
+    createStartFmProvider().status.value = 'playing';
+  },
+  template: '<story />',
+});
 
 const turtleIn = (canvasElement: HTMLElement) =>
   canvasElement.querySelector<SVGSVGElement>('svg.turtle')!;
@@ -42,11 +51,36 @@ const pointAt = (turtle: SVGSVGElement, x: number, y: number) => {
   });
 };
 
+/** The switch only takes a click while someone is there. */
+const lightLamp = async (
+  canvasElement: HTMLElement,
+  userEvent: ReturnType<typeof UserEventApi.setup>,
+) => {
+  const scene = slotIn(canvasElement, 'turtle-terrarium')!;
+  await userEvent.hover(scene);
+  await waitFor(() => expect(scene).not.toHaveAttribute('data-switch', 'hidden'));
+  await userEvent.click(slotIn(canvasElement, 'turtle-switch')!);
+};
+
 export const Default = meta.story();
 
-export const EarlyMorning = meta.story({ args: { hour: 7 } });
+export const SwitchFadesIn = meta.story({
+  play: async ({ canvasElement, userEvent }) => {
+    const scene = slotIn(canvasElement, 'turtle-terrarium')!;
+    await expect(scene).toHaveAttribute('data-switch', 'hidden');
 
-export const LateEvening = meta.story({ args: { hour: 23 } });
+    await userEvent.hover(scene);
+    await waitFor(() => expect(scene).toHaveAttribute('data-switch', 'hint'));
+    const box = slotIn(canvasElement, 'turtle-switch')!.getBoundingClientRect();
+    await fireEvent.pointerMove(scene, {
+      pointerType: 'mouse',
+      clientX: box.left + box.width / 2,
+      clientY: box.top + box.height / 2,
+    });
+    await waitFor(() => expect(scene).toHaveAttribute('data-switch', 'shown'), { timeout: 4000 });
+    await expect(scene).toHaveAttribute('data-lamp', 'off');
+  },
+});
 
 export const NibblesAtThePointer = meta.story({
   play: async ({ canvasElement }) => {
@@ -83,8 +117,28 @@ export const LampWakesItInTheDark = meta.story({
     const turtle = turtleIn(canvasElement);
     await waitFor(() => expect(turtle).toHaveAttribute('data-mood', 'asleep'));
 
-    await userEvent.click(slotIn(canvasElement, 'turtle-lamp')!);
+    await lightLamp(canvasElement, userEvent);
     await waitFor(() => expect(turtle).toHaveAttribute('data-mood', 'basking'));
+  },
+});
+
+export const ListensToTheRadio = meta.story({ decorators: [radioOn] });
+
+export const ListensUnderTheLamp = meta.story({
+  decorators: [radioOn],
+  play: async ({ canvasElement, userEvent }) => {
+    await lightLamp(canvasElement, userEvent);
+    await waitFor(() => expect(turtleIn(canvasElement)).toHaveAttribute('data-mood', 'basking'));
+    await expect(slotIn(canvasElement, 'turtle-headphones')).toBeInTheDocument();
+  },
+});
+
+export const ListensLyingDownInTheDark = meta.story({
+  globals: { theme: 'dark' },
+  decorators: [radioOn],
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(turtleIn(canvasElement)).toHaveAttribute('data-mood', 'lounging'));
+    await expect(slotIn(canvasElement, 'turtle-headphones')).toBeInTheDocument();
   },
 });
 

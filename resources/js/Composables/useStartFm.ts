@@ -1,4 +1,16 @@
-import { inject, onScopeDispose, provide, ref, shallowRef, type InjectionKey } from 'vue';
+import {
+  computed,
+  inject,
+  nextTick,
+  onScopeDispose,
+  provide,
+  ref,
+  shallowRef,
+  watch,
+  type InjectionKey,
+} from 'vue';
+
+import { createAudioLevels } from './useAudioLevels';
 
 export type StartFmStatus = 'idle' | 'connecting' | 'playing' | 'paused' | 'error';
 
@@ -13,6 +25,16 @@ function createStartFmContext() {
   const bottomInset = ref(0);
   const desktopHeight = ref(0);
   const audio = shallowRef<HTMLAudioElement | null>(null);
+  const levels = createAudioLevels(() => void playWithoutLevels());
+  /** Renders a new `<audio>` when it changes. */
+  const elementKey = ref(0);
+  let replacing = false;
+  const rebuffering = ref(false);
+  /** Holds through a short rebuffering, so what follows the music doesn't flicker. */
+  const isAudible = computed(
+    () => status.value === 'playing' || (status.value === 'connecting' && rebuffering.value),
+  );
+  const isListening = computed(() => isAudible.value && !muted.value && volume.value > 0);
   let attempt = 0;
   let streamIndex = 0;
   let connectionTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -28,6 +50,7 @@ function createStartFmContext() {
       attempt++;
       status.value = 'error';
       release();
+      void dropLevels();
     }, 15_000);
   }
 
@@ -48,7 +71,8 @@ function createStartFmContext() {
 
   function attachAudio(element: HTMLAudioElement | null) {
     if (audio.value === element) return;
-    close();
+    if (!replacing) close();
+    levels.dispose();
     audio.value = element;
     if (element) {
       element.volume = volume.value;
@@ -57,12 +81,35 @@ function createStartFmContext() {
     }
   }
 
+  /** Hands the sound back to a plain element. */
+  async function dropLevels() {
+    if (!audio.value || levels.abandon(audio.value) !== 'replace') return;
+    release();
+    replacing = true;
+    elementKey.value++;
+    await nextTick();
+    replacing = false;
+  }
+
+  async function playWithoutLevels() {
+    const currentAttempt = ++attempt;
+    rebuffering.value = false;
+    status.value = 'connecting';
+    waitForConnection();
+    await dropLevels();
+    if (currentAttempt !== attempt || !isOpen.value) return;
+    streamIndex = 0;
+    void play();
+  }
+
   async function play() {
     const element = audio.value;
     if (!element) return;
     const currentAttempt = ++attempt;
+    rebuffering.value = false;
     status.value = 'connecting';
     waitForConnection();
+    levels.prepare(element);
     element.src = STREAMS[streamIndex];
     try {
       await element.play();
@@ -124,18 +171,23 @@ function createStartFmContext() {
 
   function onWaiting() {
     if (isOpen.value && status.value === 'playing') {
+      rebuffering.value = true;
       status.value = 'connecting';
       waitForConnection();
     }
   }
 
   function onPause() {
+    // A stream that ends pauses first; `ended` then moves on to the other one.
+    if (audio.value?.ended) return;
     if (isOpen.value && status.value === 'playing') status.value = 'paused';
   }
 
   function onError() {
     if (!isOpen.value || status.value === 'paused' || status.value === 'error') return;
-    if (streamIndex < STREAMS.length - 1) {
+    if (audio.value?.crossOrigin) {
+      void playWithoutLevels();
+    } else if (streamIndex < STREAMS.length - 1) {
       streamIndex++;
       void play();
     } else {
@@ -145,7 +197,19 @@ function createStartFmContext() {
     }
   }
 
-  onScopeDispose(close);
+  watch(
+    status,
+    (now) => {
+      if (now === 'playing' && audio.value) levels.connect(audio.value);
+      else if (now !== 'connecting') levels.rest();
+    },
+    { flush: 'sync' },
+  );
+
+  onScopeDispose(() => {
+    close();
+    levels.dispose();
+  });
 
   return {
     isOpen,
@@ -155,6 +219,11 @@ function createStartFmContext() {
     volumeSupported,
     bottomInset,
     desktopHeight,
+    isAudible,
+    isListening,
+    hasLevels: levels.available,
+    readLevels: levels.read,
+    elementKey,
     open,
     close,
     toggle,

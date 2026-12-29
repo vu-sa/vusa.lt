@@ -24,6 +24,7 @@ tests:
   - resources/js/Components/Patterns/__tests__/RecordActionMenu.component.test.ts
   - resources/js/Composables/__tests__/useStartFm.test.ts
   - resources/js/Components/Shared/__tests__/StartFmPlayer.component.test.ts
+  - resources/js/Components/Patterns/__tests__/TurtleTerrarium.component.test.ts
   - resources/js/Components/Layouts/__tests__/FormPage.component.test.ts
   - resources/js/Components/Patterns/__tests__/ModelTimestamps.component.test.ts
   - resources/js/Components/Patterns/__tests__/SheetForm.component.test.ts
@@ -430,7 +431,7 @@ Jei nepavyko išsaugoti darbotvarkės klausimo pastabų, tuo pačiu įrenginiu i
 Studentų radijo gali klausytis pasirinkęs **Klausyti START FM** paskyros meniu, telefono meniu arba
 komandų paletėje (viešoje svetainėje – mygtuku **Start FM** apačioje). Telefone garsumo
 valdikliai išskleidžiami garsiakalbio mygtuku; jei naršyklė neleidžia keisti garsumo, naudok
-įrenginio mygtukus.
+įrenginio mygtukus. Kol radijas groja, tuščių sąrašų vėžliukas užsideda ausines ir linksi į ritmą.
 
 Pereinant tarp tos pačios svetainės puslapių klausymas tęsiasi; perkrovus puslapį arba perėjus tarp
 viešos svetainės ir Mano VU SA, radiją reikia įjungti iš naujo. Nepavykus prisijungti, grotuve

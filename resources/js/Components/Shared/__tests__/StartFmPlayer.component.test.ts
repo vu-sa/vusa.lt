@@ -42,6 +42,19 @@ describe('shared START FM player', () => {
     expect(wrapper.get('[role="status"]').text()).toBe('radio.paused');
   });
 
+  it('shows moving bars while the radio plays, still ones when muted, and none when paused', async () => {
+    radio.open();
+    await flushPromises();
+    const bars = () => wrapper.find('[data-slot="radio-bars"]');
+    expect(bars().attributes('data-motion')).toBe('loop');
+    radio.toggleMute();
+    await flushPromises();
+    expect(bars().attributes('data-motion')).toBe('still');
+    radio.toggle();
+    await flushPromises();
+    expect(bars().exists()).toBe(false);
+  });
+
   it('exposes volume on phones and supports volume, mute and close through controls', async () => {
     radio.open();
     await flushPromises();

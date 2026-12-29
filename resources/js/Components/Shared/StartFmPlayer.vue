@@ -2,6 +2,7 @@
   <!-- Live radio has no caption feed; playback controls are provided below. -->
   <!-- eslint-disable-next-line vuejs-accessibility/media-has-caption -->
   <audio
+    :key="elementKey"
     ref="audio"
     preload="none"
     @playing="player.onPlaying"
@@ -18,7 +19,7 @@
     :aria-label="$t('radio.player')"
     :class="[
       'grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem_2.75rem] items-center gap-x-2 border-t border-border bg-popover p-2 text-popover-foreground',
-      'md:fixed md:right-6 md:bottom-6 md:z-40 md:w-[25rem] md:grid-cols-[2.75rem_minmax(0,1fr)_auto_2.75rem] md:border',
+      'md:fixed md:right-6 md:bottom-6 md:z-40 md:w-[25rem] md:grid-cols-[2.75rem_minmax(0,1fr)_auto_2.75rem] md:rounded-lg md:border',
     ]"
   >
     <Button
@@ -52,7 +53,10 @@
         rel="noopener noreferrer"
         class="flex min-h-11 flex-col justify-center underline-offset-4 hover:text-brand focus-visible:outline-ring"
       >
-        <span class="text-sm font-semibold">START FM</span>
+        <span class="flex items-center gap-2 text-sm font-semibold">
+          START FM
+          <RadioBars v-if="isAudible" />
+        </span>
         <span role="status" class="text-xs text-muted-foreground">{{ $t(`radio.${status}`) }}</span>
       </a>
     </div>
@@ -144,9 +148,11 @@ import { Spinner } from '@/Components/ui/spinner';
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { useStartFm } from '@/Composables/useStartFm';
 
+import RadioBars from './RadioBars.vue';
+
 const props = withDefaults(defineProps<{ surface?: 'public' | 'admin' }>(), { surface: 'public' });
 const player = useStartFm();
-const { isOpen, status, volume, muted, volumeSupported } = player;
+const { isOpen, status, volume, muted, volumeSupported, isAudible, elementKey } = player;
 const audio = useTemplateRef<HTMLAudioElement>('audio');
 const panel = useTemplateRef<HTMLElement>('panel');
 const volumeExpanded = ref(false);
@@ -182,6 +188,7 @@ watch(isOpen, (open) => {
   if (!open) volumeExpanded.value = false;
 });
 onMounted(() => player.attachAudio(audio.value));
+watch(elementKey, () => player.attachAudio(audio.value), { flush: 'post' });
 onBeforeUnmount(() => {
   player.attachAudio(null);
   player.desktopHeight.value = 0;

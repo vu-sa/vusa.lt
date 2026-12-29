@@ -45,7 +45,11 @@ export function useTurtleFeeding(hidden: Ref<boolean>) {
   });
 
   const walkTo = async (target: number, interrupted = () => false) => {
-    if (Math.abs(target - position.value) < 1) return;
+    if (Math.abs(target - position.value) < 1) {
+      // All the way: a trip ends only exactly at home.
+      position.value = target;
+      return;
+    }
 
     facing.value = target < position.value ? 'left' : 'right';
     errand.value = 'walking';
@@ -88,7 +92,9 @@ export function useTurtleFeeding(hidden: Ref<boolean>) {
   const trip = async () => {
     onTrip = true;
     await promiseTimeout(FALL_MS);
-    await until(hidden).toBe(false);
+    if (gone) return;
+    await until(hidden).toBe(false, { timeout: 4000 });
+    if (gone) return;
     errand.value = 'pausing';
     await promiseTimeout(500);
 

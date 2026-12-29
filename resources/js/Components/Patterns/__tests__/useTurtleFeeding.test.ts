@@ -50,6 +50,17 @@ describe('useTurtleFeeding', () => {
     expect(turtle.facing.value).toBe('right');
   });
 
+  it('gets home from less than a pixel away', async () => {
+    void turtle.feed(-110, EDGE);
+    await waitUntil(() => turtle.leaves.value.length === 0);
+    // The mouth is 43 px ahead, so this meal ends half a pixel from home.
+    void turtle.feed(43.5, EDGE);
+    await waitUntil(() => turtle.errand.value === undefined);
+
+    expect(turtle.leaves.value).toHaveLength(0);
+    expect(turtle.position.value).toBe(0);
+  });
+
   it('takes no more than three leaves at a time', () => {
     for (let i = 0; i <= MAX_LEAVES; i++) void turtle.feed(-100, EDGE);
 

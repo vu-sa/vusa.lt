@@ -144,6 +144,15 @@ describe('START FM playback', () => {
     expect(context.status.value).toBe('playing');
   });
 
+  it('tries the alternate format when a stream ends, which pauses it first', async () => {
+    context.open();
+    await flushPromises();
+    Object.defineProperty(audio, 'ended', { configurable: true, value: true });
+    context.onPause();
+    context.onError();
+    expect(audio.src).toBe('https://eteris.startfm.lt/startfm.m4a');
+  });
+
   it('reflects buffering and playback events but ignores errors after closing', async () => {
     context.open();
     await flushPromises();
