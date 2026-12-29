@@ -432,7 +432,8 @@ Studentų radijo gali klausytis pasirinkęs **Klausyti START FM** paskyros meniu
 komandų paletėje (viešoje svetainėje – mygtuku **Start FM** apačioje). Telefone garsumo
 valdikliai išskleidžiami garsiakalbio mygtuku; jei naršyklė neleidžia keisti garsumo, naudok
 įrenginio mygtukus. Paspaudus judančius stulpelius grotuvas susitraukia iki jų, o paspaudus dar kartą
-vėl atsiveria. Kol radijas groja, tuščių sąrašų vėžliukas užsideda ausines ir linksi į ritmą.
+vėl atsiveria. Grotuve matyti, kas
+dabar groja. Kol radijas groja, tuščių sąrašų vėžliukas užsideda ausines ir linksi į ritmą.
 
 Jei Mano VU SA įjungtas fonas, groja radijas, matai vėžliuką ir 20 sekundžių nieko nespaudi, meniu ir
 puslapis pamažu išnyksta – lieka tik fonas, vėžliukas ir grotuvo stulpeliai. Viskas sugrįžta paspaudus

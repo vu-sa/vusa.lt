@@ -10,6 +10,8 @@ import { Toaster } from '@/Components/ui/sonner';
 import { QUIET_TIMES, useQuietMode } from '@/Composables/useQuietMode';
 import { createStartFmProvider, type StartFmStatus } from '@/Composables/useStartFm';
 import { useStartFmResumeToast } from '@/Composables/useStartFmResumeToast';
+import { ASK_EVERY } from '@/Composables/useStartFmTrack';
+import { stubApi } from '@/mocks/emptyApi';
 import { phoneStory } from '@/mocks/phoneStory';
 
 import { pradzia } from '../Layouts/Shell/__tests__/fixtures';
@@ -18,9 +20,14 @@ import EmptyState from '../Patterns/EmptyState.vue';
 import StartFM from '../Public/Nav/StartFM.vue';
 import StartFmPlayer from './StartFmPlayer.vue';
 
+/** What the station's status page answers. */
+let nowPlaying = '';
+
 interface PlayerArgs {
   status: StartFmStatus;
   saveBar: boolean;
+  /** Empty: the station doesn't say. */
+  track: string;
 }
 
 /**
@@ -32,6 +39,13 @@ const meta = preview.type<{ args: PlayerArgs }>().meta({
   component: StartFmPlayer,
   subcomponents: { StartFM },
   parameters: { layout: 'fullscreen' },
+  beforeEach: ({ args }) => {
+    nowPlaying = args.track;
+    const api = stubApi([], {
+      'status-json': () => ({ icestats: { source: [{ title: nowPlaying }] } }),
+    });
+    return () => api.mockRestore();
+  },
   argTypes: {
     status: { control: 'select', options: ['idle', 'connecting', 'playing', 'paused', 'error'] },
     saveBar: { control: 'boolean', if: { global: 'surface', eq: 'admin' } },
@@ -39,6 +53,7 @@ const meta = preview.type<{ args: PlayerArgs }>().meta({
   args: {
     status: 'playing',
     saveBar: false,
+    track: 'Wu-Tang Clan - Tearz',
   },
   render: (args, { globals }) => ({
     components: { StartFmPlayer, StartFM, MobileBottomBar },
@@ -124,6 +139,23 @@ export const FoldsIntoBars = meta.story({
     ).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Rodyti tik garso stulpelius' }));
   },
+});
+
+/** The station names what it plays; a long name is cut off. */
+export const LongTrackName = meta.story({
+  globals: { surface: 'admin' },
+  args: {
+    track: 'Godspeed You! Black Emperor - Storm: Lift Your Skinny Fists Like Antennas to Heaven',
+  },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.getByText(/^Godspeed You!/)).toBeVisible());
+  },
+});
+
+/** Until the station answers, or when it says nothing. */
+export const WithoutTrackName = meta.story({
+  globals: { surface: 'admin' },
+  args: { track: '' },
 });
 
 export const ConnectionError = meta.story({
@@ -221,5 +253,22 @@ export const QuietMode = meta.story({
     await fireEvent.click(canvasElement.querySelector('[data-slot="turtle-shell"]')!);
     await waitFor(() => expect(root.dataset.quiet).toBeUndefined(), { timeout: 3000 });
     await waitFor(() => expect(within(canvasElement).getByText('Viskas atlikta')).toBeVisible());
+  },
+});
+
+/** A new song slides out from behind the bars for a moment. */
+export const NewSongInQuietMode = QuietMode.extend({
+  beforeEach: () => {
+    const every = { ...ASK_EVERY };
+    ASK_EVERY.visible = 500;
+    return () => void Object.assign(ASK_EVERY, every);
+  },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(document.documentElement.dataset.quiet).toBe('quiet'), {
+      timeout: 8000,
+    });
+    nowPlaying = 'Solo Ansamblis - Baloje';
+    await waitFor(() => expect(canvas.getByText('Baloje')).toBeVisible(), { timeout: 3000 });
+    await expect(canvas.getByText('Solo Ansamblis')).toBeInTheDocument();
   },
 });

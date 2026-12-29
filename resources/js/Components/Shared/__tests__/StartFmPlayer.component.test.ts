@@ -73,6 +73,24 @@ describe('shared START FM player', () => {
     expect(player().attributes()).not.toHaveProperty('data-bare');
   });
 
+  it('names the track without announcing it, and goes back to the status when paused', async () => {
+    vi.mocked(fetch).mockImplementation(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({ icestats: { source: { title: 'Solo Ansamblis - Baloje' } } }),
+        ),
+      ),
+    );
+    radio.open();
+    await flushPromises();
+    const name = () => wrapper.find('[data-slot="start-fm-track"]');
+    expect(name().text()).toBe('Solo Ansamblis - Baloje');
+    expect(wrapper.get('[role="status"]').text()).toBe('radio.playing');
+    radio.toggle();
+    await flushPromises();
+    expect(name().exists()).toBe(false);
+  });
+
   it('exposes volume on phones and supports volume, mute and close through controls', async () => {
     radio.open();
     await flushPromises();

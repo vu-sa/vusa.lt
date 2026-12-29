@@ -31,7 +31,7 @@ const IN_USE = [
 const FIELD = 'input, textarea, select, [contenteditable="true"]';
 const PLAYER = '[data-slot="start-fm-player"]';
 /** These alone don't ask for the page back. */
-const SILENT_KEY = /^(Shift|Control|Alt|AltGraph|Meta|CapsLock|Audio.*|Media.*|Brightness.*)$/;
+const SILENT_KEY = /^(F11|Shift|Control|Alt|AltGraph|Meta|CapsLock|Audio.*|Media.*|Brightness.*)$/;
 
 // Module state: one mode for the whole page, read by the turtle, the player and the toasts.
 const phase = ref<QuietPhase>('off');
@@ -75,6 +75,18 @@ function isInUse(): boolean {
   );
 }
 
+/** By the screen alone, so it suits any background. */
+function place(turtle: HTMLElement) {
+  const box = turtle.getBoundingClientRect();
+  // It grows from its feet, so only the way it has already gone has to be taken off.
+  const [gone = 0, down = 0] = (getComputedStyle(turtle).translate || '')
+    .split(' ')
+    .map((length) => Number.parseFloat(length) || 0);
+  const x = window.innerWidth / 2 - (box.left + box.width / 2 - gone);
+  const y = window.innerHeight * GROUND - (box.bottom - down);
+  turtle.style.setProperty('--quiet-place', `${Math.round(x)}px ${Math.round(y)}px`);
+}
+
 /** Marks everything the turtle stands in, so the styles can fade all that lies beside this path, and where it settles. */
 function markPath(turtle: HTMLElement): () => void {
   const path: HTMLElement[] = [];
@@ -85,19 +97,16 @@ function markPath(turtle: HTMLElement): () => void {
     if (box.dataset.slot === 'empty-state') near = false;
     if (box.tagName === 'MAIN') break;
   }
-  // By the screen alone, so it suits any background.
-  const box = turtle.getBoundingClientRect();
-  const x = window.innerWidth / 2 - (box.left + box.width / 2);
-  const y = window.innerHeight * GROUND - box.bottom;
-  turtle.style.setProperty('--quiet-place', `${Math.round(x)}px ${Math.round(y)}px`);
+  place(turtle);
   turtle.style.setProperty('--quiet-size', String(GROWTH));
   turtle.dataset.quietTurtle = '';
 
   return () => {
     path.forEach((step) => delete step.dataset.quietPath);
     delete turtle.dataset.quietTurtle;
-    turtle.style.removeProperty('--quiet-place');
-    turtle.style.removeProperty('--quiet-size');
+    ['--quiet-place', '--quiet-size', '--quiet-settle', '--quiet-start'].forEach((name) =>
+      turtle.style.removeProperty(name),
+    );
   };
 }
 
@@ -154,6 +163,16 @@ export function useQuietMode(radio: Pick<StartFmContext, 'isListening' | 'status
     unmarkPath = markPath(turtle);
     setPhase('leaving');
     phaseTimer = setTimeout(() => setPhase('quiet'), QUIET_TIMES.leave);
+  }
+
+  /** In full screen the browser's own bar slides in and out, so a new size only moves the turtle. */
+  function onResize() {
+    if (!isAway() || !stayed) return;
+    if (phase.value === 'quiet') {
+      stayed.style.setProperty('--quiet-settle', '400ms');
+      stayed.style.setProperty('--quiet-start', '0ms');
+    }
+    place(stayed);
   }
 
   function waitForIdle() {
@@ -213,8 +232,7 @@ export function useQuietMode(radio: Pick<StartFmContext, 'isListening' | 'status
     { capture: true, passive: false },
   );
   useEventListener(window, 'keydown', onKey, { capture: true });
-  // The turtle was placed for the old size.
-  useEventListener(window, 'resize', end);
+  useEventListener(window, 'resize', onResize);
   useEventListener(document, 'visibilitychange', waitForIdle);
 
   watch(radio.isListening, (listening) => {

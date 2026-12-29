@@ -147,6 +147,19 @@ describe('useQuietMode', () => {
     expect(quietPhase.value).toBe('returning');
   });
 
+  it('stays when full screen changes the size, and moves the turtle to its new place', async () => {
+    await becomeQuiet();
+    const place = () => byId('turtle').style.getPropertyValue('--quiet-place');
+    const before = place();
+    const height = window.innerHeight;
+    press('F11');
+    window.innerHeight = height + 100;
+    window.dispatchEvent(new Event('resize'));
+    window.innerHeight = height;
+    expect(quietPhase.value).toBe('quiet');
+    expect(place()).not.toBe(before);
+  });
+
   it('waits out a short dropout of the radio', async () => {
     await becomeQuiet();
     isListening.value = false;

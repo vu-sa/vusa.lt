@@ -11,6 +11,7 @@ import {
 } from 'vue';
 
 import { createAudioLevels } from './useAudioLevels';
+import { createStartFmTrack, splitTrack } from './useStartFmTrack';
 
 export type StartFmStatus = 'idle' | 'connecting' | 'playing' | 'paused' | 'error';
 
@@ -37,6 +38,8 @@ function createStartFmContext() {
     () => status.value === 'playing' || (status.value === 'connecting' && rebuffering.value),
   );
   const isListening = computed(() => isAudible.value && !muted.value && volume.value > 0);
+  /** Only for the one with the sound: not for a turtle without a player. */
+  const track = createStartFmTrack(computed(() => isAudible.value && audio.value !== null));
   let attempt = 0;
   let streamIndex = 0;
   let connectionTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -208,6 +211,21 @@ function createStartFmContext() {
     { flush: 'sync' },
   );
 
+  /** The lock screen and the media keys. They'd resume an old buffer by themselves, so they go through the player. */
+  const session = typeof navigator === 'undefined' ? undefined : navigator.mediaSession;
+  watch([isOpen, track], ([opened, name]) => {
+    if (!session || typeof MediaMetadata === 'undefined') return;
+    const { artist, title } = splitTrack(name ?? 'START FM');
+    session.metadata = opened
+      ? new MediaMetadata({ title, artist: artist ?? (name ? 'START FM' : ''), album: 'START FM' })
+      : null;
+  });
+  watch(isOpen, (opened) => {
+    const isOn = () => status.value === 'playing' || status.value === 'connecting';
+    session?.setActionHandler('play', opened ? () => void (isOn() || toggle()) : null);
+    session?.setActionHandler('pause', opened ? () => void (isOn() && toggle()) : null);
+  });
+
   onScopeDispose(() => {
     close();
     levels.dispose();
@@ -224,6 +242,7 @@ function createStartFmContext() {
     floatingHeight,
     isAudible,
     isListening,
+    track,
     hasLevels: levels.available,
     readLevels: levels.read,
     elementKey,

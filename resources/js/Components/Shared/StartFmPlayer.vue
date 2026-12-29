@@ -57,6 +57,7 @@
 
       <div
         class="relative col-start-2 row-start-2 flex min-h-11 min-w-0 flex-col justify-center md:row-start-1"
+        :title="track ?? undefined"
       >
         <div class="flex items-center gap-2 text-sm font-semibold">
           <a
@@ -79,7 +80,21 @@
             <RadioBars />
           </button>
         </div>
-        <span role="status" class="text-xs text-muted-foreground">{{ $t(`radio.${status}`) }}</span>
+        <!-- The status alone is announced: a screen reader shouldn't talk over every new song. -->
+        <span role="status" class="sr-only">{{ $t(`radio.${status}`) }}</span>
+        <Transition name="line" mode="out-in">
+          <span
+            v-if="track"
+            :key="track"
+            class="truncate text-xs text-muted-foreground"
+            data-slot="start-fm-track"
+          >
+            {{ track }}
+          </span>
+          <span v-else :key="status" aria-hidden="true" class="text-xs text-muted-foreground">
+            {{ $t(`radio.${status}`) }}
+          </span>
+        </Transition>
       </div>
 
       <Button
@@ -162,12 +177,33 @@
     >
       <RadioBars v-if="bare || quietPhase !== 'off'" class="scale-150" />
     </button>
+    <Transition name="new-track" :duration="{ enter: 1700, leave: 900 }">
+      <div
+        v-if="newTrack && bare && quietPhase === 'quiet'"
+        :key="newTrack"
+        aria-hidden="true"
+        class="new-track pointer-events-none absolute right-12 bottom-2 flex h-11 w-[calc(100vw-4.5rem)] flex-col items-end justify-center overflow-hidden pr-4 md:right-10 md:bottom-0 md:w-88"
+        data-slot="start-fm-new-track"
+      >
+        <span
+          v-if="newTrackParts.artist"
+          class="line max-w-full truncate text-2xs leading-4 u-caps text-muted-foreground"
+        >
+          {{ newTrackParts.artist }}
+        </span>
+        <span
+          class="line max-w-full truncate text-base leading-6 font-semibold tracking-tight text-foreground/85"
+        >
+          {{ newTrackParts.title }}
+        </span>
+      </div>
+    </Transition>
   </aside>
 </template>
 
 <script setup lang="ts">
 import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from '@lucide/vue';
-import { useElementSize } from '@vueuse/core';
+import { useElementSize, useTimeoutFn } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
   computed,
@@ -192,12 +228,13 @@ import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPrefe
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { quietPhase } from '@/Composables/useQuietMode';
 import { useStartFm } from '@/Composables/useStartFm';
+import { splitTrack } from '@/Composables/useStartFmTrack';
 
 import RadioBars from './RadioBars.vue';
 
 const props = withDefaults(defineProps<{ surface?: 'public' | 'admin' }>(), { surface: 'public' });
 const player = useStartFm();
-const { isOpen, status, volume, muted, volumeSupported, isAudible, elementKey } = player;
+const { isOpen, status, volume, muted, volumeSupported, isAudible, elementKey, track } = player;
 const audio = useTemplateRef<HTMLAudioElement>('audio');
 const panel = useTemplateRef<HTMLElement>('panel');
 const { isReducedMotion } = useAccessibilityPreferences();
@@ -227,6 +264,17 @@ async function fold(away: boolean) {
   const next = away ? loneBars.value : foldButton.value;
   next?.focus({ preventScroll: true });
 }
+
+/** In quiet mode a new song shows its name beside the bars for a moment. */
+const newTrack = ref<string | null>(null);
+const newTrackParts = computed(() => splitTrack(newTrack.value ?? ''));
+const { start: forgetNewTrack } = useTimeoutFn(() => (newTrack.value = null), 7_000, {
+  immediate: false,
+});
+watch(track, (now, before) => {
+  newTrack.value = before && quietPhase.value === 'quiet' ? now : null;
+  forgetNewTrack();
+});
 
 const icons = computed(() =>
   props.surface === 'admin'
@@ -311,6 +359,41 @@ onBeforeUnmount(() => {
   transform: none;
   transition: transform var(--close) cubic-bezier(0.2, 0.7, 0.3, 1)
     calc(var(--wait) + var(--close) * 0.9);
+}
+
+.line-enter-active,
+.line-leave-active {
+  transition: opacity 250ms ease;
+}
+.line-enter-from,
+.line-leave-to {
+  opacity: 0;
+}
+
+/* The artist slides out from behind the bars, then the song, and both back in together. */
+.new-track {
+  mask-image: linear-gradient(to left, transparent, black 1rem);
+}
+.new-track .line {
+  transition:
+    transform 1000ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 700ms ease;
+}
+.new-track-enter-active .line + .line {
+  transition-delay: 650ms;
+}
+.new-track-leave-active .line {
+  transition:
+    transform 700ms cubic-bezier(0.7, 0, 0.84, 0),
+    opacity 700ms ease-in;
+}
+.new-track-enter-from .line,
+.new-track-leave-to .line {
+  opacity: 0;
+  transform: translateX(calc(100% + 1rem));
+}
+.player[data-calm] .new-track .line {
+  transform: none;
 }
 
 @media (width < 48rem) {
