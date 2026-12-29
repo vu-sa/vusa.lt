@@ -3,8 +3,13 @@
 namespace App\Http\Requests\Concerns;
 
 use App\Contracts\ImageMediaOwner;
+use App\Models\Duty;
+use App\Models\User;
 use App\Rules\AttachableImageMedia;
 use App\Rules\ImagePixelLimit;
+use App\Rules\PersonPhotoReference;
+use App\Services\Media\PersonPhotos;
+use Closure;
 use Illuminate\Database\Eloquent\Model;
 
 trait HasImageValidation
@@ -72,9 +77,42 @@ trait HasImageValidation
      */
     protected function imageMediaRules(string $key, Model&ImageMediaOwner $owner, string $collection): array
     {
+        return $this->imageReferenceRules($key, new AttachableImageMedia($owner, $collection));
+    }
+
+    protected function personPhotoRules(string $key, User|Closure|null $person, bool $upload = false): array
+    {
+        $rules = $this->imageReferenceRules($key, new PersonPhotoReference($person, $this->user()));
+
+        if ($upload) {
+            $rules[$key] = ['required', 'array'];
+            $rules["{$key}.id"][1] = 'required';
+        }
+
+        return $rules;
+    }
+
+    protected function termPhotoRules(string $prefix, User|Closure|null $person, ?Duty $duty): array
+    {
+        $curators = $prefix.'curators_photo_media';
+        $rules = [
+            ...$this->personPhotoRules($prefix.'photo_media', $person),
+            ...$this->personPhotoRules($curators, $person),
+        ];
+        $rules[$curators][] = function (string $attribute, mixed $value, Closure $fail) use ($duty): void {
+            if ($value !== null && ! app(PersonPhotos::class)->takesCuratorsPhoto($duty)) {
+                $fail('dutiables.photos.curators_type')->translate();
+            }
+        };
+
+        return $rules;
+    }
+
+    private function imageReferenceRules(string $key, AttachableImageMedia|PersonPhotoReference $reference): array
+    {
         return [
             $key => ['nullable', 'array'],
-            "{$key}.id" => ['nullable', 'integer', new AttachableImageMedia($owner, $collection)],
+            "{$key}.id" => ['bail', 'nullable', 'integer', $reference],
             "{$key}.focal_point" => ['nullable', 'string', 'max:20', 'regex:/^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/'],
             "{$key}.alt" => ['nullable', 'string', 'max:255'],
             "{$key}.author" => ['nullable', 'string', 'max:255'],

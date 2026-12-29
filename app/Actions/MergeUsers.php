@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Observers\RepStatisticsObserver;
 use App\Services\ContactSearchIndexSynchronizer;
 use App\Services\Duties\DutyAssignmentService;
+use App\Services\Media\PersonPhotos;
 use App\Services\TreeOrnamentPresenter;
 use App\Services\UserMergeDutyEmails;
 use App\Support\Dutiables\DutyAssignmentActor;
@@ -290,59 +291,48 @@ class MergeUsers
 
     private static function mergeProfilePhoto(User $keptUser, User $source): void
     {
-        if ($keptUser->getFirstMedia('profile_photo') !== null || filled($keptUser->profile_photo_path)) {
-            return;
-        }
-
-        $photo = $source->getFirstMedia('profile_photo');
-
-        if ($photo === null) {
-            $keptUser->profile_photo_path = $source->profile_photo_path;
-            $keptUser->profile_photo_focal_point = $source->profile_photo_focal_point;
-
-            return;
-        }
-
-        // Files are keyed by media id; reassigning ownership keeps their URLs and conversions.
-        $photo->model()->associate($keptUser);
-        $photo->save();
+        app(PersonPhotos::class)->library($source)->toBase()->update([
+            'model_id' => $keptUser->id,
+            'updated_at' => DB::raw('updated_at'),
+        ]);
         $source->unsetRelation('media');
-        $keptUser->refreshImageCache('profile_photo');
-        DB::afterCommit(fn () => $keptUser->fresh()?->afterImageMediaChanged('profile_photo'));
+
+        if ($keptUser->profile_photo_media_id !== null || filled($keptUser->profile_photo_path)) {
+            return;
+        }
+
+        $keptUser->profile_photo_media_id = $source->profile_photo_media_id;
+        $keptUser->profile_photo_path = $source->profile_photo_path;
+        $keptUser->profile_photo_focal_point = $source->profile_photo_focal_point;
+        $keptUser->unsetRelation('profilePhotoMedia');
     }
 
     /** @param Collection<int, User> $sources */
     private static function copyDutyPhotos(User $kept, Collection $sources): void
     {
         $rows = Dutiable::query()->where('dutiable_type', MorphMap::alias(User::class))
-            ->whereIn('dutiable_id', [$kept->id, ...$sources->pluck('id')->all()])->with('media')->get();
+            ->whereIn('dutiable_id', [$kept->id, ...$sources->pluck('id')->all()])->lockForUpdate()->get();
         $eligible = collect();
         foreach ($rows->groupBy(fn (Dutiable $row) => $row->duty_id.'|'.$row->tenant_id) as $group) {
             foreach (CollapseOverlappingDutiables::overlappingGroups($group) as $overlap) {
-                if (! $overlap->contains(fn (Dutiable $row) => filled($row->additional_photo) || $row->getFirstMedia('photo') !== null)) {
+                if (! $overlap->contains(fn (Dutiable $row) => $row->photo_media_id !== null || filled($row->additional_photo))) {
                     $eligible = $eligible->merge($overlap);
                 }
             }
         }
 
         foreach ($sources as $source) {
-            self::copyPhotoToPeriods($source, $eligible->where('dutiable_id', $source->id));
-        }
-    }
+            if ($source->profile_photo_media_id === null) {
+                continue;
+            }
 
-    /** @param Collection<int, Dutiable> $periods */
-    private static function copyPhotoToPeriods(User $source, Collection $periods): void
-    {
-        $photo = $periods->isEmpty() ? null : $source->getFirstMedia('profile_photo');
-
-        if ($photo === null) {
-            return;
-        }
-
-        foreach ($periods as $period) {
-            $photo->copy($period, 'photo');
-            $period->refreshImageCache('photo');
-            DB::afterCommit(fn () => $period->fresh()?->afterImageMediaChanged('photo'));
+            foreach ($eligible->where('dutiable_id', $source->id) as $period) {
+                $period->forceFill([
+                    'photo_media_id' => $source->profile_photo_media_id,
+                    'additional_photo' => $source->profile_photo_path,
+                    'additional_photo_focal_point' => $source->profile_photo_focal_point,
+                ])->saveQuietly();
+            }
         }
     }
 }

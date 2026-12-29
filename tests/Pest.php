@@ -12,11 +12,13 @@
 */
 
 use App\Actions\Media\AddImageMedia;
+use App\Actions\Media\SyncPersonPhoto;
 use App\Enums\ResponsibilityPurpose;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\PendingUpload;
+use App\Models\Pivots\Dutiable;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Tenant;
@@ -671,6 +673,15 @@ function stageImage(User $user, string $name = 'photo.png'): Media
     $upload = PendingUpload::create(['user_id' => $user->id]);
 
     return app(AddImageMedia::class)->execute($upload, UploadedFile::fake()->image($name, 800, 400), PendingUpload::COLLECTION);
+}
+
+function setPersonPhoto(User|Dutiable $owner, string $slot, array $properties = []): Media
+{
+    $person = $owner instanceof User ? $owner : User::withTrashed()->findOrFail($owner->dutiable_id);
+    $media = stageImage($person);
+    app(SyncPersonPhoto::class)->execute($owner, $slot, ['id' => $media->id, ...$properties], $person);
+
+    return $media->refresh();
 }
 
 function makeUser(Tenant $tenant): User

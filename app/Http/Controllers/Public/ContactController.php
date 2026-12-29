@@ -181,7 +181,7 @@ class ContactController extends PublicController
             ->with(['current_users', 'types'])
             ->get();
 
-        return $this->presentationService->contactsFor($institution, $duties);
+        return $this->presentationService->contactsFor($institution, $duties, preferCuratorsPhoto: true);
     }
 
     /** The padalinys's own page with its board's people, so the tab opens in place. */

@@ -33,10 +33,11 @@ A `Public*` mirror is never saved, so its Scout observer never fires. Its parent
 ## is_remote is an explicit flag, not inferred from empty location
 `calendar.is_remote` gates the address UI and `Calendar::toEventSchema()`'s `eventAttendanceMode`; an empty `location` is only a fallback for older rows. `AnnounceMeetingInCalendar` seeds it from the meeting type, and it stays editable: any event can be remote.
 
-## Form images are media collections, never URL columns
-A model with an image implements `App\Contracts\ImageMediaOwner`, uses `HasImageMedia` and declares collections with `registerImageCollection()`, which adds the shared WebP conversions. Focal point, alt and author are custom properties on the media, not owner columns.
+## Form images use media IDs
+A model that owns image files implements `App\Contracts\ImageMediaOwner`, uses `HasImageMedia` and declares collections with `registerImageCollection()`, which adds the shared WebP conversions. Focal point, alt and author are custom properties on the media, not owner columns.
 - Forms post `ImageData` (`{collection}_media`) and controllers apply it with `SyncImageMedia`; serialize with `imageData()`.
 - A column kept for readers that cannot eager-load media (`users.profile_photo_path`, `dutiables.additional_photo` and their focal columns) is a server-written cache: declare it in `imageCacheColumns()`, never write it from a request.
+- Person photos live in the member’s `User::PHOTOS` library. Profile and term slots reference media by ID. Terms use `HasImageSlots`. Use `SyncPersonPhoto` to change those references and `RefreshPersonPhoto` to refresh every use.
 - Media writes fire no owner events: reindexing and cache flushes go in `afterImageMediaChanged()`.
 
 ## Eloquent config is declared as PHP attributes

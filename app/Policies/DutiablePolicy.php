@@ -6,9 +6,20 @@ use App\Enums\CRUDEnum;
 use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
+use App\Support\Archive\ArchiveLock;
 
 class DutiablePolicy extends ModelPolicy
 {
+    public function updateOwnPhotos(User $actor, Dutiable $term): bool
+    {
+        return $term->dutiable_type === $actor->getMorphClass()
+            && $term->dutiable_id === $actor->id
+            && ($term->end_date === null || $term->end_date->gte(today()))
+            && ! $term->ended_by_institution_deactivation
+            && $term->loadMissing('duty.institution')->duty?->institution !== null
+            && ! ArchiveLock::blocks($term);
+    }
+
     public function manageDutiable(User $user, Dutiable $dutiable): bool
     {
         $duty = $dutiable->duty;

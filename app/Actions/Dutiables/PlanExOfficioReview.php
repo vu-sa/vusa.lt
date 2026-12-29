@@ -97,7 +97,7 @@ class PlanExOfficioReview
             ->unique();
         $rows = Dutiable::query()
             ->with([
-                'duty.institution', 'tenant', 'user', 'studyPrograms', 'derivedDutiables.studyPrograms', 'media',
+                'duty.institution', 'tenant', 'user', 'studyPrograms', 'derivedDutiables.studyPrograms',
                 'viaDutiable.duty.institution', 'viaDutiable.user',
             ])
             ->where('dutiable_type', MorphMap::alias(User::class))
@@ -130,7 +130,6 @@ class PlanExOfficioReview
                     $row->getAttributes(),
                     $row->studyPrograms->modelKeys(),
                     $row->duty?->institution?->getAttributes(),
-                    $row->media->toArray(),
                     $row->derivedDutiables->map(fn (Dutiable $seat): array => [$seat->getAttributes(), $seat->studyPrograms->modelKeys()])->all(),
                 ])->all(),
                 $items,

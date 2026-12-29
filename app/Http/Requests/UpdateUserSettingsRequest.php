@@ -23,7 +23,7 @@ class UpdateUserSettingsRequest extends FormRequest
         return [
             'phone' => ['nullable', 'string', 'max:255'],
             'facebook_url' => ['nullable', 'string', 'max:255', new SafeUrl],
-            ...$this->imageMediaRules('profile_photo_media', $this->user(), 'profile_photo'),
+            ...$this->personPhotoRules('profile_photo_media', $this->user()),
             'pronouns' => ['nullable', 'array'],
             'show_pronouns' => ['nullable', 'boolean'],
         ];

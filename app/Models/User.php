@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -91,6 +92,8 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Collection<int, InstitutionCheckIn> $institutionCheckIns
  * @property-read Collection<int, Institution> $institutions
  * @property-read Collection<int, LearningProgress> $learningProgress
+ * @property int|null $profile_photo_media_id
+ * @property-read Media|null $profilePhotoMedia
  * @property-read MediaCollection<int, Media> $media
  * @property-read Collection<int, UserMicrosoftIdentity> $microsoftIdentities
  * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
@@ -149,10 +152,15 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
     'ui_preferences',
     'last_action',
     'microsoft_token',
+    'profile_photo_media_id',
+    'profilePhotoMedia',
+    'media',
 ])]
 class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
 {
     use GuardsForceDeleteWhenReferenced, HasFactory, HasImageMedia, HasNotificationPreferences, HasPushSubscriptions, HasRelationships, HasRoles, HasTranslations, HasUIPreferences, HasUlids, LogsModelActivity, LogsRelationshipChanges, Notifiable, Searchable, SoftDeletes;
+
+    public const string PHOTOS = 'photos';
 
     /** 9999-12-31, for an open term and for people who never had one. */
     private const int NO_LAST_TERM_DAY = 253402214400;
@@ -170,6 +178,7 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
             'updated_at' => 'datetime',
             'last_action' => 'datetime',
             'show_pronouns' => 'boolean',
+            'profile_photo_media_id' => 'integer',
             'tutorial_progress' => 'array',
             'notification_preferences' => 'array',
             'ui_preferences' => 'array',
@@ -206,7 +215,7 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
     public function getActivitylogOptions(): LogOptions
     {
         return $this->defaultActivitylogOptions()
-            ->logExcept(['notification_preferences', 'ui_preferences']);
+            ->logExcept(['notification_preferences', 'ui_preferences', 'profile_photo_media_id']);
     }
 
     /**
@@ -221,7 +230,7 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
     #[Scope]
     protected function withSearchableRelations(Builder $query): void
     {
-        $query->with(['current_duties.institution.tenant', 'current_duties.institution.types', 'current_duties.types', 'previous_duties', 'duties', 'media']);
+        $query->with(['current_duties.institution.tenant', 'current_duties.institution.types', 'current_duties.types', 'previous_duties', 'duties', 'profilePhotoMedia']);
     }
 
     /**
@@ -235,7 +244,7 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
 
     public function toSearchableArray(): array
     {
-        $this->loadMissing(['current_duties.institution.tenant', 'current_duties.institution.types', 'current_duties.types', 'previous_duties', 'duties', 'media']);
+        $this->loadMissing(['current_duties.institution.tenant', 'current_duties.institution.types', 'current_duties.types', 'previous_duties', 'duties', 'profilePhotoMedia']);
 
         // The first one stands beside the name in search results.
         $currentDuties = DutyPriority::sort($this->current_duties);
@@ -324,7 +333,7 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
     {
         return $this->morphToMany(Duty::class, 'dutiable')
             ->using(Dutiable::class)
-            ->withPivot(['id', 'via_dutiable_id', 'tenant_id', 'start_date', 'end_date', 'additional_photo', 'additional_photo_focal_point', 'additional_email', 'use_original_duty_name', 'description', 'study_degrees', 'study_program_note', 'languages']);
+            ->withPivot(['id', 'via_dutiable_id', 'tenant_id', 'start_date', 'end_date', 'additional_photo', 'additional_photo_focal_point', 'photo_media_id', 'curators_photo_media_id', 'additional_email', 'use_original_duty_name', 'description', 'study_degrees', 'study_program_note', 'languages']);
     }
 
     public function previous_duties(): MorphToMany
@@ -402,7 +411,22 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
 
     public function registerMediaCollections(): void
     {
-        $this->registerImageCollection('profile_photo');
+        $this->registerImageCollection(self::PHOTOS, single: false);
+    }
+
+    /** @return BelongsTo<Media, $this> */
+    public function profilePhotoMedia(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'profile_photo_media_id');
+    }
+
+    protected function mediaForImageSlot(string $collection): ?Media
+    {
+        if ($collection !== 'profile_photo') {
+            return $this->getFirstMedia($collection);
+        }
+
+        return $this->referencedImage('profilePhotoMedia', $this->profile_photo_media_id);
     }
 
     /**

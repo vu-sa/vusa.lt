@@ -18,7 +18,7 @@ class LinkDutiableToExOfficioSource
         abort_unless(app(DutyAssignmentService::class)->lockExOfficioContext($source, $row->duty), 422);
         abort_unless($source->duty->exOfficioTargetDuties()->whereKey($row->duty_id)->exists(), 422);
         $desired = ExOfficioSeatDates::forTarget($source, $row->duty_id,
-            $source->derivedDutiables()->with('media')->get(), today()->toDateString())['dates'];
+            $source->derivedDutiables()->get(), today()->toDateString())['dates'];
         abort_unless($desired !== null && DutiablePeriods::overlap($desired, $period ?? DutiablePeriods::dates($row)) > 0, 422);
         $row->update(['assignment_origin' => 'ex_officio', 'via_dutiable_id' => $source->id]);
         ReconcileExOfficioSeats::forSource($source, includeHistory: true, targetId: $row->duty_id);

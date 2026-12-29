@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Dutiables\AssignBaseTerm;
-use App\Actions\Media\SyncImageMedia;
+use App\Actions\Media\SyncPersonPhoto;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\Dutiables\DestroyDutiableRequest;
 use App\Http\Requests\StoreDutiableRequest;
@@ -42,7 +42,7 @@ class DutiableController extends AdminController
     }
 
     // Authorized in StoreDutiableRequest: the duty and member named in the body.
-    public function store(StoreDutiableRequest $request, SyncImageMedia $syncImage, DutyAssignmentService $assignments): RedirectResponse
+    public function store(StoreDutiableRequest $request, SyncPersonPhoto $syncImage, DutyAssignmentService $assignments): RedirectResponse
     {
         $data = $request->safe();
         $duty = Duty::query()->whereKey($data['duty_id'])->firstOrFail();
@@ -59,6 +59,8 @@ class DutiableController extends AdminController
                     'phone' => $data['new_user']['phone'] ?? null,
                 ])->id
                 : $data['user_id'];
+
+            User::query()->lockForUpdate()->findOrFail($userId);
 
             if ($data->boolean('add_base_term')) {
                 AssignBaseTerm::execute(
@@ -79,7 +81,7 @@ class DutiableController extends AdminController
                 $assignments->enforceTenantQuota($duty, $tenantId, $request->user(), 'user_id', [DutiablePeriods::dates($dutiable)]);
             }
 
-            $syncImage->fromValidated($dutiable, 'photo', $request->validated(), 'photo_media', $request->user());
+            $syncImage->termFromValidated($dutiable, $request->validated(), $request->user());
 
             return $userId;
         });
@@ -146,6 +148,9 @@ class DutiableController extends AdminController
             $affectedDuties = collect([$source]);
         }
 
+        if (Arr::hasAny($data, ['photo_media', 'curators_photo_media'])) {
+            User::withTrashed()->lockForUpdate()->findOrFail($term->dutiable_id);
+        }
         $term->refreshForUpdate();
         if ($term->duty_id !== $sourceId) {
             throw ValidationException::withMessages(['duty_id' => __('dutiables.assign.move_stale')]);
@@ -175,9 +180,9 @@ class DutiableController extends AdminController
                     ->whereNotIn('duty_id', $duty->exOfficioTargetDuties->modelKeys()), actor: $actor);
                 $term->setRelation('duty', $duty);
             }
-            $term->fill(Arr::except($data, ['photo_media']))->save();
+            $term->fill(Arr::except($data, ['photo_media', 'curators_photo_media']))->save();
             $assignments->enforceTenantQuota($duty, $tenantId, $actor, $attribute, $windows);
-            $this->syncTermPhoto($term, $data, $actor, $moving);
+            app(SyncPersonPhoto::class)->termFromValidated($term, $data, $actor);
         }, actor: $actor);
     }
 
@@ -205,21 +210,6 @@ class DutiableController extends AdminController
         }
 
         return $data;
-    }
-
-    /** @param array<string, mixed> $data */
-    private function syncTermPhoto(Dutiable $term, array $data, User $actor, bool $moving): void
-    {
-        if (! array_key_exists('photo_media', $data)) {
-            return;
-        }
-
-        $sync = fn () => app(SyncImageMedia::class)->fromValidated($term, 'photo', $data, 'photo_media', $actor);
-        if ($moving) {
-            DB::afterCommit($sync);
-        } else {
-            $sync();
-        }
     }
 
     /** @return Collection<int, Duty> */

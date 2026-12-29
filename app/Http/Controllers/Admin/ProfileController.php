@@ -4,24 +4,30 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\ActivityRequests\GetUserActivityRequests;
 use App\Actions\GetUserAccessSummary;
-use App\Actions\Media\SyncImageMedia;
+use App\Actions\Media\SyncPersonPhoto;
 use App\Enums\NotificationType;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Concerns\ApiResponses;
 use App\Http\Requests\ActivityRequests\ActivityRequestHistoryRequest;
 use App\Http\Requests\MuteNotificationsRequest;
 use App\Http\Requests\UpdateNotificationPreferencesRequest;
+use App\Http\Requests\UpdateOwnTermPhotosRequest;
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateUserSettingsRequest;
 use App\Mail\NotificationDigest;
+use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Notifications\TestPushNotification;
 use App\Services\Appearance\HeroPhotos;
+use App\Services\Duties\DutyAssignmentService;
+use App\Services\Media\PersonPhotos;
 use App\Services\NotificationRouter;
 use App\Services\Notifications\NotificationAudience;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -37,15 +43,27 @@ class ProfileController extends AdminController
         ]);
     }
 
-    public function userSettings()
+    public function userSettings(PersonPhotos $photos)
     {
         $user = User::query()->find(Auth::id()) ?? abort(404);
 
         // The roles list moved to `profile.roles` (PR 5.9); only the shallow relations stay in the payload.
-        $user->load('roles:id,name', 'current_duties:id,name,institution_id')->makeVisible(['show_pronouns']);
+        $user->load('roles:id,name', 'current_duties:id,name,institution_id', 'profilePhotoMedia')->makeVisible(['show_pronouns']);
 
         return Inertia::render('Admin/ShowProfile', [
             'user' => [...$user->append('has_password')->toFullArray(), 'profile_photo_media' => $user->imageData('profile_photo')],
+            'photoTerms' => fn () => $user->dutiables()->notEnded()
+                ->with(['duty.institution', 'duty.types', 'photoMedia', 'curatorsPhotoMedia'])
+                ->orderBy('start_date')->orderBy('id')->get()->map(fn (Dutiable $term): array => [
+                    'id' => $term->id,
+                    'duty_name' => $term->duty?->name,
+                    'institution_name' => $term->duty?->institution?->name,
+                    'start_date' => $term->start_date->toDateString(),
+                    'end_date' => $term->end_date?->toDateString(),
+                    'photo_media' => $term->imageData('photo'),
+                    'curators_photo_media' => $term->imageData('curators_photo'),
+                    'takes_curators_photo' => $photos->takesCuratorsPhoto($term->duty),
+                ])->all(),
         ]);
     }
 
@@ -107,14 +125,29 @@ class ProfileController extends AdminController
 
     public function updateUserSettings(UpdateUserSettingsRequest $request)
     {
-        $user = User::find(Auth::id());
-
+        $user = $request->user();
         $validated = $request->validated();
 
-        $user->update(Arr::except($validated, ['profile_photo_media']));
-        app(SyncImageMedia::class)->fromValidated($user, 'profile_photo', $validated, 'profile_photo_media', $user);
+        DB::transaction(function () use ($user, $validated): void {
+            $user->update(Arr::except($validated, ['profile_photo_media']));
+            app(SyncPersonPhoto::class)->fromValidated($user, 'profile_photo', $validated, 'profile_photo_media', $user);
+        }, attempts: 3);
 
         return back()->with('success', __('messages.dashboard.settings_saved'));
+    }
+
+    public function updateTermPhotos(Dutiable $dutiable, UpdateOwnTermPhotosRequest $request, SyncPersonPhoto $photos, DutyAssignmentService $assignments): RedirectResponse
+    {
+        DB::transaction(function () use ($dutiable, $request, $photos, $assignments): void {
+            $dutyId = $dutiable->duty_id;
+            $assignments->lockDuty($dutiable->duty);
+            User::query()->lockForUpdate()->findOrFail($request->user()->id);
+            $dutiable->refreshForUpdate();
+            abort_unless($dutiable->duty_id === $dutyId && $request->authorize(), 403);
+            $photos->termFromValidated($dutiable, $request->validated(), $request->user());
+        }, attempts: 3);
+
+        return back()->with('success', __('dutiables.photos.saved'));
     }
 
     public function updatePassword(UpdatePasswordRequest $request)

@@ -51,6 +51,7 @@ Route::get('dashboard/organizacija', [OrganizacijaDashboardController::class, 'i
 Route::get('dashboard/sistema', [SistemaDashboardController::class, 'index'])->name('dashboard.sistema');
 
 Route::patch('profile', [ProfileController::class, 'updateUserSettings'])->name('profile.update');
+Route::patch('profile/terms/{dutiable}/photos', [ProfileController::class, 'updateTermPhotos'])->name('profile.terms.photos.update');
 Route::patch('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.updatePassword');
 Route::patch('profile/notification-preferences', [ProfileController::class, 'updateNotificationPreferences'])->name('profile.updateNotificationPreferences');
 Route::delete('profile/notification-preferences', [ProfileController::class, 'resetNotificationPreferences'])->name('profile.resetNotificationPreferences');

@@ -460,11 +460,17 @@ describe('integration coordinators and English mentors', function (): void {
         $coordinator = ($this->holder)($this->coordinator, 3, ['lt' => 'Koordinatorius', 'en' => 'Coordinator']);
         $lead = ($this->holder)($this->integration, 4, ['lt' => 'Integracijos koordinatorius', 'en' => 'Integration coordinator']);
         $leader = ($this->holder)($this->leader, 5, ['lt' => 'Pirmininkas', 'en' => 'Chair']);
+        Storage::fake('spatieMediaLibrary');
+        $term = Dutiable::query()->where('dutiable_id', $lead)->sole();
+        $termPhoto = setPersonPhoto($term, 'photo');
+        $curatorsPhoto = setPersonPhoto($term, 'curators_photo');
 
         $this->get(LocalizedRouteSlugs::route('contacts.dutyType', ['subdomain' => 'mif', 'type' => 'kuratoriai'], 'lt'))
             ->assertOk()->assertInertia(fn (Assert $page) => $page
             ->has('curatorLeads', 1)
             ->where('curatorLeads.0.id', $lead)
+            ->where('curatorLeads.0.duties.0.pivot.photo_media.id', $curatorsPhoto->id)
+            ->where('curatorLeads.0.duties.0.pivot.additional_photo', $term->fresh()->imageData('curators_photo')['thumb'])
             ->has('contacts', 3)
             ->where('activeDutyTypeTab', 'kuratoriai'));
 
@@ -474,6 +480,7 @@ describe('integration coordinators and English mentors', function (): void {
         $this->get(route('contacts.institution', ['subdomain' => 'www', 'lang' => 'lt', 'institution' => $this->institution->id]))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('contacts', fn ($contacts): bool => collect($contacts)->pluck('id')->all() === [$leader, $lead, $coordinator, $curator, $both, $english])
+                ->where('contacts.1.duties.0.pivot.photo_media.id', $termPhoto->id)
                 ->where('contacts.3.duties.0.name', 'Kuratorius')
                 ->where('contacts.5.duties.0.name', 'VU SR Mentor')
                 ->where('contacts.5.duties.0.name_locale', 'en'));

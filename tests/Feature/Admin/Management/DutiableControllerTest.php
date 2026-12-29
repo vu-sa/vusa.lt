@@ -239,7 +239,7 @@ describe('other assignment fields', function (): void {
 
         $this->dutiable->refresh();
 
-        expect($this->dutiable->getFirstMedia('photo')->id)->toBe($staged->id)
+        expect($this->dutiable->loadMissing('photoMedia')->photoMedia->id)->toBe($staged->id)
             ->and($this->dutiable->additional_photo)->toContain("/{$staged->id}-");
     });
 
@@ -254,7 +254,7 @@ describe('other assignment fields', function (): void {
 
         $this->dutiable->refresh();
 
-        expect($this->dutiable->getFirstMedia('photo')->id)->toBe($staged->id)
+        expect($this->dutiable->loadMissing('photoMedia')->photoMedia->id)->toBe($staged->id)
             ->and($this->dutiable->additional_photo_focal_point)->toBe('40% 10%');
     });
 
@@ -673,7 +673,7 @@ test('moves the existing duty period with its dates, programmes, notes, contact 
     expect($this->dutiable->duty_id)->toBe($target->id)
         ->and($this->dutiable->only($fields))->toEqual($before)
         ->and($this->dutiable->studyPrograms->modelKeys())->toBe([$programme->id])
-        ->and($this->dutiable->getFirstMedia('photo')->id)->toBe($photo->id);
+        ->and($this->dutiable->loadMissing('photoMedia')->photoMedia->id)->toBe($photo->id);
 });
 
 test('requires assignment access on both duties when moving a period', function (bool $outsideIsSource): void {
@@ -837,4 +837,27 @@ test('creates the destination’s ex officio seat after a move', function (): vo
     $seat = $this->dutiable->derivedDutiables()->sole();
     expect($seat->duty_id)->toBe($seatDuty->id)
         ->and($seat->start_date->toDateString())->toBe($this->dutiable->start_date->toDateString());
+});
+
+test('assignment forms refuse a visible photo of a different person', function (): void {
+    Storage::fake('spatieMediaLibrary');
+    $foreign = setPersonPhoto($this->dutyManager, 'profile_photo');
+    $member = User::factory()->create();
+
+    asUser($this->dutyManager)->post(route('dutiables.store'), [
+        'duty_id' => $this->dutyManagerDuty->id, 'user_id' => $member->id,
+        'photo_media' => ['id' => $foreign->id],
+    ])->assertSessionHasErrors('photo_media.id');
+    asUser($this->dutyManager)->patch(route('dutiables.update', $this->dutiable), [
+        'photo_media' => ['id' => $foreign->id],
+    ])->assertSessionHasErrors('photo_media.id');
+});
+
+test('a duty outside integration coordination cannot be given a curators photo', function (): void {
+    Storage::fake('spatieMediaLibrary');
+    $photo = stageImage($this->dutyManager);
+
+    asUser($this->dutyManager)->patch(route('dutiables.update', $this->dutiable), [
+        'curators_photo_media' => ['id' => $photo->id],
+    ])->assertSessionHasErrors('curators_photo_media');
 });

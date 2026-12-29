@@ -38,6 +38,6 @@ class ExOfficioSeatDates
     {
         return filled($seat->additional_email) || filled($seat->additional_photo)
             || collect($seat->getTranslations('description'))->contains(fn ($value) => filled($value))
-            || ($seat->relationLoaded('media') && $seat->media->isNotEmpty());
+            || $seat->photo_media_id !== null || $seat->curators_photo_media_id !== null;
     }
 }

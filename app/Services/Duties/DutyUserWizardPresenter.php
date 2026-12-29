@@ -78,7 +78,7 @@ class DutyUserWizardPresenter
         new EloquentCollection($institutions->all())->load('media');
         new EloquentCollection($institutions->pluck('duties')->collapse()
             ->flatMap(fn (Duty $duty) => $duty->current_or_upcoming_users->pluck('pivot'))->all())
-            ->load('studyPrograms');
+            ->load(['studyPrograms', 'photoMedia', 'curatorsPhotoMedia']);
 
         $rows = [];
         foreach ($institutions as $institution) {
@@ -188,6 +188,7 @@ class DutyUserWizardPresenter
                 'description' => $canManage ? self::translations($term, 'description') : null,
                 'additional_email' => $canManage ? $term->additional_email : null,
                 'additional_photo' => $term->additional_photo,
+                ...DutyPresenter::termPhotos($term, $canManage),
                 'additional_photo_focal_point' => $term->additional_photo_focal_point,
                 'use_original_duty_name' => $term->use_original_duty_name,
                 'created_at' => $term->created_at->toISOString(),

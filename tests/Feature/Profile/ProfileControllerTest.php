@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
+use App\Models\User;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -71,7 +73,7 @@ describe('user settings', function (): void {
 
         $this->user->refresh();
 
-        expect($this->user->getFirstMedia('profile_photo')->id)->toBe($staged->id)
+        expect($this->user->loadMissing('profilePhotoMedia')->profilePhotoMedia->id)->toBe($staged->id)
             ->and($this->user->profile_photo_focal_point)->toBe('50% 20%')
             ->and($this->user->profile_photo_path)->toContain("/{$staged->id}-");
     });
@@ -84,7 +86,7 @@ describe('user settings', function (): void {
             ->patch(route('profile.update'), ['profile_photo_media' => ['id' => $staged->id]])
             ->assertSessionHasErrors('profile_photo_media.id');
 
-        expect($this->user->refresh()->getMedia('profile_photo'))->toBeEmpty();
+        expect($this->user->refresh()->getMedia(User::PHOTOS))->toBeEmpty();
     });
 
     test('user cannot change email or password via the profile endpoint', function (): void {
@@ -152,4 +154,45 @@ describe('notification settings', function (): void {
         $this->get(route('profile.notifications'))
             ->assertRedirect(route('login'));
     });
+});
+
+test('a person can change only photos on their own current and upcoming terms', function (): void {
+    Storage::fake('spatieMediaLibrary');
+    $photo = setPersonPhoto($this->user, 'profile_photo');
+    $term = $this->user->dutiables()->firstOrFail();
+    $term->update(['end_date' => today()]);
+    $upcoming = Dutiable::factory()->forUser($this->user)->create([
+        'start_date' => today()->addWeek(), 'end_date' => null, 'via_dutiable_id' => $term->id,
+    ]);
+    $past = Dutiable::factory()->forUser($this->user)->create([
+        'start_date' => today()->subWeek(), 'end_date' => today()->subDay(),
+    ]);
+    $other = $this->admin->dutiables()->firstOrFail();
+    $payload = ['photo_media' => ['id' => $photo->id]];
+
+    foreach ([$term, $upcoming] as $allowed) {
+        asUser($this->user)->patch(route('profile.terms.photos.update', $allowed), $payload)->assertSessionHas('success');
+        expect($allowed->fresh()->imageData('photo')['id'])->toBe($photo->id);
+    }
+    foreach ([$past, $other] as $forbidden) {
+        asUser($this->user)->patch(route('profile.terms.photos.update', $forbidden), $payload)->assertForbidden();
+    }
+    asUser($this->user)->patch(route('profile.terms.photos.update', $term), [...$payload, 'description' => 'Changed'])
+        ->assertSessionHasErrors('description');
+
+    asUser($this->user)->get(route('profile'))->assertInertia(fn (Assert $page) => $page
+        ->has('photoTerms', 2)
+        ->where('photoTerms.0.id', $term->id)
+        ->where('photoTerms.1.photo_media.id', $photo->id));
+});
+
+test('profile and own term choices refuse a different person’s library photo', function (): void {
+    Storage::fake('spatieMediaLibrary');
+    $foreign = setPersonPhoto($this->admin, 'profile_photo');
+    asUser($this->user)->patch(route('profile.update'), ['profile_photo_media' => ['id' => $foreign->id]])
+        ->assertSessionHasErrors('profile_photo_media.id');
+
+    asUser($this->user)->patch(route('profile.terms.photos.update', $this->user->dutiables()->firstOrFail()), [
+        'photo_media' => ['id' => $foreign->id],
+    ])->assertSessionHasErrors('photo_media.id');
 });

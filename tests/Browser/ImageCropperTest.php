@@ -2,6 +2,7 @@
 
 use App\Actions\Media\AddImageMedia;
 use App\Models\Tenant;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
@@ -13,7 +14,8 @@ it('changes crop proportions and fits phone and tablet screens', function (): vo
     $user = makeUser(Tenant::query()->first());
     config(['media-library.queue_conversions_by_default' => false]);
     Storage::fake('spatieMediaLibrary', ['url' => '/__profile-photo']);
-    app(AddImageMedia::class)->execute($user, UploadedFile::fake()->image('photo.jpg', 1200, 800), 'profile_photo');
+    $photo = app(AddImageMedia::class)->execute($user, UploadedFile::fake()->image('photo.jpg', 1200, 800), User::PHOTOS);
+    $user->forceFill(['profile_photo_media_id' => $photo->id])->save();
     Route::get('/__profile-photo/{path}', fn (string $path) => response(Storage::disk('spatieMediaLibrary')->get($path), 200, ['Content-Type' => 'image/webp']))->where('path', '.*');
 
     $page = loginAsAdmin($user, '/mano/profile');

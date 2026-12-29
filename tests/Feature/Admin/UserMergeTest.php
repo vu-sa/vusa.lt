@@ -2,7 +2,7 @@
 
 use App\Actions\CollapseOverlappingDutiables;
 use App\Actions\Media\AddImageMedia;
-use App\Actions\Media\SyncImageMedia;
+use App\Actions\Media\SyncPersonPhoto;
 use App\Actions\MergeUsers;
 use App\Events\DutiableChanged;
 use App\Models\Approval;
@@ -335,14 +335,14 @@ describe('merging dutiables', function (): void {
 
         Dutiable::factory()->forDuty($sharedDuty)->forUser($kept)->create(['start_date' => '2024-01-01', 'end_date' => null]);
         $mergedRow = Dutiable::factory()->forDuty($sharedDuty)->forUser($merged)->create(['start_date' => '2024-06-01', 'end_date' => '2024-12-01']);
-        $photo = app(AddImageMedia::class)->execute($mergedRow, UploadedFile::fake()->image('seat.png'), 'photo', properties: ['focal_point' => '20% 30%']);
+        $photo = setPersonPhoto($mergedRow, 'photo', ['focal_point' => '20% 30%']);
 
         mergeUsers($this->admin, $kept, $merged)->assertSessionHasNoErrors();
 
         $survivor = Dutiable::where('duty_id', $sharedDuty->id)->where('dutiable_id', $kept->id)->sole();
 
-        expect($survivor->getFirstMedia('photo')?->id)->toBe($photo->id)
-            ->and($survivor->additional_photo)->toContain('/'.$photo->id.'/')
+        expect($survivor->loadMissing('photoMedia')->photoMedia?->id)->toBe($photo->id)
+            ->and($survivor->additional_photo)->toContain(dirname($photo->getPathRelativeToRoot()).'/')
             ->and($survivor->additional_photo_focal_point)->toBe('20% 30%');
     });
 
@@ -353,12 +353,12 @@ describe('merging dutiables', function (): void {
             'additional_photo' => '/stale.jpg', 'additional_photo_focal_point' => '90% 90%',
         ]);
         $loser = Dutiable::factory()->forDuty($duty)->forUser($this->admin)->create();
-        $photo = app(AddImageMedia::class)->execute($survivorHasMedia ? $survivor : $loser, UploadedFile::fake()->image('winner.jpg'), 'photo', properties: ['focal_point' => '10% 20%']);
+        $photo = setPersonPhoto($survivorHasMedia ? $survivor : $loser, 'photo', ['focal_point' => '10% 20%']);
 
         DB::transaction(fn () => CollapseOverlappingDutiables::foldInto($survivor, $loser));
 
-        expect($survivor->fresh()->getFirstMedia('photo')->id)->toBe($photo->id)
-            ->and($survivor->fresh()->additional_photo)->toContain('/'.$photo->id.'/')
+        expect($survivor->fresh()->loadMissing('photoMedia')->photoMedia->id)->toBe($photo->id)
+            ->and($survivor->fresh()->additional_photo)->toContain(dirname($photo->getPathRelativeToRoot()).'/')
             ->and($survivor->fresh()->additional_photo_focal_point)->toBe('10% 20%');
     })->with([false, true]);
 
@@ -383,7 +383,7 @@ describe('merging dutiables', function (): void {
         $duty = $this->admin->duties()->first();
         $survivor = Dutiable::factory()->forDuty($duty)->forUser($this->admin)->create(['additional_photo' => '/kept.jpg']);
         $loser = Dutiable::factory()->forDuty($duty)->forUser($this->admin)->create();
-        $photo = app(AddImageMedia::class)->execute($loser, UploadedFile::fake()->image('rollback.jpg'), 'photo');
+        $photo = setPersonPhoto($loser, 'photo');
         $path = $photo->getPathRelativeToRoot();
 
         DB::beginTransaction();
@@ -391,7 +391,7 @@ describe('merging dutiables', function (): void {
         $loser->delete();
         DB::rollBack();
 
-        expect($photo->fresh()->model_id)->toBe($loser->id)
+        expect($photo->fresh()->model_id)->toBe($loser->dutiable_id)
             ->and($survivor->fresh()->additional_photo)->toBe('/kept.jpg');
         Storage::disk('spatieMediaLibrary')->assertExists($path);
     });
@@ -490,13 +490,13 @@ describe('transferring related records', function (): void {
         $kept = makeNamedUser($this->tenant);
         $source = makeNamedUser($this->tenant);
         $kept->forceFill(['profile_photo_path' => null, 'profile_photo_focal_point' => '90% 90%'])->save();
-        $photo = app(AddImageMedia::class)->execute($source, UploadedFile::fake()->image('profile.jpg'), 'profile_photo', properties: ['focal_point' => '20% 30%']);
+        $photo = setPersonPhoto($source, 'profile_photo', ['focal_point' => '20% 30%']);
         $path = $photo->getPathRelativeToRoot();
 
         mergeUsers($this->admin, $kept, $source)->assertSessionHasNoErrors();
 
         expect($photo->fresh()->model_id)->toBe($kept->id)
-            ->and($kept->fresh()->getFirstMedia('profile_photo')?->id)->toBe($photo->id)
+            ->and($kept->fresh()->loadMissing('profilePhotoMedia')->profilePhotoMedia?->id)->toBe($photo->id)
             ->and($kept->fresh()->profile_photo_focal_point)->toBe('20% 30%');
         Storage::disk('spatieMediaLibrary')->assertExists($path);
     });
@@ -505,13 +505,16 @@ describe('transferring related records', function (): void {
         Storage::fake('spatieMediaLibrary');
         $kept = makeNamedUser($this->tenant);
         $source = makeNamedUser($this->tenant);
-        $photo = app(AddImageMedia::class)->execute($kept, UploadedFile::fake()->image('kept.jpg'), 'profile_photo', properties: ['focal_point' => '10% 20%']);
-        app(AddImageMedia::class)->execute($source, UploadedFile::fake()->image('source.jpg'), 'profile_photo', properties: ['focal_point' => '70% 80%']);
+        $photo = setPersonPhoto($kept, 'profile_photo', ['focal_point' => '10% 20%']);
+        $sourcePhoto = setPersonPhoto($source, 'profile_photo', ['focal_point' => '70% 80%']);
+        $unused = app(SyncPersonPhoto::class)->upload($source, ['id' => stageImage($source)->id], $source);
 
         mergeUsers($this->admin, $kept, $source)->assertSessionHasNoErrors();
 
-        expect($kept->fresh()->getFirstMedia('profile_photo')?->id)->toBe($photo->id)
-            ->and($kept->fresh()->profile_photo_focal_point)->toBe('10% 20%');
+        expect($kept->fresh()->loadMissing('profilePhotoMedia')->profilePhotoMedia?->id)->toBe($photo->id)
+            ->and($kept->fresh()->profile_photo_focal_point)->toBe('10% 20%')
+            ->and($sourcePhoto->fresh()->model_id)->toBe($kept->id)
+            ->and($unused->fresh()->model_id)->toBe($kept->id);
     });
 
     test('legacy profile photos and their focal points remain paired', function (bool $hasPhoto): void {
@@ -531,7 +534,7 @@ describe('transferring related records', function (): void {
         $kept = makeNamedUser($this->tenant);
         $source = makeNamedUser($this->tenant);
         $kept->forceFill(['profile_photo_path' => null])->save();
-        $photo = app(AddImageMedia::class)->execute($source, UploadedFile::fake()->image('profile.jpg'), 'profile_photo');
+        $photo = setPersonPhoto($source, 'profile_photo');
         $path = $photo->getPathRelativeToRoot();
 
         DB::beginTransaction();
@@ -562,8 +565,8 @@ describe('transferring related records', function (): void {
         expect($upload->fresh()->user_id)->toBe($kept->id)
             ->and($upload->fresh()->updated_at->toDateTimeString())->toBe($updated)
             ->and(DB::table('content_editor_drafts')->where('user_id', $kept->id)->value('snapshot'))->toContain((string) $photo->id);
-        app(SyncImageMedia::class)->execute($kept->fresh(), 'profile_photo', ['id' => $photo->id], $kept->fresh());
-        expect($kept->fresh()->getFirstMedia('profile_photo')?->id)->toBe($photo->id);
+        app(SyncPersonPhoto::class)->execute($kept->fresh(), 'profile_photo', ['id' => $photo->id], $kept->fresh());
+        expect($kept->fresh()->loadMissing('profilePhotoMedia')->profilePhotoMedia?->id)->toBe($photo->id);
     });
 
     test('repoints reservations onto the kept user, dropping a duplicate the kept user already holds', function (): void {

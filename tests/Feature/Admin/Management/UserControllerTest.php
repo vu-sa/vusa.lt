@@ -18,6 +18,7 @@ use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 pest()->use(RefreshDatabase::class);
 
@@ -955,4 +956,21 @@ test('the user programme picker includes retired programmes from their term hist
 
                 return $ids->contains($assigned->id) && ! $ids->contains($unassigned->id);
             })));
+});
+
+test('member create and update forms refuse a different person’s library photo', function (): void {
+    Storage::fake('spatieMediaLibrary');
+    $actor = makeTenantUserWithPermissions(['users.create.padalinys', 'users.update.padalinys', 'duties.update.padalinys'], $this->tenant);
+    $person = makeUser($this->tenant);
+    $photo = setPersonPhoto($actor, 'profile_photo');
+
+    asUser($actor)->post(route('users.store'), [
+        'name' => 'New Member', 'email' => 'new.member@example.com', 'current_duties' => [$actor->duties()->firstOrFail()->id],
+        'profile_photo_media' => ['id' => $photo->id],
+    ])->assertSessionHasErrors('profile_photo_media.id');
+
+    asUser($actor)->put(route('users.update', $person), [
+        'name' => $person->name,
+        'profile_photo_media' => ['id' => $photo->id],
+    ])->assertSessionHasErrors('profile_photo_media.id');
 });

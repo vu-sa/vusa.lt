@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'photos' => [
+        'saved' => 'Photos updated.',
+        'reference' => 'Choose a photo from this person’s library or upload a new one.',
+        'shared_properties' => 'Only the person and their profile editors can change the details of a shared photo.',
+        'curators_type' => 'A separate photo for the mentors page is available only for integration coordination duties.',
+    ],
     'cadence_ordinal' => ':number:ending cadence',
     'nesting' => [
         'chosen_from' => 'Chosen from',

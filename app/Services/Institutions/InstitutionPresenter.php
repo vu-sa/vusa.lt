@@ -156,15 +156,18 @@ class InstitutionPresenter
     }
 
     /** @return list<array{duty_id: string, dutiable_id: string, dutiable_type: string, id: string, via_dutiable_id: string|null, tenant_id: int|null, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null, additional_email: string|null, use_original_duty_name: bool, description: array{lt: string, en: string}|null, study_programs: list<array{id: string, name: string, degree: string, languages: list<StudyLanguage>|null}>, study_degrees: list<string>, languages: list<StudyLanguage>|null, study_program_note: array{lt: string, en: string}|null, created_at: string, updated_at: string}> */
-    public static function assignmentTerms(Institution $institution): array
+    public static function assignmentTerms(Institution $institution, User $actor): array
     {
         $duties = $institution->duties()->with('current_users:id')->get();
+        $institution->loadMissing('tenant');
         new EloquentCollection($duties->flatMap(fn (Duty $duty) => $duty->current_users->pluck('pivot'))->all())
-            ->load('studyPrograms');
+            ->load(['studyPrograms', 'photoMedia', 'curatorsPhotoMedia']);
         $terms = [];
         foreach ($duties as $duty) {
+            $duty->setRelation('institution', $institution);
             foreach ($duty->current_users as $user) {
-                $terms[] = self::assignmentTerm($user);
+                $user->pivot->setRelation('duty', $duty)->setRelation('user', $user);
+                $terms[] = self::assignmentTerm($user, $actor->can('manageDutiable', $user->pivot));
             }
         }
 
@@ -172,7 +175,7 @@ class InstitutionPresenter
     }
 
     /** @return array{duty_id: string, dutiable_id: string, dutiable_type: string, id: string, via_dutiable_id: string|null, tenant_id: int|null, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null, additional_email: string|null, use_original_duty_name: bool, description: array{lt: string, en: string}|null, study_programs: list<array{id: string, name: string, degree: string, languages: list<StudyLanguage>|null}>, study_degrees: list<string>, languages: list<StudyLanguage>|null, study_program_note: array{lt: string, en: string}|null, created_at: string, updated_at: string} */
-    private static function assignmentTerm(User $user): array
+    private static function assignmentTerm(User $user, bool $canEdit): array
     {
         $pivot = $user->pivot->attributesToArray();
         $term = [
@@ -185,6 +188,7 @@ class InstitutionPresenter
             'start_date' => $pivot['start_date'],
             'end_date' => $pivot['end_date'],
             'additional_photo' => $pivot['additional_photo'],
+            ...DutyPresenter::termPhotos($user->pivot, $canEdit),
             'additional_photo_focal_point' => $pivot['additional_photo_focal_point'],
             'additional_email' => $pivot['additional_email'],
             'use_original_duty_name' => $pivot['use_original_duty_name'],

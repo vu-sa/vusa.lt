@@ -197,7 +197,7 @@ class ApplyExOfficioReview
         $suppressed = [];
         $details = $row->only([
             'duty_id', 'dutiable_id', 'dutiable_type', 'tenant_id', 'study_degrees', 'languages',
-            'additional_email', 'use_original_duty_name',
+            'additional_email', 'additional_photo', 'additional_photo_focal_point', 'use_original_duty_name',
         ]);
         $details['study_program_ids'] = $row->studyPrograms->modelKeys();
         foreach (['description', 'study_program_note'] as $field) {
@@ -211,7 +211,7 @@ class ApplyExOfficioReview
             }
             $remainder = new Dutiable([...$details, ...$period, 'assignment_origin' => 'manual']);
             Gate::forUser($actor)->authorize('manageDutiable', $remainder);
-            $remainder->save();
+            $remainder->forceFill($row->only(['photo_media_id', 'curators_photo_media_id']))->save();
             // The linked part ending where a kept remainder begins is not a change in access.
             if ($source->end_date !== null && $period['start_date'] > $source->end_date->toDateString()) {
                 $suppressed['ended'] = $period['start_date'];

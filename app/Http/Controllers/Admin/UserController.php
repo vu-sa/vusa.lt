@@ -12,7 +12,7 @@ use App\Actions\ForgetUserAccess;
 use App\Actions\GenerateUserPassword;
 use App\Actions\GetPermissableTenants;
 use App\Actions\GetTenantsWithDutiesForForm;
-use App\Actions\Media\SyncImageMedia;
+use App\Actions\Media\SyncPersonPhoto;
 use App\Actions\MergeUsers;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\ActivityRequests\ActivityRequestHistoryRequest;
@@ -120,7 +120,7 @@ class UserController extends AdminController
      * Store a newly created resource in storage.
      */
     #[Authorize('create', User::class)]
-    public function store(StoreUserRequest $request, SyncImageMedia $syncImage, PostCreateRedirect $redirect)
+    public function store(StoreUserRequest $request, SyncPersonPhoto $syncImage, PostCreateRedirect $redirect)
     {
         $user = DB::transaction(function () use ($request, $syncImage): User {
             $user = new User;
@@ -189,7 +189,7 @@ class UserController extends AdminController
         $actor = fn () => once(fn () => request()->user());
 
         return Inertia::render('Admin/People/ShowUser', [
-            'user' => fn () => DutyPresenter::withTermPivots($loadUser(), ['current_duties', 'upcoming_duties', 'previous_duties']),
+            'user' => fn () => DutyPresenter::withTermPivots($loadUser(), ['current_duties', 'upcoming_duties', 'previous_duties'], photoEditor: $actor()),
             'termCadences' => function () use ($loadUser) {
                 $duties = $loadUser()->current_duties->concat($loadUser()->previous_duties);
 
@@ -270,7 +270,7 @@ class UserController extends AdminController
             }
 
             $user->update($request->safe()->only($fields));
-            app(SyncImageMedia::class)->fromValidated($user, 'profile_photo', $request->validated(), 'profile_photo_media', $actor);
+            app(SyncPersonPhoto::class)->fromValidated($user, 'profile_photo', $request->validated(), 'profile_photo_media', $actor);
         });
 
         // Editing your own profile can drop the duties that grant your access.

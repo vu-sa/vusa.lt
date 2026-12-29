@@ -73,7 +73,7 @@ class ReconcileExOfficioSeats
 
         $targets = $sourceDuty->exOfficioTargetDuties()->with('assignableTenants')->orderBy('duties.id')
             ->when($targetId !== null, fn ($query) => $query->whereKey($targetId))->get();
-        $seats = $source->derivedDutiables()->with(['media', 'studyPrograms'])->orderBy('id')->lockForUpdate()->get();
+        $seats = $source->derivedDutiables()->with('studyPrograms')->orderBy('id')->lockForUpdate()->get();
         $targets = $targets->filter(fn (Duty $target): bool => $target->archived_at === null && $institutions->get($target->institution_id)?->isArchived() === false);
         if ($targets->isEmpty()) {
             return [];
@@ -120,13 +120,13 @@ class ReconcileExOfficioSeats
     private static function canDeleteDuplicate(Dutiable $seat, Dutiable $kept): bool
     {
         $fields = ['tenant_id', 'study_program_note', 'languages', 'additional_email', 'description',
-            'additional_photo', 'additional_photo_focal_point', 'use_original_duty_name', 'assignment_origin'];
+            'additional_photo', 'additional_photo_focal_point', 'photo_media_id', 'curators_photo_media_id',
+            'use_original_duty_name', 'assignment_origin'];
         $same = collect($fields)->every(fn (string $field) => $seat->getRawOriginal($field) === $kept->getRawOriginal($field));
 
         return $same
             && $seat->studyPrograms->modelKeys() === $kept->studyPrograms->modelKeys()
-            && $seat->studyDegreeValues() === $kept->studyDegreeValues()
-            && $seat->relationLoaded('media') && $seat->media->isEmpty();
+            && $seat->studyDegreeValues() === $kept->studyDegreeValues();
     }
 
     public static function forDuty(Duty $duty): void
