@@ -72,3 +72,11 @@ test('blocks without editor documents ship no rendered texts', function (string 
     'an empty document' => ['hero-carousel', [['title' => 'T', 'description' => ['type' => 'doc', 'content' => []]]]],
     'another type' => ['news', ['title' => 'Naujienos']],
 ]);
+
+test('an unsaved block can be serialised for a preview', function (): void {
+    $part = new ContentPart(['type' => 'hero-carousel', 'json_content' => [
+        ['title' => 'T', 'description' => ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Labas']]]]]],
+    ]]);
+
+    expect($part->toArray()['rendered_texts'])->toBe(['0.description' => '<p>Labas</p>']);
+});

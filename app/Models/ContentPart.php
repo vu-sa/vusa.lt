@@ -348,7 +348,7 @@ class ContentPart extends Model
                 'spotify-embed' => ['body' => $content['body'] ?? null],
                 default => [],
             };
-            $documents = array_filter($documents, fn (mixed $document): bool => is_array($document) && ! empty($document['content']));
+            $documents = array_filter($documents, fn (mixed $document): bool => ! empty(data_get($document, 'content')));
 
             if ($documents === []) {
                 return [];
@@ -397,7 +397,9 @@ class ContentPart extends Model
     {
         $version = hash('sha256', json_encode($this->json_content, JSON_THROW_ON_ERROR));
 
-        return "content_part_html_{$this->id}_{$this->updated_at->timestamp}_{$version}";
+        $savedAt = $this->exists ? $this->updated_at->timestamp : 'unsaved';
+
+        return "content_part_html_{$this->id}_{$savedAt}_{$version}";
     }
 
     /**
