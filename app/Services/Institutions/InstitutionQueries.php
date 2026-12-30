@@ -23,7 +23,7 @@ use Illuminate\Support\Collection;
 
 class InstitutionQueries
 {
-    /** Duty upserts use creation permissions, while the dashboard also includes memberships. */
+    /** Every tenant type, PKP included: their duties are managed here too, unlike on the dashboards. */
     public static function getInstitutionsForUpserts(User $actor, ModelAuthorizer $authorizer)
     {
         // Check for global access
@@ -39,9 +39,7 @@ class InstitutionQueries
                 // Only show institutions from tenants where user has permission
                 $query->whereIn('tenant_id', $tenantIds);
             })
-            ->whereHas('tenant', function ($query): void {
-                $query->whereIn('type', TenantType::representationalValues());
-            })
+            ->whereHas('tenant')
             ->with('tenant:id,shortname')
             ->get();
     }

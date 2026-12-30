@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Archive\ArchiveRecord;
+use App\Enums\TenantType;
 use App\Models\Cadence;
 use App\Models\Comment;
 use App\Models\Duty;
@@ -751,6 +752,18 @@ describe('duty search indexing (cross-tenant visibility)', function (): void {
 });
 
 describe('duty form props', function (): void {
+    test('offers institutions of a PKP tenant on create and edit', function (): void {
+        $this->tenant->update(['type' => TenantType::Pkp]);
+        $institutionId = $this->dutyManagerDuty->institution_id;
+        $offersInstitution = fn ($institutions) => collect($institutions)->pluck('id')->contains($institutionId);
+
+        foreach ([route('duties.create'), route('duties.edit', $this->dutyManagerDuty)] as $url) {
+            asUser($this->dutyManager)->get($url)
+                ->assertOk()
+                ->assertInertia(fn (AssertableInertia $page) => $page->where('assignableInstitutions', $offersInstitution));
+        }
+    });
+
     test('create and edit do not ship the whole user directory', function (): void {
         $duty = Duty::factory()->for(Institution::factory()->for($this->tenant))->create();
 

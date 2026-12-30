@@ -72,7 +72,7 @@ todėl asmeninė paskyros istorija turi likti susieta su konkrečiu žmogumi.
 
 ### Nuotraukos {#nuotraukos}
 
-<ChangelogNote date="2026-12-29" title="Nario nuotraukos vienoje vietoje">
+<ChangelogNote date="2026-12-30" title="Nario nuotraukos vienoje vietoje">
 
 Kartą įkeltą nuotrauką galima pasirinkti ir profiliui, ir bet kurioms savo pareigoms.
 

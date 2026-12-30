@@ -374,7 +374,7 @@ sąrašo pabaigoje, su anglišku pareigybės pavadinimu.
 
 #### Integracijos koordinatorius {#integracijos-koordinatorius}
 
-<ChangelogNote date="2026-12-29" title="Integracijos koordinatorius prie kuratorių">
+<ChangelogNote date="2026-12-30" title="Integracijos koordinatorius prie kuratorių">
 
 Kortelėje _Kuratoriai_ virš kuratorių rodomas ir jų darbą koordinuojantis žmogus.
 
