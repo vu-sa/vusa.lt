@@ -1,37 +1,48 @@
 <template>
   <FormSection :title="$t('person_photos.title')">
-    <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-3">
-      <li v-for="place in places" :key="place.key" class="flex min-w-0">
-        <button
-          type="button"
-          :class="[PANEL_CLASS, interactiveCardClass, 'flex w-full min-w-0 flex-col text-left']"
-          :data-testid="`photo-place-${place.key}`"
-          @click="edit(place)"
-        >
-          <span
-            class="flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden border-b border-border bg-(--inset) text-muted-foreground"
+    <div class="@container">
+      <ul class="grid grid-cols-2 gap-3 @lg:grid-cols-3 @lg:gap-4">
+        <li v-for="place in places" :key="place.key" class="flex min-w-0">
+          <button
+            type="button"
+            :class="[PANEL_CLASS, interactiveCardClass, 'flex w-full min-w-0 flex-col text-left']"
+            :data-testid="`photo-place-${place.key}`"
+            @click="edit(place)"
           >
-            <img
-              v-if="place.image ?? place.fallback"
-              :src="(place.image ?? place.fallback)!.thumb"
-              alt=""
-              :class="['size-full object-cover', !place.image && 'opacity-50']"
-              :style="{
-                objectPosition: (place.image ?? place.fallback)!.focal_point ?? '50% 30%',
-              }"
-            />
-            <UserRound v-else class="size-8" aria-hidden="true" />
-          </span>
-          <span class="flex flex-1 flex-col p-3">
-            <span class="text-sm font-semibold text-foreground">{{ place.title }}</span>
-            <span v-if="place.sub" class="text-xs text-muted-foreground">{{ place.sub }}</span>
-            <span class="mt-auto pt-2 text-sm font-medium text-muted-foreground">
-              {{ $t('common.change') }}
+            <span
+              class="flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden border-b border-border bg-(--inset) text-muted-foreground"
+            >
+              <img
+                v-if="place.image ?? place.fallback"
+                :src="(place.image ?? place.fallback)!.thumb"
+                alt=""
+                :class="['size-full object-cover', !place.image && 'opacity-50']"
+                :style="{
+                  objectPosition: (place.image ?? place.fallback)!.focal_point ?? '50% 30%',
+                }"
+              />
+              <UserRound v-else class="size-8" aria-hidden="true" />
             </span>
-          </span>
-        </button>
-      </li>
-    </ul>
+            <span class="flex flex-1 flex-col p-3">
+              <span
+                class="line-clamp-2 text-sm font-semibold text-foreground"
+                :title="place.title"
+                >{{ place.title }}</span
+              >
+              <span
+                v-if="place.sub"
+                class="line-clamp-1 text-xs text-muted-foreground"
+                :title="place.sub"
+                >{{ place.sub }}</span
+              >
+              <span class="mt-auto pt-2 text-sm font-medium text-muted-foreground">
+                {{ $t('common.change') }}
+              </span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </div>
 
     <PersonPhotoPicker
       v-if="editing"
