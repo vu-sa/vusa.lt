@@ -33,11 +33,11 @@ const PEAK_FADE_PER_SECOND = 0.03;
 /** The analyser's own smoothing works per read, so the frame rate would decide how much the levels blur. */
 const BLUR = 33;
 
-/** The kick and the bass, voices and snares, hi-hats: see `SoundStep`. */
+/** The kick and the bass, voices and snares, hi-hats: see `SoundStep`. Below 8 kHz a voice hides the hi-hats. */
 const FILTERS = [
   { type: 'lowpass', frequency: 120, Q: 0 },
   { type: 'bandpass', frequency: 1000, Q: 0.5 },
-  { type: 'highpass', frequency: 5000, Q: 0 },
+  { type: 'highpass', frequency: 8000, Q: 0 },
 ] as const;
 
 /** Samples kept for the steps, about 85 ms: enough for a late frame. */
