@@ -24,35 +24,7 @@
 
         <ul v-else class="grid grid-cols-3 gap-2 @md:grid-cols-4 @md:gap-3">
           <li>
-            <button
-              type="button"
-              :class="[
-                'flex aspect-[4/3] w-full flex-col items-center justify-center gap-1.5 rounded-md border border-dashed border-muted-foreground/50 p-1 text-center text-xs font-medium text-muted-foreground transition-colors hover:border-foreground hover:text-foreground',
-                FOCUS_CLASS,
-              ]"
-              :disabled="uploading"
-              :aria-busy="uploading"
-              @click="fileInput?.click()"
-              @dragover.prevent
-              @drop.prevent="uploadFirst($event.dataTransfer?.files)"
-            >
-              <Loader2
-                v-if="uploading"
-                class="size-5 motion-safe:animate-spin"
-                aria-hidden="true"
-              />
-              <ImagePlus v-else class="size-5" aria-hidden="true" />
-              {{ $t(uploading ? 'forms.image_upload.uploading' : 'person_photos.add') }}
-            </button>
-            <input
-              ref="fileInput"
-              type="file"
-              class="hidden"
-              :accept="ACCEPT"
-              :aria-label="$t('person_photos.add')"
-              data-testid="person-photo-file"
-              @change="uploadPicked"
-            />
+            <PersonPhotoUploadTile :uploading @pick="upload" />
           </li>
 
           <template v-if="loading && photos.length === 0">
@@ -145,10 +117,6 @@
         </div>
       </div>
 
-      <p v-if="error" role="alert" class="px-4 pb-3 text-sm text-destructive sm:px-6">
-        {{ error }}
-      </p>
-
       <div
         class="flex flex-wrap items-center justify-end gap-3 border-t border-border bg-card px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6"
       >
@@ -166,7 +134,6 @@
             type="button"
             variant="ghost"
             class="u-touch max-sm:order-last max-sm:w-full sm:mr-auto"
-            :disabled="processing"
             @click="emit('select', null)"
           >
             {{ clearLabel }}
@@ -175,7 +142,6 @@
             type="button"
             variant="ghost"
             class="u-touch max-sm:flex-1"
-            :disabled="processing"
             @click="emit('cancel')"
           >
             {{ $t('common.cancel') }}
@@ -184,11 +150,10 @@
             type="button"
             variant="brand"
             class="u-touch max-sm:flex-1"
-            :disabled="!selected || uploading || deletePending || processing"
+            :disabled="!selected || uploading || deletePending"
             data-testid="person-photo-select"
             @click="select"
           >
-            <Loader2 v-if="processing" class="size-4 motion-safe:animate-spin" aria-hidden="true" />
             {{ $t('common.select') }}
           </Button>
         </template>
@@ -208,26 +173,30 @@
 </template>
 
 <script setup lang="ts">
-import { Check, Crop, Crosshair, ImagePlus, Loader2, Trash2 } from '@lucide/vue';
+import { Check, Crop, Crosshair, Trash2 } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, defineAsyncComponent, onBeforeUnmount, ref, useTemplateRef } from 'vue';
-import { toast } from 'vue-sonner';
+import { computed, defineAsyncComponent, ref } from 'vue';
 
+import PersonPhotoUploadTile from '@/Components/AdminForms/PersonPhotoUploadTile.vue';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import { Button } from '@/Components/ui/button';
 import { Skeleton } from '@/Components/ui/skeleton';
-import { apiRequest } from '@/Composables/apiRequest';
-import { deletedPersonPhoto, photoUseLabels, usePersonPhotos } from '@/Composables/usePersonPhotos';
+import {
+  croppedPhotoFile,
+  deletePersonPhoto,
+  photoDeleteConsequence,
+  photoUploadedLine,
+  photoUseLabels,
+  stagePersonPhoto,
+  usePersonPhotos,
+} from '@/Composables/usePersonPhotos';
 import type { ImageData, PersonPhoto } from '@/Types/media';
-import { formatDate } from '@/Utils/dateTime';
 
 const FocalPointPicker = defineAsyncComponent(
   () => import('@/Components/ui/upload/FocalPointPicker.vue'),
 );
 const ImageCropper = defineAsyncComponent(() => import('@/Components/ui/upload/ImageCropper.vue'));
 
-const ACCEPT = 'image/jpeg,image/png,image/webp';
-const MAX_BYTES = 10 * 1024 * 1024;
 const FOCUS_CLASS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
@@ -236,10 +205,6 @@ const props = defineProps<{
   userId: string | null;
   image: ImageData | null;
   clearLabel: string;
-  /** Keep every upload in the library at once, instead of when the surrounding form is saved. */
-  storeUploads?: boolean;
-  processing?: boolean;
-  error?: string;
 }>();
 
 const emit = defineEmits<{ select: [image: ImageData | null]; cancel: [] }>();
@@ -289,15 +254,7 @@ const selected = computed<PersonPhoto | null>({
 const shownFocalPoint = (photo: PersonPhoto) =>
   (photo.id === selected.value?.id ? selected.value : photo)?.focal_point ?? '50% 30%';
 
-const uploadedLine = computed(() => {
-  const { uploaded_by: name, uploaded_at: at } = selected.value ?? {};
-  if (!at) return null;
-  const date = formatDate(at, { format: 'iso' });
-
-  return name
-    ? $t('person_photos.uploaded_by', { name, date })
-    : $t('person_photos.uploaded_at', { date });
-});
+const uploadedLine = computed(() => selected.value && photoUploadedLine(selected.value));
 
 const view = ref<'photos' | 'focal' | 'crop'>('photos');
 const focalDraft = ref<string | null>(null);
@@ -335,108 +292,46 @@ const select = () => {
   emit('select', image);
 };
 
-const fileInput = useTemplateRef<HTMLInputElement>('fileInput');
 const uploading = ref(false);
-
-/** Closing the window drops an upload that has not joined the library yet. */
-let closed = false;
-onBeforeUnmount(() => {
-  closed = true;
-});
 
 const upload = async (file: File) => {
   if (uploading.value) return;
-  if (!ACCEPT.split(',').includes(file.type) || file.size > MAX_BYTES) {
-    toast.error($t('person_photos.file_refused'));
-    return;
-  }
-
   uploading.value = true;
-  try {
-    const body = new FormData();
-    body.append('image', file);
-    const result = await apiRequest<ImageData>(route('api.v1.admin.pendingUploads.store'), {
-      method: 'POST',
-      body,
-      showErrorToast: true,
-    });
-    if (closed || !result.ok || !result.data) return;
+  const image = await stagePersonPhoto(file);
+  uploading.value = false;
+  if (!image) return;
 
-    if (!props.storeUploads || !props.userId) {
-      const photo = asStaged(result.data);
-      staged.value.unshift(photo);
-      selected.value = photo;
-      return;
-    }
-
-    const stored = await apiRequest<PersonPhoto>(
-      route('api.v1.admin.users.photos.store', { user: props.userId }),
-      { method: 'POST', body: { photo_media: { id: result.data.id } }, showErrorToast: true },
-    );
-    if (!stored.ok || !stored.data) return;
-    staged.value.unshift(stored.data);
-    selected.value = stored.data;
-    await refresh();
-  } finally {
-    uploading.value = false;
-  }
-};
-
-const uploadFirst = (files: FileList | null | undefined) => {
-  const file = files?.[0];
-  if (file) void upload(file);
-};
-
-const uploadPicked = (event: Event) => {
-  const input = event.target as HTMLInputElement;
-  uploadFirst(input.files);
-  input.value = '';
+  const photo = asStaged(image);
+  staged.value.unshift(photo);
+  selected.value = photo;
 };
 
 /** A crop is a new photo, so the places showing the original keep it. */
 const uploadCrop = ({ blob }: { blob: Blob }) => {
   view.value = 'photos';
-  const type = blob.type || 'image/webp';
-  void upload(new File([blob], `nuotrauka.${type.split('/')[1]}`, { type }));
+  void upload(croppedPhotoFile(blob));
 };
 
 const deleting = ref(false);
 const deletePending = ref(false);
 
-const deleteConsequence = computed(() => {
-  const { uses = [], quotes = 0 } = selected.value ?? {};
-  const duties = [
-    ...new Set(uses.flatMap((use) => (use.slot !== 'profile' ? (use.label ?? []) : []))),
-  ];
-
-  return (
-    [
-      uses.some((use) => use.slot === 'profile') && $t('person_photos.delete_profile'),
-      duties.length > 0 && $t('person_photos.delete_duties', { duties: duties.join(', ') }),
-      quotes > 0 && $t('person_photos.delete_quotes', { count: String(quotes) }),
-    ]
-      .filter(Boolean)
-      .join(' ') || undefined
-  );
-});
+const deleteConsequence = computed(() =>
+  selected.value ? photoDeleteConsequence(selected.value) : undefined,
+);
 
 const deleteSelected = async () => {
   const id = selected.value?.id;
   if (!id || !props.userId || deletePending.value) return;
 
   deletePending.value = true;
-  const result = await apiRequest(
-    route('api.v1.admin.users.photos.destroy', { user: props.userId, media: id }),
-    { method: 'DELETE', showErrorToast: true },
-  );
+  const ok = await deletePersonPhoto(props.userId, id);
   deletePending.value = false;
-  if (!result.ok) return;
+  if (!ok) return;
 
   deleting.value = false;
   staged.value = staged.value.filter((photo) => photo.id !== id);
   if (initial.value?.id === id) initial.value = null;
   selected.value = null;
-  deletedPersonPhoto.value = id;
   await refresh();
 };
 </script>

@@ -60,17 +60,34 @@ export const ChangePassword = meta.story({
   },
 });
 
-/** The integration coordinator's duty has a second card, for the photo above the curators. */
-export const DutyPhoto = meta.story({
+const openPhoto = async (canvasElement: HTMLElement, name: RegExp) => {
+  await userEvent.click(await within(canvasElement).findByRole('button', { name }));
+
+  return within(await screen.findByRole('dialog'));
+};
+
+/** The profile photo follows to duties without their own, so those can't be unticked here. */
+export const ProfilePhotoPlaces = meta.story({
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
 
-    const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('button', { name: /Nuotrauka virš kuratorių/ }));
-    const dialog = within(await screen.findByRole('dialog'));
-    const use = await dialog.findByText('Naudojama: Integracijos koordinatorė (virš kuratorių)');
-    await waitFor(() => expect(use).toBeVisible());
-    await expect(dialog.getByRole('button', { name: 'Naudoti įprastą nuotrauką' })).toBeVisible();
+    const dialog = await openPhoto(canvasElement, /Nuotrauka · Profilis · 2 pareigybės/);
+    await waitFor(() => expect(dialog.getByLabelText(/^Profilis/)).toBeVisible());
+    await expect(dialog.getByLabelText(/^Profilis/)).toBeChecked();
+    await expect(dialog.getByLabelText(/^Studentų atstovė/)).toBeChecked();
+    await expect(dialog.getByLabelText(/^Studentų atstovė/)).toBeDisabled();
+  },
+});
+
+export const ChoosePhotoPlaces = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const dialog = await openPhoto(canvasElement, /Niekur nenaudojama/);
+    const save = dialog.getByRole('button', { name: 'Išsaugoti' });
+    await expect(save).toBeDisabled();
+    await userEvent.click(dialog.getByLabelText(/^Studentų atstovė/));
+    await expect(save).toBeEnabled();
   },
 });
 
@@ -78,9 +95,8 @@ export const DeletePhoto = meta.story({
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
 
-    const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('button', { name: /Nuotrauka virš kuratorių/ }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Ištrinti' }));
+    const dialog = await openPhoto(canvasElement, /Nuotrauka · 1 pareigybė$/);
+    await userEvent.click(dialog.getByRole('button', { name: 'Ištrinti' }));
     const consequence = await screen.findByText(/nebebus rodoma prie šių pareigų/);
     await waitFor(() => expect(consequence).toBeVisible());
   },

@@ -34,9 +34,7 @@
         class="min-h-13 justify-center gap-1 border-b border-border px-4 py-3 pr-12 text-left sm:px-6"
       >
         <DialogTitle>{{ title }}</DialogTitle>
-        <DialogDescription :class="!description && 'sr-only'">
-          {{ description ?? $t('person_photos.choose') }}
-        </DialogDescription>
+        <DialogDescription class="sr-only">{{ $t('person_photos.choose') }}</DialogDescription>
       </DialogHeader>
       <PersonPhotoChooser
         :key="openings"
@@ -68,14 +66,10 @@ import type { ImageData } from '@/Types/media';
 
 const props = defineProps<{
   title: string;
-  description?: string;
   userId: string | null;
   image: ImageData | null;
   /** What choosing no photo means here, e.g. „Naudoti profilio nuotrauką“. */
   clearLabel: string;
-  storeUploads?: boolean;
-  processing?: boolean;
-  error?: string;
 }>();
 
 const emit = defineEmits<{ select: [image: ImageData | null] }>();
@@ -86,9 +80,6 @@ const chooser = computed(() => ({
   userId: props.userId,
   image: props.image,
   clearLabel: props.clearLabel,
-  storeUploads: props.storeUploads,
-  processing: props.processing,
-  error: props.error,
 }));
 
 const close = () => {

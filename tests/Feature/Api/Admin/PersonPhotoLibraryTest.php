@@ -103,10 +103,10 @@ test('conversion refresh and deletion reach all three slots sharing one photo', 
     app(SystemDutyTypes::class)->flush();
 
     $photo = setPersonPhoto($this->person, 'profile_photo', ['focal_point' => '40% 60%']);
-    asUser($this->person)->patch(route('profile.terms.photos.update', $this->term), [
-        'photo_media' => ['id' => $photo->id],
-        'curator_lead_photo_media' => ['id' => $photo->id],
-    ])->assertSessionHasNoErrors();
+    asUser($this->person)->patch(route('profile.photos.update', $photo->id), ['terms' => [
+        ['id' => $this->term->id, 'slot' => 'photo', 'used' => true],
+        ['id' => $this->term->id, 'slot' => 'curator_lead_photo', 'used' => true],
+    ]])->assertSessionHasNoErrors();
 
     foreach (array_keys(ImageConversions::WIDTHS) as $conversion) {
         $photo->markAsConversionGenerated($conversion);

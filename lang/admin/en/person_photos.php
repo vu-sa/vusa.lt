@@ -13,6 +13,8 @@ return [
     'use_usual' => 'Use the usual photo',
     'in_profile' => 'Profile',
     'in_curator_lead' => ':duty (above the mentors)',
+    'shown_in' => 'Where it is shown',
+    'follows_profile' => 'shows the profile photo',
     'used_in' => 'Used in: :places',
     'unused' => 'Not used anywhere',
     'uploaded_by' => 'Uploaded by :name, :date',

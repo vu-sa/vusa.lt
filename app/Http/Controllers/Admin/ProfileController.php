@@ -4,15 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\ActivityRequests\GetUserActivityRequests;
 use App\Actions\GetUserAccessSummary;
-use App\Actions\Media\SyncPersonPhoto;
+use App\Actions\Media\PlacePersonPhoto;
 use App\Enums\NotificationType;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Concerns\ApiResponses;
 use App\Http\Requests\ActivityRequests\ActivityRequestHistoryRequest;
 use App\Http\Requests\MuteNotificationsRequest;
 use App\Http\Requests\UpdateNotificationPreferencesRequest;
-use App\Http\Requests\UpdateOwnPhotoRequest;
-use App\Http\Requests\UpdateOwnTermPhotosRequest;
+use App\Http\Requests\UpdateOwnPhotoPlacesRequest;
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateUserSettingsRequest;
 use App\Mail\NotificationDigest;
@@ -21,14 +20,12 @@ use App\Models\User;
 use App\Notifications\TestPushNotification;
 use App\Policies\DutiablePolicy;
 use App\Services\Appearance\HeroPhotos;
-use App\Services\Duties\DutyAssignmentService;
 use App\Services\Media\PersonPhotos;
 use App\Services\NotificationRouter;
 use App\Services\Notifications\NotificationAudience;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -133,26 +130,9 @@ class ProfileController extends AdminController
         return back()->with('success', __('messages.dashboard.settings_saved'));
     }
 
-    public function updatePhoto(UpdateOwnPhotoRequest $request, SyncPersonPhoto $photos): RedirectResponse
+    public function updatePhotoPlaces(int $photo, UpdateOwnPhotoPlacesRequest $request, PlacePersonPhoto $place): RedirectResponse
     {
-        DB::transaction(
-            fn () => $photos->fromValidated($request->user(), 'profile_photo', $request->validated(), 'profile_photo_media', $request->user()),
-            attempts: 3,
-        );
-
-        return back()->with('success', __('dutiables.photos.saved'));
-    }
-
-    public function updateTermPhotos(Dutiable $dutiable, UpdateOwnTermPhotosRequest $request, SyncPersonPhoto $photos, DutyAssignmentService $assignments): RedirectResponse
-    {
-        DB::transaction(function () use ($dutiable, $request, $photos, $assignments): void {
-            $dutyId = $dutiable->duty_id;
-            $assignments->lockDuty($dutiable->duty);
-            User::query()->lockForUpdate()->findOrFail($request->user()->id);
-            $dutiable->refreshForUpdate();
-            abort_unless($dutiable->duty_id === $dutyId && $request->authorize(), 403);
-            $photos->termFromValidated($dutiable, $request->validated(), $request->user());
-        }, attempts: 3);
+        $place->execute($request->user(), $photo, $request->validated());
 
         return back()->with('success', __('dutiables.photos.saved'));
     }

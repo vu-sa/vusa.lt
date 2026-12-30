@@ -108,12 +108,18 @@ trait HasImageValidation
         return $rules;
     }
 
+    /** @return list<string> */
+    protected function focalPointRules(): array
+    {
+        return ['nullable', 'string', 'max:20', 'regex:/^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/'];
+    }
+
     private function imageReferenceRules(string $key, AttachableImageMedia|PersonPhotoReference $reference): array
     {
         return [
             $key => ['nullable', 'array'],
             "{$key}.id" => ['bail', 'nullable', 'integer', $reference],
-            "{$key}.focal_point" => ['nullable', 'string', 'max:20', 'regex:/^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/'],
+            "{$key}.focal_point" => $this->focalPointRules(),
             "{$key}.alt" => ['nullable', 'string', 'max:255'],
             "{$key}.author" => ['nullable', 'string', 'max:255'],
         ];

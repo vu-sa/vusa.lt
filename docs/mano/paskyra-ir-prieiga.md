@@ -63,17 +63,19 @@ Tai nekeičia tavo „Microsoft“ paskyros slaptažodžio.
 
 ### Tvarkyti savo nuotraukas {#mano-nuotraukos}
 
-Puslapio **Paskyra** (`/mano/profile`) dalyje **Nuotraukos** matai, kuri nuotrauka rodoma profilyje ir prie kiekvienų dabartinių ar
-būsimų pareigų. Blankiau rodoma profilio nuotrauka reiškia, kad pareigos savo nuotraukos neturi.
+Puslapio **Paskyra** (`/mano/profile`) dalyje **Nuotraukos** matai visas savo nuotraukas. Nuotraukos kampe pažymėta, ar ji
+rodoma profilyje ir prie kiek pareigų. Naują nuotrauką įkelsi paspaudęs **Įkelti nuotrauką**.
 
-Paspausk nuotraukos kortelę. Atsivėrusiame lange matai visas savo nuotraukas ir gali:
+Paspausk nuotrauką ir jos lange:
 
-- pasirinkti vieną iš jų arba įkelti naują, tada spausti **Pasirinkti**;
-- nustatyti nuotraukos fokuso tašką arba ją apkirpti – apkirpta nuotrauka išsaugoma kaip nauja;
-- ištrinti nebereikalingą – prieš trinant parodoma, kur ji naudojama;
-- pareigoms vėl **Naudoti profilio nuotrauką**.
+- pažymėk, kur ją rodyti: profilyje ir prie dabartinių ar būsimų pareigų. Jei vietoje jau rodoma kita nuotrauka, ją matysi šalia;
+- nustatyk fokuso tašką arba nuotrauką apkirpk – apkirpta nuotrauka išsaugoma kaip nauja;
+- ištrink nebereikalingą – prieš trinant parodoma, kur ji naudojama.
 
-Šie pakeitimai įsigalioja iš karto, **Išsaugoti nustatymus** spausti nereikia. Kas dar mato tavo nuotraukas, aprašyta
+Pareigos be savo nuotraukos rodo profilio nuotrauką, todėl profilio nuotraukos lange jos jau pažymėtos. Norėdamas prie tokių pareigų rodyti kitą
+nuotrauką, atverk ją ir pažymėk tas pareigas.
+
+Lange paspaudus **Išsaugoti**, pakeitimai įsigalioja iš karto – **Išsaugoti nustatymus** spausti nereikia. Kas dar mato tavo nuotraukas, aprašyta
 [Nariuose](/organizacija/nariai#nuotraukos).
 
 ### Patikrinti savo prieigą {#prieiga}

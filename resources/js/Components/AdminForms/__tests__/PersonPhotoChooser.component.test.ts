@@ -79,26 +79,6 @@ describe('PersonPhotoChooser', () => {
     expect(requests()).not.toContain('api.v1.admin.users.photos.store');
   });
 
-  it('keeps the upload in the library where there is no form to save it', async () => {
-    const wrapper = await mountChooser({ storeUploads: true });
-    await pickFile(wrapper);
-
-    expect(requests()).toContain('api.v1.admin.users.photos.store');
-    expect(wrapper.findAll('[aria-pressed="true"]')).toHaveLength(1);
-  });
-
-  it('drops an upload when the window closes before it finishes', async () => {
-    const wrapper = await mountChooser({ storeUploads: true });
-    let finish!: (result: unknown) => void;
-    apiRequest.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
-    await pickFile(wrapper);
-    wrapper.unmount();
-    finish({ ok: true, data: upload });
-    await flushPromises();
-
-    expect(requests()).not.toContain('api.v1.admin.users.photos.store');
-  });
-
   it('refuses a file that is not a photo', async () => {
     const wrapper = await mountChooser();
     await pickFile(wrapper, 'application/pdf');

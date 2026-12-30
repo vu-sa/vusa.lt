@@ -13,6 +13,8 @@ return [
     'use_usual' => 'Naudoti įprastą nuotrauką',
     'in_profile' => 'Profilis',
     'in_curator_lead' => ':duty (virš kuratorių)',
+    'shown_in' => 'Kur rodoma',
+    'follows_profile' => 'rodoma profilio nuotrauka',
     'used_in' => 'Naudojama: :places',
     'unused' => 'Niekur nenaudojama',
     'uploaded_by' => 'Įkėlė :name, :date',

@@ -75,6 +75,15 @@ class SyncPersonPhoto
         }, attempts: 3);
     }
 
+    public function refocus(Media $photo, ?string $focalPoint): void
+    {
+        $this->images->fillProperties($photo, ['focal_point' => $focalPoint]);
+        if ($photo->isDirty()) {
+            $photo->save();
+            DB::afterCommit(fn () => $this->refresh->execute($photo));
+        }
+    }
+
     public function upload(User $person, array $ref, User $actor): Media
     {
         return DB::transaction(function () use ($person, $ref, $actor): Media {

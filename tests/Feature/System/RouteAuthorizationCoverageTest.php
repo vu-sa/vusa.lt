@@ -25,7 +25,6 @@ const SELF_SCOPED_ROUTE_NAMES = [
     'logout',
     'logout.microsoft',
     'profile.update',
-    'profile.photo.update',
     'profile.updatePassword',
     'profile.updateNotificationPreferences',
     'profile.muteNotifications',
