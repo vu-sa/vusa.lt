@@ -7,9 +7,7 @@
     :href="moreHref"
     :href-label="entityText('all', 'task')"
     :empty="tasks.length === 0"
-    :empty-text="
-      stats.total > 0 ? $t('Artimiausiu metu užduočių nėra') : $t('Šiuo metu nieko nelaukia')
-    "
+    :empty-text="$t('Šiuo metu nieko nelaukia')"
   >
     <CollectionRowList
       :items="rows"

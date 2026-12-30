@@ -48,6 +48,7 @@ class IndexTasksRequest extends BaseIndexRequest
             'overdue' => ['nullable', 'string', Rule::in(['1'])],
             'auto' => ['nullable', 'string', Rule::in(['1'])],
             'past_terms' => ['nullable', 'string', Rule::in(['1'])],
+            'later' => ['nullable', 'string', Rule::in(['1'])],
             'item' => ['nullable', 'string'],
         ]);
     }

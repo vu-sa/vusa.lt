@@ -25,7 +25,7 @@ class TaskFactory extends Factory
         return [
             'name' => $this->faker->sentence(3),
             'description' => $this->faker->paragraph(),
-            'due_date' => $this->faker->dateTimeBetween('now', '+30 days'),
+            'due_date' => $this->faker->dateTimeBetween(now(), now()->addDays(Task::UPCOMING_DAYS)),
             'taskable_type' => MorphMap::alias(Institution::class),
             'taskable_id' => Institution::query()->inRandomOrder()->first()?->id ?? Institution::factory(),
             'completed_at' => null,

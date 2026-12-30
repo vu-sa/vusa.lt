@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Užduotys
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-30
 tests:
   - tests/Feature/Tasks/TaskProgressTest.php
   - tests/Browser/VisakOverviewPagesTest.php
@@ -64,6 +64,21 @@ tik praėjus kiekvieno gavėjo terminui, ne vos sukūrus užduotį, ir ne dažni
 apie tą pačią instituciją. Atostogų dienos neskaičiuojamos. Kol periodiškumo užduotis atvira, jos
 atsakingieji kasdien atnaujinami pagal dabartinius institucijos atstovus ar sekretorius.
 
+### Vėlesnės užduotys {#velesnes}
+
+<ChangelogNote date="2026-12-30" title="Tik artimiausių dviejų savaičių užduotys">
+
+Automatinės užduotys su tolimu terminu nebeilgina sąrašo – jos laukia filtre **Vėlesnės**.
+
+</ChangelogNote>
+
+Savo sąraše, Pradžioje ir meniu skaičiuje rodomos vėluojančios užduotys ir tos, kurių terminas – per artimiausias
+14 dienų. Vėlesnės automatinės užduotys randamos pasirinkus filtrą **Vėlesnės** ir pačios atsiranda
+įprastame sąraše, kai iki termino lieka 14 dienų.
+
+Rankinės, rezervacijos tvirtinimo ir termino neturinčios užduotys rodomos visada. Institucijos, posėdžio ir
+[suvestinės](/visak/uzduociu-suvestine) užduočių sąrašuose matomos visos užduotys.
+
 ### Ankstesnių kadencijų užduotys {#ankstesnes-kadencijos}
 
 <ChangelogNote date="2026-12-01" title="Ankstesnių kadencijų užduotys">
@@ -119,8 +134,8 @@ užduoties informacija), **lentelė** arba **eilutės**.
 
 - **Greitieji filtrai**: **Vėluoja**, **Automatinės**, **Atliktos**. Šalia filtro rodomas užduočių
   skaičius, jei jis didesnis už 0. Skaičiai skaičiuojami iš visų tavo užduočių, nepaisant kitų
-  pasirinktų filtrų. **Ankstesnių kadencijų** rodomas tik savo sąraše ir tik turint
-  [tokių užduočių](#ankstesnes-kadencijos).
+  pasirinktų filtrų. **Vėlesnės** ir **Ankstesnių kadencijų** rodomi tik savo sąraše ir tik turint
+  [vėlesnių](#velesnes) ar [ankstesnių kadencijų](#ankstesnes-kadencijos) užduočių.
 - **Būsena**: pagal nutylėjimą rodomos tik **neatliktos**. Galima pasirinkti **atliktas** arba **visas**.
 - **Tipas**: ką reikia padaryti, pvz., **Pranešti apie veiklą**, užpildyti darbotvarkę ar patvirtinti
   rezervaciją. Galima pasirinkti kelis.

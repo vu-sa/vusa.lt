@@ -111,11 +111,7 @@
       <EmptyState
         :mode="isFiltered ? 'no-results' : 'empty'"
         :title="$t('tasks.collection.empty_title')"
-        :description="
-          scope === 'tenant'
-            ? $t('tasks.collection.empty_description_tenant')
-            : $t('tasks.collection.empty_description_mine')
-        "
+        :description="emptyDescription"
       />
     </template>
   </CollectionPage>
@@ -198,6 +194,8 @@ interface TaskCounts {
   assigned: number;
   completed: number;
   past_terms: number;
+  /** Own automatic tasks left off the list because their deadline is still far away. */
+  later: number;
 }
 
 const props = defineProps<{
@@ -295,6 +293,13 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
       ]
     : [
         {
+          field: 'later',
+          label: $t('tasks.collection.facet_later'),
+          single: true,
+          forget: true,
+          values: [{ value: '1', label: $t('tasks.collection.later') }],
+        },
+        {
           field: 'past_terms',
           label: $t('tasks.collection.facet_term'),
           single: true,
@@ -372,6 +377,15 @@ const quickFilters = computed<CollectionQuickFilter[]>(() => {
       label: quickFilterLabel($t('tasks.collection.completed'), props.taskCounts.completed),
       active: filters.completion === 'completed',
     },
+    ...(props.scope === 'mine' && (props.taskCounts.later > 0 || filters.later === '1')
+      ? [
+          {
+            id: 'later',
+            label: quickFilterLabel($t('tasks.collection.later'), props.taskCounts.later),
+            active: filters.later === '1',
+          },
+        ]
+      : []),
     ...(props.scope === 'mine' && (props.taskCounts.past_terms > 0 || filters.past_terms === '1')
       ? [
           {
@@ -391,6 +405,7 @@ function toggleQuickFilter(id: string): void {
     assigned: ['assigned', 'me'],
     auto: ['auto', '1'],
     completed: ['completion', 'completed'],
+    later: ['later', '1'],
     past_terms: ['past_terms', '1'],
   };
   const [field, value] = values[id] ?? [];
@@ -403,6 +418,16 @@ function toggleQuickFilter(id: string): void {
 const isFiltered = computed(
   () => source.query.value.trim() !== '' || source.activeFilterCount.value > 0,
 );
+
+const emptyDescription = computed(() => {
+  if (props.scope === 'tenant') {
+    return $t('tasks.collection.empty_description_tenant');
+  }
+
+  return props.taskCounts.later > 0
+    ? $t('tasks.collection.empty_description_later')
+    : $t('tasks.collection.empty_description_mine');
+});
 
 // --- Actions ------------------------------------------------------------------------------------
 

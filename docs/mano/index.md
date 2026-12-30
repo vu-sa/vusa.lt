@@ -45,8 +45,8 @@ Renginiai ir naujienos turi atskirus sąrašus. Jei nebaigei rezervacijos, skilt
 
 </ChangelogNote>
 
-Pradžioje rodomos iki trijų neužbaigtų užduočių (vėluojančios ir turinčios terminą per artimiausias
-14 dienų, pirmiausia – skubiausios).
+Pradžioje rodomos iki trijų neužbaigtų užduočių, pirmiausia – skubiausios. Automatinės užduotys, kurių
+terminas vėlesnis nei po 14 dienų, [čia dar nerodomos](/mano/uzduotys#velesnes).
 
 <ChangelogNote date="2026-10-02" title="Pradžia rodo tai, ką turi padaryti">
 

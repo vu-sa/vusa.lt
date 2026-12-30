@@ -34,7 +34,15 @@ const task = (overrides: Partial<TaskDisplayData> = {}): TaskDisplayData => ({
   ...overrides,
 });
 
-const counts = { pending: 4, overdue: 2, auto: 1, assigned: 3, completed: 5, past_terms: 0 };
+const counts = {
+  pending: 4,
+  overdue: 2,
+  auto: 1,
+  assigned: 3,
+  completed: 5,
+  past_terms: 0,
+  later: 0,
+};
 
 const mountPage = (props: Record<string, unknown> = {}) =>
   mount(IndexTask, {
@@ -94,6 +102,23 @@ describe('IndexTask', () => {
     expect(source.filters.value.past_terms).toBeUndefined();
     collection.vm.$emit('quickFilter', 'past_terms');
     expect(source.filters.value.past_terms).toBe('1');
+    wrapper.unmount();
+  });
+
+  it('tucks tasks with a distant deadline behind a filter on the personal list', () => {
+    const taskCounts = { ...counts, later: 9 };
+    const label = 'tasks.collection.later · 9';
+
+    expect(quickFilterLabels(mountPage()).join()).not.toContain('collection.later');
+    expect(quickFilterLabels(mountPage({ scope: 'tenant', taskCounts }))).not.toContain(label);
+
+    const wrapper = mountPage({ taskCounts });
+    expect(quickFilterLabels(wrapper)).toContain(label);
+
+    const collection = wrapper.findComponent(CollectionPageStub);
+    const source = collection.props('source') as { filters: { value: Record<string, unknown> } };
+    collection.vm.$emit('quickFilter', 'later');
+    expect(source.filters.value.later).toBe('1');
     wrapper.unmount();
   });
 

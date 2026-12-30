@@ -225,6 +225,67 @@ describe('task collection API', function (): void {
     });
 });
 
+describe('tasks with a distant deadline', function (): void {
+    test('leaves them off the own list, the counts and home, and keeps them behind the later filter', function (): void {
+        $this->travelTo('2026-03-16 12:00');
+        $make = function (?ActionType $type, ?string $dueDate): Task {
+            $task = Task::factory()->forReservation()->create(['action_type' => $type, 'due_date' => $dueDate]);
+            $task->users()->attach($this->user);
+
+            return $task;
+        };
+        $lastDay = $make(ActionType::Pickup, '2026-03-30 23:00');
+        $later = $make(ActionType::Pickup, '2026-03-31 00:00');
+        $visible = [
+            $make(ActionType::Return, '2026-01-10 10:00'),
+            $lastDay,
+            $make(null, '2026-05-01'),
+            $make(ActionType::Manual, '2026-05-02'),
+            $make(ActionType::Approval, '2026-05-03'),
+            $make(ActionType::Approval, null),
+        ];
+
+        asUserWithInertia($this->user)
+            ->get(route('tasks.index', ['item' => $later->id]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('data', fn ($data) => collect($data)->pluck('id')->all() === array_column($visible, 'id'))
+                ->where('linkedTask.id', $later->id)
+                ->where('taskCounts.pending', 6)
+                ->where('taskCounts.later', 1)
+                ->where('auth.user.tasks_count', 6));
+
+        asUserWithInertia($this->user)
+            ->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('taskStats.total', 6)
+                ->where('upcomingTasks', fn ($tasks) => collect($tasks)->pluck('id')->all() === array_column(array_slice($visible, 0, 3), 'id')));
+
+        asUser($this->user)
+            ->getJson(route('api.v1.admin.tasks.index', ['later' => '1']))
+            ->assertJsonCount(1, 'data.items')
+            ->assertJsonPath('data.items.0.id', $later->id);
+
+        $this->travelTo('2026-03-17 00:00');
+        asUser($this->user)
+            ->getJson(route('api.v1.admin.tasks.index'))
+            ->assertJsonPath('data.total', 7);
+    });
+
+    test('stay on the tenant list', function (): void {
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
+        $institution = Institution::factory()->for($this->tenant)->create();
+        $task = Task::factory()->withActionType(ActionType::PeriodicityGap)
+            ->create(['taskable_id' => $institution->id, 'due_date' => now()->addDays(40)]);
+        $task->users()->attach($coordinator);
+
+        asUserWithInertia($coordinator)
+            ->get(route('tasks.summary'))
+            ->assertInertia(fn (Assert $page) => $page->has('data', 1)
+                ->where('taskCounts.pending', 1)
+                ->where('taskCounts.later', 0));
+    });
+});
+
 describe('tasks from finished terms', function (): void {
     test('hides open tasks from ended terms on the list, badge and home until the term is renewed', function (): void {
         $formerBody = Institution::factory()->for($this->tenant)->create();
@@ -252,7 +313,7 @@ describe('tasks from finished terms', function (): void {
                 ->where('linkedTask.id', $past->id)
                 ->where('auth.user.tasks_count', 1)
                 ->where('auth.user.overdue_tasks_count', 0)
-                ->where('taskCounts', ['pending' => 1, 'overdue' => 0, 'auto' => 1, 'assigned' => 1, 'completed' => 1, 'past_terms' => 1]));
+                ->where('taskCounts', ['pending' => 1, 'overdue' => 0, 'auto' => 1, 'assigned' => 1, 'completed' => 1, 'past_terms' => 1, 'later' => 0]));
 
         asUserWithInertia($this->user)
             ->get(route('dashboard'))

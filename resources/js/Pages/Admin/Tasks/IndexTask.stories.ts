@@ -1,9 +1,9 @@
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { adminPage } from '@/mocks/adminPageStory';
-import { actionWindowRoutes, completedTask, taskRows } from '@/mocks/adminToolFixtures';
+import { actionWindowRoutes, completedTask, laterTask, taskRows } from '@/mocks/adminToolFixtures';
 import { people } from '@/mocks/formFixtures';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
@@ -13,7 +13,7 @@ import IndexTask from './IndexTask.vue';
 
 interface Args {
   scope: 'mine' | 'tenant';
-  state: 'open' | 'empty';
+  state: 'open' | 'empty' | 'onlyLater';
 }
 
 const openRowsFor = (scope: Args['scope']) =>
@@ -36,8 +36,10 @@ const listing = (scope: Args['scope'], state: Args['state']) => (_request: unkno
   const search = (query.get('search') ?? '').toLocaleLowerCase('lt');
   const pool = [...openRowsFor(scope), ...completedRowsFor(scope)];
   const items =
-    state === 'empty'
-      ? []
+    state !== 'open'
+      ? state === 'onlyLater' && query.get('later') === '1'
+        ? [laterTask]
+        : []
       : pool.filter(
           (task) =>
             (completion === 'all' || Boolean(task.completed_at) === (completion === 'completed')) &&
@@ -60,7 +62,7 @@ const meta = preview.type<{ args: Args }>().meta({
   globals: { surface: 'admin' },
   argTypes: {
     scope: { control: 'inline-radio', options: ['mine', 'tenant'] },
-    state: { control: 'inline-radio', options: ['open', 'empty'] },
+    state: { control: 'inline-radio', options: ['open', 'empty', 'onlyLater'] },
   },
   args: { scope: 'mine', state: 'open' },
   render: renderPage<Args>(IndexTask, {
@@ -81,6 +83,7 @@ const meta = preview.type<{ args: Args }>().meta({
             .length,
           completed: completed.length,
           past_terms: 0,
+          later: state === 'onlyLater' ? 1 : 0,
         },
         canViewAllTasks: true,
         tenants:
@@ -117,5 +120,21 @@ export const Mine = meta.story({
 export const OfTheUnit = meta.story({ args: { scope: 'tenant' } });
 
 export const Empty = meta.story({ args: { state: 'empty' } });
+
+/** Nothing is due within two weeks; the later task waits behind its filter. */
+export const OnlyLater = meta.story({
+  args: { state: 'onlyLater' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: /Vėlesnės/ }));
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-collection-key]')).toHaveTextContent(
+        laterTask.name,
+      ),
+    );
+  },
+});
 
 export const Phone = meta.story({ ...phoneStory });
