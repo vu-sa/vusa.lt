@@ -14,6 +14,7 @@ vi.mock('@vueuse/core', async (importOriginal) => {
 });
 
 import type { SpotifyEmbed } from '@/Types/contentParts';
+import { publishedContentKey } from '@/Types/media';
 
 import { resolveBand } from '../bandLayout';
 import RCSpotifyPromoDisplay from '../RCSpotifyPromoDisplay.vue';
@@ -54,6 +55,25 @@ describe('RCSpotifyPromoDisplay', () => {
       expect(wrapper.find('iframe').exists()).toBe(false);
     },
   );
+  it.each([
+    ['the saved HTML on a public page', true, 'Išsaugotas'],
+    ['the unsaved text in the editor preview', false, 'Gyvas'],
+  ])('shows %s', async (_, published, expected) => {
+    const body = {
+      type: 'doc' as const,
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Gyvas' }] }],
+    };
+    const wrapper = mount(RCSpotifyPromoDisplay, {
+      props: {
+        element: { ...makeElement({ body }), rendered_texts: { body: '<p>Išsaugotas</p>' } },
+      },
+      global: { provide: published ? { [publishedContentKey as symbol]: true } : {} },
+    });
+
+    await vi.waitFor(() => expect(wrapper.find('.rc-prose p').exists()).toBe(true));
+    expect(wrapper.get('.rc-prose p').text()).toBe(expected);
+  });
+
   it('spotify-embed registry entry stays self-consistent with the promo variant added', () => {
     const entry = getContentType('spotify-embed');
     expect(entry.value).toBe('spotify-embed');

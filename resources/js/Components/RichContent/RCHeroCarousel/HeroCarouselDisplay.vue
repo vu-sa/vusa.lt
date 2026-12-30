@@ -11,6 +11,7 @@
     <HeroCarouselSlideView
       v-if="slides.length === 1"
       :slide="slides[0]"
+      :description-html="descriptionHtml(0)"
       :slide-index="0"
       :slide-height-class
       :height
@@ -45,6 +46,7 @@
           >
             <HeroCarouselSlideView
               :slide
+              :description-html="descriptionHtml(index)"
               :slide-index="index"
               :slide-height-class
               :height
@@ -162,7 +164,7 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, watch } from 'vue';
+import { computed, inject, ref, watch } from 'vue';
 import IFluentAdd12Regular from '~icons/fluent/add12-regular';
 import IFluentArrowLeft24Regular from '~icons/fluent/arrow-left24-regular';
 import IFluentArrowRight24Regular from '~icons/fluent/arrow-right24-regular';
@@ -173,6 +175,7 @@ import type { UnwrapRefCarouselApi } from '@/Components/ui/carousel/interface';
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 import { useMotionAwareAutoplay } from '@/Composables/useMotionAwareAutoplay';
 import type { HeroCarousel } from '@/Types/contentParts';
+import { publishedContentKey } from '@/Types/media';
 
 import type { BandResolution } from '../bandLayout';
 import { asBoolean } from '../booleanish';
@@ -210,6 +213,9 @@ const currentSlide = ref(0);
 const slides = computed<Slide[]>(() =>
   Array.isArray(props.element.json_content) ? props.element.json_content : [],
 );
+const isPublished = inject(publishedContentKey, false);
+const descriptionHtml = (index: number) =>
+  isPublished ? props.element.rendered_texts?.[`${index}.description`] : undefined;
 const hasMultipleSlides = computed(() => slides.value.length > 1);
 const scrimStrength = computed(() => props.element.options?.scrim ?? 'medium');
 const height = computed<NonNullable<HeroCarousel['options']['height']>>(

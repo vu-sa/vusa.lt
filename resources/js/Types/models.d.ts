@@ -449,6 +449,7 @@ declare global {
       updated_at: string
       // mutators
       image_srcsets: Array<unknown>
+      rendered_texts: Array<unknown>
       content_summary: unknown
       html: unknown
       // relations

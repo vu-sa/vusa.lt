@@ -67,6 +67,9 @@ export function imageFromSearch(
   };
 }
 
+/** Set by the public parser only: the saved `rendered_texts` match what is shown. Editors show unsaved text. */
+export const publishedContentKey: InjectionKey<boolean> = Symbol('publishedContent');
+
 /** Server-checked candidates for plain CMS image URLs. */
 export const cmsImageSrcsetsKey: InjectionKey<ComputedRef<Record<string, string>>> =
   Symbol('cmsImageSrcsets');
