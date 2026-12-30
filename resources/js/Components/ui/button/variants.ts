@@ -46,10 +46,11 @@ const buttonVariantClasses = cva(
         sentence: 'font-(--label-weight) tracking-normal normal-case',
         plain: 'font-medium normal-case',
       },
+      // `xs` and `sm` widen on touch through a variable, so a caller's own `px-*` or `p-0` still wins.
       size: {
         default: 'h-10 px-4 text-xs pointer-coarse:min-h-11',
-        xs: 'h-8 gap-1.5 px-2.5 text-xs pointer-coarse:min-h-11',
-        sm: 'h-9 gap-1.5 px-3 text-xs pointer-coarse:min-h-11',
+        xs: 'h-8 gap-1.5 px-(--button-px) text-xs [--button-px:--spacing(2.5)] pointer-coarse:min-h-11 pointer-coarse:text-sm pointer-coarse:[--button-px:--spacing(3.5)]',
+        sm: 'h-9 gap-1.5 px-(--button-px) text-xs [--button-px:--spacing(3)] pointer-coarse:min-h-11 pointer-coarse:text-sm pointer-coarse:[--button-px:--spacing(3.5)]',
         lg: 'h-12 px-5 text-sm',
         icon: 'size-9 pointer-coarse:size-11',
         'icon-xs': 'size-6',
@@ -65,6 +66,7 @@ const buttonVariantClasses = cva(
         size: 'default',
         class: 'h-auto min-h-10 py-2 text-sm pointer-coarse:min-h-11',
       },
+      { voice: 'brand', size: 'default', class: 'pointer-coarse:text-sm' },
       // 12px reads as too small for the box; uppercase brand labels fill it already.
       { voice: ['sentence', 'plain'], size: 'sm', class: 'text-[13px]' },
       { variant: 'link', class: 'h-auto px-0' },

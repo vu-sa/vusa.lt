@@ -97,7 +97,7 @@ Rules for anything added there:
   outline, ghost, row actions and chips. `voice="plain"` is for calendar cells and pagination numbers.
   `size` alone sets the height, whatever the variant or voice: `default` 40px like every field and control,
   `sm` 36px in toolbars and row actions, `xs` 32px, `lg` 48px for a page's primary, `icon-lg` a 40px square
-  beside a field. All but `icon-xs` grow to 44px on touch by themselves — don't pass a height class.
+  beside a field. All but `icon-xs` grow to 44px on touch by themselves, and small labels to 14px — don't pass a height class.
 - `ui/control` holds the bordered control both sites build filters and toolbar triggers from:
   `controlVariants({ size, active, voice })` (`voice="brand"` uppercase default for public/standard controls; `voice="sentence"` for admin quick filters, facet pills, and toolbar buttons),
   `segmentGroupClass` + `segmentVariants({ active })` for view toggles, `searchFieldClass`,

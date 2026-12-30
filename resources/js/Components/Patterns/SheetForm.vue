@@ -44,7 +44,7 @@
 
           <div
             :class="[
-              'flex items-center justify-end gap-3 border-t border-border bg-card px-6 py-4',
+              'flex flex-wrap-reverse items-center justify-end gap-3 border-t border-border bg-card px-6 py-4',
               'pb-[max(1rem,env(safe-area-inset-bottom))]',
             ]"
           >

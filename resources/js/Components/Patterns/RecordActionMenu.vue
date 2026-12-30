@@ -98,7 +98,8 @@
               :aria-busy="action.loading || undefined"
               :aria-disabled="action.disabled || action.loading || undefined"
               :class="[
-                'min-h-11 justify-start',
+                // Menu rows, not buttons: labels line up with the sheet's title, the hover fill reaches past it.
+                '-mx-2 min-h-11 justify-start px-2 text-base font-normal [&_svg]:size-5',
                 action.destructive && 'text-destructive',
                 (action.disabled || action.loading) && 'pointer-events-none opacity-50',
               ]"
@@ -111,7 +112,7 @@
                 :tabindex="action.disabled || action.loading ? -1 : undefined"
                 :target="action.external ? '_blank' : undefined"
                 :rel="action.external ? 'noopener noreferrer' : undefined"
-                class="flex items-center gap-2"
+                class="flex items-center gap-3"
                 @click="(event) => guardLink(action, event)"
               >
                 <component

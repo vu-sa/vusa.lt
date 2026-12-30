@@ -61,7 +61,7 @@
       v-if="additions.length === 1"
       :label="additions[0]!.label"
       :icon="additions[0]!.icon"
-      class="h-10 px-4 text-[13px]"
+      class="h-10 px-4 text-[13px] pointer-coarse:px-3"
       :data-testid="`record-fill-action-${additions[0]!.key}`"
       @click="additions[0]!.run()"
     />
@@ -69,7 +69,7 @@
       <DropdownMenuTrigger as-child>
         <FillActionButton
           :label="$t('common.add')"
-          class="h-10 px-4 text-[13px]"
+          class="h-10 px-4 text-[13px] pointer-coarse:px-3"
           data-testid="record-add-menu"
         />
       </DropdownMenuTrigger>

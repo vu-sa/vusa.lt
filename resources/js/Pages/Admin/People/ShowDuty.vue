@@ -27,7 +27,7 @@
             :name="duty.institution.name ?? '—'"
             :archived="duty.institution.is_active === false || duty.institution.is_active === 0"
             :href="route('institutions.show', duty.institution.id)"
-            class="text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
+            class="text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand pointer-coarse:relative pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-3.5"
           />
         </div>
       </div>
@@ -43,7 +43,7 @@
         <a
           v-if="duty.email"
           :href="`mailto:${duty.email}`"
-          class="underline underline-offset-4 pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+          class="underline underline-offset-4 pointer-coarse:relative pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-3.5"
         >
           {{ duty.email }}
         </a>

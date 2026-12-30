@@ -6,7 +6,7 @@
         size="xs"
         variant="ghost"
         voice="sentence"
-        class="h-6 gap-1 px-1.5"
+        class="h-6 gap-1 px-1.5 pointer-coarse:text-xs"
         data-slot="gantt-sort-by"
         data-tour="gantt-sort-by"
         :aria-label="$t('visak.gantt.sort_by_current', { option: label })"
