@@ -112,13 +112,14 @@ class DutyTypeController extends AdminController
                 'name' => $model->getAttribute('name'),
             ])->values(),
             'modelOptions' => Inertia::optional(fn () => $canManageAssignments
-                ? Duty::query()->with('tenants')->get()
+                ? Duty::query()->with(['tenants', 'institution'])->get()
                     ->map(fn (Duty $duty): array => [
                         'id' => $duty->id, 'name' => (string) $duty->getTranslation('name', app()->getLocale()),
+                        'institution' => $duty->institution?->getTranslation('name', app()->getLocale()),
                         'can_change' => $actor->can('update', $duty),
                     ])
                     ->filter(fn (array $duty): bool => $duty['can_change'] || $type->duties->contains('id', $duty['id']))
-                    ->sortBy('name')->values()
+                    ->sortBy([['name', 'asc'], ['institution', 'asc']])->values()
                 : []),
             'responsibleDuties' => [],
             'can' => [

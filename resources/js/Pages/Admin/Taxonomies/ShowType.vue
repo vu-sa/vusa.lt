@@ -205,7 +205,12 @@
             :model-value="modelIds.includes(model.id)"
             @update:model-value="(checked) => toggleModel(model.id, Boolean(checked))"
           />
-          {{ localized(model.name ?? model.title) }}
+          <span>
+            {{ localized(model.name ?? model.title) }}
+            <span v-if="model.institution" class="block text-xs text-muted-foreground">
+              {{ model.institution }}
+            </span>
+          </span>
         </label>
         <p
           v-for="model in filteredModelOptions.filter((option) => option.can_change === false)"
@@ -213,6 +218,7 @@
           class="py-2 text-sm text-muted-foreground"
         >
           {{ localized(model.name ?? model.title) }} · {{ $t('types.assignment_readonly') }}
+          <span v-if="model.institution" class="block text-xs">{{ model.institution }}</span>
         </p>
       </div>
     </template>
@@ -272,7 +278,14 @@ const props = withDefaults(
       parent?: { title?: Translation };
     };
     attachedModels: Array<{ id: string; name: string }>;
-    modelOptions?: Array<{ id: string; name?: string; title?: Translation; can_change?: boolean }>;
+    modelOptions?: Array<{
+      id: string;
+      name?: string;
+      title?: Translation;
+      /** Duties only: many share a name. */
+      institution?: string | null;
+      can_change?: boolean;
+    }>;
     responsibilityGrants?: Array<{
       id: string;
       title: string;
@@ -338,7 +351,7 @@ const title = computed(() => localized(props.contentType.title));
 const description = computed(() => localized(props.contentType.description));
 const filteredModelOptions = computed(() =>
   (props.modelOptions ?? []).filter((model) =>
-    localized(model.name ?? model.title)
+    `${localized(model.name ?? model.title)} ${model.institution ?? ''}`
       .toLocaleLowerCase()
       .includes(modelSearch.value.toLocaleLowerCase()),
   ),

@@ -41,7 +41,19 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           : args.state === 'empty'
             ? []
             : [{ id: 'institution-1', name: 'VU Senatas' }],
-      modelOptions: [],
+      modelOptions:
+        args.state === 'dutyType'
+          ? [
+              { id: 'duty-1', name: 'Studentų atstovas', institution: 'VU Senatas' },
+              { id: 'duty-2', name: 'Studentų atstovas', institution: 'MIF taryba' },
+              {
+                id: 'duty-3',
+                name: 'Studentų atstovas',
+                institution: 'TSPMI taryba',
+                can_change: false,
+              },
+            ]
+          : [],
       responsibilityGrants:
         args.state === 'dutyType'
           ? [
@@ -67,7 +79,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
               update: isEditor(args),
               delete: isEditor(args),
               manageLinks: isEditor(args),
-              manageAssignments: args.state === 'empty' && isEditor(args),
+              manageAssignments: ['empty', 'dutyType'].includes(args.state) && isEditor(args),
               manageResponsibilities: false,
             },
     }),
@@ -82,6 +94,21 @@ export default meta;
 export const InstitutionType = meta.story();
 
 export const DutyType = meta.story({ args: { state: 'dutyType' } });
+
+export const ChooseDuties = meta.story({
+  args: { state: 'dutyType', tab: 'models' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Tvarkyti susietus įrašus' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Susieti įrašai' }));
+    await expect(sheet.getByRole('checkbox', { name: /VU Senatas/ })).toBeChecked();
+    await userEvent.type(sheet.getByRole('searchbox'), 'mif');
+    await expect(sheet.getByRole('checkbox', { name: /MIF taryba/ })).not.toBeChecked();
+    await expect(sheet.queryByText('VU Senatas')).not.toBeInTheDocument();
+  },
+});
 
 export const Reader = meta.story({ args: { access: 'reader' } });
 

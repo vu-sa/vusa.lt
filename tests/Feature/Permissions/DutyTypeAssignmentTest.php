@@ -238,3 +238,14 @@ test('the type record lists what a subtype inherits from its parent', function (
     asUser($this->actor)->get(route('dutyTypes.show', $child))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('responsibilityGrants.0.inherited_from.title', $this->type->getTranslation('title', 'lt')));
 });
+
+test('the duties offered for a type name their institution', function (): void {
+    $this->manager->attachable_types()->attach($this->type);
+    $institution = Institution::factory()->for($this->tenant)->create();
+    $duty = Duty::factory()->for($institution)->create();
+
+    asUser($this->actor)->get(route('dutyTypes.show', $this->type))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->missing('modelOptions')
+            ->reloadOnly('modelOptions', fn (Assert $reload) => $reload->where('modelOptions', fn ($options) => collect($options)
+                ->firstWhere('id', $duty->id)['institution'] === $institution->getTranslation('name', 'lt'))));
+});

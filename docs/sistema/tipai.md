@@ -33,6 +33,8 @@ Institucijų ir pareigybių tipai tvarkomi atskirai. Renkantis sąrašą išliek
 
 </ChangelogNote>
 
+Susiejant pareigybes su tipu, prie kiekvienos rodoma jos institucija, todėl vienodai vadinamas pareigybes lengva atskirti. Ieškoti galima ir pagal institucijos pavadinimą.
+
 Skiltyje **Sistema → Tipai ir kategorijos** pasirenkamas vienas iš penkių sąrašų:
 
 - **Institucijų tipai** grupuoja institucijas, nustato valdymo sritį ir institucijų ryšius. Kurio tipo institucijos rodomos kaip _Valdyba_ padalinio kontaktuose, nustatoma [Sistemos paskirtyse](/sistema/nustatymai#sistemos-paskirtys).
