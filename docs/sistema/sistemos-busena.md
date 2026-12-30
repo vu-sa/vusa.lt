@@ -33,7 +33,7 @@ Puslapyje pateikiama penkių rūšių informacija: paslaugų sveikatos patikros,
 
 ### Paslaugų stebėsena
 
-Atvėrus puslapį arba paspaudus **Atnaujinti**, pateikiamas pagrindinių komponentų būsenos pjūvis. Automatinio periodinio atnaujinimo nėra:
+Atvėrus puslapį arba paspaudus **Atnaujinti**, pateikiamas pagrindinių komponentų būsenos pjūvis. Paslaugų patikros atnaujinamos rankiniu būdu:
 
 - **Redis** – greitoji atmintis ir sesijų saugykla;
 - **Duomenų bazė** – ryšys su MySQL duomenų baze ir lentelių būklė. Jei patikra nepavyksta, rodoma trumpa klaidos žinutė;
@@ -105,6 +105,21 @@ Superadministratoriui pateikiamas priežiūros veiksmų sąrašas:
 
 Veiksmai su žyma **Vykdoma eilėje** perduodami foninei užduočių eilei; veiksmai su perspėjimu
 **Gali laikinai sutrikdyti naudotojų darbą** reikalauja papildomo dėmesio.
+
+### Priežiūros darbų eiga {#prieziuros-darbu-eiga}
+
+<ChangelogNote date="2026-12-30" title="Priežiūros darbų eiga">
+
+Sistemos būsenoje gali stebėti paleistų paieškos ir SharePoint darbų eigą.
+
+</ChangelogNote>
+
+Paleidęs foninį veiksmą, jo eigą matysi skiltyje **Priežiūros darbai**. Vykdomų darbų sąrašas
+atsinaujina automatiškai. Paieškos darbai rodo dabartinį etapą arba atnaujintų įrašų skaičių.
+SharePoint rodo, kiek dokumentų patikrinta ir kiek patikrų nepavyko.
+
+Grįžęs į puslapį matysi vykdomus ir iki 10 paskutinių per 30 dienų pasibaigusių darbų.
+Jei toks pats darbas jau vyksta, matysi jo eigą.
 
 ### Prisijungimai pagal įrenginį (30 d.)
 

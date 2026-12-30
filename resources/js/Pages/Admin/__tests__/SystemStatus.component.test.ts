@@ -1,6 +1,7 @@
-import { router } from '@inertiajs/vue3';
+import { router, usePoll } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vite-plus/test';
+import { ref } from 'vue';
 
 import { ConfirmDialog } from '@/Components/Patterns';
 import SystemStatus from '@/Pages/Admin/SystemStatus.vue';
@@ -58,7 +59,7 @@ describe('SystemStatus', () => {
 
     expect(router.reload).toHaveBeenCalledOnce();
     expect(router.reload).toHaveBeenCalledWith({
-      only: ['status', 'deviceMetrics', 'listMetrics', 'lastUpdated'],
+      only: ['status', 'deviceMetrics', 'listMetrics', 'lastUpdated', 'maintenanceRuns'],
     });
   });
 
@@ -178,6 +179,34 @@ describe('SystemStatus', () => {
     const wrapper = mount(SystemStatus, { props: { ...props, maintenanceActions: [] } });
 
     expect(wrapper.find('[data-testid="maintenance-actions"]').exists()).toBe(false);
+  });
+
+  it('polls while checks are running and stops after the final result', async () => {
+    const poll = { start: vi.fn(), stop: vi.fn(), polling: ref(false) };
+    vi.mocked(usePoll).mockReturnValueOnce(poll);
+    const run = {
+      id: 'run',
+      action: 'sync-sharepoint-documents',
+      state: 'running' as const,
+      stage: 'documents',
+      completed: 1,
+      total: 3,
+      failed: 0,
+      queued_at: props.lastUpdated,
+      finished_at: null,
+    };
+    const wrapper = mount(SystemStatus, { props: { ...props, maintenanceRuns: [run] } });
+
+    expect(poll.start).toHaveBeenCalledOnce();
+    expect(wrapper.text()).toContain('sistema.maintenance.runs.states.running');
+
+    await wrapper.setProps({
+      maintenanceRuns: [{ ...run, state: 'failed', completed: 3, failed: 1 }],
+    });
+
+    expect(poll.stop).toHaveBeenCalledOnce();
+    expect(wrapper.text()).toContain('sistema.maintenance.runs.states.failed');
+    expect(wrapper.text()).toContain('sistema.maintenance.runs.failed_count');
   });
 
   it('posts the confirmed maintenance action', async () => {

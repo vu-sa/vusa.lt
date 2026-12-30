@@ -62,6 +62,29 @@ return [
         'queued_hint' => 'Runs in the background',
         'disruptive_hint' => 'Briefly affects users',
         'confirm_title' => 'Run “:action”?',
+        'runs' => [
+            'title' => 'Maintenance runs',
+            'count' => ':completed / :total',
+            'failed_count' => 'Failed checks: :count',
+            'states' => [
+                'queued' => 'Queued',
+                'running' => 'Running',
+                'completed' => 'Completed',
+                'failed' => 'Failed',
+                'interrupted' => 'Interrupted',
+            ],
+            'stages' => [
+                'collections' => 'Search collections',
+                'search_settings' => 'Applying search settings',
+                'public_search' => 'Public search',
+                'news' => 'News',
+                'pages' => 'Pages',
+                'institutions' => 'Institutions',
+                'calendar' => 'Calendar',
+                'meetings' => 'Meetings',
+                'documents' => 'SharePoint document checks',
+            ],
+        ],
         'actions' => [
             'refresh-public-content' => [
                 'label' => 'Refresh public content cache',
@@ -89,11 +112,11 @@ return [
             ],
             'sync-sharepoint-documents' => [
                 'label' => 'Sync SharePoint documents',
-                'description' => 'Refreshes stale documents from SharePoint (up to 50 at a time).',
+                'description' => 'Checks public links for the next group of stale SharePoint documents.',
             ],
             'reindex-search' => [
                 'label' => 'Reindex all search',
-                'description' => 'Recreates every Typesense collection. For about a minute, search may return incomplete results.',
+                'description' => 'Updates Typesense collections and search documents. Search may briefly return incomplete results.',
             ],
         ],
     ],

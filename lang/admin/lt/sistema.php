@@ -62,6 +62,29 @@ return [
         'queued_hint' => 'Vykdoma fone',
         'disruptive_hint' => 'Trumpam paveiks naudotojus',
         'confirm_title' => 'Paleisti „:action“?',
+        'runs' => [
+            'title' => 'Priežiūros darbai',
+            'count' => ':completed / :total',
+            'failed_count' => 'Nepavyko patikrinti: :count',
+            'states' => [
+                'queued' => 'Eilėje',
+                'running' => 'Vykdoma',
+                'completed' => 'Baigta',
+                'failed' => 'Nepavyko',
+                'interrupted' => 'Nutrūko',
+            ],
+            'stages' => [
+                'collections' => 'Paieškos kolekcijos',
+                'search_settings' => 'Taikomi paieškos nustatymai',
+                'public_search' => 'Viešoji paieška',
+                'news' => 'Naujienos',
+                'pages' => 'Puslapiai',
+                'institutions' => 'Institucijos',
+                'calendar' => 'Kalendorius',
+                'meetings' => 'Posėdžiai',
+                'documents' => 'SharePoint dokumentų patikros',
+            ],
+        ],
         'actions' => [
             'refresh-public-content' => [
                 'label' => 'Atnaujinti viešo turinio talpyklą',
@@ -89,7 +112,7 @@ return [
             ],
             'sync-sharepoint-documents' => [
                 'label' => 'Sinchronizuoti SharePoint dokumentus',
-                'description' => 'Atnaujina pasenusius dokumentus iš SharePoint (iki 50 vienu kartu).',
+                'description' => 'Patikrina atrinktų seniai tikrintų SharePoint dokumentų viešąsias nuorodas.',
             ],
             'reindex-search' => [
                 'label' => 'Perindeksuoti visą paiešką',

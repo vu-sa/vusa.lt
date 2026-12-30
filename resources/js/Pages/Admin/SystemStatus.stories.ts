@@ -97,3 +97,38 @@ export const BackgroundProblemsDarkCheck = meta.story({
   globals: { theme: 'dark' },
   tags: ['variant', 'dark-check'],
 });
+
+export const MaintenanceRunsPhone = meta.story({
+  ...phoneStory,
+  args: {
+    maintenanceRuns: [
+      {
+        id: 'active-run',
+        action: 'sync-sharepoint-documents',
+        state: 'running',
+        stage: 'documents',
+        completed: 12,
+        total: 30,
+        failed: 1,
+        queued_at: '2026-12-27T09:55:00Z',
+        finished_at: null,
+      },
+      {
+        id: 'finished-run',
+        action: 'reindex-search',
+        state: 'completed',
+        stage: 'search_settings',
+        completed: 18,
+        total: 18,
+        failed: null,
+        queued_at: '2026-12-27T09:30:00Z',
+        finished_at: '2026-12-27T09:45:00Z',
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('heading', { name: 'Priežiūros darbai' })).toBeVisible();
+    await expect(canvas.getByText('12 / 30')).toBeVisible();
+  },
+});

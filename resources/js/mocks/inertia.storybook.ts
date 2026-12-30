@@ -7,7 +7,7 @@ import { otherStoryLocale, storyLocale } from './storyLocale';
 
 const mock = createInertiaMock((implementation) => fn(implementation));
 
-export const { useRemember, router, useHttp, Head, Link, Deferred, WhenVisible, InfiniteScroll } =
+export const { useRemember, usePoll, router, useHttp, Head, Link, Deferred, WhenVisible, InfiniteScroll } =
   mock;
 
 export const usePage = fn(

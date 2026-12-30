@@ -151,7 +151,7 @@ return [
 
     'system_maintenance' => [
         'done' => 'Done.',
-        'queued' => 'The task is queued and will run within a few minutes.',
+        'queued' => 'Follow the task under Maintenance runs.',
         'failed' => 'The action failed. Check the log.',
     ],
 

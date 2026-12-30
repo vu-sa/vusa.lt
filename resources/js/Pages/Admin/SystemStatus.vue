@@ -4,7 +4,11 @@
       <Button
         variant="outline"
         class="u-touch"
-        @click="router.reload({ only: ['status', 'deviceMetrics', 'listMetrics', 'lastUpdated'] })"
+        @click="
+          router.reload({
+            only: ['status', 'deviceMetrics', 'listMetrics', 'lastUpdated', 'maintenanceRuns'],
+          })
+        "
       >
         <RefreshCw class="size-4" />
         {{ $t('Atnaujinti') }}
@@ -88,6 +92,39 @@
               class="mt-2 max-h-64 overflow-auto border border-border bg-card p-3 text-xs break-words whitespace-pre-wrap text-foreground"
               >{{ problem.error }}</pre>
           </details>
+        </li>
+      </ul>
+    </section>
+
+    <section v-if="maintenanceRuns?.length" class="space-y-4">
+      <h2 class="text-lg font-semibold text-foreground">
+        {{ $t('sistema.maintenance.runs.title') }}
+      </h2>
+      <ul class="divide-y divide-border border-y border-border" aria-live="polite">
+        <li v-for="run in maintenanceRuns" :key="run.id" class="py-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-medium">{{ maintenanceLabel(run.action) }}</p>
+              <p class="text-sm text-muted-foreground">
+                {{ formatNearDate(run.finished_at ?? run.queued_at) }}
+              </p>
+            </div>
+            <StatusBadge :status="runStatuses[run.state]" />
+          </div>
+          <div v-if="run.stage" class="mt-1 flex flex-wrap gap-x-3 text-sm text-muted-foreground">
+            <span>{{ $t(`sistema.maintenance.runs.stages.${run.stage}`) }}</span>
+            <span v-if="run.completed !== null && run.total !== null" class="tabular-nums">
+              {{
+                $t('sistema.maintenance.runs.count', {
+                  completed: String(run.completed),
+                  total: String(run.total),
+                })
+              }}
+            </span>
+            <span v-if="run.failed" class="text-status-danger">
+              {{ $t('sistema.maintenance.runs.failed_count', { count: String(run.failed) }) }}
+            </span>
+          </div>
         </li>
       </ul>
     </section>
@@ -291,7 +328,7 @@
 </template>
 
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, usePoll } from '@inertiajs/vue3';
 import {
   CircleCheck,
   CircleDashed,
@@ -303,7 +340,7 @@ import {
   TriangleAlert,
 } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { RuledGrid } from '@/Components/Brand';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
@@ -373,13 +410,53 @@ interface MaintenanceAction {
   queued: boolean;
   disruptive: boolean;
 }
+type MaintenanceRunState = 'queued' | 'running' | 'completed' | 'failed' | 'interrupted';
+interface MaintenanceRun {
+  id: string;
+  action: string;
+  state: MaintenanceRunState;
+  stage: string | null;
+  completed: number | null;
+  total: number | null;
+  failed: number | null;
+  queued_at: string;
+  finished_at: string | null;
+}
 const props = defineProps<{
   status?: Record<string, ServiceStatus>;
   lastUpdated: string;
   deviceMetrics?: DeviceMetrics;
   listMetrics?: ListMetrics;
   maintenanceActions?: MaintenanceAction[];
+  maintenanceRuns?: MaintenanceRun[];
 }>();
+const runStatuses: Record<MaintenanceRunState, StatusPresentation> = {
+  queued: { label: $t('sistema.maintenance.runs.states.queued'), role: 'neutral', icon: Clock },
+  running: {
+    label: $t('sistema.maintenance.runs.states.running'),
+    role: 'progress',
+    icon: LoaderCircle,
+  },
+  completed: {
+    label: $t('sistema.maintenance.runs.states.completed'),
+    role: 'success',
+    icon: CircleCheck,
+  },
+  failed: { label: $t('sistema.maintenance.runs.states.failed'), role: 'danger', icon: CircleX },
+  interrupted: {
+    label: $t('sistema.maintenance.runs.states.interrupted'),
+    role: 'attention',
+    icon: TriangleAlert,
+  },
+};
+
+const { start, stop } = usePoll(5000, { only: ['maintenanceRuns'] }, { autoStart: false });
+watch(
+  () => props.maintenanceRuns?.some((run) => run.state === 'queued' || run.state === 'running'),
+  (active) => (active ? start() : stop()),
+  { immediate: true },
+);
+
 const labels: Record<string, string> = {
   ex_officio: 'Ex officio',
   redis: 'Redis',
