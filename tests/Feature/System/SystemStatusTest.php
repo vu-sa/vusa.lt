@@ -291,6 +291,26 @@ describe('SystemStatus: Maintenance actions', function (): void {
                 ->missing('status')->where('maintenanceRuns.0.action', 'reindex-search')));
     });
 
+    test('local sync queues launch dashboard maintenance in a background process', function (SystemMaintenanceAction $action): void {
+        app()->instance('env', 'local');
+        config(['queue.default' => 'sync', 'queue.connections.long-running.driver' => 'sync']);
+        Queue::fake();
+
+        asUser($this->user)->withSession(['_token' => 'maintenance-token'])
+            ->post(route('systemStatus.maintenance'), ['action' => $action->value, '_token' => 'maintenance-token'])
+            ->assertSessionHas('success', __('messages.system_maintenance.queued'));
+
+        $run = app(MaintenanceRunLog::class)->query()->sole();
+        expect($run->state)->toBe('queued');
+
+        Queue::assertPushed(RunSystemMaintenance::class, fn (RunSystemMaintenance $job) => $job->connection === 'background'
+            && $job->runId === $run->id
+            && $job->action === $action);
+    })->with([
+        SystemMaintenanceAction::ReindexSearch,
+        SystemMaintenanceAction::SyncSharepointDocuments,
+    ]);
+
     test('institution refresh reports the number of institutions indexed before completing', function (): void {
         config(['scout.driver' => 'collection', 'scout.queue' => true]);
         $runs = app(MaintenanceRunLog::class);
@@ -377,18 +397,6 @@ describe('SystemStatus: Maintenance actions', function (): void {
             'total' => 0,
         ]);
     });
-    test('local reindexing uses the background process with a sync queue', function (): void {
-        app()->instance('env', 'local');
-        config(['queue.connections.long-running.driver' => 'sync']);
-        Queue::fake();
-
-        asUser($this->user)->withSession(['_token' => 'maintenance-token'])
-            ->post(route('systemStatus.maintenance'), ['action' => 'reindex-search', '_token' => 'maintenance-token'])
-            ->assertSessionHas('success', __('messages.system_maintenance.queued'));
-
-        Queue::assertPushed(ReindexSearchJob::class, fn (ReindexSearchJob $job) => $job->connection === 'background');
-    });
-
 });
 
 test('a member without role-reading permission cannot open system status', function (): void {

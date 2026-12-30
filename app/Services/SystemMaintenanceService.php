@@ -78,7 +78,15 @@ class SystemMaintenanceService
         }
 
         try {
-            Bus::dispatch(new RunSystemMaintenance($run['id'], $action));
+            $job = new RunSystemMaintenance($run['id'], $action);
+            $connection = $job->connection ?? config('queue.default');
+
+            // Scout registers its import commands in the CLI process.
+            if (app()->isLocal() && config("queue.connections.{$connection}.driver") === 'sync') {
+                $job->onConnection('background');
+            }
+
+            Bus::dispatch($job);
             $accepted = true;
         } catch (Throwable $exception) {
             $runs->finish($run['id'], 'failed', expectedState: 'queued');
