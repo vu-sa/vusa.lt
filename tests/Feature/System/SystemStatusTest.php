@@ -271,6 +271,18 @@ describe('SystemStatus: Maintenance actions', function (): void {
 
         Queue::assertPushed(ReindexSearchJob::class, fn (ReindexSearchJob $job) => $job->connection === 'long-running');
     });
+    test('local reindexing uses the background process with a sync queue', function (): void {
+        app()->instance('env', 'local');
+        config(['queue.connections.long-running.driver' => 'sync']);
+        Queue::fake();
+
+        asUser($this->user)->withSession(['_token' => 'maintenance-token'])
+            ->post(route('systemStatus.maintenance'), ['action' => 'reindex-search', '_token' => 'maintenance-token'])
+            ->assertSessionHas('success', __('messages.system_maintenance.queued'));
+
+        Queue::assertPushed(ReindexSearchJob::class, fn (ReindexSearchJob $job) => $job->connection === 'background');
+    });
+
 });
 
 test('a member without role-reading permission cannot open system status', function (): void {
