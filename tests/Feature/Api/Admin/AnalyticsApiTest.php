@@ -87,6 +87,21 @@ test('scopes the upstream request to the tenant hostname', function (): void {
         && $request['hostname'] === $tenant->publicHostname());
 });
 
+test('leaves the scraper countries out of every upstream request', function (): void {
+    fakeUmami();
+
+    $tenant = Tenant::query()->first();
+    $user = makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
+
+    asUser($user)->getJson(route('api.v1.admin.analytics.overview', ['tenant_id' => $tenant->id]))
+        ->assertSuccessful();
+
+    $requests = Http::recorded(fn ($request) => str_contains($request->url(), '/api/websites/'));
+
+    expect($requests)->not->toBeEmpty()
+        ->and($requests->every(fn (array $pair) => $pair[0]['country'] === 'neq.SG,CN'))->toBeTrue();
+});
+
 test('forbids reading a tenant the user does not manage', function (): void {
     fakeUmami();
 
