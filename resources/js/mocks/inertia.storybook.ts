@@ -7,8 +7,17 @@ import { otherStoryLocale, storyLocale } from './storyLocale';
 
 const mock = createInertiaMock((implementation) => fn(implementation));
 
-export const { useRemember, usePoll, router, useHttp, Head, Link, Deferred, WhenVisible, InfiniteScroll } =
-  mock;
+export const {
+  useRemember,
+  usePoll,
+  router,
+  useHttp,
+  Head,
+  Link,
+  Deferred,
+  WhenVisible,
+  InfiniteScroll,
+} = mock;
 
 export const usePage = fn(
   (): { props: Record<string, unknown>; url?: string; component?: string } => {
