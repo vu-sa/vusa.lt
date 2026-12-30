@@ -188,7 +188,7 @@ class BatchUpdateDutyUsersRequest extends FormRequest
         );
 
         $validator->sometimes(
-            ['user_changes.*.photo_media', 'user_changes.*.curators_photo_media'],
+            ['user_changes.*.photo_media', 'user_changes.*.curator_lead_photo_media'],
             'missing',
             function (Fluent $input, mixed $change): bool {
                 if (! $change instanceof Fluent) {

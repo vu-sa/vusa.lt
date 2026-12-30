@@ -29,8 +29,8 @@ class RefreshPersonPhoto
                         self::slot($term->setRelation('photoMedia', $current), 'photo');
                     }
 
-                    if ($term->curators_photo_media_id === $current->id) {
-                        self::slot($term->setRelation('curatorsPhotoMedia', $current), 'curators_photo');
+                    if ($term->curator_lead_photo_media_id === $current->id) {
+                        self::slot($term->setRelation('curatorLeadPhotoMedia', $current), 'curator_lead_photo');
                     }
                 });
         }, attempts: 3);

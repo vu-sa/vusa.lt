@@ -211,7 +211,7 @@ class ApplyExOfficioReview
             }
             $remainder = new Dutiable([...$details, ...$period, 'assignment_origin' => 'manual']);
             Gate::forUser($actor)->authorize('manageDutiable', $remainder);
-            $remainder->forceFill($row->only(['photo_media_id', 'curators_photo_media_id']))->save();
+            $remainder->forceFill($row->only(['photo_media_id', 'curator_lead_photo_media_id']))->save();
             // The linked part ending where a kept remainder begins is not a change in access.
             if ($source->end_date !== null && $period['start_date'] > $source->end_date->toDateString()) {
                 $suppressed['ended'] = $period['start_date'];

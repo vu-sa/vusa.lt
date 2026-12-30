@@ -1,107 +1,61 @@
 <template>
-  <div class="@container space-y-3" data-slot="person-photo-field">
-    <!-- ImageUpload keeps its own copy of the shown file, so a picked photo needs a fresh one. -->
-    <ImageUpload
-      :key="picks"
-      :image
-      mode="media"
-      cropper
-      :focal-point="mayEdit"
-      preview-aspect="4/3"
-      :full-width
-      @update:image="setFromUpload"
+  <div class="flex flex-wrap items-center gap-3" data-slot="person-photo-field">
+    <span
+      class="flex aspect-[4/3] w-28 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-(--inset) text-muted-foreground"
     >
-      <template #actions>
-        <Button
-          v-if="choices.length > 0"
-          type="button"
-          variant="outline"
-          size="sm"
-          class="u-touch"
-          :aria-expanded="choosing"
-          :aria-controls="listId"
-          @click="choosing = !choosing"
-        >
-          <Images class="mr-1.5 size-4" aria-hidden="true" />
-          {{ $t('person_photos.choose') }}
-        </Button>
-      </template>
-    </ImageUpload>
+      <img
+        v-if="image"
+        :src="image.thumb"
+        :alt="$t('files.ui.preview')"
+        class="size-full object-cover"
+        :style="{ objectPosition: image.focal_point ?? '50% 30%' }"
+      />
+      <UserRound v-else class="size-6" aria-hidden="true" />
+    </span>
+    <Button type="button" variant="outline" class="u-touch" @click="open = true">
+      <Images class="size-4" aria-hidden="true" />
+      {{ $t(image ? 'person_photos.change' : 'person_photos.choose') }}
+    </Button>
 
-    <ul
-      v-if="choosing && choices.length > 0"
-      :id="listId"
-      class="grid grid-cols-2 gap-2 @md:grid-cols-3"
-      data-testid="person-photo-choices"
-    >
-      <li v-for="photo in choices" :key="photo.id ?? photo.url">
-        <button
-          type="button"
-          class="block w-full overflow-hidden rounded-md border border-border transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          :aria-label="choiceLabel(photo)"
-          @click="choose(photo)"
-        >
-          <img
-            :src="photo.thumb"
-            alt=""
-            loading="lazy"
-            class="aspect-[4/3] w-full object-cover"
-            :style="{ objectPosition: photo.focal_point ?? '50% 30%' }"
-          />
-        </button>
-      </li>
-    </ul>
+    <PersonPhotoPicker
+      v-model:open="open"
+      :title="title ?? $t('person_photos.photo')"
+      :user-id="userId ?? null"
+      :image
+      :clear-label="clearLabel ?? $t('person_photos.no_photo')"
+      @select="choose"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { Images } from '@lucide/vue';
+import { Images, UserRound } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, useId, watch } from 'vue';
+import { ref, watch } from 'vue';
 
-import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
+import PersonPhotoPicker from '@/Components/AdminForms/PersonPhotoPicker.vue';
 import { Button } from '@/Components/ui/button';
-import { photoUseLabels, usePersonPhotos } from '@/Composables/usePersonPhotos';
-import type { ImageData, PersonPhoto } from '@/Types/media';
+import { deletedPersonPhoto } from '@/Composables/usePersonPhotos';
+import type { ImageData } from '@/Types/media';
 
-const props = defineProps<{
+defineProps<{
   /** Whose photos to offer; without one (a person being created) only an upload is possible. */
   userId?: string | null;
-  fullWidth?: boolean;
+  title?: string;
+  /** What choosing no photo means here; „Be nuotraukos“ by default. */
+  clearLabel?: string;
 }>();
 
 const image = defineModel<ImageData | null>('image', { default: null });
+const open = ref(false);
 
-const listId = useId();
-const picks = ref(0);
-const choosing = ref(false);
-
-const { photos } = usePersonPhotos(() => props.userId ?? null);
-
-let clearedByUpload = false;
-const setFromUpload = (value: ImageData | null) => {
-  clearedByUpload = value === null;
-  image.value = value;
+const choose = (photo: ImageData | null) => {
+  image.value = photo;
+  open.value = false;
 };
 
-// Cleared from outside (another person picked, the photo deleted): stop showing the old one.
-watch(image, (value) => {
-  if (value === null && !clearedByUpload) picks.value++;
-  clearedByUpload = false;
+// A deleted photo still held by the unsaved form would be refused on save.
+watch(deletedPersonPhoto, (id) => {
+  if (id !== null && image.value?.id === id) image.value = null;
 });
-
-const choices = computed(() => photos.value.filter((photo) => photo.id !== image.value?.id));
-const mayEdit = computed(
-  () => photos.value.find((photo) => photo.id === image.value?.id)?.can_edit ?? true,
-);
-
-const choiceLabel = (photo: PersonPhoto) =>
-  [$t('person_photos.choose_one'), ...photoUseLabels(photo)].join(' · ');
-
-const choose = (photo: PersonPhoto) => {
-  const { uses: _uses, can_edit: _canEdit, can_delete: _canDelete, ...data } = photo;
-  image.value = data;
-  picks.value++;
-  choosing.value = false;
-};
 </script>

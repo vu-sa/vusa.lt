@@ -463,14 +463,14 @@ describe('integration coordinators and English mentors', function (): void {
         Storage::fake('spatieMediaLibrary');
         $term = Dutiable::query()->where('dutiable_id', $lead)->sole();
         $termPhoto = setPersonPhoto($term, 'photo');
-        $curatorsPhoto = setPersonPhoto($term, 'curators_photo');
+        $curatorLeadPhoto = setPersonPhoto($term, 'curator_lead_photo');
 
         $this->get(LocalizedRouteSlugs::route('contacts.dutyType', ['subdomain' => 'mif', 'type' => 'kuratoriai'], 'lt'))
             ->assertOk()->assertInertia(fn (Assert $page) => $page
             ->has('curatorLeads', 1)
             ->where('curatorLeads.0.id', $lead)
-            ->where('curatorLeads.0.duties.0.pivot.photo_media.id', $curatorsPhoto->id)
-            ->where('curatorLeads.0.duties.0.pivot.additional_photo', $term->fresh()->imageData('curators_photo')['thumb'])
+            ->where('curatorLeads.0.duties.0.pivot.photo_media.id', $curatorLeadPhoto->id)
+            ->where('curatorLeads.0.duties.0.pivot.additional_photo', $term->fresh()->imageData('curator_lead_photo')['thumb'])
             ->has('contacts', 3)
             ->where('activeDutyTypeTab', 'kuratoriai'));
 

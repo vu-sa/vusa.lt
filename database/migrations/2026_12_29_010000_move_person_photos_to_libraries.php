@@ -9,7 +9,7 @@ return new class extends Migration
 {
     private const array SLOTS = [
         'users' => ['profile_photo_media_id'],
-        'dutiables' => ['photo_media_id', 'curators_photo_media_id'],
+        'dutiables' => ['photo_media_id', 'curator_lead_photo_media_id'],
     ];
 
     public function up(): void
@@ -26,6 +26,23 @@ return new class extends Migration
                 }
             }
         }
+
+        if (DB::getDriverName() === 'sqlite') {
+            DB::statement('ALTER TABLE media ADD COLUMN uploaded_by CHAR(26) REFERENCES users(id) ON DELETE SET NULL');
+            Schema::table('media', fn (Blueprint $blueprint) => $blueprint->index('uploaded_by'));
+        } else {
+            Schema::table('media', fn (Blueprint $blueprint) => $blueprint
+                ->foreignUlid('uploaded_by')->nullable()->index()->constrained('users')->nullOnDelete());
+        }
+
+        // A few accounts hold an organisation's name here instead of an address.
+        DB::table('users')->whereNotNull('profile_photo_path')
+            ->whereNotLike('profile_photo_path', '/%')->whereNotLike('profile_photo_path', 'http%')
+            ->update([
+                'profile_photo_path' => null,
+                'profile_photo_focal_point' => null,
+                'updated_at' => DB::raw('updated_at'),
+            ]);
 
         DB::table('media')->join('users', 'users.id', '=', 'media.model_id')
             ->whereIn('media.model_type', ['user', 'App\\Models\\User'])
@@ -58,9 +75,9 @@ return new class extends Migration
         // Once moved back, a shared photo is skipped by later slots, so the profile wins.
         $this->restore('users', 'profile_photo_media_id', 'user', 'profile_photo');
         $this->restore('dutiables', 'photo_media_id', 'dutiable', 'photo');
-        $this->restore('dutiables', 'curators_photo_media_id', 'dutiable', 'photo');
+        $this->restore('dutiables', 'curator_lead_photo_media_id', 'dutiable', 'photo');
 
-        foreach (self::SLOTS as $table => $columns) {
+        foreach ([...self::SLOTS, 'media' => ['uploaded_by']] as $table => $columns) {
             Schema::table($table, function (Blueprint $blueprint) use ($columns): void {
                 foreach ($columns as $column) {
                     if (DB::getDriverName() !== 'sqlite') {

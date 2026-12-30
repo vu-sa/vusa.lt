@@ -25,7 +25,7 @@ class PersonPhotoApiController extends ApiController
     {
         $media = $sync->upload($user, $request->validated('photo_media'), $request->user());
 
-        return $this->jsonSuccess($photos->describe($media, [], full: true), status: 201);
+        return $this->jsonSuccess($photos->describe($media, [], full: true, uploader: $request->user()->name), status: 201);
     }
 
     #[Authorize('managePhotos', 'user')]

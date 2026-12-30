@@ -2,7 +2,7 @@ import { computed } from 'vue';
 
 import preview from '#storybook/preview';
 import { withPageProps } from '@/mocks/withPageProps';
-import { imageFromCachedUrl } from '@/Types/media';
+import type { ImageData } from '@/Types/media';
 
 import NewsArticleLayout from './NewsArticleLayout.vue';
 import NewsCard from './NewsCard.vue';
@@ -23,6 +23,18 @@ const PLACEHOLDER_IMAGES = [
 
 type LayoutProps = InstanceType<typeof NewsArticleLayout>['$props'];
 
+const photo = (url: string | undefined): ImageData => ({
+  id: null,
+  url: url!,
+  thumb: url!,
+  srcset: null,
+  width: null,
+  height: null,
+  focal_point: null,
+  alt: null,
+  author: null,
+});
+
 const related: NonNullable<LayoutProps['relatedArticles']> = [
   {
     id: 2,
@@ -32,7 +44,7 @@ const related: NonNullable<LayoutProps['relatedArticles']> = [
     publish_time: '2026-08-12T07:33:47.000000Z',
     permalink: 'bendrabutis',
     url: '/lt/naujiena/bendrabutis',
-    image_media: imageFromCachedUrl(PLACEHOLDER_IMAGES[1]),
+    image_media: photo(PLACEHOLDER_IMAGES[1]),
     image: PLACEHOLDER_IMAGES[1]!,
   },
   {
@@ -43,7 +55,7 @@ const related: NonNullable<LayoutProps['relatedArticles']> = [
     publish_time: '2026-08-08T15:04:05.000000Z',
     permalink: 'stovyklos',
     url: '/lt/naujiena/stovyklos',
-    image_media: imageFromCachedUrl(PLACEHOLDER_IMAGES[2]),
+    image_media: photo(PLACEHOLDER_IMAGES[2]),
     image: PLACEHOLDER_IMAGES[2]!,
   },
   {
@@ -54,7 +66,7 @@ const related: NonNullable<LayoutProps['relatedArticles']> = [
     publish_time: '2026-08-02T15:04:13.000000Z',
     permalink: 'planavimas',
     url: '/lt/naujiena/planavimas',
-    image_media: imageFromCachedUrl(PLACEHOLDER_IMAGES[0]),
+    image_media: photo(PLACEHOLDER_IMAGES[0]),
     image: PLACEHOLDER_IMAGES[0]!,
   },
 ];

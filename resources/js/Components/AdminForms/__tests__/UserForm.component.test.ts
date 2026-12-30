@@ -13,14 +13,6 @@ vi.mock('@/Components/AdminForms/useDuplicateUserCheck', () => ({
   useDuplicateUserCheck: () => ({ matches: { value: [] } }),
 }));
 
-vi.mock('@/Composables/usePersonPhotos', async () => {
-  const { ref } = await import('vue');
-  return {
-    usePersonPhotos: () => ({ photos: ref([]) }),
-    photoUseLabels: () => [],
-  };
-});
-
 vi.stubGlobal('route', (name?: string) =>
   name === undefined ? { current: () => false } : `/mocked/${name}`,
 );

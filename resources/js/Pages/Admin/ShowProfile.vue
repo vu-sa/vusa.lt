@@ -57,21 +57,12 @@
           />
         </FormFieldWrapper>
       </div>
-
-      <FormFieldWrapper
-        id="user-picture"
-        :label="$t('forms.fields.picture')"
-        :error="form.errors['profile_photo_media.id']"
-      >
-        <PersonPhotoField v-model:image="form.profile_photo_media" :user-id="user.id" />
-      </FormFieldWrapper>
     </div>
 
     <PersonPhotoLibrary
       :user-id="user.id"
-      :profile-photo="savedPhoto"
+      :profile-photo="user.profile_photo_media ?? null"
       :terms="photoTerms"
-      @deleted="forgetPhoto"
     />
 
     <!-- Slaptažodžio keitimas -->
@@ -306,7 +297,6 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
-import PersonPhotoField from '@/Components/AdminForms/PersonPhotoField.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
 import FormPage from '@/Components/Layouts/FormPage.vue';
@@ -318,11 +308,10 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/Components/
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { useApiMutation } from '@/Composables/useApi';
-import { refreshPersonPhotos } from '@/Composables/usePersonPhotos';
 import { resetInitialization } from '@/Composables/useTutorialProgress';
 import PersonPhotoLibrary from '@/Features/Admin/Photos/PersonPhotoLibrary.vue';
 import { ModelEnum } from '@/Types/enums';
-import { imageFromCachedUrl, type ImageData, type PhotoTerm } from '@/Types/media';
+import type { ImageData, PhotoTerm } from '@/Types/media';
 import { cn } from '@/Utils/Shadcn/utils';
 
 const props = defineProps<{
@@ -330,12 +319,6 @@ const props = defineProps<{
   /** The person's own current and upcoming duties. */
   photoTerms: PhotoTerm[];
 }>();
-
-const savedPhoto = computed(
-  () =>
-    props.user.profile_photo_media ??
-    imageFromCachedUrl(props.user.profile_photo_path, props.user.profile_photo_focal_point),
-);
 
 const userTitle = computed(() => props.user.name || $t('Profilis'));
 const userHeadTitle = computed(() =>
@@ -371,7 +354,6 @@ const relatedPages = computed(() => [
 const form = useForm({
   phone: (props.user.phone ?? null) as string | null,
   facebook_url: (props.user.facebook_url ?? null) as string | null,
-  profile_photo_media: savedPhoto.value as ImageData | null,
   pronouns: (Array.isArray(props.user.pronouns) || !props.user.pronouns
     ? { lt: '', en: '' }
     : { lt: '', en: '', ...(props.user.pronouns as Record<string, string>) }) as Record<
@@ -380,14 +362,6 @@ const form = useForm({
   >,
   show_pronouns: Boolean(props.user.show_pronouns),
 });
-
-/** A deleted photo still picked in the unsaved form would be refused on save. */
-const forgetPhoto = (id: number) => {
-  if (form.profile_photo_media?.id === id) {
-    form.defaults('profile_photo_media', null);
-    form.profile_photo_media = null;
-  }
-};
 
 const passwordForm = useForm({
   current_password: '',
@@ -419,7 +393,6 @@ const closePasswordSection = () => {
 const fieldIds = {
   phone: 'user-phone',
   facebook_url: 'user-facebook',
-  profile_photo_media: 'user-picture',
   pronouns: 'user-pronouns',
   show_pronouns: 'user-show-pronouns',
 };
@@ -435,7 +408,6 @@ watch(hasPronouns, (has) => {
 const handleSubmit = () => {
   form.patch(route('profile.update'), {
     preserveScroll: true,
-    onSuccess: refreshPersonPhotos,
   });
 };
 

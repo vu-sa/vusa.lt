@@ -149,7 +149,7 @@ class DutiableController extends AdminController
             $affectedDuties = collect([$source]);
         }
 
-        if (Arr::hasAny($data, ['photo_media', 'curators_photo_media'])) {
+        if (Arr::hasAny($data, ['photo_media', 'curator_lead_photo_media'])) {
             User::withTrashed()->lockForUpdate()->findOrFail($term->dutiable_id);
         }
         $term->refreshForUpdate();
@@ -180,11 +180,11 @@ class DutiableController extends AdminController
                     ->where('ended_by_institution_deactivation', false)
                     ->whereNotIn('duty_id', $duty->exOfficioTargetDuties->modelKeys()), actor: $actor);
                 $term->setRelation('duty', $duty);
-                if (! app(PersonPhotos::class)->takesCuratorsPhoto($duty)) {
-                    $term->curators_photo_media_id = null;
+                if (! app(PersonPhotos::class)->takesCuratorLeadPhoto($duty)) {
+                    $term->curator_lead_photo_media_id = null;
                 }
             }
-            $term->fill(Arr::except($data, ['photo_media', 'curators_photo_media']))->save();
+            $term->fill(Arr::except($data, ['photo_media', 'curator_lead_photo_media']))->save();
             $assignments->enforceTenantQuota($duty, $tenantId, $actor, $attribute, $windows);
             app(SyncPersonPhoto::class)->termFromValidated($term, $data, $actor);
         }, actor: $actor);

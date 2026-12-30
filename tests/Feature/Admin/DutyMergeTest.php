@@ -452,7 +452,7 @@ describe('merging what the duty owns', function (): void {
             'generated_conversions' => [], 'responsive_images' => [],
         ]);
 
-        $seat->forceFill(['photo_media_id' => $photo->id, 'curators_photo_media_id' => $photo->id])->save();
+        $seat->forceFill(['photo_media_id' => $photo->id, 'curator_lead_photo_media_id' => $photo->id])->save();
 
         asUser($this->admin)->post(route('duties.mergeDuties'), [
             'target_duty_id' => $this->target->id, 'source_duty_ids' => [$this->source->id],
@@ -461,11 +461,11 @@ describe('merging what the duty owns', function (): void {
         $history = $person->dutiables()->whereKeyNot($term->id)->orderBy('start_date')->get();
         expect($photo->fresh()->model_id)->toBe($person->id)
             ->and($term->fresh()->photo_media_id)->toBe($photo->id)
-            ->and($term->fresh()->curators_photo_media_id)->toBe($photo->id)
+            ->and($term->fresh()->curator_lead_photo_media_id)->toBe($photo->id)
             ->and($term->fresh()->additional_photo_focal_point)->toBe('40% 60%')
             ->and($history)->toHaveCount(2)
             ->and($history->pluck('photo_media_id')->all())->toBe([$photo->id, $photo->id])
-            ->and($history->pluck('curators_photo_media_id')->all())->toBe([$photo->id, $photo->id])
+            ->and($history->pluck('curator_lead_photo_media_id')->all())->toBe([$photo->id, $photo->id])
             ->and($history->pluck('additional_photo_focal_point')->all())->toBe(['40% 60%', '40% 60%']);
     });
 

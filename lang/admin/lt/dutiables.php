@@ -5,7 +5,7 @@ return [
         'saved' => 'Nuotraukos atnaujintos.',
         'reference' => 'Pasirink nuotrauką iš šio žmogaus nuotraukų bibliotekos arba įkelk naują.',
         'shared_properties' => 'Bendrai naudojamos nuotraukos duomenis gali keisti tik pats žmogus arba jo profilį redaguojantys asmenys.',
-        'curators_type' => 'Atskira kuratorių puslapio nuotrauka skirta tik integracijos koordinavimo pareigoms.',
+        'curator_lead_type' => 'Nuotrauka virš kuratorių skirta tik integracijos koordinavimo pareigoms.',
     ],
     'cadence_ordinal' => ':number-:ending kadencija',
     'nesting' => [

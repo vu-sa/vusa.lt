@@ -26,7 +26,7 @@ class SyncPersonPhoto
     public function termFromValidated(Dutiable $term, array $validated, User $actor): void
     {
         $this->fromValidated($term, 'photo', $validated, 'photo_media', $actor);
-        $this->fromValidated($term, 'curators_photo', $validated, 'curators_photo_media', $actor);
+        $this->fromValidated($term, 'curator_lead_photo', $validated, 'curator_lead_photo_media', $actor);
     }
 
     public function execute(User|Dutiable $owner, string $slot, ?array $ref, User $actor): void
@@ -34,7 +34,7 @@ class SyncPersonPhoto
         $relation = match (true) {
             $owner instanceof User && $slot === 'profile_photo' => 'profilePhotoMedia',
             $owner instanceof Dutiable && $slot === 'photo' => 'photoMedia',
-            $owner instanceof Dutiable && $slot === 'curators_photo' => 'curatorsPhotoMedia',
+            $owner instanceof Dutiable && $slot === 'curator_lead_photo' => 'curatorLeadPhotoMedia',
             default => throw new InvalidArgumentException("Unknown photo slot [{$slot}]."),
         };
         $column = $slot.'_media_id';
@@ -44,8 +44,8 @@ class SyncPersonPhoto
             $record = $owner instanceof User ? $person : Dutiable::query()->lockForUpdate()->findOrFail($owner->id);
             abort_if($record instanceof Dutiable && ($record->dutiable_id !== $person->id || $record->dutiable_type !== $person->getMorphClass()), 409);
 
-            if ($ref !== null && $slot === 'curators_photo' && ! $this->photos->takesCuratorsPhoto($record->loadMissing('duty')->duty)) {
-                throw ValidationException::withMessages([$slot.'_media' => __('dutiables.photos.curators_type')]);
+            if ($ref !== null && $slot === 'curator_lead_photo' && ! $this->photos->takesCuratorLeadPhoto($record->loadMissing('duty')->duty)) {
+                throw ValidationException::withMessages([$slot.'_media' => __('dutiables.photos.curator_lead_type')]);
             }
 
             $previous = $record->{$column};
@@ -53,7 +53,7 @@ class SyncPersonPhoto
             $changed = $media !== null && $this->updateProperties($media, $ref, $record, $column, $person, $actor);
             $id = $media?->id;
 
-            if ($previous !== $id || $ref === null) {
+            if ($previous !== $id) {
                 $record->getConnection()->table($record->getTable())->where('id', $record->id)->update([
                     $column => $id,
                     'updated_at' => DB::raw('updated_at'),
@@ -127,7 +127,7 @@ class SyncPersonPhoto
 
     private function attach(User $person, Media $media, array $ref, User $actor): void
     {
-        $media->setCustomProperty('uploaded_by', (string) $actor->id);
+        $media->setAttribute('uploaded_by', $actor->id);
         $this->images->attachStaged($person, User::PHOTOS, $media, $ref);
     }
 
@@ -138,7 +138,7 @@ class SyncPersonPhoto
             return false;
         }
 
-        if ($actor->cannot('managePhotos', $person) && $this->usedElsewhere($media, $record, $column)) {
+        if (! $this->photos->manages($actor, $person) && $this->usedElsewhere($media, $record, $column)) {
             throw ValidationException::withMessages([substr($column, 0, -3) => __('dutiables.photos.shared_properties')]);
         }
 
@@ -153,8 +153,8 @@ class SyncPersonPhoto
             ->when($record instanceof User, fn ($query) => $query->whereKeyNot($record->id))->lockForUpdate()->first(['id']) !== null
             || Dutiable::query()->where('photo_media_id', $media->id)
                 ->when($column === 'photo_media_id', fn ($query) => $query->whereKeyNot($record->id))->lockForUpdate()->first(['id']) !== null
-            || Dutiable::query()->where('curators_photo_media_id', $media->id)
-                ->when($column === 'curators_photo_media_id', fn ($query) => $query->whereKeyNot($record->id))->lockForUpdate()->first(['id']) !== null;
+            || Dutiable::query()->where('curator_lead_photo_media_id', $media->id)
+                ->when($column === 'curator_lead_photo_media_id', fn ($query) => $query->whereKeyNot($record->id))->lockForUpdate()->first(['id']) !== null;
     }
 
     private function refreshCleared(User|Dutiable $record, string $column, string $slot): void

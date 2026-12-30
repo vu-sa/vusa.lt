@@ -72,14 +72,6 @@ const duty = {
   institution: { name: 'VU SA MIF' },
 };
 
-vi.mock('@/Composables/usePersonPhotos', async () => {
-  const { ref } = await import('vue');
-  return {
-    usePersonPhotos: () => ({ photos: ref([]) }),
-    photoUseLabels: () => [],
-  };
-});
-
 const mountSheet = (props: Record<string, unknown> = {}, realDatePickers = false) => {
   const wrapper = mount(AssignDutyUserSheet, {
     props: { open: true, duty, ...props },
@@ -601,7 +593,7 @@ describe('AssignDutyUserSheet.vue', () => {
 
     it('offers and sends a second photo only on an integration coordinator duty', () => {
       vi.mocked(usePage).mockReturnValue(createMockPage({ integrationCoordinatorTypeIds: [31] }));
-      const sent = (props: Record<string, unknown>) => {
+      const sent = (props: Record<string, unknown>, photo: { id: number } | null = null) => {
         const wrapper = mountSheet(props);
         const transform = vi.mocked(lastForm().transform).mock.calls[0]![0] as (
           data: Record<string, unknown>,
@@ -609,9 +601,9 @@ describe('AssignDutyUserSheet.vue', () => {
         const empty = { lt: '', en: '' };
 
         return {
-          field: wrapper.find('[for="curators_photo_media"]').exists(),
+          field: wrapper.find('[for="curator_lead_photo_media"]').exists(),
           payload: transform({
-            curators_photo_media: null,
+            curator_lead_photo_media: photo,
             description: empty,
             study_program_note: empty,
           }),
@@ -622,33 +614,40 @@ describe('AssignDutyUserSheet.vue', () => {
 
       const coordinator = sent({ duty: { ...duty, types: [{ id: 6 }] } });
       expect(coordinator.field).toBe(false);
-      expect(coordinator.payload).not.toHaveProperty('curators_photo_media');
+      expect(coordinator.payload).not.toHaveProperty('curator_lead_photo_media');
 
-      const cleared = sent({ duty: lead, dutiable: { ...term, curators_photo_media: null } });
+      const withPhoto = { ...term, curator_lead_photo_media: { id: 7 } };
+      const cleared = sent({ duty: lead, dutiable: withPhoto });
       expect(cleared.field).toBe(true);
-      expect(cleared.payload).toHaveProperty('curators_photo_media', null);
+      expect(cleared.payload).toHaveProperty('curator_lead_photo_media', null);
 
-      // Loaded without the photo, so an empty field says nothing about it.
-      expect(sent({ duty: lead, dutiable: term }).payload).not.toHaveProperty(
-        'curators_photo_media',
-      );
+      // Untouched, whether the term was loaded with the photo or without it.
+      for (const untouched of [
+        sent({ duty: lead, dutiable: term }),
+        sent({ duty: lead, dutiable: withPhoto }, { id: 7 }),
+      ]) {
+        expect(untouched.payload).not.toHaveProperty('curator_lead_photo_media');
+      }
     });
 
-    it('drops a chosen photo when another person is picked', async () => {
+    it.each([
+      { id: 'user-1', name: 'Ona' },
+      { id: 'new', name: 'Ona Nauja', isNew: true },
+    ])('drops a photo chosen for $name when another person is picked', async (first) => {
       const wrapper = mountSheet();
       const form = lastForm();
       const search = wrapper.findComponent('[data-testid="member-search"]') as VueWrapper;
 
-      search.vm.$emit('update:modelValue', { id: 'user-1', name: 'Ona' });
+      search.vm.$emit('update:modelValue', first);
       await nextTick();
       form.photo_media = { id: 7 };
-      form.curators_photo_media = { id: 8 };
+      form.curator_lead_photo_media = { id: 8 };
       search.vm.$emit('update:modelValue', { id: 'user-2', name: 'Rūta' });
       await nextTick();
 
       expect(form.user_id).toBe('user-2');
       expect(form.photo_media).toBeNull();
-      expect(form.curators_photo_media).toBeNull();
+      expect(form.curator_lead_photo_media).toBeNull();
     });
 
     it('offers a study programme only on a curator duty', () => {

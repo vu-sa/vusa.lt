@@ -86,11 +86,14 @@ Visos nario nuotraukos laikomos kartu. Profiliui ir kiekvienam pareigybės laiko
 - **Kas gali redaguoti narį**, tas mato ir gali pasirinkti visas jo nuotraukas.
 - **Kas gali tik priskirti narį ar tvarkyti jo pareigas**, tas mato jau naudojamas ir paties įkeltas nuotraukas.
 
+Paspaudus nuotrauką pasirinkimo lange, matyti, kur ji naudojama, kas ir kada ją įkėlė. Prie anksčiau įkeltų nuotraukų įkėlusio
+žmogaus vardo nėra.
+
 Fokuso taškas priklauso nuotraukai, todėl jį pakeitus, pasikeičia visur, kur ji rodoma. Ištrynus nuotrauką, prie pareigų vietoj
 jos rodoma profilio nuotrauka.
 
-Integracijos koordinatoriui galima pasirinkti atskirą **nuotrauką kuratorių puslapyje**. Ji rodoma tik
-[virš padalinio kuratorių](/organizacija/pareigybes#integracijos-koordinatorius).
+Integracijos koordinatoriui galima pasirinkti atskirą **nuotrauką virš kuratorių**. Ji rodoma tik
+[padalinio kuratorių puslapyje](/organizacija/pareigybes#integracijos-koordinatorius).
 
 Viešoje kontaktų kortelėje pirmojo rodomo pareigybės laikotarpio nuotrauka turi pirmenybę prieš
 profilio nuotrauką. Jei laikotarpis savo nuotraukos neturi, rodoma profilio nuotrauka. Kartu

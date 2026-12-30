@@ -1,63 +1,51 @@
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
 import PersonPhotoField from '@/Components/AdminForms/PersonPhotoField.vue';
-import { refreshPersonPhotos } from '@/Composables/usePersonPhotos';
+import { deletedPersonPhoto } from '@/Composables/usePersonPhotos';
 import type { ImageData } from '@/Types/media';
 
-const { apiRequest } = vi.hoisted(() => ({ apiRequest: vi.fn() }));
-vi.mock('@/Composables/apiRequest', () => ({ apiRequest }));
-vi.stubGlobal('route', (name: string) => name);
+vi.mock('@/Composables/apiRequest', () => ({ apiRequest: vi.fn() }));
 
 const photo = { id: 7, url: '/a.jpg', thumb: '/a.jpg', focal_point: null } as ImageData;
-
-const mounted = vi.fn();
-const ImageUpload = {
-  name: 'ImageUpload',
-  props: ['image'],
-  emits: ['update:image'],
-  mounted,
-  template: '<div><slot name="actions" /></div>',
+const PersonPhotoPicker = {
+  name: 'PersonPhotoPicker',
+  props: ['open'],
+  emits: ['select', 'update:open'],
+  template: '<div />',
 };
 
 const mountField = () =>
   mount(PersonPhotoField, {
     props: { userId: '01person', image: photo },
-    global: { stubs: { ImageUpload } },
+    global: { stubs: { PersonPhotoPicker } },
   });
 
 enableAutoUnmount(afterEach);
 
 describe('PersonPhotoField', () => {
-  beforeEach(() => {
-    mounted.mockClear();
-    apiRequest.mockReset().mockResolvedValue({ ok: true, data: [] });
-  });
-
-  it('stops showing a photo that was cleared from outside', async () => {
+  it('takes the chosen photo and closes the window', async () => {
     const wrapper = mountField();
-    await wrapper.setProps({ image: null });
+    const picker = wrapper.findComponent(PersonPhotoPicker);
+    await wrapper.get('button').trigger('click');
+    expect(picker.props('open')).toBe(true);
+
+    picker.vm.$emit('select', { ...photo, id: 8 });
     await nextTick();
 
-    expect(mounted).toHaveBeenCalledTimes(2);
+    expect(wrapper.emitted('update:image')).toEqual([[{ ...photo, id: 8 }]]);
+    expect(picker.props('open')).toBe(false);
   });
 
-  it('keeps the upload in place when the person removes the photo there', async () => {
+  it('lets go of a photo deleted elsewhere on the page, and only of that one', async () => {
     const wrapper = mountField();
-    wrapper.findComponent(ImageUpload).vm.$emit('update:image', null);
-    await wrapper.setProps({ image: null });
+    deletedPersonPhoto.value = 9;
     await nextTick();
+    expect(wrapper.emitted('update:image')).toBeUndefined();
 
-    expect(mounted).toHaveBeenCalledTimes(1);
-  });
-
-  it('reloads its choices when the library changes elsewhere', async () => {
-    mountField();
-    await flushPromises();
-    refreshPersonPhotos();
-    await flushPromises();
-
-    expect(apiRequest).toHaveBeenCalledTimes(2);
+    deletedPersonPhoto.value = 7;
+    await nextTick();
+    expect(wrapper.emitted('update:image')).toEqual([[null]]);
   });
 });

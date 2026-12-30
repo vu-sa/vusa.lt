@@ -103,4 +103,4 @@ test('a chosen photo counts as independent details', function (string $slot): vo
     $photo = seatDatesRow(['id' => 'b', $slot => 7]);
 
     expect(ExOfficioSeatDates::forTarget(seatDatesRow(), 'target', [$plain, $photo], '2026-10-30')['seat'])->toBe($photo);
-})->with(['photo_media_id', 'curators_photo_media_id']);
+})->with(['photo_media_id', 'curator_lead_photo_media_id']);

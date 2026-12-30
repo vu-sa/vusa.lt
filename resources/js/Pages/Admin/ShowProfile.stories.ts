@@ -60,15 +60,17 @@ export const ChangePassword = meta.story({
   },
 });
 
-/** The integration coordinator's duty takes a second photo for the curators page. */
+/** The integration coordinator's duty has a second row, for the photo above the curators. */
 export const DutyPhoto = meta.story({
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
 
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('button', { name: /Integracijos koordinatorė/ }));
-    const field = await screen.findByText('Nuotrauka kuratorių puslapyje');
-    await waitFor(() => expect(field).toBeVisible());
+    await userEvent.click(await canvas.findByRole('button', { name: /Nuotrauka virš kuratorių/ }));
+    const dialog = within(await screen.findByRole('dialog'));
+    const use = await dialog.findByText('Naudojama: Integracijos koordinatorė (virš kuratorių)');
+    await waitFor(() => expect(use).toBeVisible());
+    await expect(dialog.getByRole('button', { name: 'Naudoti įprastą nuotrauką' })).toBeVisible();
   },
 });
 
@@ -76,8 +78,9 @@ export const DeletePhoto = meta.story({
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
 
-    const library = within(await within(canvasElement).findByTestId('photo-library'));
-    await userEvent.click((await library.findAllByRole('button', { name: 'Ištrinti' }))[1]!);
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: /Nuotrauka virš kuratorių/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Ištrinti' }));
     const consequence = await screen.findByText(/nebebus rodoma prie šių pareigų/);
     await waitFor(() => expect(consequence).toBeVisible());
   },

@@ -13,13 +13,16 @@ const photo = (id: number, uses: PersonPhoto['uses'] = []): PersonPhoto => ({
   alt: null,
   author: null,
   uses,
+  quotes: 0,
+  uploaded_by: 'Jonas Jonaitis',
+  uploaded_at: '2026-12-30',
   can_edit: true,
   can_delete: true,
 });
 
 export const personPhotos: PersonPhoto[] = [
   photo(1, [{ slot: 'profile', dutiable_id: null, label: null }]),
-  photo(2, [{ slot: 'curators', dutiable_id: 'term-1', label: 'Integracijos koordinatorė' }]),
+  photo(2, [{ slot: 'curator_lead', dutiable_id: 'term-1', label: 'Integracijos koordinatorė' }]),
   photo(3),
 ];
 
@@ -33,8 +36,8 @@ export const photoTerms: PhotoTerm[] = [
     start_date: '2026-07-01',
     end_date: '2027-06-30',
     photo_media: null,
-    curators_photo_media: personPhotos[1]!,
-    takes_curators_photo: true,
+    curator_lead_photo_media: personPhotos[1]!,
+    takes_curator_lead_photo: true,
   },
   {
     id: 'term-2',
@@ -43,7 +46,7 @@ export const photoTerms: PhotoTerm[] = [
     start_date: '2026-07-01',
     end_date: null,
     photo_media: null,
-    curators_photo_media: null,
-    takes_curators_photo: false,
+    curator_lead_photo_media: null,
+    takes_curator_lead_photo: false,
   },
 ];

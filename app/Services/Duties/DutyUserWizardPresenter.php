@@ -78,7 +78,7 @@ class DutyUserWizardPresenter
         new EloquentCollection($institutions->all())->load('media');
         new EloquentCollection($institutions->pluck('duties')->collapse()
             ->flatMap(fn (Duty $duty) => $duty->current_or_upcoming_users->pluck('pivot'))->all())
-            ->load(['studyPrograms', 'photoMedia', 'curatorsPhotoMedia']);
+            ->load(['studyPrograms', 'photoMedia', 'curatorLeadPhotoMedia']);
 
         $rows = [];
         foreach ($institutions as $institution) {

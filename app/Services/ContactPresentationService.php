@@ -26,9 +26,9 @@ class ContactPresentationService
      * @param  Collection<int, Duty>  $duties  with `current_users` loaded
      * @return list<array<string, mixed>>
      */
-    public function contactsFor(Institution $institution, Collection $duties, bool $preferCuratorsPhoto = false): array
+    public function contactsFor(Institution $institution, Collection $duties, bool $preferCuratorLeadPhoto = false): array
     {
-        $contacts = $this->buildContacts($institution, $duties, false, $preferCuratorsPhoto)['contacts'];
+        $contacts = $this->buildContacts($institution, $duties, false, $preferCuratorLeadPhoto)['contacts'];
         [$englishMentors, $others] = collect($contacts)->partition(
             fn (array $contact): bool => array_all($contact['duties'], fn (array $duty): bool => $duty['languages'] === self::ENGLISH_ONLY),
         );
@@ -49,7 +49,7 @@ class ContactPresentationService
      * @param  Collection<int, Duty>  $duties
      * @return array{contacts: list<array<string, mixed>>, sections: list<array{key: string, kind: 'program'|'level'|'other', name: string|null, degree: string|null, people: list<array{contact_id: string, languages: list<string>}>}>|null}
      */
-    private function buildContacts(Institution $institution, Collection $duties, bool $includeSections, bool $preferCuratorsPhoto = false): array
+    private function buildContacts(Institution $institution, Collection $duties, bool $includeSections, bool $preferCuratorLeadPhoto = false): array
     {
         $institution->loadMissing('tenant');
         new EloquentCollection($duties->all())->loadMissing('types');
@@ -57,21 +57,21 @@ class ContactPresentationService
         $duties->each(fn (Duty $duty) => $duty->setRelation('institution', $institution));
 
         new EloquentCollection($duties->flatMap(fn (Duty $duty) => $duty->current_users->pluck('pivot'))->all())
-            ->load(['tenant:id,shortname', 'studyPrograms:id,name,degree,languages,deleted_at', 'photoMedia', ...($preferCuratorsPhoto ? ['curatorsPhotoMedia'] : [])]);
+            ->load(['tenant:id,shortname', 'studyPrograms:id,name,degree,languages,deleted_at', 'photoMedia', ...($preferCuratorLeadPhoto ? ['curatorLeadPhotoMedia'] : [])]);
 
         new EloquentCollection($duties->flatMap(fn (Duty $duty) => $duty->current_users)->all())->load('profilePhotoMedia');
 
         $contacts = [];
         $memberships = [];
-        $curatorsPhotoChosen = [];
+        $curatorLeadPhotoChosen = [];
 
         foreach ($this->orderDuties($institution, $duties, $curatorIds) as $duty) {
             $isCurator = $duty->types->pluck('id')->intersect($curatorIds)->isNotEmpty();
             foreach ($this->orderHolders($duty) as $user) {
                 $contacts[$user->id] ??= $this->contact($user);
 
-                $curatorsPhoto = $preferCuratorsPhoto ? $user->pivot->imageData('curators_photo') : null;
-                $entry = $this->dutyEntry($duty, $user->pivot, $isCurator, $curatorsPhoto);
+                $curatorLeadPhoto = $preferCuratorLeadPhoto ? $user->pivot->imageData('curator_lead_photo') : null;
+                $entry = $this->dutyEntry($duty, $user->pivot, $isCurator, $curatorLeadPhoto);
                 if ($includeSections) {
                     $memberships[$user->id][] = [
                         'study_programs' => $entry['pivot']['study_programs'],
@@ -84,11 +84,11 @@ class ContactPresentationService
                 $entries[$duty->id] = isset($entries[$duty->id])
                     ? $this->mergeDutyEntries($entries[$duty->id], $entry)
                     : $entry;
-                if ($curatorsPhoto !== null && ! isset($curatorsPhotoChosen[$user->id][$duty->id])) {
+                if ($curatorLeadPhoto !== null && ! isset($curatorLeadPhotoChosen[$user->id][$duty->id])) {
                     foreach (['photo_media', 'additional_photo', 'additional_photo_focal_point'] as $field) {
                         $entries[$duty->id]['pivot'][$field] = $entry['pivot'][$field];
                     }
-                    $curatorsPhotoChosen[$user->id][$duty->id] = true;
+                    $curatorLeadPhotoChosen[$user->id][$duty->id] = true;
                 }
                 unset($entries);
             }
@@ -321,7 +321,7 @@ class ContactPresentationService
     /**
      * @return array<string, mixed>
      */
-    private function dutyEntry(Duty $duty, Dutiable $dutiable, bool $isCurator, ?array $curatorsPhoto): array
+    private function dutyEntry(Duty $duty, Dutiable $dutiable, bool $isCurator, ?array $curatorLeadPhoto): array
     {
         return [
             'id' => $duty->id,
@@ -334,9 +334,9 @@ class ContactPresentationService
             'pivot' => [
                 'use_original_duty_name' => (bool) $dutiable->use_original_duty_name,
                 'additional_email' => $dutiable->additional_email,
-                'additional_photo' => $curatorsPhoto['thumb'] ?? $dutiable->additional_photo,
-                'photo_media' => $curatorsPhoto ?? $dutiable->imageData('photo'),
-                'additional_photo_focal_point' => $curatorsPhoto !== null ? $curatorsPhoto['focal_point'] : $dutiable->additional_photo_focal_point,
+                'additional_photo' => $curatorLeadPhoto['thumb'] ?? $dutiable->additional_photo,
+                'photo_media' => $curatorLeadPhoto ?? $dutiable->imageData('photo'),
+                'additional_photo_focal_point' => $curatorLeadPhoto !== null ? $curatorLeadPhoto['focal_point'] : $dutiable->additional_photo_focal_point,
                 'description' => $dutiable->description,
                 'study_programs' => self::liveProgrammes($dutiable),
                 'study_degrees' => $dutiable->studyDegreeValues(),

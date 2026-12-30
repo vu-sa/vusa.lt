@@ -68,7 +68,7 @@ describe('user settings', function (): void {
         $staged = stageImage($this->user);
 
         asUser($this->user)
-            ->patch(route('profile.update'), ['profile_photo_media' => ['id' => $staged->id, 'focal_point' => '50% 20%']])
+            ->patch(route('profile.photo.update'), ['profile_photo_media' => ['id' => $staged->id, 'focal_point' => '50% 20%']])
             ->assertSessionHas('success');
 
         $this->user->refresh();
@@ -83,7 +83,7 @@ describe('user settings', function (): void {
         $staged = stageImage($this->admin);
 
         asUser($this->user)
-            ->patch(route('profile.update'), ['profile_photo_media' => ['id' => $staged->id]])
+            ->patch(route('profile.photo.update'), ['profile_photo_media' => ['id' => $staged->id]])
             ->assertSessionHasErrors('profile_photo_media.id');
 
         expect($this->user->refresh()->getMedia(User::PHOTOS))->toBeEmpty();
@@ -189,7 +189,7 @@ test('a person can change only photos on their own current and upcoming terms', 
 test('profile and own term choices refuse a different person’s library photo', function (): void {
     Storage::fake('spatieMediaLibrary');
     $foreign = setPersonPhoto($this->admin, 'profile_photo');
-    asUser($this->user)->patch(route('profile.update'), ['profile_photo_media' => ['id' => $foreign->id]])
+    asUser($this->user)->patch(route('profile.photo.update'), ['profile_photo_media' => ['id' => $foreign->id]])
         ->assertSessionHasErrors('profile_photo_media.id');
 
     asUser($this->user)->patch(route('profile.terms.photos.update', $this->user->dutiables()->firstOrFail()), [
@@ -197,13 +197,19 @@ test('profile and own term choices refuse a different person’s library photo',
     ])->assertSessionHasErrors('photo_media.id');
 });
 
-test('a photo known only by its cached URL survives saving other settings', function (): void {
-    $this->user->forceFill(['profile_photo_path' => '/uploads/old.jpg'])->save();
+test('the photo is chosen and cleared on its own, never with the other settings', function (): void {
+    Storage::fake('spatieMediaLibrary');
+    $photo = setPersonPhoto($this->user, 'profile_photo');
 
-    asUser($this->user)->patch(route('profile.update'), [
-        'phone' => '+37060000000',
-        'profile_photo_media' => ['id' => null, 'focal_point' => null],
-    ])->assertSessionHasNoErrors();
+    asUser($this->user)->patch(route('profile.update'), ['phone' => '+37060000000', 'profile_photo_media' => null])
+        ->assertSessionHasNoErrors();
+    expect($this->user->fresh())->phone->toBe('+37060000000')->profile_photo_media_id->toBe($photo->id);
 
-    expect($this->user->fresh())->phone->toBe('+37060000000')->profile_photo_path->toBe('/uploads/old.jpg');
+    asUser($this->user)->patch(route('profile.photo.update'), [])->assertSessionHasErrors('profile_photo_media');
+    asUser($this->user)->patch(route('profile.photo.update'), ['profile_photo_media' => null])->assertSessionHasNoErrors();
+    expect($this->user->fresh())->profile_photo_media_id->toBeNull()->profile_photo_path->toBeNull();
+    $this->assertModelExists($photo);
+
+    auth()->logout();
+    $this->patch(route('profile.photo.update'), ['profile_photo_media' => null])->assertRedirect(route('login'));
 });

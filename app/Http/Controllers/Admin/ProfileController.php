@@ -11,6 +11,7 @@ use App\Http\Controllers\Concerns\ApiResponses;
 use App\Http\Requests\ActivityRequests\ActivityRequestHistoryRequest;
 use App\Http\Requests\MuteNotificationsRequest;
 use App\Http\Requests\UpdateNotificationPreferencesRequest;
+use App\Http\Requests\UpdateOwnPhotoRequest;
 use App\Http\Requests\UpdateOwnTermPhotosRequest;
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateUserSettingsRequest;
@@ -25,7 +26,6 @@ use App\Services\NotificationRouter;
 use App\Services\Notifications\NotificationAudience;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -53,7 +53,7 @@ class ProfileController extends AdminController
         return Inertia::render('Admin/ShowProfile', [
             'user' => [...$user->append('has_password')->toFullArray(), 'profile_photo_media' => $user->imageData('profile_photo')],
             'photoTerms' => fn () => $user->dutiables()->notEnded()
-                ->with(['duty.institution', 'duty.types', 'photoMedia', 'curatorsPhotoMedia'])
+                ->with(['duty.institution', 'duty.types', 'photoMedia', 'curatorLeadPhotoMedia'])
                 ->orderBy('start_date')->orderBy('id')->get()
                 ->filter(fn (Dutiable $term): bool => $user->can('updateOwnPhotos', $term))->values()
                 ->map(fn (Dutiable $term): array => [
@@ -62,11 +62,9 @@ class ProfileController extends AdminController
                     'institution_name' => $term->duty?->institution?->name,
                     'start_date' => $term->start_date->toDateString(),
                     'end_date' => $term->end_date?->toDateString(),
-                    'additional_photo' => $term->additional_photo,
-                    'additional_photo_focal_point' => $term->additional_photo_focal_point,
                     'photo_media' => $term->imageData('photo'),
-                    'curators_photo_media' => $term->imageData('curators_photo'),
-                    'takes_curators_photo' => $photos->takesCuratorsPhoto($term->duty),
+                    'curator_lead_photo_media' => $term->imageData('curator_lead_photo'),
+                    'takes_curator_lead_photo' => $photos->takesCuratorLeadPhoto($term->duty),
                 ])->all(),
         ]);
     }
@@ -129,15 +127,19 @@ class ProfileController extends AdminController
 
     public function updateUserSettings(UpdateUserSettingsRequest $request)
     {
-        $user = $request->user();
-        $validated = $request->validated();
-
-        DB::transaction(function () use ($user, $validated): void {
-            $user->update(Arr::except($validated, ['profile_photo_media']));
-            app(SyncPersonPhoto::class)->fromValidated($user, 'profile_photo', $validated, 'profile_photo_media', $user);
-        }, attempts: 3);
+        $request->user()->update($request->validated());
 
         return back()->with('success', __('messages.dashboard.settings_saved'));
+    }
+
+    public function updatePhoto(UpdateOwnPhotoRequest $request, SyncPersonPhoto $photos): RedirectResponse
+    {
+        DB::transaction(
+            fn () => $photos->fromValidated($request->user(), 'profile_photo', $request->validated(), 'profile_photo_media', $request->user()),
+            attempts: 3,
+        );
+
+        return back()->with('success', __('dutiables.photos.saved'));
     }
 
     public function updateTermPhotos(Dutiable $dutiable, UpdateOwnTermPhotosRequest $request, SyncPersonPhoto $photos, DutyAssignmentService $assignments): RedirectResponse

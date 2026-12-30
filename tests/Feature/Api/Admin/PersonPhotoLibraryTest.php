@@ -3,6 +3,8 @@
 use App\Actions\Media\SyncPersonPhoto;
 use App\Enums\SystemDutyType;
 use App\Listeners\RefreshImageCacheAfterConversion;
+use App\Models\Content;
+use App\Models\ContentPart;
 use App\Models\Duty;
 use App\Models\DutyType;
 use App\Models\Institution;
@@ -13,6 +15,7 @@ use App\Services\SystemDutyTypes;
 use App\Settings\DutyTypeSettings;
 use App\Support\Media\ImageConversions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\Conversions\Conversion;
@@ -68,7 +71,9 @@ test('only full viewers upload or delete and deletion is scoped to the library',
 
     asUser($this->manager)->postJson($store, ['photo_media' => ['id' => $upload->id]])->assertForbidden();
     asUser($this->person)->postJson($store, ['photo_media' => ['id' => $upload->id]])->assertCreated()
-        ->assertJsonPath('data.id', $upload->id)->assertJsonPath('data.uses', []);
+        ->assertJsonPath('data.id', $upload->id)->assertJsonPath('data.uses', [])
+        ->assertJsonPath('data.uploaded_by', $this->person->name)
+        ->assertJsonPath('data.uploaded_at', today()->toDateString());
     expect($this->person->fresh()->profile_photo_path)->toBe('/legacy.jpg');
 
     asUser($this->manager)->deleteJson($delete)->assertForbidden();
@@ -100,7 +105,7 @@ test('conversion refresh and deletion reach all three slots sharing one photo', 
     $photo = setPersonPhoto($this->person, 'profile_photo', ['focal_point' => '40% 60%']);
     asUser($this->person)->patch(route('profile.terms.photos.update', $this->term), [
         'photo_media' => ['id' => $photo->id],
-        'curators_photo_media' => ['id' => $photo->id],
+        'curator_lead_photo_media' => ['id' => $photo->id],
     ])->assertSessionHasNoErrors();
 
     foreach (array_keys(ImageConversions::WIDTHS) as $conversion) {
@@ -116,7 +121,7 @@ test('conversion refresh and deletion reach all three slots sharing one photo', 
         ->assertJsonPath('data.0.uses', [
             ['slot' => 'profile', 'dutiable_id' => null, 'label' => null],
             ['slot' => 'term', 'dutiable_id' => $this->term->id, 'label' => $this->duty->name],
-            ['slot' => 'curators', 'dutiable_id' => $this->term->id, 'label' => $this->duty->name],
+            ['slot' => 'curator_lead', 'dutiable_id' => $this->term->id, 'label' => $this->duty->name],
         ]);
     asUser($this->person)->deleteJson(route('api.v1.admin.users.photos.destroy', [$this->person, $photo->id]))->assertOk();
 
@@ -125,7 +130,7 @@ test('conversion refresh and deletion reach all three slots sharing one photo', 
         'profile_photo_path' => null, 'profile_photo_focal_point' => null,
     ]);
     $this->assertDatabaseHas('dutiables', [
-        'id' => $this->term->id, 'photo_media_id' => null, 'curators_photo_media_id' => null,
+        'id' => $this->term->id, 'photo_media_id' => null, 'curator_lead_photo_media_id' => null,
         'additional_photo' => null, 'additional_photo_focal_point' => null,
     ]);
     $this->assertModelMissing($photo);
@@ -134,11 +139,15 @@ test('conversion refresh and deletion reach all three slots sharing one photo', 
 test('a deleted person’s library is closed to editors and to managers of unrelated duties', function (): void {
     $photo = setPersonPhoto($this->person, 'profile_photo');
     $outsider = makeTenantUserWithPermissions(['duties.update.padalinys'], Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail());
+    $unused = app(SyncPersonPhoto::class)->upload($this->person, ['id' => stageImage($this->person)->id], $this->person);
     $this->person->delete();
     $url = route('api.v1.admin.users.photos.index', $this->person);
 
     asUser($outsider)->getJson($url)->assertForbidden();
-    asUser($this->manager)->getJson($url)->assertOk()->assertJsonPath('data.0.can_delete', false);
+    foreach ([$this->manager, makeAdminUser($this->tenant)] as $actor) {
+        asUser($actor)->getJson($url)->assertOk()->assertJsonMissing(['id' => $unused->id])
+            ->assertJsonPath('data.0.can_delete', false)->assertJsonPath('data.0.uploaded_by', null);
+    }
     asUser($this->editor)->deleteJson(route('api.v1.admin.users.photos.destroy', [$this->person, $photo->id]))->assertNotFound();
     $this->assertModelExists($photo);
 });
@@ -148,11 +157,41 @@ test('moving a term off integration coordination drops its curators photo', func
     $this->duty->types()->attach($type);
     app(DutyTypeSettings::class)->fill([SystemDutyType::IntegrationCoordinator->settingKey() => $type->id])->save();
     app(SystemDutyTypes::class)->flush();
-    $photo = setPersonPhoto($this->term, 'curators_photo');
+    $photo = setPersonPhoto($this->term, 'curator_lead_photo');
     $target = Duty::factory()->for($this->duty->institution)->create();
 
     asUser($this->manager)->patch(route('dutiables.update', $this->term), ['duty_id' => $target->id])->assertSessionHasNoErrors();
 
-    expect($this->term->fresh())->duty_id->toBe($target->id)->curators_photo_media_id->toBeNull();
+    expect($this->term->fresh())->duty_id->toBe($target->id)->curator_lead_photo_media_id->toBeNull();
     $this->assertModelExists($photo);
+});
+
+test('photos name their uploader and count quotes without extra queries per photo', function (): void {
+    $photo = setPersonPhoto($this->person, 'profile_photo');
+    $sync = app(SyncPersonPhoto::class);
+    $byManager = stageImage($this->manager);
+    $sync->execute($this->term, 'photo', ['id' => $byManager->id], $this->manager);
+    ContentPart::factory()->for(Content::factory())->create(['type' => 'person-quote', 'json_content' => [
+        'quote' => [], 'snapshot' => ['name' => 'X', 'photoUrl' => $this->person->fresh()->profile_photo_path],
+    ]]);
+    $this->manager->delete();
+    $url = route('api.v1.admin.users.photos.index', $this->person);
+    $queries = function () use ($url): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        asUser($this->person)->getJson($url)->assertOk();
+
+        return count(DB::getQueryLog());
+    };
+
+    asUser($this->person)->getJson($url)
+        ->assertJsonPath('data.0.id', $byManager->id)->assertJsonPath('data.0.uploaded_by', $this->manager->name)
+        ->assertJsonPath('data.0.quotes', 0)
+        ->assertJsonPath('data.1.id', $photo->id)->assertJsonPath('data.1.quotes', 1);
+
+    $before = $queries();
+    foreach (range(1, 3) as $_) {
+        $sync->upload($this->person, ['id' => stageImage($this->person)->id], $this->person);
+    }
+    expect($queries())->toBe($before);
 });

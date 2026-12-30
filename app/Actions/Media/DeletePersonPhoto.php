@@ -27,8 +27,8 @@ class DeletePersonPhoto
                         $this->clear($term, 'photo');
                     }
 
-                    if ($term->curators_photo_media_id === $id) {
-                        $this->clear($term, 'curators_photo');
+                    if ($term->curator_lead_photo_media_id === $id) {
+                        $this->clear($term, 'curator_lead_photo');
                     }
                 });
 

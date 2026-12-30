@@ -110,7 +110,7 @@ export const IntegrationCoordinatorTerm = meta.story({
       end_date: '2027-06-30',
       user: people[0],
       study_programs: [],
-      curators_photo_media: null,
+      curator_lead_photo_media: null,
       description: text(),
       ...timestamps,
     },
@@ -119,9 +119,9 @@ export const IntegrationCoordinatorTerm = meta.story({
     if (inDocsFrame()) return;
 
     await openOverlay(context);
-    await expect(await screen.findByText('Nuotrauka kuratorių puslapyje')).toBeInTheDocument();
+    await expect(await screen.findByText('Nuotrauka virš kuratorių')).toBeInTheDocument();
     await expect(
-      await screen.findAllByRole('button', { name: 'Pasirinkti iš nuotraukų' }),
+      await screen.findAllByRole('button', { name: 'Pasirinkti nuotrauką' }),
     ).toHaveLength(2);
   },
 });

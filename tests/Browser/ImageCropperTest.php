@@ -20,6 +20,7 @@ it('changes crop proportions and fits phone and tablet screens', function (): vo
 
     $page = loginAsAdmin($user, '/mano/profile');
     waitForInertiaRender($page);
+    $page->click('[data-testid="photo-place-profile"]');
     $page->click('button:has-text("Apkirpti")');
     $page->assertVisible('[data-slot="image-cropper"]');
     $page->page()->waitForSelector('button:has-text("Išsaugoti kadrą"):not([disabled])');

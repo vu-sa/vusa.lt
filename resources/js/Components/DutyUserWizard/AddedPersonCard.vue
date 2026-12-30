@@ -108,7 +108,7 @@
         <PersonPhotoField
           :image="change.photo ?? null"
           :user-id="change.isNewUser ? null : change.userId"
-          full-width
+          :clear-label="change.isNewUser ? undefined : $t('person_photos.use_profile')"
           @update:image="(photo) => wizard.updateUserChange(change.userId, { photo })"
         />
         <p class="text-xs text-muted-foreground">

@@ -582,14 +582,14 @@ declare global {
       languages?: string[] | null
       study_degrees?: string[] | null
       photo_media_id?: number | null
-      curators_photo_media_id?: number | null
+      curator_lead_photo_media_id?: number | null
       // mutators
       study_program_ids: unknown
       translatable_columns_from: Array<unknown>
       translations: unknown
       // relations
       photo_media?: Media
-      curators_photo_media?: Media
+      curator_lead_photo_media?: Media
       dutiable?: Dutiable
       duty?: Duty
       study_programs?: StudyProgram[]
@@ -605,7 +605,7 @@ declare global {
       activities_as_subject_count: number
       // exists
       photo_media_exists: boolean
-      curators_photo_media_exists: boolean
+      curator_lead_photo_media_exists: boolean
       duty_exists: boolean
       study_programs_exists: boolean
       user_exists: boolean

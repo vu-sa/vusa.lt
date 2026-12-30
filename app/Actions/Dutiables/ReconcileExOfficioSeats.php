@@ -120,7 +120,7 @@ class ReconcileExOfficioSeats
     private static function canDeleteDuplicate(Dutiable $seat, Dutiable $kept): bool
     {
         $fields = ['tenant_id', 'study_program_note', 'languages', 'additional_email', 'description',
-            'additional_photo', 'additional_photo_focal_point', 'photo_media_id', 'curators_photo_media_id',
+            'additional_photo', 'additional_photo_focal_point', 'photo_media_id', 'curator_lead_photo_media_id',
             'use_original_duty_name', 'assignment_origin'];
         $same = collect($fields)->every(fn (string $field) => $seat->getRawOriginal($field) === $kept->getRawOriginal($field));
 

@@ -161,7 +161,7 @@ class InstitutionPresenter
         $duties = $institution->duties()->with(['current_users:id', 'assignableTenants'])->get();
         $institution->loadMissing('tenant');
         new EloquentCollection($duties->flatMap(fn (Duty $duty) => $duty->current_users->pluck('pivot'))->all())
-            ->load(['studyPrograms', 'photoMedia', 'curatorsPhotoMedia']);
+            ->load(['studyPrograms', 'photoMedia', 'curatorLeadPhotoMedia']);
         $terms = [];
         foreach ($duties as $duty) {
             $duty->setRelation('institution', $institution);

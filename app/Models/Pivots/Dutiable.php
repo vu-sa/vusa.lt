@@ -72,9 +72,9 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Duty|null $duty
  * @property-read array $translatable_columns_from
  * @property int|null $photo_media_id
- * @property int|null $curators_photo_media_id
+ * @property int|null $curator_lead_photo_media_id
  * @property-read Media|null $photoMedia
- * @property-read Media|null $curatorsPhotoMedia
+ * @property-read Media|null $curatorLeadPhotoMedia
  * @property-write list<string>|null $study_program_ids
  * @property-read Collection<int, StudyProgram> $studyPrograms
  * @property-read Tenant|null $tenant
@@ -120,7 +120,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
     'description',
     'use_original_duty_name',
 ])]
-#[Hidden(['ended_by_institution_deactivation', 'photo_media_id', 'curators_photo_media_id', 'photoMedia', 'curatorsPhotoMedia'])]
+#[Hidden(['ended_by_institution_deactivation', 'photo_media_id', 'curator_lead_photo_media_id', 'photoMedia', 'curatorLeadPhotoMedia'])]
 class Dutiable extends MorphPivot implements LockedByArchive
 {
     use HasFactory, HasImageSlots, HasRelationships, HasTranslations, HasUlids, LogsModelActivity;
@@ -210,7 +210,7 @@ class Dutiable extends MorphPivot implements LockedByArchive
             'study_degrees' => AsEnumCollection::of(DegreeEnum::class),
             'languages' => StudyLanguages::class,
             'photo_media_id' => 'integer',
-            'curators_photo_media_id' => 'integer',
+            'curator_lead_photo_media_id' => 'integer',
             'start_date' => 'date:Y-m-d',
             'end_date' => 'date:Y-m-d',
             'use_original_duty_name' => 'boolean',
@@ -238,16 +238,16 @@ class Dutiable extends MorphPivot implements LockedByArchive
     }
 
     /** @return BelongsTo<Media, $this> */
-    public function curatorsPhotoMedia(): BelongsTo
+    public function curatorLeadPhotoMedia(): BelongsTo
     {
-        return $this->belongsTo(Media::class, 'curators_photo_media_id');
+        return $this->belongsTo(Media::class, 'curator_lead_photo_media_id');
     }
 
     protected function mediaForImageSlot(string $collection): ?Media
     {
         return match ($collection) {
             'photo' => $this->referencedImage('photoMedia', $this->photo_media_id),
-            'curators_photo' => $this->referencedImage('curatorsPhotoMedia', $this->curators_photo_media_id),
+            'curator_lead_photo' => $this->referencedImage('curatorLeadPhotoMedia', $this->curator_lead_photo_media_id),
             default => null,
         };
     }

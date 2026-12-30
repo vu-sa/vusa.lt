@@ -42,6 +42,7 @@ class MergeUsers
         ['institution_activity_requests', 'requested_by_id'],
         ['institution_check_ins', 'user_id'],
         ['learning_steps', 'created_by'],
+        ['media', 'uploaded_by'],
         ['knowledge_items', 'created_by'],
         ['knowledge_sections', 'created_by'],
         ['trainings', 'created_by'],
@@ -297,7 +298,7 @@ class MergeUsers
         ]);
         $source->unsetRelation('media');
 
-        if ($keptUser->profile_photo_media_id !== null || filled($keptUser->profile_photo_path)) {
+        if ($keptUser->profile_photo_media_id !== null || $source->profile_photo_media_id === null) {
             return;
         }
 
@@ -315,7 +316,7 @@ class MergeUsers
         $eligible = collect();
         foreach ($rows->groupBy(fn (Dutiable $row) => $row->duty_id.'|'.$row->tenant_id) as $group) {
             foreach (CollapseOverlappingDutiables::overlappingGroups($group) as $overlap) {
-                if (! $overlap->contains(fn (Dutiable $row) => $row->photo_media_id !== null || filled($row->additional_photo))) {
+                if (! $overlap->contains(fn (Dutiable $row) => $row->photo_media_id !== null)) {
                     $eligible = $eligible->merge($overlap);
                 }
             }

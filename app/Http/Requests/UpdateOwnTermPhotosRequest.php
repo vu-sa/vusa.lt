@@ -30,7 +30,7 @@ class UpdateOwnTermPhotosRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $validator): void {
-            foreach (array_diff(array_keys($this->all()), ['photo_media', 'curators_photo_media', '_token', '_method']) as $field) {
+            foreach (array_diff(array_keys($this->all()), ['photo_media', 'curator_lead_photo_media', '_token', '_method']) as $field) {
                 $validator->errors()->add($field, __('validation.prohibited', ['attribute' => $field]));
             }
         }];

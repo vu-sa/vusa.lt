@@ -94,14 +94,14 @@ trait HasImageValidation
 
     protected function termPhotoRules(string $prefix, User|Closure|null $person, ?Duty $duty): array
     {
-        $curators = $prefix.'curators_photo_media';
+        $curators = $prefix.'curator_lead_photo_media';
         $rules = [
             ...$this->personPhotoRules($prefix.'photo_media', $person),
             ...$this->personPhotoRules($curators, $person),
         ];
         $rules[$curators][] = function (string $attribute, mixed $value, Closure $fail) use ($duty): void {
-            if ($value !== null && ! app(PersonPhotos::class)->takesCuratorsPhoto($duty)) {
-                $fail('dutiables.photos.curators_type')->translate();
+            if ($value !== null && ! app(PersonPhotos::class)->takesCuratorLeadPhoto($duty)) {
+                $fail('dutiables.photos.curator_lead_type')->translate();
             }
         };
 

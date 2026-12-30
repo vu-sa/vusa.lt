@@ -236,22 +236,29 @@
               :hint="$t('Rodoma vietoj nario profilio nuotraukos.')"
               :error="form.errors.photo_media ?? form.errors['photo_media.id']"
             >
-              <PersonPhotoField v-model:image="form.photo_media" :user-id="form.user_id || null" />
+              <PersonPhotoField
+                v-model:image="form.photo_media"
+                :user-id="form.user_id || null"
+                :title="$t('Papildoma nuotrauka')"
+                :clear-label="form.user_id ? $t('person_photos.use_profile') : undefined"
+              />
             </FormFieldWrapper>
 
             <FormFieldWrapper
-              v-if="takesCuratorsPhoto"
-              id="curators_photo_media"
-              :label="$t('person_photos.curators_photo')"
-              :hint="$t('person_photos.curators_photo_hint')"
+              v-if="takesCuratorLeadPhoto"
+              id="curator_lead_photo_media"
+              :label="$t('person_photos.curator_lead_photo')"
+              :hint="$t('person_photos.curator_lead_photo_hint')"
               :error="
-                form.errors.curators_photo_media ??
-                form.errors['curators_photo_media.id' as 'curators_photo_media']
+                form.errors.curator_lead_photo_media ??
+                form.errors['curator_lead_photo_media.id' as 'curator_lead_photo_media']
               "
             >
               <PersonPhotoField
-                v-model:image="form.curators_photo_media"
+                v-model:image="form.curator_lead_photo_media"
                 :user-id="form.user_id || null"
+                :title="$t('person_photos.curator_lead_photo')"
+                :clear-label="$t('person_photos.use_usual')"
               />
             </FormFieldWrapper>
 
@@ -503,7 +510,7 @@ import type {
   AssignmentUser,
   ExistingTerm,
 } from '@/Types/DutyAssignment';
-import { imageFromCachedUrl, type ImageData } from '@/Types/media';
+import type { ImageData } from '@/Types/media';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 import { isCuratorDuty, termStatus } from '@/Utils/occupancy';
@@ -666,7 +673,7 @@ const mayBeCurator = computed(
     dutyTypeIds.value === null ||
     isCuratorDuty(dutyTypeIds.value, (page.props.curatorDutyTypeIds as number[] | undefined) ?? []),
 );
-const takesCuratorsPhoto = computed(() =>
+const takesCuratorLeadPhoto = computed(() =>
   isCuratorDuty(
     dutyTypeIds.value,
     (page.props.integrationCoordinatorTypeIds as number[] | undefined) ?? [],
@@ -719,13 +726,8 @@ const initialValues = () => ({
   study_degrees: [...(props.dutiable?.study_degrees ?? [])],
   languages: (props.dutiable?.languages ?? null) as StudyLanguage[] | null,
   additional_email: props.dutiable?.additional_email ?? '',
-  photo_media:
-    props.dutiable?.photo_media ??
-    imageFromCachedUrl(
-      props.dutiable?.additional_photo,
-      props.dutiable?.additional_photo_focal_point ?? null,
-    ),
-  curators_photo_media: props.dutiable?.curators_photo_media ?? null,
+  photo_media: props.dutiable?.photo_media ?? null,
+  curator_lead_photo_media: props.dutiable?.curator_lead_photo_media ?? null,
   study_program_note: asNote(props.dutiable?.study_program_note),
   description: asDescription(props.dutiable?.description),
   use_original_duty_name: Boolean(props.dutiable?.use_original_duty_name),
@@ -760,19 +762,24 @@ function setAddBaseTerm(value: boolean) {
   form.add_base_term = value;
 }
 
-/** A term loaded without the photo must not clear it by saving an empty field. */
-const sendsCuratorsPhoto = (photo: ImageData | null) =>
-  takesCuratorsPhoto.value &&
-  (photo !== null || !props.dutiable || props.dutiable.curators_photo_media !== undefined);
+/** Resending an untouched photo would undo a focal point changed elsewhere since this sheet opened. */
+const sendsPhoto = (field: 'photo_media' | 'curator_lead_photo_media', photo: ImageData | null) =>
+  !props.dutiable || JSON.stringify(photo) !== JSON.stringify(props.dutiable[field] ?? null);
 
-form.transform(({ new_user: newUser, tenant_id: tenantId, curators_photo_media, ...data }) => ({
-  ...data,
-  ...(sendsCuratorsPhoto(curators_photo_media) ? { curators_photo_media } : {}),
-  ...(newUser ? { new_user: newUser } : {}),
-  ...(showQuotaTenant.value && !isExOfficio.value ? { tenant_id: tenantId } : {}),
-  description: hasText(data.description) ? data.description : null,
-  study_program_note: hasText(data.study_program_note) ? data.study_program_note : null,
-}));
+form.transform(
+  ({ new_user: newUser, tenant_id: tenantId, photo_media, curator_lead_photo_media, ...data }) => ({
+    ...data,
+    ...(sendsPhoto('photo_media', photo_media) ? { photo_media } : {}),
+    ...(takesCuratorLeadPhoto.value &&
+    sendsPhoto('curator_lead_photo_media', curator_lead_photo_media)
+      ? { curator_lead_photo_media }
+      : {}),
+    ...(newUser ? { new_user: newUser } : {}),
+    ...(showQuotaTenant.value && !isExOfficio.value ? { tenant_id: tenantId } : {}),
+    description: hasText(data.description) ? data.description : null,
+    study_program_note: hasText(data.study_program_note) ? data.study_program_note : null,
+  }),
+);
 
 const descriptionLocale = ref<'lt' | 'en'>('lt');
 
@@ -788,10 +795,11 @@ const initialMember = (): MemberHit | null => {
 
 watch(member, (hit) => {
   const userId = hit && !hit.isNew ? String(hit.id) : '';
-  if (form.user_id && userId !== form.user_id) {
+  const previous = form.user_id || form.new_user?.name;
+  if (previous && previous !== (userId || hit?.name)) {
     // Photos belong to one person.
     form.photo_media = null;
-    form.curators_photo_media = null;
+    form.curator_lead_photo_media = null;
   }
   form.user_id = userId;
   form.new_user = hit?.isNew ? { name: hit.name, email: hit.email ?? null } : null;

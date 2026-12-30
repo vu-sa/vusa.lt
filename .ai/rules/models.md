@@ -38,6 +38,7 @@ A model that owns image files implements `App\Contracts\ImageMediaOwner`, uses `
 - Forms post `ImageData` (`{collection}_media`) and controllers apply it with `SyncImageMedia`; serialize with `imageData()`.
 - A column kept for readers that cannot eager-load media (`users.profile_photo_path`, `dutiables.additional_photo` and their focal columns) is a server-written cache: declare it in `imageCacheColumns()`, never write it from a request.
 - Person photos live in the member’s `User::PHOTOS` library. Profile and term slots reference media by ID. Terms use `HasImageSlots`. Use `SyncPersonPhoto` to change those references and `RefreshPersonPhoto` to refresh every use.
+- `media.uploaded_by` records who added a person's photo. It decides what a duty manager may see, never who may delete it; rights follow the person the photo belongs to.
 - Media writes fire no owner events: reindexing and cache flushes go in `afterImageMediaChanged()`.
 
 ## Eloquent config is declared as PHP attributes

@@ -16,10 +16,14 @@ export interface ImageData {
 /** A photo from a person's library; the viewer sees only what they may use. */
 export interface PersonPhoto extends ImageData {
   uses: Array<{
-    slot: 'profile' | 'term' | 'curators';
+    slot: 'profile' | 'term' | 'curator_lead';
     dutiable_id: string | null;
     label: string | null;
   }>;
+  /** Quotes in articles that copied this photo; deleting it empties them too. */
+  quotes: number;
+  uploaded_by: string | null;
+  uploaded_at: string | null;
   can_edit: boolean;
   can_delete: boolean;
 }
@@ -31,36 +35,9 @@ export interface PhotoTerm {
   institution_name: string | null;
   start_date: string | null;
   end_date: string | null;
-  additional_photo?: string | null;
-  additional_photo_focal_point?: string | null;
   photo_media: ImageData | null;
-  curators_photo_media: ImageData | null;
-  takes_curators_photo: boolean;
-}
-
-/**
- * An image known only by its cached URL (avatars read from a pivot). Posted back with `id: null`,
- * the server keeps the record's current image and updates its properties.
- */
-export function imageFromCachedUrl(
-  url: string | null | undefined,
-  focalPoint: string | null = null,
-): ImageData | null {
-  if (!url) {
-    return null;
-  }
-
-  return {
-    id: null,
-    url,
-    thumb: url,
-    srcset: null,
-    width: null,
-    height: null,
-    focal_point: focalPoint,
-    alt: null,
-    author: null,
-  };
+  curator_lead_photo_media: ImageData | null;
+  takes_curator_lead_photo: boolean;
 }
 
 export function imageFromSearch(

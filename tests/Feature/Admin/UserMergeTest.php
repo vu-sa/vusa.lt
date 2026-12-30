@@ -362,22 +362,6 @@ describe('merging dutiables', function (): void {
             ->and($survivor->fresh()->additional_photo_focal_point)->toBe('10% 20%');
     })->with([false, true]);
 
-    test('legacy photo and focal point remain paired during a collapse', function (bool $survivorHasPhoto): void {
-        $duty = $this->admin->duties()->first();
-        $survivor = Dutiable::factory()->forDuty($duty)->forUser($this->admin)->create([
-            'additional_photo' => $survivorHasPhoto ? '/kept.jpg' : null,
-            'additional_photo_focal_point' => null,
-        ]);
-        $loser = Dutiable::factory()->forDuty($duty)->forUser($this->admin)->create([
-            'additional_photo' => '/loser.jpg', 'additional_photo_focal_point' => '70% 80%',
-        ]);
-
-        DB::transaction(fn () => CollapseOverlappingDutiables::foldInto($survivor, $loser));
-
-        expect($survivor->fresh()->additional_photo)->toBe($survivorHasPhoto ? '/kept.jpg' : '/loser.jpg')
-            ->and($survivor->fresh()->additional_photo_focal_point)->toBe($survivorHasPhoto ? null : '70% 80%');
-    })->with([false, true]);
-
     test('rolling back a collapse restores media ownership and leaves its files intact', function (): void {
         Storage::fake('spatieMediaLibrary');
         $duty = $this->admin->duties()->first();
@@ -493,9 +477,13 @@ describe('transferring related records', function (): void {
         $photo = setPersonPhoto($source, 'profile_photo', ['focal_point' => '20% 30%']);
         $path = $photo->getPathRelativeToRoot();
 
+        $byColleague = setPersonPhoto($this->admin, 'profile_photo');
+        $byColleague->forceFill(['uploaded_by' => $source->id])->save();
+
         mergeUsers($this->admin, $kept, $source)->assertSessionHasNoErrors();
 
-        expect($photo->fresh()->model_id)->toBe($kept->id)
+        expect($byColleague->fresh()->uploaded_by)->toBe($kept->id)
+            ->and($photo->fresh()->model_id)->toBe($kept->id)
             ->and($kept->fresh()->loadMissing('profilePhotoMedia')->profilePhotoMedia?->id)->toBe($photo->id)
             ->and($kept->fresh()->profile_photo_focal_point)->toBe('20% 30%');
         Storage::disk('spatieMediaLibrary')->assertExists($path);
@@ -516,18 +504,6 @@ describe('transferring related records', function (): void {
             ->and($sourcePhoto->fresh()->model_id)->toBe($kept->id)
             ->and($unused->fresh()->model_id)->toBe($kept->id);
     });
-
-    test('legacy profile photos and their focal points remain paired', function (bool $hasPhoto): void {
-        $kept = makeNamedUser($this->tenant);
-        $source = makeNamedUser($this->tenant);
-        $kept->forceFill(['profile_photo_path' => $hasPhoto ? '/kept.jpg' : null, 'profile_photo_focal_point' => null])->save();
-        $source->forceFill(['profile_photo_path' => '/source.jpg', 'profile_photo_focal_point' => '70% 80%'])->save();
-
-        mergeUsers($this->admin, $kept, $source)->assertSessionHasNoErrors();
-
-        expect($kept->fresh()->profile_photo_path)->toBe($hasPhoto ? '/kept.jpg' : '/source.jpg')
-            ->and($kept->fresh()->profile_photo_focal_point)->toBe($hasPhoto ? null : '70% 80%');
-    })->with([false, true]);
 
     test('rolling back a merge restores profile media ownership and its files', function (): void {
         Storage::fake('spatieMediaLibrary');

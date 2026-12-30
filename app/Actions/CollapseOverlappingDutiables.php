@@ -175,15 +175,15 @@ class CollapseOverlappingDutiables
             }
         }
 
-        if ($survivor->photo_media_id === null && ($loser->photo_media_id !== null || blank($survivor->additional_photo))) {
+        if ($survivor->photo_media_id === null && $loser->photo_media_id !== null) {
             $survivor->photo_media_id = $loser->photo_media_id;
             $survivor->additional_photo = $loser->additional_photo;
             $survivor->additional_photo_focal_point = $loser->additional_photo_focal_point;
             $survivor->unsetRelation('photoMedia');
         }
-        if ($survivor->curators_photo_media_id === null) {
-            $survivor->curators_photo_media_id = $loser->curators_photo_media_id;
-            $survivor->unsetRelation('curatorsPhotoMedia');
+        if ($survivor->curator_lead_photo_media_id === null && $loser->curator_lead_photo_media_id !== null) {
+            $survivor->curator_lead_photo_media_id = $loser->curator_lead_photo_media_id;
+            $survivor->unsetRelation('curatorLeadPhotoMedia');
         }
 
         $survivor->save();

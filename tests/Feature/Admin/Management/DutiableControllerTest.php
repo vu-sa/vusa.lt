@@ -858,6 +858,6 @@ test('a duty outside integration coordination cannot be given a curators photo',
     $photo = stageImage($this->dutyManager);
 
     asUser($this->dutyManager)->patch(route('dutiables.update', $this->dutiable), [
-        'curators_photo_media' => ['id' => $photo->id],
-    ])->assertSessionHasErrors('curators_photo_media');
+        'curator_lead_photo_media' => ['id' => $photo->id],
+    ])->assertSessionHasErrors('curator_lead_photo_media');
 });
