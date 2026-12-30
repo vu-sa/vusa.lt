@@ -77,10 +77,6 @@ const stubs = {
     props: ['input', 'id'],
     template: '<div :id="id" data-testid="multi-locale-input" />',
   },
-  ImageUpload: {
-    props: ['url', 'focalPointValue'],
-    template: '<div data-testid="image-upload" />',
-  },
 };
 
 const createMockUser = (overrides: Record<string, unknown> = {}) => ({
@@ -103,6 +99,7 @@ const mountProfile = (userOverrides: Record<string, unknown> = {}) => {
   return mount(ShowProfile, {
     props: {
       user: createMockUser(userOverrides) as never,
+      photoTerms: [],
     },
     global: { stubs },
   });
@@ -169,13 +166,11 @@ describe('ShowProfile.vue', () => {
     expect(emailField.text()).toContain('users.identity_locked_hint');
   });
 
-  it('renders contacts inputs: phone, facebook and picture upload', () => {
+  it('renders contacts inputs: phone and facebook', () => {
     const wrapper = mountProfile();
 
     expect(wrapper.find('[data-field="user-phone"]').exists()).toBe(true);
     expect(wrapper.find('[data-field="user-facebook"]').exists()).toBe(true);
-    expect(wrapper.find('[data-field="user-picture"]').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="image-upload"]').exists()).toBe(true);
   });
 
   it('reveals password change fields when pressing the dashed button and reopens on validation errors', async () => {
@@ -263,6 +258,14 @@ describe('ShowProfile.vue', () => {
     await wrapper.find('form').trigger('submit');
 
     expect(patchCalls.some((call) => call.url === '/mocked/profile.update')).toBe(true);
+  });
+
+  it('leaves the photo out of the settings, which save on their own', () => {
+    mountProfile({ profile_photo_media: null });
+
+    expect((vi.mocked(useForm).mock.calls as unknown[][])[0]?.[0]).not.toHaveProperty(
+      'profile_photo_media',
+    );
   });
 
   it('triggers tutorials reset when clicking reset tutorials button', async () => {

@@ -107,6 +107,7 @@ export function defaultPageProps(): PageProps {
     ],
     institutionTypes: [],
     curatorDutyTypeIds: [8, 9],
+    integrationCoordinatorTypeIds: [31],
     eventTypes: [
       { id: 1, slug: 'stovykla', name: 'Stovykla' },
       { id: 2, slug: 'konferencija', name: 'Konferencija' },

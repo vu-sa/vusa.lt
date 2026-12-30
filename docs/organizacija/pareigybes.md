@@ -367,8 +367,25 @@ Laukas **Kuravimo kalba** rodomas tik tada, kai pasirinktos programos dėstomos 
 visa pakopa. Jame žymima **Lietuvių**, **Anglų** arba abi. Kai nenurodyta nei programos, nei kuravimo kalba, laikoma, kad
 kuruojama lietuviškai.
 
-Padalinio kontaktuose, kortelėje _Kuratoriai_, kuratorius galima atsirinkti pagal kalbą. Kuruojantys keliomis
-kalbomis rodomi prie kiekvienos. Iš pradžių matomi visi, pirmiausia – kuruojantys puslapio kalba.
+Padalinio kontaktuose, kortelėje _Kuratoriai_, vietoj pareigybės pavadinimo rodoma vėliava ir žodis: kuruojantys lietuviškai
+yra **Kuratoriai**, angliškai – **Mentors**, o kuruojantys abiem kalbomis turi abi žymas. Pagal jas sąrašą galima ir atsirinkti.
+Iš pradžių matomi visi, pirmiausia – kuruojantys puslapio kalba. Kortelėje _Visi_ vėliavų nėra: tik angliškai kuruojantys rodomi
+sąrašo pabaigoje, su anglišku pareigybės pavadinimu.
+
+#### Integracijos koordinatorius {#integracijos-koordinatorius}
+
+<ChangelogNote date="2026-12-29" title="Integracijos koordinatorius prie kuratorių">
+
+Kortelėje _Kuratoriai_ virš kuratorių rodomas ir jų darbą koordinuojantis žmogus.
+
+</ChangelogNote>
+
+Kad integracijos koordinatorius būtų rodomas virš padalinio kuratorių, jo pareigybei pridėk tipą
+**Integracijos koordinatorius (-ė)**. Tipas _Koordinatorius (-ė)_ gali likti. Kuris tipas tam naudojamas, nurodoma
+[sistemos paskirtyse](/sistema/nustatymai#sistemos-paskirtys).
+
+Priskiriant narį prie tokios pareigybės ar redaguojant jo laikotarpį, laukelyje **Nuotrauka virš kuratorių** galima
+pasirinkti kitą nuotrauką nei prie koordinatorių. Nepasirinkus rodoma įprasta. Kaip veikia [nario nuotraukos](/organizacija/nariai#nuotraukos).
 
 Nario profilyje **Pridėti pareigybę** atveria tą patį langą su jau pasirinktu nariu.
 Pareigybės paieškoje galima kartu įrašyti pareigybės ir institucijos ar padalinio žodžius,
@@ -416,7 +433,8 @@ viršuje (`/mano/duties/create`):
   kontaktai rodomi viename sąraše, o pareigybė nurodoma žmogaus kortelėje. „Pagal padalinį“ narius
   rikiuoja pagal atstovaujamą padalinį ir nurodo jį šalia pareigybės (pvz., „Parlamento narė · VU SA MIF“),
   „Pagal studijų programą“ – pagal programą, kuri taip pat rodoma kortelėje. Padalinio kontaktuose
-  pirmiausia rodomi koordinatoriai, tada kuratoriai, tada kiti.
+  pirmiausia rodomi vadovai, tada integracijos ir kiti koordinatoriai, kuratoriai, kiti nariai, o pabaigoje – tik
+  angliškai kuruojantys.
   „Pagal padalinį“ siūloma tik tada, kai kitiems padaliniams leista skirti atstovus; pašalinus visus
   padalinius, rikiavimas grąžinamas į „Numatytasis“.
 

@@ -69,6 +69,10 @@ class SyncImageMedia
      */
     public static function copyableMedia(User $actor, Model&ImageMediaOwner $owner, string $collection, int $mediaId): ?Media
     {
+        if ($owner instanceof User) {
+            return null;
+        }
+
         $media = Media::query()
             ->whereKey($mediaId)
             ->where('model_type', $owner->getMorphClass())
@@ -169,7 +173,7 @@ class SyncImageMedia
     /**
      * @param  array<string, mixed>  $ref
      */
-    private function attachStaged(Model&ImageMediaOwner $owner, string $collection, Media $media, array $ref): void
+    public function attachStaged(Model&ImageMediaOwner $owner, string $collection, Media $media, array $ref): void
     {
         $pending = PendingUpload::query()->find($media->model_id);
 
@@ -216,7 +220,7 @@ class SyncImageMedia
     /**
      * @param  array<string, mixed>  $ref
      */
-    private function fillProperties(Media $media, array $ref): void
+    public function fillProperties(Media $media, array $ref): void
     {
         foreach (self::PROPERTIES as $property) {
             if (! array_key_exists($property, $ref)) {

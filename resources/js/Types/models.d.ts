@@ -581,11 +581,15 @@ declare global {
       assignment_origin: string
       languages?: string[] | null
       study_degrees?: string[] | null
+      photo_media_id?: number | null
+      curator_lead_photo_media_id?: number | null
       // mutators
       study_program_ids: unknown
       translatable_columns_from: Array<unknown>
       translations: unknown
       // relations
+      photo_media?: Media
+      curator_lead_photo_media?: Media
       dutiable?: Dutiable
       duty?: Duty
       study_programs?: StudyProgram[]
@@ -594,21 +598,20 @@ declare global {
       via_dutiable?: Dutiable
       derived_dutiables?: Dutiable[]
       tenants?: Tenant
-      media?: Media[]
       activities_as_subject?: Activity[]
       // counts
       study_programs_count: number
       derived_dutiables_count: number
-      media_count: number
       activities_as_subject_count: number
       // exists
+      photo_media_exists: boolean
+      curator_lead_photo_media_exists: boolean
       duty_exists: boolean
       study_programs_exists: boolean
       user_exists: boolean
       tenant_exists: boolean
       via_dutiable_exists: boolean
       derived_dutiables_exists: boolean
-      media_exists: boolean
       activities_as_subject_exists: boolean
     }
 
@@ -3261,6 +3264,7 @@ declare global {
       profile_photo_path?: string | null
       profile_photo_focal_point?: string | null
       deleted_at?: string | null
+      profile_photo_media_id?: number | null
       // mutators
       has_password: unknown
       force_delete_blocked_reason: string
@@ -3273,6 +3277,7 @@ declare global {
       current_duties?: Duty[]
       current_or_upcoming_duties?: Duty[]
       upcoming_duties?: Duty[]
+      profile_photo_media?: Media
       dutiables?: Dutiable[]
       tenants?: Tenant
       current_or_upcoming_tenants?: Tenant
@@ -3323,6 +3328,7 @@ declare global {
       current_duties_exists: boolean
       current_or_upcoming_duties_exists: boolean
       upcoming_duties_exists: boolean
+      profile_photo_media_exists: boolean
       dutiables_exists: boolean
       tasks_exists: boolean
       secretaried_institutions_exists: boolean

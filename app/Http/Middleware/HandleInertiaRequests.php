@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\SystemDutyType;
 use App\Models\EventType;
 use App\Models\Institution;
 use App\Models\InstitutionType;
@@ -109,6 +110,7 @@ class HandleInertiaRequests extends Middleware
             'eventTypes' => fn () => $onAdmin ? $this->getEventTypesForInertia()->toArray() : [],
             'institutionTypes' => fn () => $this->getInstitutionTypesForInertia()->toArray(),
             'curatorDutyTypeIds' => fn () => $onAdmin ? app(SystemDutyTypes::class)->curatorIds() : [],
+            'integrationCoordinatorTypeIds' => fn () => $onAdmin ? app(SystemDutyTypes::class)->idsWithDescendants(SystemDutyType::IntegrationCoordinator) : [],
             // Sent again only when they change: the season starting or locking, or an old tree to look back at.
             // The login page wears the season too, as the way into Mano VU SA.
             'season' => fn () => $onAdmin || $request->routeIs('login') ? app(Season::class)->current()?->toArray(now()) : null,

@@ -92,7 +92,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Editor } from '@tiptap/vue-3';
+import type { Editor } from '@tiptap/core';
 import { BubbleMenu } from '@tiptap/vue-3/menus';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';

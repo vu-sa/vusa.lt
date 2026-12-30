@@ -130,11 +130,30 @@
         <!-- Empty state -->
         <EmptyContactsState v-if="!hasAnyContacts" :student-rep-form-info />
 
-        <div v-else-if="shownSections.length > 0" data-testid="curator-sections">
+        <section
+          v-if="curatorLeads?.length"
+          data-testid="curator-leads"
+          :class="[SECTION_ROW_CLASS, contacts.length > 0 && 'mb-6 border-b border-border pb-8']"
+        >
+          <h3 class="text-lg leading-tight font-bold text-foreground">
+            {{ $t('contacts.curator_leads') }}
+          </h3>
+          <ul class="grid grid-cols-1 content-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <li v-for="lead in curatorLeads" :key="lead.id">
+              <ContactCard
+                :contact="lead"
+                :duties="(lead.duties ?? []) as ContactDuty[]"
+                :section="LEADS_SECTION"
+              />
+            </li>
+          </ul>
+        </section>
+
+        <div v-if="shownSections.length > 0" data-testid="curator-sections">
           <section
             v-for="section in shownSections"
             :key="section.key"
-            class="grid gap-x-10 gap-y-4 border-t border-border py-6 first:border-t-0 first:pt-0 lg:grid-cols-[16rem_minmax(0,1fr)]"
+            :class="[SECTION_ROW_CLASS, 'border-t border-border py-6 first:border-t-0 first:pt-0']"
           >
             <div>
               <h3 class="text-lg leading-tight font-bold text-foreground">
@@ -153,18 +172,20 @@
                   :contact="person.contact"
                   :duties="(person.contact.duties ?? []) as ContactDuty[]"
                   :section
+                  mentoring
                 />
               </li>
             </ul>
           </section>
         </div>
 
-        <ul v-else :class="contactGridClass">
+        <ul v-else-if="contacts.length > 0" :class="contactGridClass">
           <li v-for="contact in shownContacts" :key="contact.id">
             <ContactCard
               :contact
               :duties="(contact.duties ?? []) as ContactDuty[]"
               :compact="smallCards"
+              :mentoring="onCuratorsTab"
             />
           </li>
         </ul>
@@ -236,7 +257,21 @@ const props = defineProps<{
   board?: { name: string; url: string } | null;
   /** Curators by study programme, once most of them have one; a person repeats under each of theirs. */
   curatorSections?: CuratorSection[] | null;
+  /** Integration coordinators, above the curators they lead whatever language is chosen. */
+  curatorLeads?: Array<App.Entities.User & { duties?: Array<ContactDuty> }>;
 }>();
+
+const SECTION_ROW_CLASS = 'grid gap-x-10 gap-y-4 lg:grid-cols-[16rem_minmax(0,1fr)]';
+
+const LEADS_SECTION: CuratorSection = {
+  key: 'leads',
+  kind: 'other',
+  name: null,
+  degree: null,
+  people: [],
+};
+
+const onCuratorsTab = computed(() => props.activeDutyTypeTab === 'kuratoriai');
 
 const {
   visible: showLanguageFilter,
@@ -244,7 +279,7 @@ const {
   filtered: shownContacts,
   sections,
 } = useContactLanguageFilter(() => props.contacts, {
-  enabled: () => props.activeDutyTypeTab === 'kuratoriai',
+  enabled: onCuratorsTab,
   locale: () => $page.props.app.locale,
   sections: () => props.curatorSections,
 });
@@ -271,9 +306,9 @@ const sectionTitle = (section: CuratorSection): string => {
 const languageLabel = (language: MentoringLanguage): string => {
   switch (language) {
     case 'lt':
-      return $t('Lietuvių kalba');
+      return $t('contacts.curators');
     case 'en':
-      return $t('Anglų kalba');
+      return $t('contacts.mentors');
   }
 };
 
@@ -324,7 +359,7 @@ const smallCards = computed(
 );
 
 const contactGridClass = computed(() => [
-  'grid gap-4 sm:grid-cols-2',
+  'grid grid-cols-1 gap-4 sm:grid-cols-2',
   props.contacts.length > 2 && 'lg:grid-cols-3',
 ]);
 
@@ -438,5 +473,7 @@ const availableDetails = computed(() => {
   return items;
 });
 
-const hasAnyContacts = computed(() => props.contacts.length > 0);
+const hasAnyContacts = computed(
+  () => props.contacts.length > 0 || Boolean(props.curatorLeads?.length),
+);
 </script>

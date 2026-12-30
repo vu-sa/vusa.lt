@@ -2,13 +2,13 @@
 
 use App\Actions\Media\AddImageMedia;
 use App\Actions\Media\SyncImageMedia;
+use App\Actions\Media\SyncPersonPhoto;
 use App\Models\Banner;
 use App\Models\Institution;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\PendingUpload;
 use App\Models\Pivots\Dutiable;
-use App\Models\Role;
 use App\Models\Tenant;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -113,25 +113,26 @@ test('without an id the current image is kept and only its properties change', f
         ->and($media->getCustomProperty('alt'))->toBe('Naujas aprašas');
 });
 
-test('a non-super-admin can copy an assignment photo only within their granted tenant scope', function (): void {
-    $role = Role::create(['name' => 'Assignment photo reader', 'guard_name' => 'web']);
-    $role->givePermissionTo('dutiables.read.padalinys');
-    $duty = $this->admin->duties()->first();
-    $duty->assignRole($role);
-    $source = Dutiable::factory()->forDuty($duty)->forUser($this->admin)->create();
-    $destination = Dutiable::factory()->forDuty($duty)->forUser($this->admin)->create();
-    $original = app(AddImageMedia::class)->execute($source, UploadedFile::fake()->image('assignment.png'), 'photo');
+test('a person can reuse a library photo on a term and clearing leaves the photo available', function (): void {
+    $term = Dutiable::factory()->forUser($this->admin)->create();
+    $photo = setPersonPhoto($this->admin, 'profile_photo');
+    $sync = app(SyncPersonPhoto::class);
 
-    app(SyncImageMedia::class)->execute($destination, 'photo', ['id' => $original->id], $this->admin);
+    $sync->execute($term, 'photo', ['id' => $photo->id], $this->admin);
+    expect($term->fresh()->imageData('photo')['id'])->toBe($photo->id);
 
-    expect($this->admin->isSuperAdmin())->toBeFalse()
-        ->and($destination->fresh()->getFirstMedia('photo')->id)->not->toBe($original->id)
-        ->and($source->fresh()->getFirstMedia('photo')->id)->toBe($original->id);
+    $replacement = stageImage($this->admin);
+    $sync->execute($term, 'photo', ['id' => $replacement->id], $this->admin);
+    expect($term->fresh()->imageData('photo')['id'])->toBe($replacement->id);
 
-    $foreign = Dutiable::factory()->create();
-    $foreignImage = app(AddImageMedia::class)->execute($foreign, UploadedFile::fake()->image('foreign.png'), 'photo');
-    expect(fn () => app(SyncImageMedia::class)->execute($destination, 'photo', ['id' => $foreignImage->id], $this->admin))
-        ->toThrow(ValidationException::class);
+    $sync->execute($term, 'photo', null, $this->admin);
+    expect($term->fresh()->imageData('photo'))->toBeNull()
+        ->and($term->fresh()->additional_photo)->toBeNull()
+        ->and($this->admin->fresh()->imageData('profile_photo')['id'])->toBe($photo->id);
+    $this->assertModelExists($replacement);
+    $sync->execute($term, 'photo', ['id' => $replacement->id], $this->admin);
+    $term->delete();
+    $this->assertModelExists($replacement);
 });
 
 test('image upload, metadata edits, replacement and removal still work', function (string $model, string $collection): void {

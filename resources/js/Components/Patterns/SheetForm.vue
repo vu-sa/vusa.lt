@@ -6,8 +6,14 @@
         :side
         :class="['flex flex-col p-0', sizeClasses]"
         @open-auto-focus="focusInitialField"
+        @escape-key-down="closeSubviewFirst"
       >
-        <form class="flex h-full min-h-0 flex-col" @submit.prevent="emit('submit')">
+        <div v-show="subview.close.value" ref="subviewHost" class="h-full min-h-0" />
+        <form
+          v-show="!subview.close.value"
+          class="flex h-full min-h-0 flex-col"
+          @submit.prevent="emit('submit')"
+        >
           <SheetHeader class="border-b border-border px-6 py-4">
             <SheetTitle class="text-xl font-semibold tracking-tight text-foreground">
               {{ title }}
@@ -84,7 +90,7 @@
 <script setup lang="ts">
 import { Loader2 } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ref } from 'vue';
+import { ref, useTemplateRef } from 'vue';
 
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
@@ -99,6 +105,7 @@ import {
   SheetTitle,
 } from '@/Components/ui/sheet';
 import { useSheetSide } from '@/Composables/useSheetSide';
+import { provideSheetSubview } from '@/Composables/useSheetSubview';
 
 const props = withDefaults(
   defineProps<{
@@ -146,6 +153,13 @@ const locale = defineModel<'lt' | 'en'>('locale', { default: 'lt' });
 
 const { side, sizeClasses } = useSheetSide(props.size);
 const discardOpen = ref(false);
+const subview = provideSheetSubview(useTemplateRef<HTMLElement>('subviewHost'));
+
+const closeSubviewFirst = (event: Event) => {
+  if (!subview.close.value) return;
+  event.preventDefault();
+  subview.close.value();
+};
 
 const focusInitialField = (event: Event) => {
   const field = props.initialFocus ? document.getElementById(props.initialFocus) : null;

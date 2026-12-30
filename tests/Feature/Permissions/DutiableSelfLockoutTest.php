@@ -59,7 +59,7 @@ test('moving an own duty period applies the staged photo only after acknowledgem
     asUserWithInertia($this->admin)->patch(route('dutiables.update', $this->adminDutiable), $payload)
         ->assertSessionHas('access_change_warning');
     expect($this->adminDutiable->fresh()->duty_id)->toBe($this->adminDuty->id)
-        ->and($this->adminDutiable->fresh()->getFirstMedia('photo'))->toBeNull();
+        ->and($this->adminDutiable->fresh()->loadMissing('photoMedia')->photoMedia)->toBeNull();
 
     asUserWithInertia($this->admin)->patch(route('dutiables.update', $this->adminDutiable), [
         ...$payload,
@@ -67,7 +67,7 @@ test('moving an own duty period applies the staged photo only after acknowledgem
     ])->assertRedirect(route('dashboard'))->assertSessionMissing('access_change_warning');
     $term = $this->adminDutiable->fresh();
     expect($term->duty_id)->toBe($target->id)
-        ->and($term->getFirstMedia('photo')?->id)->toBe($photo->id);
+        ->and($term->loadMissing('photoMedia')->photoMedia?->id)->toBe($photo->id);
 });
 
 test('destroying another users dutiable is not guarded', function (): void {

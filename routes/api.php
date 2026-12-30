@@ -37,6 +37,7 @@ use App\Http\Controllers\Api\Admin\MergeCandidateApiController;
 use App\Http\Controllers\Api\Admin\NavigationLinkApiController;
 use App\Http\Controllers\Api\Admin\PendingUploadApiController;
 use App\Http\Controllers\Api\Admin\PermalinkPreviewApiController;
+use App\Http\Controllers\Api\Admin\PersonPhotoApiController;
 use App\Http\Controllers\Api\Admin\ProblemApiController;
 use App\Http\Controllers\Api\Admin\PushSubscriptionApiController;
 use App\Http\Controllers\Api\Admin\RecordAbilitiesApiController;
@@ -344,10 +345,14 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             ->middleware('throttle:30,1')
             ->name('users.similar');
 
-        // Attribution-line suggestions for the person-quote rich-content block —
-        // derives "Role, Tenant" labels from a user's current duties.
+        Route::get('users/{user}/photos', [PersonPhotoApiController::class, 'index'])->withTrashed()->name('users.photos.index');
+        Route::post('users/{user}/photos', [PersonPhotoApiController::class, 'store'])->name('users.photos.store');
+        Route::delete('users/{user}/photos/{media}', [PersonPhotoApiController::class, 'destroy'])
+            ->whereNumber('media')->name('users.photos.destroy');
         Route::get('users/{user}/photo', [UserApiController::class, 'photo'])->withTrashed()->name('users.photo');
 
+        // Attribution-line suggestions for the person-quote rich-content block —
+        // derives "Role, Tenant" labels from a user's current duties.
         Route::get('users/{user}/attributions', [UserAttributionApiController::class, 'index'])->name('users.attributions');
 
         // Previews the permalink/URL a News/Page create form would end up with for the title

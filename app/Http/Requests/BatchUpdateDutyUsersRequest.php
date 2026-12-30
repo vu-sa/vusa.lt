@@ -131,14 +131,22 @@ class BatchUpdateDutyUsersRequest extends FormRequest
             'user_changes.*.study_program_note' => 'nullable|array:lt,en',
             'user_changes.*.study_program_note.lt' => 'nullable|string|max:100',
             'user_changes.*.study_program_note.en' => 'nullable|string|max:100',
-            ...$this->imageMediaRules('user_changes.*.photo_media', new Dutiable, 'photo'),
+            ...$this->termPhotoRules('user_changes.*.', $this->photoPerson(...), $duty),
             'new_users' => 'nullable|array',
             'new_users.*.name' => 'required|string|max:255',
             'new_users.*.email' => ['nullable', 'email', UniqueAmongTrashed::of('users', 'email')],
             'new_users.*.phone' => 'nullable|string|max:50',
             'new_users.*.temp_id' => 'required|string',
-            ...$this->imageMediaRules('new_users.*.profile_photo_media', new User, 'profile_photo'),
+            ...$this->personPhotoRules('new_users.*.profile_photo_media', null),
         ];
+    }
+
+    private function photoPerson(string $attribute): ?User
+    {
+        [, $index] = explode('.', $attribute);
+        $id = $this->input("user_changes.{$index}.user_id");
+
+        return is_string($id) ? User::find($id) : null;
     }
 
     /** @return array<string, string> */
@@ -180,7 +188,7 @@ class BatchUpdateDutyUsersRequest extends FormRequest
         );
 
         $validator->sometimes(
-            'user_changes.*.photo_media',
+            ['user_changes.*.photo_media', 'user_changes.*.curator_lead_photo_media'],
             'missing',
             function (Fluent $input, mixed $change): bool {
                 if (! $change instanceof Fluent) {

@@ -1,5 +1,7 @@
 <?php
 
+use App\Actions\Media\SyncPersonPhoto;
+use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -59,32 +61,6 @@ describe('user settings', function (): void {
             'id' => $this->admin->id,
             'phone' => '+37060000000',
         ]);
-    });
-
-    test('a user sets their own photo from an upload they staged', function (): void {
-        Storage::fake('spatieMediaLibrary');
-        $staged = stageImage($this->user);
-
-        asUser($this->user)
-            ->patch(route('profile.update'), ['profile_photo_media' => ['id' => $staged->id, 'focal_point' => '50% 20%']])
-            ->assertSessionHas('success');
-
-        $this->user->refresh();
-
-        expect($this->user->getFirstMedia('profile_photo')->id)->toBe($staged->id)
-            ->and($this->user->profile_photo_focal_point)->toBe('50% 20%')
-            ->and($this->user->profile_photo_path)->toContain("/{$staged->id}-");
-    });
-
-    test('a user cannot take someone else\'s staged upload as their photo', function (): void {
-        Storage::fake('spatieMediaLibrary');
-        $staged = stageImage($this->admin);
-
-        asUser($this->user)
-            ->patch(route('profile.update'), ['profile_photo_media' => ['id' => $staged->id]])
-            ->assertSessionHasErrors('profile_photo_media.id');
-
-        expect($this->user->refresh()->getMedia('profile_photo'))->toBeEmpty();
     });
 
     test('user cannot change email or password via the profile endpoint', function (): void {
@@ -152,4 +128,78 @@ describe('notification settings', function (): void {
         $this->get(route('profile.notifications'))
             ->assertRedirect(route('login'));
     });
+});
+
+test('a person places their photo only on their own current and upcoming terms', function (): void {
+    Storage::fake('spatieMediaLibrary');
+    $photo = setPersonPhoto($this->user, 'profile_photo');
+    $url = route('profile.photos.update', $photo->id);
+    $term = $this->user->dutiables()->firstOrFail();
+    $term->update(['end_date' => today()]);
+    $upcoming = Dutiable::factory()->forUser($this->user)->create([
+        'start_date' => today()->addWeek(), 'end_date' => null, 'via_dutiable_id' => $term->id,
+    ]);
+    $past = Dutiable::factory()->forUser($this->user)->create([
+        'start_date' => today()->subWeek(), 'end_date' => today()->subDay(),
+    ]);
+    $other = $this->admin->dutiables()->firstOrFail();
+    $on = fn (Dutiable $place): array => ['id' => $place->id, 'slot' => 'photo', 'used' => true];
+
+    foreach ([$past, $other] as $forbidden) {
+        asUser($this->user)->patch($url, ['terms' => [$on($term), $on($forbidden)]])->assertForbidden();
+        expect($term->fresh()->photo_media_id)->toBeNull();
+    }
+    asUser($this->user)->patch($url, ['terms' => [$on($term), $on($upcoming)]])->assertSessionHas('success');
+    expect($term->fresh()->photo_media_id)->toBe($photo->id)->and($upcoming->fresh()->photo_media_id)->toBe($photo->id);
+    asUser($this->user)->patch($url, ['terms' => [[...$on($term), 'slot' => 'curator_lead_photo']]])
+        ->assertSessionHasErrors('curator_lead_photo_media');
+
+    asUser($this->user)->get(route('profile'))->assertInertia(fn (Assert $page) => $page
+        ->has('photoTerms', 2)
+        ->where('photoTerms.0.id', $term->id)
+        ->where('photoTerms.1.photo_media.id', $photo->id));
+});
+
+test('a super admin is not offered a photo for a deleted duty', function (): void {
+    $admin = makeAdminUser();
+    $term = Dutiable::factory()->forUser($admin)->active()->create();
+    $terms = fn (): array => collect(asUser($admin)->get(route('profile'))->inertiaProps('photoTerms'))->pluck('id')->all();
+
+    expect($terms())->toContain($term->id);
+    $term->duty->delete();
+    expect($terms())->not->toContain($term->id);
+});
+
+test('only photos from the person’s own library can be placed', function (): void {
+    Storage::fake('spatieMediaLibrary');
+    $foreign = setPersonPhoto($this->admin, 'profile_photo');
+    $url = route('profile.photos.update', $foreign->id);
+
+    asUser($this->user)->patch($url, ['profile' => true])->assertForbidden();
+    asUser(makeAdminUser())->patch($url, ['profile' => true])->assertForbidden();
+    expect($this->user->fresh()->profile_photo_media_id)->toBeNull();
+
+    auth()->logout();
+    $this->patch($url, ['profile' => true])->assertRedirect(route('login'));
+});
+
+test('the profile photo and focal point change on their own, never with the other settings', function (): void {
+    Storage::fake('spatieMediaLibrary');
+    $photo = setPersonPhoto($this->user, 'profile_photo');
+    $other = app(SyncPersonPhoto::class)->upload($this->user, ['id' => stageImage($this->user)->id], $this->user);
+
+    asUser($this->user)->patch(route('profile.update'), ['phone' => '+37060000000', 'profile_photo_media' => null])
+        ->assertSessionHasNoErrors();
+    expect($this->user->fresh())->phone->toBe('+37060000000')->profile_photo_media_id->toBe($photo->id);
+
+    asUser($this->user)->patch(route('profile.photos.update', $photo->id), ['focal_point' => 'left'])->assertSessionHasErrors('focal_point');
+    asUser($this->user)->patch(route('profile.photos.update', $photo->id), ['focal_point' => '50% 20%'])->assertSessionHasNoErrors();
+    expect($this->user->fresh())->profile_photo_media_id->toBe($photo->id)->profile_photo_focal_point->toBe('50% 20%');
+
+    // Taking a photo away leaves the one that has replaced it.
+    asUser($this->user)->patch(route('profile.photos.update', $other->id), ['profile' => false])->assertSessionHasNoErrors();
+    expect($this->user->fresh()->profile_photo_media_id)->toBe($photo->id);
+    asUser($this->user)->patch(route('profile.photos.update', $photo->id), ['profile' => false])->assertSessionHasNoErrors();
+    expect($this->user->fresh())->profile_photo_media_id->toBeNull()->profile_photo_path->toBeNull();
+    $this->assertModelExists($photo);
 });

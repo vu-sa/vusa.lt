@@ -243,8 +243,9 @@ test('user search array exposes non-indexed profile_photo_url from media thumb o
     $withCachedPath = User::factory()->create(['profile_photo_path' => '/uploads/media/legacy-thumb.webp']);
     $withMedia = User::factory()->create(['profile_photo_path' => null]);
     $media = $withMedia->addMedia(UploadedFile::fake()->image('avatar.jpg', 200, 200))
-        ->toMediaCollection('profile_photo');
+        ->toMediaCollection(User::PHOTOS);
     $media->markAsConversionGenerated('thumb');
+    $withMedia->forceFill(['profile_photo_media_id' => $media->id])->save();
 
     $userFields = collect(config('scout.typesense.model-settings.'.User::class.'.collection-schema.fields'));
     $photoField = $userFields->firstWhere('name', 'profile_photo_url');

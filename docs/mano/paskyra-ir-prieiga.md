@@ -50,8 +50,8 @@ per „Microsoft“ neribojamas.
 
 ### Atnaujinti savo duomenis {#profilis}
 
-Atverk **Paskyra** (`/mano/profile`), pakeisk telefono numerį, Facebook nuorodą arba
-profilio nuotrauką ir spausk **Išsaugoti**. Jei rodoma lauko klaida, pataisyk ją ir išsaugok dar kartą.
+Atverk **Paskyra** (`/mano/profile`), pakeisk telefono numerį ar Facebook nuorodą
+ir spausk **Išsaugoti nustatymus**. Jei rodoma lauko klaida, pataisyk ją ir išsaugok dar kartą.
 Skiltyje **Kreipinys ir įvardžiai** gali įrašyti įvardžius abiem kalbomis ir pasirinkti, ar juos rodyti viešai.
 
 Vardas, pavardė ir prisijungimo el. paštas šioje formoje užrakinti. Jei vardas ar pavardė
@@ -60,6 +60,23 @@ yra atskiras nustatymas.
 **Slaptažodžio keitimas** rodomas tik paskyrai, kuri jau turi vietinį slaptažodį.
 Spausk **Keisti slaptažodį**, įrašyk dabartinį slaptažodį, naująjį ir jo patvirtinimą, tada patvirtink tuo pačiu mygtuku.
 Tai nekeičia tavo „Microsoft“ paskyros slaptažodžio.
+
+### Tvarkyti savo nuotraukas {#mano-nuotraukos}
+
+Puslapio **Paskyra** (`/mano/profile`) dalyje **Nuotraukos** matai visas savo nuotraukas. Nuotraukos kampe pažymėta, ar ji
+rodoma profilyje ir prie kiek pareigų. Naują nuotrauką įkelsi paspaudęs **Įkelti nuotrauką**.
+
+Paspausk nuotrauką ir jos lange:
+
+- pažymėk, kur ją rodyti: profilyje ir prie dabartinių ar būsimų pareigų. Jei vietoje jau rodoma kita nuotrauka, ją matysi šalia;
+- nustatyk fokuso tašką arba nuotrauką apkirpk – apkirpta nuotrauka išsaugoma kaip nauja;
+- ištrink nebereikalingą – prieš trinant parodoma, kur ji naudojama.
+
+Pareigos be savo nuotraukos rodo profilio nuotrauką, todėl profilio nuotraukos lange jos jau pažymėtos. Norėdamas prie tokių pareigų rodyti kitą
+nuotrauką, atverk ją ir pažymėk tas pareigas.
+
+Lange paspaudus **Išsaugoti**, pakeitimai įsigalioja iš karto – **Išsaugoti nustatymus** spausti nereikia. Kas dar mato tavo nuotraukas, aprašyta
+[Nariuose](/organizacija/nariai#nuotraukos).
 
 ### Patikrinti savo prieigą {#prieiga}
 

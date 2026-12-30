@@ -98,6 +98,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
         'Highlights',
         'Upload',
         'Image gallery',
+        'Person photo field',
         'Content list',
       ],
     },

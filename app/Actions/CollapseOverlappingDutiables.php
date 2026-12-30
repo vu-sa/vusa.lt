@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Actions\Dutiables\ReconcileExOfficioSeats;
+use App\Actions\Media\RefreshPersonPhoto;
 use App\Enums\DegreeEnum;
 use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
@@ -153,7 +154,7 @@ class CollapseOverlappingDutiables
         ReconcileExOfficioSeats::forSource($survivor);
     }
 
-    public static function copyDetails(Dutiable $survivor, Dutiable $loser, bool $copyPhoto = true): void
+    public static function copyDetails(Dutiable $survivor, Dutiable $loser): void
     {
         $programmes = $survivor->studyPrograms->concat($loser->studyPrograms)->unique('id')->values();
         $survivor->study_program_ids = $programmes->modelKeys();
@@ -174,33 +175,21 @@ class CollapseOverlappingDutiables
             }
         }
 
-        if ($copyPhoto && blank($survivor->additional_photo) && filled($loser->additional_photo)) {
+        if ($survivor->photo_media_id === null && $loser->photo_media_id !== null) {
+            $survivor->photo_media_id = $loser->photo_media_id;
             $survivor->additional_photo = $loser->additional_photo;
             $survivor->additional_photo_focal_point = $loser->additional_photo_focal_point;
+            $survivor->unsetRelation('photoMedia');
+        }
+        if ($survivor->curator_lead_photo_media_id === null && $loser->curator_lead_photo_media_id !== null) {
+            $survivor->curator_lead_photo_media_id = $loser->curator_lead_photo_media_id;
+            $survivor->unsetRelation('curatorLeadPhotoMedia');
         }
 
         $survivor->save();
         $survivor->setRelation('studyPrograms', $programmes);
-        if ($copyPhoto) {
-            self::mergePhotoMedia($survivor, $loser);
-        }
-    }
-
-    private static function mergePhotoMedia(Dutiable $survivor, Dutiable $loser): void
-    {
-        // The loser is deleted next, and its media with it.
-        $loserPhoto = $loser->getFirstMedia('photo');
-
-        if ($loserPhoto !== null && $survivor->getFirstMedia('photo') === null) {
-            $loserPhoto->model()->associate($survivor);
-            $loserPhoto->save();
-            $loser->unsetRelation('media');
-            $survivor->unsetRelation('media');
-        }
-
-        if ($survivor->getFirstMedia('photo') !== null) {
-            $survivor->refreshImageCache('photo');
-            DB::afterCommit(fn () => $survivor->fresh()?->afterImageMediaChanged('photo'));
+        if ($survivor->photo_media_id !== null) {
+            RefreshPersonPhoto::slot($survivor, 'photo');
         }
     }
 

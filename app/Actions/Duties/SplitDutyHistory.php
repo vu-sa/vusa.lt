@@ -139,12 +139,6 @@ final readonly class SplitDutyHistory
         ])->save();
         $past->setStudyPrograms($term->studyPrograms()->pluck('study_programs.id')->all());
 
-        $photo = $term->getFirstMedia('photo');
-        if ($photo !== null) {
-            $photo->copy($past, 'photo');
-            $past->refreshImageCache('photo');
-        }
-
         Comment::query()->where('author_dutiable_id', $term->id)->whereDate('created_at', '<', $day)
             ->toBase()->update(['author_dutiable_id' => $past->id]);
 

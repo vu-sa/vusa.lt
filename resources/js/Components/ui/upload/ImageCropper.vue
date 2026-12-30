@@ -1,6 +1,9 @@
 <template>
   <div :class="cn('flex flex-col', props.class)" data-slot="image-cropper">
-    <DialogHeader class="gap-1 px-4 pt-6 text-left sm:px-6">
+    <p v-if="embedded" class="px-4 pt-5 text-sm text-muted-foreground sm:px-6">
+      {{ $t('Vilk nuotrauką arba kadro rėmelį. Mastelį keisk ratuku arba valdikliais.') }}
+    </p>
+    <DialogHeader v-else class="gap-1 px-4 pt-6 text-left sm:px-6">
       <DialogTitle>{{ $t('Redaguoti nuotrauką') }}</DialogTitle>
       <DialogDescription>{{
         $t('Vilk nuotrauką arba kadro rėmelį. Mastelį keisk ratuku arba valdikliais.')
@@ -183,6 +186,8 @@ interface Props {
   maxOutputHeight?: number;
   quality?: number;
   outputFormat?: 'image/jpeg' | 'image/png' | 'image/webp';
+  /** The surrounding window already has a title. */
+  embedded?: boolean;
   class?: string;
 }
 

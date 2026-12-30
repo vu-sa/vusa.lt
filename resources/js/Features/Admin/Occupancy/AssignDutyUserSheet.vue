@@ -234,14 +234,31 @@
               id="photo_media"
               :label="$t('Papildoma nuotrauka')"
               :hint="$t('Rodoma vietoj nario profilio nuotraukos.')"
-              :error="form.errors['photo_media.id']"
+              :error="form.errors.photo_media ?? form.errors['photo_media.id']"
             >
-              <ImageUpload
+              <PersonPhotoField
                 v-model:image="form.photo_media"
-                mode="media"
-                cropper
-                focal-point
-                preview-aspect="4/3"
+                :user-id="form.user_id || null"
+                :title="$t('Papildoma nuotrauka')"
+                :clear-label="form.user_id ? $t('person_photos.use_profile') : undefined"
+              />
+            </FormFieldWrapper>
+
+            <FormFieldWrapper
+              v-if="takesCuratorLeadPhoto"
+              id="curator_lead_photo_media"
+              :label="$t('person_photos.curator_lead_photo')"
+              :hint="$t('person_photos.curator_lead_photo_hint')"
+              :error="
+                form.errors.curator_lead_photo_media ??
+                form.errors['curator_lead_photo_media.id' as 'curator_lead_photo_media']
+              "
+            >
+              <PersonPhotoField
+                v-model:image="form.curator_lead_photo_media"
+                :user-id="form.user_id || null"
+                :title="$t('person_photos.curator_lead_photo')"
+                :clear-label="$t('person_photos.use_usual')"
               />
             </FormFieldWrapper>
 
@@ -466,11 +483,11 @@ import { computed, ref, watch } from 'vue';
 
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import PersonPhotoField from '@/Components/AdminForms/PersonPhotoField.vue';
 import StudyLanguageTags from '@/Components/AdminForms/StudyLanguageTags.vue';
 import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
-import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import FormCallout from '@/Components/Patterns/FormCallout.vue';
 import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
@@ -493,7 +510,7 @@ import type {
   AssignmentUser,
   ExistingTerm,
 } from '@/Types/DutyAssignment';
-import { imageFromCachedUrl } from '@/Types/media';
+import type { ImageData } from '@/Types/media';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 import { isCuratorDuty, termStatus } from '@/Utils/occupancy';
@@ -656,6 +673,12 @@ const mayBeCurator = computed(
     dutyTypeIds.value === null ||
     isCuratorDuty(dutyTypeIds.value, (page.props.curatorDutyTypeIds as number[] | undefined) ?? []),
 );
+const takesCuratorLeadPhoto = computed(() =>
+  isCuratorDuty(
+    dutyTypeIds.value,
+    (page.props.integrationCoordinatorTypeIds as number[] | undefined) ?? [],
+  ),
+);
 const languagePrograms = computed(() =>
   availableStudyPrograms.value.filter((program) =>
     form.study_program_ids.includes(String(program.id)),
@@ -703,10 +726,8 @@ const initialValues = () => ({
   study_degrees: [...(props.dutiable?.study_degrees ?? [])],
   languages: (props.dutiable?.languages ?? null) as StudyLanguage[] | null,
   additional_email: props.dutiable?.additional_email ?? '',
-  photo_media: imageFromCachedUrl(
-    props.dutiable?.additional_photo,
-    props.dutiable?.additional_photo_focal_point ?? null,
-  ),
+  photo_media: props.dutiable?.photo_media ?? null,
+  curator_lead_photo_media: props.dutiable?.curator_lead_photo_media ?? null,
   study_program_note: asNote(props.dutiable?.study_program_note),
   description: asDescription(props.dutiable?.description),
   use_original_duty_name: Boolean(props.dutiable?.use_original_duty_name),
@@ -741,13 +762,24 @@ function setAddBaseTerm(value: boolean) {
   form.add_base_term = value;
 }
 
-form.transform(({ new_user: newUser, tenant_id: tenantId, ...data }) => ({
-  ...data,
-  ...(newUser ? { new_user: newUser } : {}),
-  ...(showQuotaTenant.value && !isExOfficio.value ? { tenant_id: tenantId } : {}),
-  description: hasText(data.description) ? data.description : null,
-  study_program_note: hasText(data.study_program_note) ? data.study_program_note : null,
-}));
+/** Resending an untouched photo would undo a focal point changed elsewhere since this sheet opened. */
+const sendsPhoto = (field: 'photo_media' | 'curator_lead_photo_media', photo: ImageData | null) =>
+  !props.dutiable || JSON.stringify(photo) !== JSON.stringify(props.dutiable[field] ?? null);
+
+form.transform(
+  ({ new_user: newUser, tenant_id: tenantId, photo_media, curator_lead_photo_media, ...data }) => ({
+    ...data,
+    ...(sendsPhoto('photo_media', photo_media) ? { photo_media } : {}),
+    ...(takesCuratorLeadPhoto.value &&
+    sendsPhoto('curator_lead_photo_media', curator_lead_photo_media)
+      ? { curator_lead_photo_media }
+      : {}),
+    ...(newUser ? { new_user: newUser } : {}),
+    ...(showQuotaTenant.value && !isExOfficio.value ? { tenant_id: tenantId } : {}),
+    description: hasText(data.description) ? data.description : null,
+    study_program_note: hasText(data.study_program_note) ? data.study_program_note : null,
+  }),
+);
 
 const descriptionLocale = ref<'lt' | 'en'>('lt');
 
@@ -762,7 +794,14 @@ const initialMember = (): MemberHit | null => {
 };
 
 watch(member, (hit) => {
-  form.user_id = hit && !hit.isNew ? String(hit.id) : '';
+  const userId = hit && !hit.isNew ? String(hit.id) : '';
+  const previous = form.user_id || form.new_user?.name;
+  if (previous && previous !== (userId || hit?.name)) {
+    // Photos belong to one person.
+    form.photo_media = null;
+    form.curator_lead_photo_media = null;
+  }
+  form.user_id = userId;
   form.new_user = hit?.isNew ? { name: hit.name, email: hit.email ?? null } : null;
 });
 

@@ -1,6 +1,5 @@
 <?php
 
-use App\Actions\Media\AddImageMedia;
 use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
 use App\Models\Role;
@@ -8,7 +7,6 @@ use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 pest()->use(RefreshDatabase::class);
@@ -130,27 +128,26 @@ test('the chosen login email is not offered as an additional email', function ()
         ->assertOk()->assertJsonCount(0, 'data');
 });
 
-test('source profile photos automatically become independent duty photos with their focal point', function (): void {
+test('source profile photos remain referenced by their duty periods with their focal point', function (): void {
     Storage::fake('spatieMediaLibrary');
-    $original = app(AddImageMedia::class)->execute($this->source, UploadedFile::fake()->image('source.jpg'), 'profile_photo', properties: ['focal_point' => '20% 30%']);
+    $original = setPersonPhoto($this->source, 'profile_photo', ['focal_point' => '20% 30%']);
     $past = Dutiable::factory()->state(['additional_email' => null, 'additional_photo' => null, 'additional_photo_focal_point' => null])->forUser($this->source)->forDuty($this->sourceDuty)->create(['start_date' => '2020-01-01', 'end_date' => '2021-01-01']);
 
     asUser($this->actor)->post(route('users.mergeUsers'), ($this->payload)())->assertSessionHasNoErrors();
 
-    $photos = collect([$this->sourcePeriod, $past])->map(fn (Dutiable $period) => $period->fresh()->getFirstMedia('photo'));
-    expect($photos->pluck('id')->unique())->toHaveCount(2);
+    $photos = collect([$this->sourcePeriod, $past])->map(fn (Dutiable $period) => $period->fresh()->loadMissing('photoMedia')->photoMedia);
+    expect($photos->pluck('id')->all())->toBe([$original->id, $original->id]);
     foreach ($photos as $photo) {
-        expect($photo->id)->not->toBe($original->id)
-            ->and($photo->getCustomProperty('focal_point'))->toBe('20% 30%');
+        expect($photo->getCustomProperty('focal_point'))->toBe('20% 30%');
         Storage::disk('spatieMediaLibrary')->assertExists($photo->getPathRelativeToRoot());
     }
 });
 
 test('existing duty photos take precedence even when a source period starts earlier', function (bool $overlap): void {
     Storage::fake('spatieMediaLibrary');
-    app(AddImageMedia::class)->execute($this->source, UploadedFile::fake()->image('source.jpg'), 'profile_photo');
+    setPersonPhoto($this->source, 'profile_photo');
     $period = $overlap ? $this->keptPeriod : $this->sourcePeriod;
-    $existing = app(AddImageMedia::class)->execute($period, UploadedFile::fake()->image('existing.jpg'), 'photo', properties: ['focal_point' => '70% 80%']);
+    $existing = setPersonPhoto($period, 'photo', ['focal_point' => '70% 80%']);
     if ($overlap) {
         $this->sourcePeriod->update(['duty_id' => $this->keptDuty->id, 'start_date' => '2023-01-01']);
     }
@@ -158,6 +155,6 @@ test('existing duty photos take precedence even when a source period starts earl
     asUser($this->actor)->post(route('users.mergeUsers'), ($this->payload)())->assertSessionHasNoErrors();
 
     $survivor = $this->kept->dutiables()->where('duty_id', $period->duty_id)->sole();
-    expect($survivor->getFirstMedia('photo')->id)->toBe($existing->id)
+    expect($survivor->loadMissing('photoMedia')->photoMedia->id)->toBe($existing->id)
         ->and($survivor->additional_photo_focal_point)->toBe('70% 80%');
 })->with([false, true]);

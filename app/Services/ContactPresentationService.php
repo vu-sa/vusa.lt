@@ -16,16 +16,24 @@ use Illuminate\Support\Collection;
 
 class ContactPresentationService
 {
+    private const array ENGLISH_ONLY = [StudyLanguage::English->value];
+
     /**
      * One card per person, in duty order. `contacts_grouping` orders a duty's holders and, for
-     * `tenant`, labels each card with the represented tenant — it never splits the page.
+     * `tenant`, labels each card with the represented tenant — it never splits the page. People who
+     * only mentor in English close the list.
      *
      * @param  Collection<int, Duty>  $duties  with `current_users` loaded
      * @return list<array<string, mixed>>
      */
-    public function contactsFor(Institution $institution, Collection $duties): array
+    public function contactsFor(Institution $institution, Collection $duties, bool $preferCuratorLeadPhoto = false): array
     {
-        return $this->buildContacts($institution, $duties, false)['contacts'];
+        $contacts = $this->buildContacts($institution, $duties, false, $preferCuratorLeadPhoto)['contacts'];
+        [$englishMentors, $others] = collect($contacts)->partition(
+            fn (array $contact): bool => array_all($contact['duties'], fn (array $duty): bool => $duty['languages'] === self::ENGLISH_ONLY),
+        );
+
+        return [...$others->values()->all(), ...$englishMentors->values()->all()];
     }
 
     /**
@@ -41,7 +49,7 @@ class ContactPresentationService
      * @param  Collection<int, Duty>  $duties
      * @return array{contacts: list<array<string, mixed>>, sections: list<array{key: string, kind: 'program'|'level'|'other', name: string|null, degree: string|null, people: list<array{contact_id: string, languages: list<string>}>}>|null}
      */
-    private function buildContacts(Institution $institution, Collection $duties, bool $includeSections): array
+    private function buildContacts(Institution $institution, Collection $duties, bool $includeSections, bool $preferCuratorLeadPhoto = false): array
     {
         $institution->loadMissing('tenant');
         new EloquentCollection($duties->all())->loadMissing('types');
@@ -49,19 +57,21 @@ class ContactPresentationService
         $duties->each(fn (Duty $duty) => $duty->setRelation('institution', $institution));
 
         new EloquentCollection($duties->flatMap(fn (Duty $duty) => $duty->current_users->pluck('pivot'))->all())
-            ->load(['tenant:id,shortname', 'studyPrograms:id,name,degree,languages,deleted_at', 'media']);
+            ->load(['tenant:id,shortname', 'studyPrograms:id,name,degree,languages,deleted_at', 'photoMedia', ...($preferCuratorLeadPhoto ? ['curatorLeadPhotoMedia'] : [])]);
 
-        new EloquentCollection($duties->flatMap(fn (Duty $duty) => $duty->current_users)->all())->load('media');
+        new EloquentCollection($duties->flatMap(fn (Duty $duty) => $duty->current_users)->all())->load('profilePhotoMedia');
 
         $contacts = [];
         $memberships = [];
+        $curatorLeadPhotoChosen = [];
 
         foreach ($this->orderDuties($institution, $duties, $curatorIds) as $duty) {
             $isCurator = $duty->types->pluck('id')->intersect($curatorIds)->isNotEmpty();
             foreach ($this->orderHolders($duty) as $user) {
                 $contacts[$user->id] ??= $this->contact($user);
 
-                $entry = $this->dutyEntry($duty, $user->pivot, $isCurator);
+                $curatorLeadPhoto = $preferCuratorLeadPhoto ? $user->pivot->imageData('curator_lead_photo') : null;
+                $entry = $this->dutyEntry($duty, $user->pivot, $isCurator, $curatorLeadPhoto);
                 if ($includeSections) {
                     $memberships[$user->id][] = [
                         'study_programs' => $entry['pivot']['study_programs'],
@@ -74,18 +84,43 @@ class ContactPresentationService
                 $entries[$duty->id] = isset($entries[$duty->id])
                     ? $this->mergeDutyEntries($entries[$duty->id], $entry)
                     : $entry;
+                if ($curatorLeadPhoto !== null && ! isset($curatorLeadPhotoChosen[$user->id][$duty->id])) {
+                    foreach (['photo_media', 'additional_photo', 'additional_photo_focal_point'] as $field) {
+                        $entries[$duty->id]['pivot'][$field] = $entry['pivot'][$field];
+                    }
+                    $curatorLeadPhotoChosen[$user->id][$duty->id] = true;
+                }
                 unset($entries);
             }
         }
 
+        $dutiesById = $duties->keyBy('id');
         $contacts = array_map(fn (array $contact): array => [
-            ...$contact, 'duties' => array_values($contact['duties']),
+            ...$contact,
+            'duties' => array_map(
+                fn (array $entry): array => $this->inMentoringLanguage($entry, $dutiesById[$entry['id']]),
+                array_values($contact['duties']),
+            ),
         ], $contacts);
 
         return [
             'contacts' => array_values($contacts),
             'sections' => $includeSections ? self::curatorSections($memberships, app()->getLocale()) : null,
         ];
+    }
+
+    /**
+     * An English-only mentor's duty keeps its English name on the Lithuanian page too. Needs the
+     * merged languages, so it runs once all of a person's terms are in.
+     *
+     * @param  array<string, mixed>  $entry
+     * @return array<string, mixed>
+     */
+    private function inMentoringLanguage(array $entry, Duty $duty): array
+    {
+        $english = $entry['languages'] === self::ENGLISH_ONLY ? $duty->getTranslation('name', 'en', false) : null;
+
+        return filled($english) ? [...$entry, 'name' => $english, 'name_locale' => 'en'] : $entry;
     }
 
     /**
@@ -183,7 +218,7 @@ class ContactPresentationService
     }
 
     /**
-     * On a padalinys, leaders and coordinators come first, then curators, then everyone else.
+     * On a padalinys, leaders come first, then integration and other coordinators, then curators, then everyone else.
      *
      * @param  Collection<int, Duty>  $duties
      * @param  Collection<int, int>  $curatorIds
@@ -199,14 +234,17 @@ class ContactPresentationService
         $coordinatorRoot = $systemTypes->type(SystemDutyType::Coordinator);
         $coordinatorIds = collect($systemTypes->idsWithDescendants(SystemDutyType::Coordinator));
 
-        $rank = function (Duty $duty) use ($coordinatorRoot, $coordinatorIds, $curatorIds): int {
+        $integrationIds = $systemTypes->idsWithDescendants(SystemDutyType::IntegrationCoordinator);
+
+        $rank = function (Duty $duty) use ($coordinatorRoot, $coordinatorIds, $integrationIds, $curatorIds): int {
             $typeIds = $duty->types->pluck('id');
 
             return match (true) {
-                $typeIds->intersect($coordinatorIds)->diff([$coordinatorRoot?->id])->isNotEmpty() => 0,
-                $typeIds->intersect($coordinatorIds)->isNotEmpty() => 1,
-                $typeIds->intersect($curatorIds)->isNotEmpty() => 2,
-                default => 3,
+                $typeIds->intersect($coordinatorIds)->diff([$coordinatorRoot?->id, ...$integrationIds])->isNotEmpty() => 0,
+                $typeIds->intersect($integrationIds)->isNotEmpty() => 1,
+                $typeIds->intersect($coordinatorIds)->isNotEmpty() => 2,
+                $typeIds->intersect($curatorIds)->isNotEmpty() => 3,
+                default => 4,
             };
         };
 
@@ -283,11 +321,12 @@ class ContactPresentationService
     /**
      * @return array<string, mixed>
      */
-    private function dutyEntry(Duty $duty, Dutiable $dutiable, bool $isCurator): array
+    private function dutyEntry(Duty $duty, Dutiable $dutiable, bool $isCurator, ?array $curatorLeadPhoto): array
     {
         return [
             'id' => $duty->id,
             'name' => $duty->name,
+            'name_locale' => null,
             'description' => $duty->description,
             'email' => $duty->email,
             'languages' => $isCurator ? $dutiable->effectiveLanguages() : null,
@@ -295,9 +334,9 @@ class ContactPresentationService
             'pivot' => [
                 'use_original_duty_name' => (bool) $dutiable->use_original_duty_name,
                 'additional_email' => $dutiable->additional_email,
-                'additional_photo' => $dutiable->additional_photo,
-                'photo_media' => $dutiable->imageData('photo'),
-                'additional_photo_focal_point' => $dutiable->additional_photo_focal_point,
+                'additional_photo' => $curatorLeadPhoto['thumb'] ?? $dutiable->additional_photo,
+                'photo_media' => $curatorLeadPhoto ?? $dutiable->imageData('photo'),
+                'additional_photo_focal_point' => $curatorLeadPhoto !== null ? $curatorLeadPhoto['focal_point'] : $dutiable->additional_photo_focal_point,
                 'description' => $dutiable->description,
                 'study_programs' => self::liveProgrammes($dutiable),
                 'study_degrees' => $dutiable->studyDegreeValues(),
