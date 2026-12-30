@@ -709,14 +709,14 @@ describe('ShowInstitution.vue', () => {
       'own',
       true,
       { update: true, recordMeeting: true, reportActivity: true },
-      'Fiksuoti veiklą',
+      'action_window.report.title',
       'institution-edit',
     ],
     [
       'own, no editing',
       true,
       { update: false, recordMeeting: true, reportActivity: true },
-      'Fiksuoti veiklą',
+      'action_window.report.title',
       null,
     ],
     [
@@ -737,7 +737,7 @@ describe('ShowInstitution.vue', () => {
       'not own, no editing',
       false,
       { update: false, recordMeeting: false, reportActivity: true },
-      'Fiksuoti veiklą',
+      'action_window.report.title',
       null,
     ],
     ['reader', false, { update: false, recordMeeting: false, reportActivity: false }, null, null],
@@ -758,7 +758,7 @@ describe('ShowInstitution.vue', () => {
   it('makes recording activity the primary action and keeps the rest in the overflow', () => {
     const wrapper = createWrapper();
 
-    expect(wrapper.find('[data-testid="primary"]').text()).toBe('Fiksuoti veiklą');
+    expect(wrapper.find('[data-testid="primary"]').text()).toBe('action_window.report.title');
     expect(wrapper.find('[data-testid="overflow-edit"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="overflow-timeline"]').exists()).toBe(true);
   });

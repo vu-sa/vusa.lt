@@ -89,7 +89,7 @@ describe('InstitutionOverviewSection', () => {
     });
 
     expect(wrapper.find('[data-testid="institution-activity"]').exists()).toBe(false);
-    expect(wrapper.text()).not.toContain('Fiksuoti veiklą');
+    expect(wrapper.text()).not.toContain('action_window.report.title');
   });
 
   it('shows a framed empty state for meetings and offers recording only when permitted', async () => {

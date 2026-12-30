@@ -175,7 +175,7 @@ Abu įkeliami skirtuke **Failai** (žr. [Įrašų failai](/visak/failai)).
 ### Fiksuoti posėdį {#fiksuoti}
 
 Posėdį užfiksuoti gali tie, kas eina atstovavimo pareigybę institucijoje. Paspausk **Veiksmai →
-Fiksuoti posėdį** (arba institucijos puslapyje **Fiksuoti veiklą**) ir veiksmų lange:
+Fiksuoti posėdį** (arba institucijos puslapyje **Ar vyko posėdis?**) ir veiksmų lange:
 
 1. pasirink instituciją (jei langas atvertas iš institucijos, ji jau pasirinkta). Studentų atstovas
    renkasi iš institucijų, kuriose eina pareigas; koordinatorius gali ieškoti ir kitų savo padalinio

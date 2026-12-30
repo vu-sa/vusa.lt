@@ -600,7 +600,7 @@ const actionsFor = (institution: InstitutionRow): CollectionRowAction[] =>
               {
                 key: 'activity',
                 group: 'work' as const,
-                label: $t('Fiksuoti veiklą'),
+                label: $t('action_window.report.title'),
                 icon: CalendarIcon,
               },
             ]

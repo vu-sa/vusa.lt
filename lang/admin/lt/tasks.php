@@ -19,7 +19,7 @@ return [
             'return' => 'Rezervacijos grąžinimas',
             'agenda_creation' => 'Darbotvarkės sukūrimas',
             'agenda_completion' => 'Darbotvarkės užpildymas',
-            'periodicity_gap' => 'Pranešti apie veiklą',
+            'periodicity_gap' => 'Ar vyko posėdis?',
         ],
         'facet_deadline' => 'Terminas',
         'facet_completing' => 'Užbaigimas',
@@ -62,11 +62,10 @@ return [
         'completes_itself' => 'Automatinis',
     ],
     'periodicity_gap' => [
-        'name' => 'Pranešti apie veiklą: :institution',
-        'description' => 'Institucijos veiklos pranešimo periodiškumas artėja prie ribos. Užregistruok naują susitikimą arba pranešk apie veiklą.',
+        'name' => 'Ar vyko posėdis? :institution',
+        'description' => 'Seniai nežinome apie institucijos posėdžius. Užfiksuok posėdį arba pranešk, kad jo nebuvo.',
         'completed_meeting_created' => 'Susitikimas užregistruotas',
         'completed_checkin_created' => 'Pranešimas apie veiklą sukurtas',
-        'report_no_meeting' => 'Pranešti apie veiklą',
     ],
     'agenda_creation' => [
         'meeting_context' => 'Posėdis: :institution (:date).',

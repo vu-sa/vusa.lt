@@ -46,7 +46,7 @@ export function getTaskActions(task: TaskDisplayData): TaskAction[] {
     // The action window then asks whether a meeting took place or there was none.
     actions.push({
       key: 'report',
-      label: $t('tasks.periodicity_gap.report_no_meeting'),
+      label: $t('action_window.report.title'),
       shortLabel: $t('tasks.short_actions.report'),
       icon: Megaphone,
       primary: true,

@@ -40,7 +40,7 @@ test('records a meeting for their own institution only', function (): void {
         ->and($this->otherInstitution->meetings()->count())->toBe(0);
 });
 
-test('is offered "Fiksuoti veiklą" on their own institution, not on others, and no wider search', function (): void {
+test('is offered "Ar vyko posėdis?" on their own institution, not on others, and no wider search', function (): void {
     $recordMeeting = fn (Institution $institution): bool => asUser($this->representative)
         ->get(route('institutions.show', $institution))
         ->viewData('page')['props']['can']['recordMeeting'];

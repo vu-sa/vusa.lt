@@ -9,7 +9,7 @@ paths:
 # Voice and glossary
 
 ## Admin voice and glossary
-- Address the user as *tu* ("Pataisyk klaidas") in the interface; the guide uses a calmer, mixed register (docs.md). Buttons are verbs naming the result ("Fiksuoti posėdį", "Išsaugoti").
+- Address the user as *tu* ("Pataisyk klaidas") in the interface; the guide uses a calmer, mixed register (docs.md). Buttons are verbs naming the result ("Fiksuoti posėdį", "Išsaugoti"). The one question is "Ar vyko posėdis?", which opens the choice between a meeting and none: "Fiksuoti veiklą" and "Pranešti apie veiklą" presumed there was one.
 - Glossary (retired words in brackets): posėdis [susitikimas]; darbotvarkės klausimas, or klausimas [punktas]; renginys [įvykis]; narys for a person record [vartotojas, except in Sistema/auth contexts where an account is meant]; išteklius [resursas]; sekretorius = `InstitutionSecretary`, the per-term nominee who records; koordinatorius = `Institution::managers()`, who reps ask for help.
 - ViSAK names the representation workspace, never the product. The product is **Mano VU SA**, in English **My VU SR**.
 - Email-type meetings read "sprendimas el. paštu", not posėdis.

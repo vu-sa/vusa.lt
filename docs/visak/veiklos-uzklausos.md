@@ -184,7 +184,7 @@ jo klausiama, kai suėjus jo paties terminui praėjo ir [mėnuo nuo paskutinės 
 
 - **Ne, nevyko** įrašo tik dienas, kurių dar nepatvirtino joks pranešimas. Kolegų pranešimai
   nekeičiami, o atšaukti atstovas gali tik savo pranešimą.
-- Kai institucija nebevėluoja, užduotis **Pranešti apie veiklą** užsibaigia, bet **Ar vyko posėdis?**
+- Kai institucija nebevėluoja, užduotis **Ar vyko posėdis?** užsibaigia, bet to paties pavadinimo
   užklausa lieka atvira, kol dalis jos laikotarpio nepatvirtinta. Pavyzdžiui, jei vėliau pareigas
   pradėjęs atstovas patvirtina tik savo laikotarpį, kolegos vis dar gali atsakyti apie ankstesnę dalį –
   įrašoma tik ji. Visą laikotarpį apėmusios užklausos užsibaigia kartu su užduotimi.
@@ -233,7 +233,7 @@ Kasdien 10.00 (dienos skaičiuojamos be akademinių atostogų)
   │
   ├─ 80 % – 100 % P
   │    Būklė: Artėja terminas
-  │    └─ Sukuriama užduotis „Pranešti apie veiklą“
+  │    └─ Sukuriama užduotis „Ar vyko posėdis?“
   │       (gavėjai: kadencijos sekretoriai arba dabartiniai atstovai;
   │        terminas = P + 1 + 7 skaičiuojamosios dienos)
   │       → Automatinis laiškas DAR NESIUNČIAMAS
@@ -266,7 +266,7 @@ bet kada.
        → Būklė: Aktyvi
 
 72 d.  80 % nuo 90 d. → Būklė: Artėja terminas
-       → 10.00 sukuriama užduotis „Pranešti apie veiklą“
+       → 10.00 sukuriama užduotis „Ar vyko posėdis?“
          (terminas: 98 d. = 90 + 1 + 7 d.)
        → Automatinis laiškas dar nesiunčiamas
 

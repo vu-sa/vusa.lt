@@ -5,7 +5,7 @@ import type { TaskDisplayData } from '@/Composables/useTaskPresentation';
 
 /**
  * Shared wiring for what a task list asks its page to open: the task detail dialog, and the
- * action window's "Pranešti apie veiklą" choice for a periodicity-gap task (record a meeting,
+ * action window's "Ar vyko posėdis?" choice for a periodicity-gap task (record a meeting,
  * or say there was none). Render a `TaskDetailDialog` from the state this returns (see
  * Pages/Admin/Tasks/IndexTask.vue for the reference wiring).
  */

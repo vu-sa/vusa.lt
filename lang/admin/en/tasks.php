@@ -19,7 +19,7 @@ return [
             'return' => 'Reservation return',
             'agenda_creation' => 'Agenda creation',
             'agenda_completion' => 'Agenda completion',
-            'periodicity_gap' => 'Report activity',
+            'periodicity_gap' => 'Did a meeting take place?',
         ],
         'facet_deadline' => 'Deadline',
         'facet_completing' => 'Completion',
@@ -62,11 +62,10 @@ return [
         'completes_itself' => 'Automatic',
     ],
     'periodicity_gap' => [
-        'name' => 'Report institution activity for :institution',
-        'description' => 'The institution activity reporting period is approaching its threshold. Register a new meeting or report the activity.',
+        'name' => 'Did a meeting take place? :institution',
+        'description' => 'We have not heard about this institution\'s meetings for a while. Record a meeting or report that there was none.',
         'completed_meeting_created' => 'Meeting registered',
         'completed_checkin_created' => 'Activity report created',
-        'report_no_meeting' => 'Report activity',
     ],
     'agenda_creation' => [
         'meeting_context' => 'Meeting: :institution (:date).',

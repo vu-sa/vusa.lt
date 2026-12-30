@@ -179,7 +179,7 @@ Meniu **⋯** visur sudarytas vienodai, o ištrynimas visada paskutinis.
 Meniu **⋯** sąrašuose ir įrašų puslapiuose sudarytas vienodai: redagavimas, darbai su įrašu, nuorodos ir
 peržiūra, sekimas, o ištrynimas visada paskutinis. Iš sąrašo galima nukopijuoti rezervacijos, ištekliaus,
 posėdžio, darbotvarkės klausimo ar formos nuorodą, atverti viešą institucijos, tikslo ar formos puslapį ir
-**Fiksuoti veiklą** institucijoje.
+pranešti apie institucijos posėdžius (**Ar vyko posėdis?**).
 
 ### Peržiūra šalia sąrašo {#perziura}
 

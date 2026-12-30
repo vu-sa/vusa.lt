@@ -70,7 +70,7 @@ Pirmą kartą Pradžios turas parodo svarbiausias vietas; jį vėl galima paleis
 Po užduotimis vienoje skiltyje rodomos tau svarbios institucijos, kiekviena po vieną kartą:
 
 - institucijos, dėl kurių laukiama tavo atsakymo – **Atsakyti** atveria atsakymo puslapį;
-- tavo institucijos, kurių veiklą reikia užfiksuoti – **Fiksuoti veiklą**;
+- tavo institucijos, apie kurių posėdžius reikia pranešti – **Ar vyko posėdis?**;
 - sekamos institucijos, pažymėtos **Seki**.
 
 **Visos sekamos** ir **Visos veiklos užklausos** atveria pilnus sąrašus. Atsakytos, užbaigtos ir

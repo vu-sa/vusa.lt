@@ -207,7 +207,7 @@ final class BuildTaskIndexQuery
     }
 
     /**
-     * Whether the user's default list holds an open „Pranešti apie veiklą“ for an institution the metrics count.
+     * Whether the user's default list holds an open „Ar vyko posėdis?“ for an institution the metrics count.
      */
     public static function hasOpenCountedReport(User $user, ModelAuthorizer $authorizer): bool
     {
