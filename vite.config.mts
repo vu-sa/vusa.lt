@@ -67,19 +67,11 @@ export default defineConfig(({ command, isSsrBuild }) => {
       ],
     }),
     tailwindcss(),
+    // Used once: a second copy is throttled away. A build gets ziggy.js from its npm script.
     ziggy({
       sail: true,
+      ...(command === 'serve' ? { path: 'resources/js/ziggy.js', typesOnly: false } : {}),
     }),
-    ...(command === 'serve'
-      ? [
-          ziggy({
-            sail: true,
-            path: 'resources/js/ziggy.js',
-            types: false,
-            typesOnly: false,
-          }),
-        ]
-      : []),
   ];
 
   // Dev-only plugins - disabled for Storybook and builds
