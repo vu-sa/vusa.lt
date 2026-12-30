@@ -186,6 +186,16 @@ test('a person can change only photos on their own current and upcoming terms', 
         ->where('photoTerms.1.photo_media.id', $photo->id));
 });
 
+test('a super admin is not offered a photo for a deleted duty', function (): void {
+    $admin = makeAdminUser();
+    $term = Dutiable::factory()->forUser($admin)->active()->create();
+    $terms = fn (): array => collect(asUser($admin)->get(route('profile'))->inertiaProps('photoTerms'))->pluck('id')->all();
+
+    expect($terms())->toContain($term->id);
+    $term->duty->delete();
+    expect($terms())->not->toContain($term->id);
+});
+
 test('profile and own term choices refuse a different person’s library photo', function (): void {
     Storage::fake('spatieMediaLibrary');
     $foreign = setPersonPhoto($this->admin, 'profile_photo');

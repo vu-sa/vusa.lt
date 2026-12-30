@@ -19,6 +19,7 @@ use App\Mail\NotificationDigest;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Notifications\TestPushNotification;
+use App\Policies\DutiablePolicy;
 use App\Services\Appearance\HeroPhotos;
 use App\Services\Duties\DutyAssignmentService;
 use App\Services\Media\PersonPhotos;
@@ -55,7 +56,7 @@ class ProfileController extends AdminController
             'photoTerms' => fn () => $user->dutiables()->notEnded()
                 ->with(['duty.institution', 'duty.types', 'photoMedia', 'curatorLeadPhotoMedia'])
                 ->orderBy('start_date')->orderBy('id')->get()
-                ->filter(fn (Dutiable $term): bool => $user->can('updateOwnPhotos', $term))->values()
+                ->filter(fn (Dutiable $term): bool => app(DutiablePolicy::class)->updateOwnPhotos($user, $term))->values()
                 ->map(fn (Dutiable $term): array => [
                     'id' => $term->id,
                     'duty_name' => $term->duty?->name,

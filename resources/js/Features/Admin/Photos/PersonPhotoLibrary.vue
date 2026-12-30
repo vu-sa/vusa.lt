@@ -1,15 +1,15 @@
 <template>
   <FormSection :title="$t('person_photos.title')">
-    <CollectionRowList :items="places" frame="panel" :item-key="(place) => place.key">
-      <template #default="{ item: place }">
+    <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-3">
+      <li v-for="place in places" :key="place.key" class="flex min-w-0">
         <button
           type="button"
-          :class="cn(ROW_LINK_CLASS, 'w-full items-center gap-3 text-left')"
+          :class="[PANEL_CLASS, interactiveCardClass, 'flex w-full min-w-0 flex-col text-left']"
           :data-testid="`photo-place-${place.key}`"
           @click="edit(place)"
         >
           <span
-            class="flex aspect-[4/3] w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-(--inset) text-muted-foreground"
+            class="flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden border-b border-border bg-(--inset) text-muted-foreground"
           >
             <img
               v-if="place.image ?? place.fallback"
@@ -20,18 +20,18 @@
                 objectPosition: (place.image ?? place.fallback)!.focal_point ?? '50% 30%',
               }"
             />
-            <UserRound v-else class="size-5" aria-hidden="true" />
+            <UserRound v-else class="size-8" aria-hidden="true" />
           </span>
-          <span class="min-w-0 flex-1">
-            <span :class="[ROW_TITLE_CLASS, 'block']">{{ place.title }}</span>
-            <span v-if="place.sub" :class="[ROW_SUB_CLASS, 'block']">{{ place.sub }}</span>
-          </span>
-          <span class="shrink-0 text-sm font-medium text-muted-foreground">
-            {{ $t('common.change') }}
+          <span class="flex flex-1 flex-col p-3">
+            <span class="text-sm font-semibold text-foreground">{{ place.title }}</span>
+            <span v-if="place.sub" class="text-xs text-muted-foreground">{{ place.sub }}</span>
+            <span class="mt-auto pt-2 text-sm font-medium text-muted-foreground">
+              {{ $t('common.change') }}
+            </span>
           </span>
         </button>
-      </template>
-    </CollectionRowList>
+      </li>
+    </ul>
 
     <PersonPhotoPicker
       v-if="editing"
@@ -57,12 +57,11 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
 import PersonPhotoPicker from '@/Components/AdminForms/PersonPhotoPicker.vue';
-import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import { ROW_LINK_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
 import { FormSection } from '@/Components/Patterns';
+import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import { deletedPersonPhoto } from '@/Composables/usePersonPhotos';
 import type { ImageData, PhotoTerm } from '@/Types/media';
-import { cn } from '@/Utils/Shadcn/utils';
+import { interactiveCardClass } from '@/Utils/interactiveCard';
 
 /** One place that shows a photo of the person. */
 interface PhotoPlace {

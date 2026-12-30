@@ -60,7 +60,7 @@ export const ChangePassword = meta.story({
   },
 });
 
-/** The integration coordinator's duty has a second row, for the photo above the curators. */
+/** The integration coordinator's duty has a second card, for the photo above the curators. */
 export const DutyPhoto = meta.story({
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;

@@ -66,7 +66,7 @@ Tai nekeičia tavo „Microsoft“ paskyros slaptažodžio.
 Puslapio **Paskyra** (`/mano/profile`) dalyje **Nuotraukos** matai, kuri nuotrauka rodoma profilyje ir prie kiekvienų dabartinių ar
 būsimų pareigų. Blankiau rodoma profilio nuotrauka reiškia, kad pareigos savo nuotraukos neturi.
 
-Paspausk **Keisti**. Atsivėrusiame lange matai visas savo nuotraukas ir gali:
+Paspausk nuotraukos kortelę. Atsivėrusiame lange matai visas savo nuotraukas ir gali:
 
 - pasirinkti vieną iš jų arba įkelti naują, tada spausti **Pasirinkti**;
 - nustatyti nuotraukos fokuso tašką arba ją apkirpti – apkirpta nuotrauka išsaugoma kaip nauja;
