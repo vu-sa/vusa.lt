@@ -545,6 +545,30 @@ describe('merge link from the duplicate warning', function (): void {
     });
 });
 
+describe('from an institution page', function (): void {
+    test('returns to the institution after merging', function (): void {
+        $page = route('institutions.show', ['institution' => $this->institution, 'tab' => 'duties']);
+
+        asUser($this->admin)->from($page)->post(route('duties.mergeDuties'), [
+            'target_duty_id' => $this->target->id,
+            'source_duty_ids' => [$this->source->id],
+            'stay' => true,
+        ])->assertRedirect($page)->assertSessionHas('success');
+
+        expect($this->source->fresh())->toBeNull();
+    });
+
+    test('is offered only to whoever may merge, and not in an archived institution', function (): void {
+        $show = fn ($user) => asUserWithInertia($user)->get(route('institutions.show', $this->institution));
+
+        $show($this->dutyManager)->assertInertia(fn (Assert $page) => $page->where('can.mergeDuties', false));
+        $show($this->admin)->assertInertia(fn (Assert $page) => $page->where('can.mergeDuties', true));
+
+        $this->institution->forceFill(['archived_at' => now()])->saveQuietly();
+        $show($this->admin)->assertInertia(fn (Assert $page) => $page->where('can.mergeDuties', false));
+    });
+});
+
 describe('legacy redirect', function (): void {
     test('get merge redirects to duties index with info flash', function (): void {
         asUser($this->dutyManager)->get(route('duties.merge'))

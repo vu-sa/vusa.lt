@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Pareigybių istorija
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-30
 tests:
   - tests/Feature/Admin/People/DutyLifecycleTest.php
   - tests/Feature/Admin/DutyMergeTest.php
@@ -124,9 +124,9 @@ bei tiesiogiai suteiktos teisės.
 Jei istorijoje buvo sukurtos kelios tos pačios pareigybės versijos (pavyzdžiui, „Atstovas taryboje“
 ir „Atstovė taryboje“, arba dublikatas dėl rašybos klaidos), superadministratorius gali jas **sujungti į vieną**:
 
-1. Pareigybių sąraše viršuje spausk **Sujungti pareigybes** (įsijungia pasirinkimo režimas).
+1. Pareigybių sąraše arba institucijos puslapio skiltyje **Pareigybės** spausk **Sujungti pareigybes** (įsijungia pasirinkimo režimas).
 2. Pažymėk bent dvi pareigybes, kurias nori sujungti.
-3. Apačioje spausk **Sujungti** – atsidarys sujungimo langas.
+3. Spausk **Sujungti** (sąraše – apačioje, institucijos puslapyje – virš pareigybių) – atsidarys sujungimo langas.
 4. Pasirink, kurią pareigybę **pasilikti kaip pagrindinę**.
 5. Patvirtink sujungimą:
    - Visi narių laikotarpiai iš sujungiamų pareigybių perkeliami į pagrindinę.

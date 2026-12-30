@@ -123,6 +123,7 @@
           :duties="sortedDuties"
           :institution-id="institution.id"
           :can-create="can.createDuty"
+          :can-merge="can.mergeDuties"
           :can-manage="can.update"
           :highlight-reorder
           :trashed-duties

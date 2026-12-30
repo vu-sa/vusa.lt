@@ -636,6 +636,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
               askAboutActivity: true,
               createProblem: true,
               createDuty: true,
+              mergeDuties: true,
               manageLinks: true,
             })
           : {
@@ -868,5 +869,27 @@ export const CommentsTab = meta.story({
     await waitFor(() =>
       expect(canvasElement.querySelector('[data-slot="discussion-panel"]')).toBeVisible(),
     );
+  },
+});
+
+/** Only a super admin may merge; archived duties get no checkbox. */
+export const MergingDuties = meta.story({
+  tags: ['variant'],
+  args: { tab: 'duties' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Sujungti pareigybes' }));
+    const boxes = await canvas.findAllByRole('checkbox');
+    await userEvent.click(boxes[0]!);
+    await userEvent.click(boxes[1]!);
+    await userEvent.click(canvas.getByRole('button', { name: 'Sujungti · 2' }));
+
+    const dialog = await within(document.body).findByRole('dialog');
+    const submit = within(dialog).getByRole('button', { name: 'Sujungti' });
+    await expect(submit).toBeDisabled();
+    await userEvent.click(dialog.querySelector('[data-merge-target]')!);
+    await expect(submit).toBeEnabled();
   },
 });

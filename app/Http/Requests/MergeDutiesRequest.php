@@ -17,6 +17,8 @@ class MergeDutiesRequest extends FormRequest
             'target_duty_id' => ['required', 'ulid', SoftDeleteRules::existsOpen('duties')],
             'source_duty_ids' => ['required', 'array', 'min:1'],
             'source_duty_ids.*' => ['required', 'ulid', 'distinct', SoftDeleteRules::existsOpen('duties'), 'different:target_duty_id'],
+            // Merging from an institution's page returns there instead of opening the kept duty.
+            'stay' => ['sometimes', 'boolean'],
         ];
     }
 

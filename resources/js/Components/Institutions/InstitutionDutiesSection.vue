@@ -8,7 +8,7 @@
     data-slot="institution-duties-section"
     :data-dirty="reordering || undefined"
   >
-    <template v-if="canManage || canCreate || preview || trashedDuties.length" #actions>
+    <template v-if="canManage || canCreate || canMerge || preview || trashedDuties.length" #actions>
       <SectionHeaderAction
         v-if="preview"
         :label="
@@ -31,6 +31,16 @@
           :label="$t('Išsaugoti tvarką')"
           :disabled="saving || !changed"
           @click="saveOrder"
+        />
+      </template>
+      <template v-else-if="merging">
+        <SectionHeaderAction tone="muted" :label="$t('common.cancel')" @click="stopMerging" />
+        <SectionHeaderAction
+          :icon="Merge"
+          :label="`${$t('common.merge')} · ${mergeIds.length}`"
+          :disabled="mergeIds.length < 2"
+          data-slot="duties-merge-selected"
+          @click="mergeOpen = true"
         />
       </template>
       <SectionHeaderAction
@@ -57,6 +67,13 @@
           :label="$t('Keisti tvarką')"
           :attention="pointToReorder"
           @click="startReorder"
+        />
+        <SectionHeaderAction
+          v-if="canMerge && mergeable.length > 1"
+          tone="muted"
+          :icon="Merge"
+          :label="$t('Sujungti pareigybes')"
+          @click="merging = true"
         />
         <SectionHeaderAction
           v-if="canCreate"
@@ -117,11 +134,21 @@
     >
       <template #default="{ item: duty }">
         <CollectionRow
-          :actions="reordering ? [] : rowActions(duty)"
+          :actions="reordering || merging ? [] : rowActions(duty)"
           :class="ROW_PADDING_CLASS"
           data-slot="institution-duty-row"
           @select="(key) => selectRowAction(key, duty)"
         >
+          <template v-if="merging" #lead>
+            <label class="flex size-4 items-center justify-center pointer-coarse:size-11">
+              <Checkbox
+                v-if="(duty as DutyWithUsers).is_active !== false"
+                :model-value="mergeIds.includes(String((duty as DutyWithUsers).id))"
+                :aria-label="dutyName(duty as DutyWithUsers)"
+                @update:model-value="(value) => toggleMerge(duty as DutyWithUsers, value === true)"
+              />
+            </label>
+          </template>
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
             <CollectionPrimaryCell
               :title="dutyName(duty)"
@@ -147,7 +174,7 @@
             />
             <!-- Term editing used to sit beside each person; the first row says where it went. -->
             <SpotlightPopover
-              v-if="canManage && !reordering && duty === duties[0]"
+              v-if="canManage && !reordering && !merging && duty === duties[0]"
               :title="$t('dutiables.holders_spotlight.title')"
               :description="$t('dutiables.holders_spotlight.description')"
               :is-dismissed="holdersSpotlight.isDismissed.value"
@@ -165,7 +192,7 @@
             <DutyHoldersPopover
               v-else
               :holders="duty.current_users ?? []"
-              :can-manage="canManage && !reordering"
+              :can-manage="canManage && !reordering && !merging"
               @assign="$emit('assign', duty)"
               @edit-term="(user) => $emit('edit-term', duty, user)"
             />
@@ -174,6 +201,18 @@
       </template>
     </component>
     <RestoreRelatedDialog v-if="trashedDuties.length" />
+    <MergeRecordsDialog
+      v-if="canMerge"
+      :open="mergeOpen"
+      type="duties"
+      :records="mergeRecords"
+      :submit-url="route('duties.mergeDuties')"
+      target-field="target_duty_id"
+      source-field="source_duty_ids"
+      :extra-payload="{ stay: true }"
+      @close="mergeOpen = false"
+      @merged="stopMerging"
+    />
   </OverviewSection>
 </template>
 
@@ -182,6 +221,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import {
   ArrowDownUp,
   Briefcase,
+  Merge,
   Pencil,
   Plus,
   RotateCcw,
@@ -190,7 +230,7 @@ import {
   UserPlus,
 } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, onMounted, ref, useTemplateRef } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, useTemplateRef } from 'vue';
 
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
@@ -205,6 +245,7 @@ import LastDutyMembers from '@/Components/Duties/LastDutyMembers.vue';
 import TrashedHolders, { type TrashedHolder } from '@/Components/Institutions/TrashedHolders.vue';
 import { EmptyState, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
+import { Checkbox } from '@/Components/ui/checkbox';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
@@ -216,6 +257,10 @@ import {
   getDutyNameGenderVariants,
   resolveDutyNameGender,
 } from '@/Utils/String';
+
+const MergeRecordsDialog = defineAsyncComponent(
+  () => import('@/Components/Merge/MergeRecordsDialog.vue'),
+);
 
 export interface TrashedDuty {
   id: string;
@@ -231,6 +276,7 @@ const props = withDefaults(
     /** `institutions.update` on this record: reordering and assigning both hang off it. */
     canManage?: boolean;
     canCreate?: boolean;
+    canMerge?: boolean;
     preview?: boolean;
     totalCount?: number;
     /** The reader came here to reorder: scroll to "Keisti tvarką" and point it out. */
@@ -372,6 +418,38 @@ const restore = (duty: TrashedDuty) =>
         { preserveScroll: true },
       ),
   });
+
+const merging = ref(false);
+const mergeOpen = ref(false);
+const mergeIds = ref<string[]>([]);
+/** The server refuses archived duties. */
+const mergeable = computed(() => props.duties.filter((duty) => duty.is_active !== false));
+/** Duplicates often share a name, so holders and the address tell them apart. */
+const mergeRecords = computed(() =>
+  mergeable.value
+    .filter((duty) => mergeIds.value.includes(String(duty.id)))
+    .map((duty) => ({
+      id: String(duty.id),
+      label: dutyName(duty),
+      context: [
+        duty.current_users?.map((user) => user.name).join(', ') || $t('Neužimta'),
+        duty.email,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    })),
+);
+
+const toggleMerge = (duty: DutyWithUsers, selected: boolean) => {
+  const others = mergeIds.value.filter((id) => id !== String(duty.id));
+  mergeIds.value = selected ? [...others, String(duty.id)] : others;
+};
+
+const stopMerging = () => {
+  merging.value = false;
+  mergeOpen.value = false;
+  mergeIds.value = [];
+};
 
 const reordering = ref(false);
 const saving = ref(false);
