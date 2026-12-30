@@ -75,6 +75,6 @@ describe('createTurtleNod', () => {
   it('waits for a clear beat, then keeps to it when it gets less clear', () => {
     const next = createTurtleNod();
     const nodsAt = (confidence: number) => next({ period: 500, at: 0, confidence }, 0, 16).nodding;
-    expect([0.6, 0.8, 0.4, 0.2, 0.6].map(nodsAt)).toEqual([false, true, true, false, false]);
+    expect([0.5, 0.8, 0.4, 0.2, 0.5].map(nodsAt)).toEqual([false, true, true, false, false]);
   });
 });

@@ -15,18 +15,21 @@ const SOUNDS = {
 } as const;
 
 const FIRST = 130;
+const UNEVEN = 20;
 
 /** What is left of each hit's decibels. */
 const COMPRESSED = 0.13;
 
-const music = (bpm: number, seconds: number, hits: Hit[]): SoundStep[] => {
+/** `uneven`: how far from its place a hit may fall, in ms. */
+const music = (bpm: number, seconds: number, hits: Hit[], uneven = 0): SoundStep[] => {
   const beat = 60_000 / bpm;
   const steps = Array.from({ length: seconds * 100 }, () => [-60, -60, -60]);
   for (let index = 0; FIRST + index * beat < seconds * 1000; index++) {
     for (const [sound, at, beats] of hits) {
       if (beats && !beats.includes(index % 4)) continue;
       const { bands, fade } = SOUNDS[sound];
-      const from = Math.round((FIRST + (index + at) * beat) / STEP);
+      const off = uneven * Math.sin((index + at) * 7.3);
+      const from = Math.round((FIRST + (index + at) * beat + off) / STEP);
       bands.forEach((level, band) => {
         for (let i = 0; level - i * fade > 0 && steps[from + i]; i++) {
           const step = steps[from + i]!;
@@ -125,6 +128,13 @@ describe('createBeatTracker', () => {
     }
     expect(60_000 / tracker.beat()!.period).toBeCloseTo(bpm, 0);
     expect(tracker.beat()!.confidence).toBeGreaterThan(0.6);
+  });
+
+  it('is sure of a drummer who is not as even as a machine', () => {
+    const [, bpm, hits] = RHYTHMS[2]!;
+    const { share, beat } = onTheBeat(music(bpm, 30, hits, UNEVEN), bpm);
+    expect(share).toBeGreaterThanOrEqual(0.9);
+    expect(beat.confidence).toBeGreaterThan(0.6);
   });
 
   it('is not sure of music without a beat', () => {

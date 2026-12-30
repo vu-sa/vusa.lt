@@ -29,9 +29,15 @@ const FITS = 0.8;
 const SHORTEST = 33;
 const LONGEST = 100;
 
-/** What a sound says about the tempo, and about where the beat is: hi-hats like to fall between the beats. */
-const FOR_TEMPO = [1, 1, 0.6] as const;
+/**
+ * What a sound says about the tempo, and about where the beat is: the radio's compression flattens the bass most,
+ * and hi-hats like to fall between the beats.
+ */
+const FOR_TEMPO = [0.5, 1, 1] as const;
 const FOR_PLACE = [2.5, 1, 0.15] as const;
+
+/** How much a hit counts in the steps around it: people don't play as evenly as machines. */
+const LOOSELY = [1 / 9, 2 / 9, 3 / 9, 2 / 9, 1 / 9] as const;
 
 /** Sounds this far below the loudest are silence, and a rise beyond this says no more, in decibels. */
 const FLOOR = 50;
@@ -50,7 +56,7 @@ const WINS = 5;
 const RECENT = 500;
 const EXPLAINS = 0.15;
 const SURPRISES = 4;
-const ANEW = 0.15;
+const ANEW = 0.2;
 
 /** How much the present tempo is favoured once the memory is full. */
 const HOLD = 0.4;
@@ -71,7 +77,7 @@ const HALFWAY = 0.6;
  * how strong it is, as `FOR_PLACE` weighs it. Speech doesn't repeat, though it is stronger than a soft song the
  * radio has compressed. Music that only swells repeats, but is weak.
  */
-const REPEATS = [0.05, 0.12] as const;
+const REPEATS = [0.08, 0.16] as const;
 const STRENGTH = [0.48, 0.6] as const;
 
 const clearness = (value: number, [from, to]: readonly [number, number]) =>
@@ -100,6 +106,7 @@ export function createBeatTracker() {
   const place = new Float32Array(MEMORY);
   const repeats = new Float32Array(LONGEST * 4 + 2);
   let recent: SoundStep[] = [];
+  let latest: number[] = LOOSELY.map(() => 0);
   let loudest = [-Infinity, -Infinity, -Infinity];
   let count = 0;
   let filled = 0;
@@ -113,6 +120,7 @@ export function createBeatTracker() {
 
   function reset() {
     recent = [];
+    latest = LOOSELY.map(() => 0);
     loudest = [-Infinity, -Infinity, -Infinity];
     filled = 0;
     period = 0;
@@ -289,10 +297,10 @@ export function createBeatTracker() {
       if (!step) recent = [];
       tempo.copyWithin(0, 1);
       place.copyWithin(0, 1);
-      tempo[MEMORY - 1] = values.reduce<number>(
-        (sum, value, band) => sum + value * FOR_TEMPO[band]!,
-        0,
-      );
+      latest.push(values.reduce<number>((sum, value, band) => sum + value * FOR_TEMPO[band]!, 0));
+      latest.shift();
+      // Two steps late, which doesn't matter for the time between beats.
+      tempo[MEMORY - 1] = LOOSELY.reduce<number>((sum, share, i) => sum + share * latest[i]!, 0);
       // The root: a softer sound on every beat says more than a loud one on some.
       place[MEMORY - 1] = Math.sqrt(
         values.reduce<number>((sum, value, band) => sum + value * FOR_PLACE[band]!, 0),
