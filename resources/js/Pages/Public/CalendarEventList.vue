@@ -157,7 +157,7 @@
         <!-- Initial Loading State -->
         <div
           v-if="isLoading && events.length === 0"
-          class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
+          class="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
         >
           <div v-for="n in 6" :key="n" class="flex animate-pulse flex-col">
             <div class="aspect-[16/9] border border-border bg-secondary" />
@@ -188,7 +188,7 @@
         </PublicEmptyState>
 
         <!-- Event Grid -->
-        <ul v-else class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <ul v-else class="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           <li v-for="event in events" :key="event.id">
             <EventCard
               class="h-full"
