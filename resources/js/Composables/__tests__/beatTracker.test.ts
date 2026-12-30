@@ -16,6 +16,9 @@ const SOUNDS = {
 
 const FIRST = 130;
 
+/** What is left of each hit's decibels. */
+const COMPRESSED = 0.13;
+
 const music = (bpm: number, seconds: number, hits: Hit[]): SoundStep[] => {
   const beat = 60_000 / bpm;
   const steps = Array.from({ length: seconds * 100 }, () => [-60, -60, -60]);
@@ -113,6 +116,17 @@ describe('createBeatTracker', () => {
     expect(Math.abs(beats - Math.round(beats))).toBeLessThan(0.02);
   });
 
+  it('is sure of a soft groove that the radio has compressed', () => {
+    const [, bpm, hits] = RHYTHMS[2]!;
+    const tracker = createBeatTracker();
+    for (const step of music(bpm, 30, hits)) {
+      const [low, mid, high] = step.map((level) => -20 + (level + 60) * COMPRESSED);
+      tracker.push([low!, mid!, high!]);
+    }
+    expect(60_000 / tracker.beat()!.period).toBeCloseTo(bpm, 0);
+    expect(tracker.beat()!.confidence).toBeGreaterThan(0.6);
+  });
+
   it('is not sure of music without a beat', () => {
     const tracker = createBeatTracker();
     for (let i = 0; i < 3000; i++) {
@@ -145,7 +159,7 @@ describe('createBeatTracker', () => {
     expect(60_000 / tracker.beat()!.period).toBeCloseTo(118, 0);
 
     for (const step of music(118, 20, rock)) tracker.push(step);
-    for (const step of music(100, 8, rock)) tracker.push(step);
+    for (const step of music(100, 6, rock)) tracker.push(step);
     expect(60_000 / tracker.beat()!.period).toBeCloseTo(100, 0);
   });
 

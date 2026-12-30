@@ -25,6 +25,15 @@ const GROOVE_OPTIONS: { value: SampleGroove; label: string }[] = [
   { value: 'funk', label: 'Funk' },
 ];
 
+/** Recordings to look into, kept out of git because they are other people's music. */
+const SONGS = Object.entries(
+  import.meta.glob<string>('../../mocks/songs/*.{mp3,m4a,ogg,wav}', {
+    eager: true,
+    import: 'default',
+    query: '?url',
+  }),
+).map(([path, url]) => ({ name: path.replace(/^.*\/|\.\w+$/g, ''), url }));
+
 interface MonitorArgs {
   bpm: number;
   groove: SampleGroove;
@@ -35,6 +44,7 @@ interface MonitorArgs {
  * What the admin turtle hears and where it puts the beats. Starts with a silent synthetic rhythm;
  * press Play to hear a built-in Web Audio sample loop, drop any local audio file, or switch on live
  * START FM — all routed through the real `createAudioLevels` + `createBeatTracker` pipeline.
+ * Recordings put in `resources/js/mocks/songs/` (ignored by git) get a button each.
  */
 const meta = preview.type<{ args: MonitorArgs }>().meta({
   title: 'Admin UI/Shell/Beat monitor',
@@ -158,9 +168,15 @@ const meta = preview.type<{ args: MonitorArgs }>().meta({
         if (!file) return;
         if (fileUrl) URL.revokeObjectURL(fileUrl);
         fileUrl = URL.createObjectURL(file);
-        fileName.value = file.name;
+        playSong(file.name, fileUrl);
+      }
+
+      function playSong(name: string, url: string) {
+        // A groove still being rendered must not start over the song.
+        sampleVersion++;
+        fileName.value = name;
         mode.value = 'file';
-        void playUrl(fileUrl);
+        void playUrl(url);
       }
 
       function openRadio() {
@@ -231,6 +247,8 @@ const meta = preview.type<{ args: MonitorArgs }>().meta({
         fileInput,
         toggleSample,
         pickFile,
+        playSong,
+        songs: SONGS,
         openRadio,
         onVolumeInput,
       };
@@ -280,6 +298,17 @@ const meta = preview.type<{ args: MonitorArgs }>().meta({
           <div class="flex items-center gap-4">
             <span class="text-xs text-muted-foreground">{{ activeLabel }}</span>
             <TurtleMascot ref="turtle" class="h-11" listening nod="beat" />
+          </div>
+          <div v-if="songs.length" class="flex w-full flex-wrap gap-2">
+            <Button
+              v-for="song in songs"
+              :key="song.name"
+              variant="outline"
+              size="sm"
+              @click="playSong(song.name, song.url)"
+            >
+              {{ song.name }}
+            </Button>
           </div>
         </div>
 

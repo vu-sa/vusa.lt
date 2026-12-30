@@ -44,11 +44,13 @@ const WINS = 5;
 /**
  * A new song is noticed in what was heard last, in steps, long before it outweighs the old one. The old is forgotten
  * once its tempo explains less than this share of the recent repetition, this many times in a row: with more, real
- * music keeps being taken for a new song in its breaks.
+ * music keeps being taken for a new song in its breaks. The new song must repeat itself at least `ANEW`, or a few
+ * regular words would count as one.
  */
-const RECENT = 600;
+const RECENT = 500;
 const EXPLAINS = 0.15;
-const SURPRISES = 6;
+const SURPRISES = 4;
+const ANEW = 0.15;
 
 /** How much the present tempo is favoured once the memory is full. */
 const HOLD = 0.4;
@@ -66,11 +68,11 @@ const HALFWAY = 0.6;
 
 /**
  * From where to where a beat grows clear: how much the music repeats itself after one, two and four of them, and
- * how strong it is, as `FOR_PLACE` weighs it. Speech stands out from its pauses as much as music does, but
- * doesn't repeat.
+ * how strong it is, as `FOR_PLACE` weighs it. Speech doesn't repeat, though it is stronger than a soft song the
+ * radio has compressed. Music that only swells repeats, but is weak.
  */
 const REPEATS = [0.05, 0.12] as const;
-const STRENGTH = [0.5, 0.75] as const;
+const STRENGTH = [0.48, 0.6] as const;
 
 const clearness = (value: number, [from, to]: readonly [number, number]) =>
   Math.min(1, Math.max(0, (value - from) / (to - from)));
@@ -228,7 +230,7 @@ export function createBeatTracker() {
     const surprised =
       found !== null &&
       !isPresent(found.length) &&
-      found.repeats > REPEATS[1] &&
+      found.repeats > ANEW &&
       repeatsAfter(period, RECENT) < found.repeats * EXPLAINS;
     surprises = surprised ? surprises + 1 : 0;
     if (surprises < SURPRISES) return;
@@ -267,13 +269,14 @@ export function createBeatTracker() {
       wins = 1;
     }
     rival = best.length;
-    const clear = wins
-      ? 0
-      : Math.min(
-          (filled - ENOUGH) / ENOUGH,
-          clearness(best.repeats, REPEATS),
-          clearness(best.strength, STRENGTH),
-        );
+    const clear =
+      wins || surprises > 1
+        ? 0
+        : Math.min(
+            (filled - ENOUGH) / ENOUGH,
+            clearness(best.repeats, REPEATS),
+            clearness(best.strength, STRENGTH),
+          );
     // Slowly up and quickly down: speech can seem regular for a moment.
     confidence += (clear - confidence) * (clear > confidence ? 0.2 : 0.4);
   }
