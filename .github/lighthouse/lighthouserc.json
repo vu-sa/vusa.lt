@@ -1,0 +1,39 @@
+{
+  "ci": {
+    "collect": {
+      "url": [
+        "https://www.vusa.lt/lt",
+        "https://www.vusa.lt/lt/naujiena/isrinkti-geriausi-2026-m-vilniaus-universiteto-destytojai",
+        "https://www.vusa.lt/lt/atsiskaitymai-apeliacijos-gincai",
+        "https://www.vusa.lt/lt/kontaktai",
+        "https://www.vusa.lt/lt/dokumentai",
+        "https://www.vusa.lt/lt/kalendorius"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "chromeFlags": "--headless=new",
+        "blockedUrlPatterns": ["*analytics.vusa.lt*"]
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:accessibility": ["error", { "minScore": 0.95, "aggregationMethod": "median" }],
+        "categories:seo": ["error", { "minScore": 0.95, "aggregationMethod": "median" }],
+        "cumulative-layout-shift": [
+          "error",
+          { "maxNumericValue": 0.1, "aggregationMethod": "median" }
+        ],
+        "categories:performance": ["warn", { "minScore": 0.8, "aggregationMethod": "median" }],
+        "largest-contentful-paint": [
+          "warn",
+          { "maxNumericValue": 2500, "aggregationMethod": "median" }
+        ],
+        "errors-in-console": ["warn", { "minScore": 1, "aggregationMethod": "median" }]
+      }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": "lighthouse-report"
+    }
+  }
+}

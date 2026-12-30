@@ -111,3 +111,5 @@ docs/public/vusa-lt-*.pdf
 
 /resources/js/ziggy.js
 .devtools-oxc
+/lighthouse-report
+/.lighthouseci
