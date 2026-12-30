@@ -6,6 +6,7 @@ import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import { QUIET_TIMES, useQuietMode } from '@/Composables/useQuietMode';
 import { createStartFmProvider } from '@/Composables/useStartFm';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
+import { defaultPageProps } from '@/mocks/defaultPageProps';
 import { stubApi } from '@/mocks/emptyApi';
 import { usePage } from '@/mocks/inertia.storybook';
 import { mockMusic } from '@/mocks/music';
@@ -23,35 +24,37 @@ interface BackgroundArgs {
   song: string;
 }
 
-const defaults = usePage().props as Record<string, unknown> & {
-  auth: { user: Record<string, unknown> };
-};
+let currentWeather: Record<string, unknown> = {};
+
+function weatherFor(args: BackgroundArgs) {
+  return {
+    city: 'vilnius',
+    condition: args.condition,
+    cloudCover: args.cloudCover,
+    wind: args.wind,
+    isDay: true,
+    temperature: 1,
+    snow: args.condition === 'snow' ? Number(args.strength) : 0,
+    rain: args.condition === 'rain' ? Number(args.strength) : 0,
+  };
+}
 
 const Host = defineComponent({
   components: { AppBackground },
   props: { args: { type: Object as () => BackgroundArgs, required: true } },
   setup({ args }) {
-    const { background, precipitation, animations, condition, strength, cloudCover, wind } = args;
+    const { background, precipitation, animations } = args;
+    currentWeather = weatherFor(args);
+    const defaults = defaultPageProps();
     const props = {
       ...defaults,
       season: null,
       auth: {
         ...defaults.auth,
-        user: { ...defaults.auth.user, ui_preferences: { background, precipitation, animations } },
+        user: { ...defaults.auth?.user, ui_preferences: { background, precipitation, animations } },
       },
     };
     usePage.mockImplementation(() => ({ props }));
-    const api = stubApi({
-      city: 'vilnius',
-      condition,
-      cloudCover,
-      wind,
-      isDay: true,
-      temperature: 1,
-      snow: condition === 'snow' ? Number(strength) : 0,
-      rain: condition === 'rain' ? Number(strength) : 0,
-    });
-    onBeforeUnmount(() => api.mockRestore());
     createUIPreferencesProvider();
   },
   template: '<AppBackground />',
@@ -84,6 +87,13 @@ const meta = preview.type<{ args: BackgroundArgs }>().meta({
   // Draws its own background.
   globals: { surface: 'admin', background: 'plain' },
   parameters: { layout: 'fullscreen', docs: { story: { inline: false, height: '420px' } } },
+  beforeEach: ({ args }) => {
+    currentWeather = weatherFor(args);
+    const api = stubApi([], {
+      'weather.show': () => ({ data: currentWeather }),
+    });
+    return () => api.mockRestore();
+  },
   args: {
     background: 'winter',
     precipitation: 'weather',
@@ -132,11 +142,35 @@ const meta = preview.type<{ args: BackgroundArgs }>().meta({
 
 export default meta;
 
-export const Snow = meta.story();
+export const Snow = meta.story({
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      expect(canvasElement.querySelector('[data-slot="forest-backdrop"]')).toBeInTheDocument();
+      expect(canvasElement.querySelector('[data-slot="snow-fall"]')).toBeInTheDocument();
+    });
+  },
+});
 
-export const Rain = meta.story({ args: { condition: 'rain' } });
+export const Rain = meta.story({
+  args: { condition: 'rain' },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      expect(canvasElement.querySelector('[data-slot="forest-backdrop"]')).toBeInTheDocument();
+      expect(canvasElement.querySelector('[data-slot="rain-fall"]')).toBeInTheDocument();
+    });
+  },
+});
 
-export const Clear = meta.story({ args: { condition: 'clear', cloudCover: 0 } });
+export const Clear = meta.story({
+  args: { condition: 'clear', cloudCover: 0 },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      expect(canvasElement.querySelector('[data-slot="forest-backdrop"]')).toBeInTheDocument();
+    });
+    expect(canvasElement.querySelector('[data-slot="snow-fall"]')).not.toBeInTheDocument();
+    expect(canvasElement.querySelector('[data-slot="rain-fall"]')).not.toBeInTheDocument();
+  },
+});
 
 /** Snow without a break, though the sky is clear. */
 export const AlwaysSnowing = meta.story({
@@ -165,7 +199,7 @@ export const QuietMode = meta.story({
     },
     template: `
       <div data-slot="admin-shell" class="isolate min-h-svh bg-background text-foreground">
-        <Host :args />
+        <Host :key="JSON.stringify(args)" :args />
         <main class="p-8"><EmptyState title="Viskas atlikta" heading-tag="h2" /></main>
       </div>
     `,
@@ -175,7 +209,7 @@ export const QuietMode = meta.story({
       timeout: 8000,
     });
     await expect(document.documentElement.style.getPropertyValue('--song-hue')).not.toBe('');
-    const sky = globals.theme === 'dark' ? 'quiet-night' : 'quiet-glow';
+    const sky = globals.theme === 'dark' ? 'quiet-night' : 'forest-glow';
     await waitFor(() =>
       expect(canvasElement.querySelector(`[data-slot="${sky}"]`)).toBeInTheDocument(),
     );

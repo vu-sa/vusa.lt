@@ -1,5 +1,5 @@
 import { Radio } from '@lucide/vue';
-import { expect, fireEvent, screen, userEvent, waitFor, within } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 
@@ -7,16 +7,14 @@ import 'vue-sonner/style.css';
 
 import preview from '#storybook/preview';
 import { Toaster } from '@/Components/ui/sonner';
-import { QUIET_TIMES, useQuietMode } from '@/Composables/useQuietMode';
 import { createStartFmProvider, type StartFmStatus } from '@/Composables/useStartFm';
 import { useStartFmResumeToast } from '@/Composables/useStartFmResumeToast';
-import { ASK_EVERY } from '@/Composables/useStartFmTrack';
 import { stubApi } from '@/mocks/emptyApi';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 
 import { pradzia } from '../Layouts/Shell/__tests__/fixtures';
 import MobileBottomBar from '../Layouts/Shell/MobileBottomBar.vue';
-import EmptyState from '../Patterns/EmptyState.vue';
 import StartFM from '../Public/Nav/StartFM.vue';
 import StartFmPlayer from './StartFmPlayer.vue';
 
@@ -33,12 +31,13 @@ interface PlayerArgs {
 /**
  * Floating START FM radio player shared across public pages and Mano VU SA.
  * The Surface toolbar switches the chrome; Controls switch playback status and the mobile save bar.
+ * Admin-only quiet mode lives under `Admin UI/Shell/Quiet mode`.
  */
 const meta = preview.type<{ args: PlayerArgs }>().meta({
   title: 'Shared/Controls/StartFM player',
   component: StartFmPlayer,
   subcomponents: { StartFM },
-  parameters: { layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen', docs: { story: { inline: false, height: '260px' } } },
   beforeEach: ({ args }) => {
     nowPlaying = args.track;
     const api = stubApi([], {
@@ -105,6 +104,7 @@ export default meta;
 
 export const Public = meta.story({
   play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
     const trigger = within(canvasElement).getByRole('button', { name: 'Start FM' });
     await userEvent.hover(trigger);
     await expect(
@@ -128,6 +128,7 @@ export const AdminWithSaveBarPhone = meta.story({
 export const FoldsIntoBars = meta.story({
   globals: { surface: 'admin' },
   play: async ({ canvas }) => {
+    if (inDocsFrame()) return;
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Rodyti tik garso stulpelius' }),
     );
@@ -190,6 +191,7 @@ export const OffersToResume = meta.story({
       '<div ref="host" class="min-h-screen bg-background"><StartFmPlayer surface="admin" /><Toaster rich-colors /></div>',
   }),
   play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
     await userEvent.click(await screen.findByRole('button', { name: 'Klausyti' }));
     await expect(
       await within(canvasElement).findByRole('complementary', { name: 'START FM grotuvas' }),
@@ -202,6 +204,7 @@ export const OffersToResume = meta.story({
 
 export const PlaybackControls = meta.story({
   play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('button', { name: 'Pristabdyti START FM' }));
     await expect(canvas.getByRole('status')).toHaveTextContent('Pristabdyta');
@@ -220,60 +223,4 @@ export const PublicDarkCheck = meta.story({
 export const AdminDarkCheck = meta.story({
   tags: ['dark-check'],
   globals: { theme: 'dark', surface: 'admin' },
-});
-
-/** While START FM plays over a background and nobody touches anything, the page fades away around the turtle. */
-export const QuietMode = meta.story({
-  globals: { surface: 'admin' },
-  render: () => ({
-    components: { EmptyState, StartFmPlayer },
-    setup() {
-      const times = { ...QUIET_TIMES };
-      Object.assign(QUIET_TIMES, { idle: 600, leave: 1200 });
-      const radio = createStartFmProvider();
-      useQuietMode(radio);
-      onMounted(() => {
-        radio.isOpen.value = true;
-        radio.status.value = 'playing';
-      });
-      onUnmounted(() => Object.assign(QUIET_TIMES, times));
-    },
-    template: `
-      <div data-slot="admin-shell" class="isolate min-h-[34rem]">
-        <div data-slot="app-background-scene" class="fixed inset-0 -z-10 bg-secondary" />
-        <main class="p-8">
-          <h1 class="mb-6 text-2xl font-semibold">Užduotys</h1>
-          <EmptyState title="Viskas atlikta" heading-tag="h2" />
-        </main>
-        <StartFmPlayer surface="admin" />
-      </div>
-    `,
-  }),
-  play: async ({ canvasElement }) => {
-    const root = document.documentElement;
-    await waitFor(() => expect(root.dataset.quiet).toBe('quiet'), { timeout: 8000 });
-    await expect(canvasElement.querySelector('[data-slot="start-fm-player"]')).toHaveAttribute(
-      'data-bare',
-    );
-    await fireEvent.click(canvasElement.querySelector('[data-slot="turtle-shell"]')!);
-    await waitFor(() => expect(root.dataset.quiet).toBeUndefined(), { timeout: 3000 });
-    await waitFor(() => expect(within(canvasElement).getByText('Viskas atlikta')).toBeVisible());
-  },
-});
-
-/** A new song slides out from behind the bars for a moment. */
-export const NewSongInQuietMode = QuietMode.extend({
-  beforeEach: () => {
-    const every = { ...ASK_EVERY };
-    ASK_EVERY.visible = 500;
-    return () => void Object.assign(ASK_EVERY, every);
-  },
-  play: async ({ canvas }) => {
-    await waitFor(() => expect(document.documentElement.dataset.quiet).toBe('quiet'), {
-      timeout: 8000,
-    });
-    nowPlaying = 'Solo Ansamblis - Baloje';
-    await waitFor(() => expect(canvas.getByText('Baloje')).toBeVisible(), { timeout: 3000 });
-    await expect(canvas.getByText('Solo Ansamblis')).toBeInTheDocument();
-  },
 });

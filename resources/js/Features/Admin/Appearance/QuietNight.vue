@@ -15,7 +15,7 @@ import { quietPhase } from '@/Composables/useQuietMode';
 
 /**
  * In quiet mode the whole dark scene, whichever it is, darkens to the colour of the song (`useSongHue`).
- * `ForestGlow` lights it up to the beat. The light theme has `QuietGlow`.
+ * `ForestGlow` lights the horizon up to the beat in both light and dark themes.
  */
 const dark = useDark();
 const { isReducedMotion } = useAccessibilityPreferences();
