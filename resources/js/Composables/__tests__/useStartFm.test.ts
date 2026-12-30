@@ -55,10 +55,18 @@ describe('START FM playback', () => {
     expect(audio.play).toHaveBeenCalledTimes(2);
   });
 
-  it('names the radio to the media keys, which resume the live stream and let go on close', async () => {
+  it.each([
+    { track: '', title: 'START FM', artist: '' },
+    { track: 'Solo Ansamblis - Baloje', title: 'Baloje', artist: 'Solo Ansamblis · START FM' },
+    { track: 'Start FM - Tiesioginis eteris', title: 'Tiesioginis eteris', artist: 'Start FM' },
+    { track: 'Tiesiogiai per START FM', title: 'Tiesiogiai per START FM', artist: '' },
+  ])('names the station once in media controls for "$track"', async ({ track, title, artist }) => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(JSON.stringify({ icestats: { source: { title: track } } })),
+    );
     const keys = new Map<string, (() => void) | null>();
     const session = {
-      metadata: null as { title: string; artwork: { src: string }[] } | null,
+      metadata: null as MediaMetadata | null,
       setActionHandler: (key: string, handler: (() => void) | null) => keys.set(key, handler),
     };
     vi.stubGlobal(
@@ -76,7 +84,9 @@ describe('START FM playback', () => {
 
     player.open();
     await flushPromises();
-    expect(session.metadata?.title).toBe('START FM');
+    expect(session.metadata?.title).toBe(title);
+    expect(session.metadata?.artist).toBe(artist);
+    expect(session.metadata?.album ?? '').toBe('');
     expect(session.metadata?.artwork[0]?.src).toBe('/images/start-fm.png');
     keys.get('pause')?.();
     expect(player.status.value).toBe('paused');

@@ -91,6 +91,22 @@ describe('shared START FM player', () => {
     expect(name().exists()).toBe(false);
   });
 
+  it.each(['START FM', 'Start FM - Tiesioginis eteris'])(
+    'shows the station once when the stream reports "%s"',
+    async (track) => {
+      vi.mocked(fetch).mockResolvedValueOnce(
+        new Response(JSON.stringify({ icestats: { source: { title: track } } })),
+      );
+
+      radio.open();
+      await flushPromises();
+
+      const player = wrapper.get('[data-slot="start-fm-player"]');
+      expect(player.get('a[href="https://startfm.lt"]').text()).toBe(track);
+      expect(player.find('[data-slot="start-fm-track"]').exists()).toBe(false);
+    },
+  );
+
   it('exposes volume on phones and supports volume, mute and close through controls', async () => {
     radio.open();
     await flushPromises();

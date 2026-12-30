@@ -27,6 +27,10 @@ export function splitTrack(track: string): { artist: string | null; title: strin
   return artist.trim() && title ? { artist: artist.trim(), title } : { artist: null, title: track };
 }
 
+export function includesStationName(track: string): boolean {
+  return /\bSTART\s+FM\b/i.test(track);
+}
+
 /** What START FM is playing, asked for only while `active`. */
 export function createStartFmTrack(active: Ref<boolean>): Readonly<Ref<string | null>> {
   const track = ref<string | null>(null);

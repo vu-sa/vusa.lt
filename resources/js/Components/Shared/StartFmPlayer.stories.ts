@@ -158,6 +158,11 @@ export const WithoutTrackName = meta.story({
   args: { track: '' },
 });
 
+export const TrackNamesStation = meta.story({
+  tags: ['variant'],
+  args: { track: 'START FM - Tiesioginis eteris' },
+});
+
 export const ConnectionError = meta.story({
   args: { status: 'error' },
 });
