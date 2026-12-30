@@ -112,7 +112,7 @@
             <StatusBadge :status="runStatuses[run.state]" />
           </div>
           <div v-if="run.stage" class="mt-1 flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-            <span>{{ $t(`sistema.maintenance.runs.stages.${run.stage}`) }}</span>
+            <span>{{ runStages[run.stage] }}</span>
             <span v-if="run.completed !== null && run.total !== null" class="tabular-nums">
               {{
                 $t('sistema.maintenance.runs.count', {
@@ -415,7 +415,7 @@ interface MaintenanceRun {
   id: string;
   action: string;
   state: MaintenanceRunState;
-  stage: string | null;
+  stage: keyof typeof runStages | null;
   completed: number | null;
   total: number | null;
   failed: number | null;
@@ -430,6 +430,17 @@ const props = defineProps<{
   maintenanceActions?: MaintenanceAction[];
   maintenanceRuns?: MaintenanceRun[];
 }>();
+const runStages = {
+  news: $t('shell.sections.naujienos'),
+  pages: $t('shell.sections.puslapiai'),
+  institutions: $t('shell.sections.institucijos'),
+  calendar: $t('shell.sections.kalendorius'),
+  meetings: $t('shell.sections.posedziai'),
+  collections: $t('sistema.maintenance.runs.stages.collections'),
+  search_settings: $t('sistema.maintenance.runs.stages.search_settings'),
+  public_search: $t('sistema.maintenance.runs.stages.public_search'),
+  documents: $t('sistema.maintenance.runs.stages.documents'),
+};
 const runStatuses: Record<MaintenanceRunState, StatusPresentation> = {
   queued: { label: $t('sistema.maintenance.runs.states.queued'), role: 'neutral', icon: Clock },
   running: {
@@ -442,7 +453,7 @@ const runStatuses: Record<MaintenanceRunState, StatusPresentation> = {
     role: 'success',
     icon: CircleCheck,
   },
-  failed: { label: $t('sistema.maintenance.runs.states.failed'), role: 'danger', icon: CircleX },
+  failed: { label: $t('sistema.background.states.failing'), role: 'danger', icon: CircleX },
   interrupted: {
     label: $t('sistema.maintenance.runs.states.interrupted'),
     role: 'attention',

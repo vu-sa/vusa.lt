@@ -188,7 +188,7 @@ describe('SystemStatus', () => {
       id: 'run',
       action: 'sync-sharepoint-documents',
       state: 'running' as const,
-      stage: 'documents',
+      stage: 'documents' as const,
       completed: 1,
       total: 3,
       failed: 0,
@@ -205,7 +205,7 @@ describe('SystemStatus', () => {
     });
 
     expect(poll.stop).toHaveBeenCalledOnce();
-    expect(wrapper.text()).toContain('sistema.maintenance.runs.states.failed');
+    expect(wrapper.text()).toContain('sistema.background.states.failing');
     expect(wrapper.text()).toContain('sistema.maintenance.runs.failed_count');
   });
 
