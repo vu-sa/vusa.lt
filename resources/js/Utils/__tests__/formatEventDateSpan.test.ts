@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { LocaleEnum } from '@/Types/enums';
 import { formatEventDateSpan } from '@/Utils/dateTime';
@@ -117,5 +117,18 @@ describe('formatEventDateSpan', () => {
         locale: LocaleEnum.LT,
       }).secondary,
     ).toBe('3 dienos');
+  });
+
+  it('uses plain spaces in a range, whichever ones the runtime prefers', () => {
+    const formatRange = vi
+      .spyOn(Intl.DateTimeFormat.prototype, 'formatRange')
+      .mockReturnValue('March 15\u2009–\u200918,\u202F2027');
+
+    const span = formatEventDateSpan('2027-03-15T10:00:00', '2027-03-18T18:00:00', {
+      locale: LocaleEnum.EN,
+    });
+    formatRange.mockRestore();
+
+    expect(span.primary).toBe('March 15 – 18, 2027');
   });
 });

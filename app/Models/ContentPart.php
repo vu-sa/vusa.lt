@@ -193,7 +193,7 @@ class ContentPart extends Model
      * as FormData — Inertia's FormData serializer encodes every scalar that way (see
      * EditHomePage.vue's `forceFormData`). A stored "0" reads as truthy on the JS side
      * and flips the switch semantics, so normalize by key name on every write path.
-     * Unlisted keys and unrecognizable values are left untouched.
+     * Unlisted keys and unrecognizable values keep their type.
      */
     private const array FORMDATA_BOOLEAN_KEYS = [
         'autoplay', 'showNavigation', 'showThumbnails', 'showArrows', 'showIndicators',
@@ -219,6 +219,11 @@ class ContentPart extends Model
 
             if (! is_string($value) && ! is_int($value)) {
                 continue;
+            }
+
+            if (is_string($value)) {
+                // Browsers read \r\n in HTML as \n, so a stored \r fails hydration.
+                $node[$key] = $value = str_replace("\r\n", "\n", $value);
             }
 
             if (in_array($key, self::FORMDATA_BOOLEAN_KEYS, true)) {
