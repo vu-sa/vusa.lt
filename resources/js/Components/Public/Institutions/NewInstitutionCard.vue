@@ -112,7 +112,7 @@ const props = defineProps<{
   /** Types the page already names; left out of the card's label. */
   omitTypeSlugs?: string[];
   headingTag?: 'h2' | 'h3';
-  /** For the first card on a page: its photo is likely the largest thing on screen. */
+  /** For the leading photo on a page, likely the largest thing on screen. */
   eager?: boolean;
 }>();
 

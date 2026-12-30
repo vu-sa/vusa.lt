@@ -164,7 +164,7 @@ const props = withDefaults(
     variant?: 'upcoming' | 'past';
     showBadges?: boolean;
     inertia?: boolean;
-    /** For the first card on a page: its photo is likely the largest thing on screen. */
+    /** For the leading photo on a page, likely the largest thing on screen. */
     eager?: boolean;
   }>(),
   {

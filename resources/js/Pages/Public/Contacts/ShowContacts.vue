@@ -131,7 +131,7 @@
 
         <!-- Results Grid -->
         <ul v-else class="grid grid-cols-1 items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
-          <li v-for="(institution, index) in institutions" :key="institution.id">
+          <li v-for="institution in institutions" :key="institution.id">
             <StudentRepInstitutionCard
               v-if="isStudentRepInstitution(institution)"
               :institution
@@ -142,7 +142,7 @@
             <NewInstitutionCard
               v-else
               :institution
-              :eager="index === 0"
+              :eager="institution.id === leadPhotoId"
               :omit-type-slugs="filters.types"
               heading-tag="h2"
             />
@@ -200,6 +200,7 @@ import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcru
 import { useInstitutionSearch } from '@/Composables/useInstitutionSearch';
 import { InstitutionScope, TenantType } from '@/Types/enums';
 import type { InstitutionSearchHit } from '@/Types/InstitutionSearchTypes';
+import { imageFromSearch } from '@/Types/media';
 
 interface InstitutionTypeNode {
   slug: string;
@@ -221,6 +222,18 @@ const props = withDefaults(defineProps<Props>(), {
   tabs: () => [],
   activeTab: 'all',
 });
+
+/** The first photo in the top row; the leading card may have none. */
+const leadPhotoId = computed(
+  () =>
+    institutions.value
+      .slice(0, 3)
+      .find(
+        (inst) =>
+          !isStudentRepInstitution(inst) &&
+          (inst.image_url || imageFromSearch(inst as unknown as Record<string, unknown>)),
+      )?.id,
+);
 
 const isStudentRepInstitution = (inst: InstitutionSearchHit): boolean => {
   if (inst.is_student_representation === true) {
