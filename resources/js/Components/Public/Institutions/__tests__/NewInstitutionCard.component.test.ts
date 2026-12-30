@@ -52,4 +52,15 @@ describe('NewInstitutionCard', () => {
     );
     unmount();
   });
+
+  it('loads the photo early when it leads the page', async () => {
+    const { container, unmount } = await ssrRoundTrip(NewInstitutionCard, {
+      institution: { id: 3, name: 'Centrinis biuras', image_url: '/biuras.jpg' },
+      eager: true,
+    });
+
+    expect(container.querySelector('img')?.getAttribute('loading')).toBe('eager');
+    expect(container.querySelector('img')?.getAttribute('fetchpriority')).toBe('high');
+    unmount();
+  });
 });

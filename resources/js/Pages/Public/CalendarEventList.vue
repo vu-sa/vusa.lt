@@ -189,8 +189,13 @@
 
         <!-- Event Grid -->
         <ul v-else class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          <li v-for="event in events" :key="event.id">
-            <EventCard class="h-full" :event :variant="tab === 'past' ? 'past' : 'upcoming'" />
+          <li v-for="(event, index) in events" :key="event.id">
+            <EventCard
+              class="h-full"
+              :event
+              :variant="tab === 'past' ? 'past' : 'upcoming'"
+              :eager="index === 0"
+            />
           </li>
         </ul>
 

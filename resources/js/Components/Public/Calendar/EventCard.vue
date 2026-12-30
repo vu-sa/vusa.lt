@@ -18,7 +18,8 @@
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           alt=""
           :style="{ objectPosition: event.main_image_focal_point ?? '50% 30%' }"
-          loading="lazy"
+          :loading="eager ? 'eager' : 'lazy'"
+          :fetchpriority="eager ? 'high' : undefined"
           @error="imageLoadError = true"
           @load="imageLoadError = false"
         />
@@ -163,6 +164,8 @@ const props = withDefaults(
     variant?: 'upcoming' | 'past';
     showBadges?: boolean;
     inertia?: boolean;
+    /** For the first card on a page: its photo is likely the largest thing on screen. */
+    eager?: boolean;
   }>(),
   {
     variant: 'upcoming',

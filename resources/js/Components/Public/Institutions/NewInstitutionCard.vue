@@ -13,6 +13,7 @@
       :src="card.image_url ?? undefined"
       :alt="String(institution.name || '')"
       :focal-point="card.image_focal_point"
+      :eager
       hover-zoom
       class="aspect-[2/1] shrink-0 border-0 border-b border-border"
     >
@@ -111,6 +112,8 @@ const props = defineProps<{
   /** Types the page already names; left out of the card's label. */
   omitTypeSlugs?: string[];
   headingTag?: 'h2' | 'h3';
+  /** For the first card on a page: its photo is likely the largest thing on screen. */
+  eager?: boolean;
 }>();
 
 const card = computed(() => props.institution as InstitutionCardData);
