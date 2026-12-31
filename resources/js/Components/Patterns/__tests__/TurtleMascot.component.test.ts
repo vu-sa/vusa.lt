@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { nextTick } from 'vue';
 
 import TurtleMascot from '../TurtleMascot.vue';
 
@@ -30,6 +31,28 @@ describe('TurtleMascot', () => {
 
     expect(wrapper.get<SVGGElement>('.nod').element.style.getPropertyValue('--nod')).toBe('0.46');
     expect(wrapper.attributes('style')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('eases neck and face transforms across basking-to-lounging theme switches', async () => {
+    const wrapper = mount(TurtleMascot, { props: { mood: 'basking', listening: true } });
+    const animated: Element[] = [];
+    const mockAnimate = vi.fn(function (this: Element) {
+      animated.push(this);
+      return {} as Animation;
+    });
+    for (const selector of ['.head', '.neck', '.face', '.posture', '.leg', '.body', '.eyelid']) {
+      for (const el of wrapper.element.querySelectorAll(selector)) {
+        el.animate = mockAnimate;
+      }
+    }
+
+    await wrapper.setProps({ mood: 'lounging' });
+    await nextTick();
+
+    expect(animated).toContain(wrapper.get('.neck').element);
+    expect(animated).toContain(wrapper.get('.face').element);
+    expect(animated).toContain(wrapper.get('.head').element);
     wrapper.unmount();
   });
 });

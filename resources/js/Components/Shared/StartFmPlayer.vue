@@ -177,7 +177,7 @@
       data-slot="start-fm-bars"
       @click="fold(false)"
     >
-      <RadioBars v-if="bare || quietPhase !== 'off'" class="scale-150" />
+      <RadioBars v-if="bare || quietPhase !== 'off'" class="h-[18px] w-[21px]" />
     </button>
     <Transition name="new-track" :duration="{ enter: 1700, leave: 900 }">
       <div

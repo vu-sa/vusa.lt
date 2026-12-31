@@ -1,21 +1,30 @@
 <template>
-  <span
+  <!-- Drawn in one vector coordinate space so individual 2px bars never snap to uneven device widths. -->
+  <svg
     ref="root"
-    class="inline-flex h-3 items-end gap-0.5"
+    viewBox="0 0 14 12"
+    :class="cn('inline-block h-3 w-3.5 shrink-0 overflow-visible text-brand', props.class)"
     :data-motion="motion"
     data-slot="radio-bars"
+    focusable="false"
     aria-hidden="true"
   >
-    <span
+    <rect
       v-for="bar in BAR_COUNT"
       :key="bar"
       ref="bars"
-      class="bar h-full w-0.5 origin-bottom bg-brand"
+      :x="(bar - 1) * 4"
+      y="0"
+      width="2"
+      height="12"
+      fill="currentColor"
+      class="bar"
     />
-  </span>
+  </svg>
 </template>
 
 <script setup lang="ts">
+import type { HTMLAttributes } from 'vue';
 import { computed, useTemplateRef, watch } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
@@ -23,6 +32,11 @@ import { BAR_COUNT } from '@/Composables/useAudioLevels';
 import { useEffectFrames } from '@/Composables/useEffectFrames';
 import { useStartFm } from '@/Composables/useStartFm';
 import { useSteppedAnimations } from '@/Composables/useSteppedAnimations';
+import { cn } from '@/Utils/Shadcn/utils';
+
+const props = defineProps<{
+  class?: HTMLAttributes['class'];
+}>();
 
 /**
  * Small bars that move with START FM. Where the sound cannot be read, as on phones, they move by
@@ -30,7 +44,7 @@ import { useSteppedAnimations } from '@/Composables/useSteppedAnimations';
  */
 const { isListening, hasLevels, readLevels } = useStartFm();
 const { isReducedMotion } = useAccessibilityPreferences();
-const bars = useTemplateRef<HTMLElement[]>('bars');
+const bars = useTemplateRef<SVGRectElement[]>('bars');
 
 const moving = computed(() => isListening.value && !isReducedMotion.value);
 const motion = computed(() => {
@@ -38,7 +52,7 @@ const motion = computed(() => {
   return hasLevels.value ? 'levels' : 'loop';
 });
 
-useSteppedAnimations(useTemplateRef<HTMLElement>('root'), {
+useSteppedAnimations(useTemplateRef<SVGSVGElement>('root'), {
   every: 1,
   active: () => motion.value === 'loop',
 });
@@ -54,6 +68,8 @@ watch(motion, (now) => (now === 'levels' ? resume() : pause()), { immediate: tru
 
 <style scoped>
 .bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
   transform: scaleY(0.35);
 }
 .bar:nth-child(even) {

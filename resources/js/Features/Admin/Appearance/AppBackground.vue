@@ -20,7 +20,6 @@
       <RainFall :intensity="rain" :wind :density="DENSITY" />
     </div>
 
-    <QuietGlow />
     <QuietNight />
   </div>
 </template>
@@ -30,7 +29,6 @@ import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPrefe
 
 import RainFall from './falling/RainFall.vue';
 import SnowFall from './falling/SnowFall.vue';
-import QuietGlow from './QuietGlow.vue';
 import QuietNight from './QuietNight.vue';
 import { useBackgroundWeather } from './useAppearance';
 import { useSongHue } from './useSongHue';

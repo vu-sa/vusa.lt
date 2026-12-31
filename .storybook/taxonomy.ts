@@ -25,7 +25,6 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
         'StartFM player',
         'Carousel',
         'Radio bars',
-        'Beat monitor',
       ],
     },
   },
@@ -56,6 +55,8 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
         'Toasts',
         'Top progress bar',
         'Live update mark',
+        'Quiet mode',
+        'Beat monitor',
       ],
     },
     'Actions and status': {
