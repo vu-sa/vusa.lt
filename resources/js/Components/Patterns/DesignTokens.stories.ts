@@ -166,6 +166,14 @@ export const Tags = meta.story({
             <button type="button" aria-pressed="true" :class="controlVariants({ size: 'sm', voice: 'sentence', active: true })">Mano padalinio</button>
           </dd>
         </div>
+        <div>
+          <dt>An inline text link<span class="block text-xs text-muted-foreground">u-link</span></dt>
+          <dd class="gap-4">
+            <a href="#link" class="u-link text-foreground" @click.prevent>Institucija</a>
+            <a href="#muted" class="u-link text-xs text-muted-foreground hover:text-foreground" @click.prevent>Plačiau</a>
+            <a href="#brand" class="u-link text-brand" @click.prevent>Rezervacijų taisyklės</a>
+          </dd>
+        </div>
       </dl>
     `,
   }),
