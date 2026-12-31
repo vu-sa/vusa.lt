@@ -25,7 +25,7 @@ class ApplyStudyProgramImportRequest extends FormRequest
             'decisions.*.state_codes' => ['sometimes', 'array', 'list', 'max:20'],
             'decisions.*.state_codes.*' => ['required', 'string', 'regex:'.OfficialStudyProgram::CODE_PATTERN],
             'decisions.*.degrees' => ['sometimes', 'array', 'list'],
-            'decisions.*.degrees.*' => ['required', Rule::enum(DegreeEnum::class)->except(DegreeEnum::OTHER)],
+            'decisions.*.degrees.*' => ['required', Rule::enum(DegreeEnum::class)->only(DegreeEnum::wholeLevels())],
             'languages' => ['sometimes', 'array'],
             'languages.*' => ['required', 'array', 'list', 'min:1', 'max:'.count(StudyLanguage::cases())],
             'languages.*.*' => ['required', Rule::enum(StudyLanguage::class)],

@@ -232,12 +232,19 @@ const period = computed(() => {
 
   return `${formatDate(term.value.start_date)} – ${lastDay ? formatDate(lastDay) : $t('Be pabaigos datos')}`;
 });
-const scope = computed(() =>
-  studyDetailsSummary(wizard.termDetails(props.user.id), [
-    ...(term.value?.study_programs ?? []),
-    ...programs.value,
-  ]).join(' · '),
-);
+const scope = computed(() => {
+  const terms = wizard.allowsConcurrentTerms.value
+    ? wizard.holderTerms(props.user.id)
+    : term.value
+      ? [term.value]
+      : [];
+  const known = [...terms.flatMap((row) => row.study_programs ?? []), ...programs.value];
+
+  return terms
+    .map((row) => studyDetailsSummary(wizard.detailsOfTerm(row), known).join(' · '))
+    .filter(Boolean)
+    .join('; ');
+});
 
 const inLocale = (text?: TermNote | null) => {
   if (!text) return '';

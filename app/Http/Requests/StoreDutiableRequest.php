@@ -15,6 +15,7 @@ use App\Rules\UniqueAmongTrashed;
 use App\Services\Duties\DutyAssignmentService;
 use App\Support\Archive\ArchiveLock;
 use App\Support\Dutiables\DutiableQuotaPeriods;
+use App\Support\Dutiables\StudyScopeKey;
 use Carbon\Carbon;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -94,7 +95,7 @@ class StoreDutiableRequest extends FormRequest
             'study_program_ids' => ['nullable', 'array', 'list', 'max:20'],
             'study_program_ids.*' => ['required', 'ulid', 'distinct:ignore_case', SoftDeleteRules::existsOpen('study_programs')],
             'study_degrees' => ['nullable', 'array', 'list'],
-            'study_degrees.*' => ['required', 'distinct', Rule::enum(DegreeEnum::class)->except(DegreeEnum::OTHER)],
+            'study_degrees.*' => ['required', 'distinct', Rule::enum(DegreeEnum::class)->only(DegreeEnum::wholeLevels())],
             'study_program_note' => ['nullable', 'array'],
             'study_program_note.lt' => ['nullable', 'string', 'max:100'],
             'study_program_note.en' => ['nullable', 'string', 'max:100'],
@@ -188,10 +189,19 @@ class StoreDutiableRequest extends FormRequest
 
     private function overlapsExistingTerm(): bool
     {
-        return app(DutyAssignmentService::class)
-            ->manualTerms($this->input('duty_id'), $this->input('user_id'), $this->delegatedTenantId())
-            ->overlapping($this->input('start_date'), $this->input('end_date'))
-            ->exists();
+        $duty = $this->duty();
+        if ($duty === null) {
+            return false;
+        }
+
+        return app(DutyAssignmentService::class)->hasConflictingOverlap(
+            $duty,
+            (string) $this->input('user_id'),
+            $this->delegatedTenantId(),
+            (string) $this->input('start_date'),
+            $this->input('end_date'),
+            StudyScopeKey::forAttributes($this->only(['study_program_ids', 'study_degrees', 'study_program_note'])),
+        );
     }
 
     private function validateTenantQuota(Validator $validator): void

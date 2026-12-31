@@ -229,7 +229,7 @@
       <CollectionRowList
         v-if="addedAlone.length"
         :items="addedAlone"
-        :item-key="(change) => change.userId"
+        :item-key="(change) => change.id ?? change.userId"
         :row-hover="() => false"
         frame="box"
       >
@@ -341,7 +341,9 @@ const usersToAdd = computed(() =>
   (wizard.state.userChanges as UserChange[]).filter((change) => change.action === 'add'),
 );
 const takenIds = computed(() =>
-  currentUsers.value.filter((user) => !wizard.canBookNextTerm(user.id)).map((user) => user.id),
+  wizard.allowsConcurrentTerms.value
+    ? []
+    : currentUsers.value.filter((user) => !wizard.canBookNextTerm(user.id)).map((user) => user.id),
 );
 
 /** A successor is shown with the person they replace. */
@@ -398,7 +400,10 @@ const endSelected = () => {
 };
 
 const addPerson = (person: PickedPerson) => {
-  if (usersToAdd.value.some((change) => change.userId === person.user.id)) {
+  if (
+    !wizard.allowsConcurrentTerms.value &&
+    usersToAdd.value.some((change) => change.userId === person.user.id)
+  ) {
     adding.value = false;
     wizard.openPerson(person.user.id);
     return;
@@ -407,7 +412,8 @@ const addPerson = (person: PickedPerson) => {
   wizard.addUserToAdd(person.user, {
     isNewUser: Boolean(person.created),
     photo: person.photo,
-    details: isCuratorDuty.value ? emptyStudyDetails() : undefined,
+    details:
+      isCuratorDuty.value || wizard.allowsConcurrentTerms.value ? emptyStudyDetails() : undefined,
   });
   adding.value = false;
 };

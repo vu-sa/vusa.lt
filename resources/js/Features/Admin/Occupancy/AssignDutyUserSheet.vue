@@ -951,6 +951,9 @@ const cadenceHint = computed(() => {
 });
 
 const takenInRange = computed(() => {
+  if (dutyContext.value?.contacts_grouping === 'study_program') {
+    return [];
+  }
   const start = form.start_date || todayIso();
   const end = form.end_date;
   const selectedTenant = form.tenant_id ? Number(form.tenant_id) : null;

@@ -790,8 +790,66 @@ test('the wizard returns manageable curator subtypes and full term details with 
         ->and($pivot['study_programs'][0]['id'])->toBe($programme->id)
         ->and($holders[$blank->id]['pivot'])->toMatchArray(['study_program_note' => null, 'description' => null])
         ->and($duties[$unmanaged->id]['current_or_upcoming_users'][0]['pivot'])->toMatchArray([
-            'id' => $private->id, 'study_program_note' => null, 'description' => null, 'additional_email' => null,
+            'id' => $private->id, 'study_program_note' => ['lt' => 'Privati pastaba', 'en' => ''], 'description' => null, 'additional_email' => null,
         ]);
+});
+
+test('a study-programme-grouped duty accepts concurrent terms for the same curator when notes differ and refuses duplicates', function (): void {
+    $this->duty->update(['contacts_grouping' => 'study_program']);
+    $program = StudyProgram::factory()->forTenant($this->tenant)->create();
+    $curator = User::factory()->create();
+
+    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'user_changes' => [
+            [
+                'user_id' => $curator->id,
+                'action' => 'add',
+                'start_date' => today()->toDateString(),
+                'study_program_ids' => [$program->id],
+                'study_program_note' => ['lt' => '1 grupė', 'en' => 'Group 1'],
+            ],
+            [
+                'user_id' => $curator->id,
+                'action' => 'add',
+                'start_date' => today()->toDateString(),
+                'study_program_ids' => [$program->id],
+                'study_program_note' => ['lt' => '2 grupė', 'en' => 'Group 2'],
+            ],
+        ],
+    ])->assertSessionHasNoErrors();
+
+    $terms = Dutiable::query()->where('duty_id', $this->duty->id)->where('dutiable_id', $curator->id)->get();
+    expect($terms)->toHaveCount(2)
+        ->and($terms->map(fn (Dutiable $term) => $term->getTranslation('study_program_note', 'lt'))->sort()->values()->all())
+        ->toBe(['1 grupė', '2 grupė']);
+
+    // Adding a duplicate identical scope+note is still rejected.
+    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'user_changes' => [
+            [
+                'user_id' => $curator->id,
+                'action' => 'add',
+                'start_date' => today()->toDateString(),
+                'study_program_ids' => [$program->id],
+                'study_program_note' => ['lt' => '1 grupė', 'en' => 'Group 1'],
+            ],
+        ],
+    ])->assertSessionHasErrors('user_id');
+
+    // Adding a third distinct note alongside existing terms succeeds.
+    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), [
+        'user_changes' => [
+            [
+                'user_id' => $curator->id,
+                'action' => 'add',
+                'start_date' => today()->toDateString(),
+                'study_program_ids' => [$program->id],
+                'study_program_note' => ['lt' => '3 grupė', 'en' => 'Group 3'],
+            ],
+        ],
+    ])->assertSessionHasNoErrors();
+
+    expect(Dutiable::query()->where('duty_id', $this->duty->id)->where('dutiable_id', $curator->id)->count())->toBe(3);
 });
 
 test('adding a temporary user refuses a term photo', function (): void {

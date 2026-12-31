@@ -184,7 +184,7 @@ class DutyUserWizardPresenter
                 'study_programs' => $study['study_programs'],
                 'study_degrees' => $study['study_degrees'],
                 'languages' => $term->languages?->map(fn (StudyLanguage $language): string => $language->value)->values()->all(),
-                'study_program_note' => $canManage ? self::translations($term, 'study_program_note') : null,
+                'study_program_note' => self::translations($term, 'study_program_note'),
                 'description' => $canManage ? self::translations($term, 'description') : null,
                 'additional_email' => $canManage ? $term->additional_email : null,
                 'additional_photo' => $term->additional_photo,

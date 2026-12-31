@@ -299,6 +299,14 @@
             {{ row.extras.study_program }}
           </dd>
         </div>
+        <div v-if="row.extras.study_program_note" class="flex gap-1.5 text-xs">
+          <dt class="shrink-0 text-muted-foreground">
+            {{ $t('dutiables.timeline.extras.study_program_note') }}:
+          </dt>
+          <dd class="min-w-0 truncate">
+            {{ row.extras.study_program_note }}
+          </dd>
+        </div>
         <div v-if="row.extras.description" class="flex gap-1.5 text-xs">
           <dt class="shrink-0 text-muted-foreground">
             {{ $t('dutiables.timeline.extras.description') }}:

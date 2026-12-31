@@ -95,7 +95,11 @@ const groups = computed(() =>
     shown.value.map((term) => ({
       ...term,
       key: term.id,
-      pivot: { start_date: term.start_date, end_date: term.end_date },
+      pivot: {
+        start_date: term.start_date,
+        end_date: term.end_date,
+        study_program_note: term.study_program_note,
+      },
     })),
     props.usage.cadences,
   ),

@@ -38,7 +38,7 @@ class ContactPresentationService
 
     /**
      * @param  Collection<int, Duty>  $duties
-     * @return array{contacts: list<array<string, mixed>>, sections: list<array{key: string, kind: 'program'|'level'|'other', name: string|null, degree: string|null, people: list<array{contact_id: string, languages: list<string>}>}>|null}
+     * @return array{contacts: list<array<string, mixed>>, sections: list<array{key: string, kind: 'program'|'level'|'other', name: string|null, degree: string|null, people: list<array{contact_id: string, languages: list<string>, note?: string|null}>}>|null}
      */
     public function curatorContactsFor(Institution $institution, Collection $duties): array
     {
@@ -47,7 +47,7 @@ class ContactPresentationService
 
     /**
      * @param  Collection<int, Duty>  $duties
-     * @return array{contacts: list<array<string, mixed>>, sections: list<array{key: string, kind: 'program'|'level'|'other', name: string|null, degree: string|null, people: list<array{contact_id: string, languages: list<string>}>}>|null}
+     * @return array{contacts: list<array<string, mixed>>, sections: list<array{key: string, kind: 'program'|'level'|'other', name: string|null, degree: string|null, people: list<array{contact_id: string, languages: list<string>, note?: string|null}>}>|null}
      */
     private function buildContacts(Institution $institution, Collection $duties, bool $includeSections, bool $preferCuratorLeadPhoto = false): array
     {
@@ -77,6 +77,7 @@ class ContactPresentationService
                         'study_programs' => $entry['pivot']['study_programs'],
                         'study_degrees' => $entry['pivot']['study_degrees'],
                         'languages' => $entry['languages'] ?? $user->pivot->effectiveLanguages(),
+                        'study_program_note' => $entry['pivot']['study_program_note'],
                     ];
                 }
 
@@ -136,6 +137,11 @@ class ContactPresentationService
         $previous['pivot']['study_degrees'] = array_values(array_unique([
             ...$previous['pivot']['study_degrees'], ...$entry['pivot']['study_degrees'],
         ]));
+        $notes = array_values(array_unique(array_filter([
+            $previous['pivot']['study_program_note'] ?? null,
+            $entry['pivot']['study_program_note'] ?? null,
+        ], filled(...))));
+        $previous['pivot']['study_program_note'] = $notes === [] ? null : implode(', ', $notes);
         if ($previous['languages'] !== null) {
             $previous['languages'] = StudyLanguage::ordered([...$previous['languages'], ...$entry['languages']]);
         }
@@ -144,40 +150,18 @@ class ContactPresentationService
     }
 
     /**
-     * @param  array<string, list<array{study_programs: list<array{id: string, name: string, degree: string}>, study_degrees: list<string>, languages: list<string>}>>  $memberships
-     * @return list<array{key: string, kind: 'program'|'level'|'other', name: string|null, degree: string|null, people: list<array{contact_id: string, languages: list<string>}>}>|null
+     * @param  array<string, list<array{study_programs: list<array{id: string, name: string, degree: string}>, study_degrees: list<string>, languages: list<string>, study_program_note?: string|null}>>  $memberships
+     * @return list<array{key: string, kind: 'program'|'level'|'other', name: string|null, degree: string|null, people: list<array{contact_id: string, languages: list<string>, note?: string|null}>}>|null
      */
     public static function curatorSections(array $memberships, string $locale): ?array
     {
         $sections = [];
         $other = [];
         $unassignedPeople = 0;
+
         foreach ($memberships as $contactId => $terms) {
-            $assigned = false;
-            $covered = [];
-            $loose = [];
-            foreach ($terms as $term) {
-                if ($term['study_programs'] === [] && $term['study_degrees'] === []) {
-                    $loose = [...$loose, ...$term['languages']];
-
-                    continue;
-                }
-                $covered = [...$covered, ...$term['languages']];
-                foreach ($term['study_programs'] as $program) {
-                    self::addSectionPerson($sections, 'program:'.$program['id'], 'program', $program['name'], $program['degree'], $contactId, $term['languages']);
-                    $assigned = true;
-                }
-                foreach ($term['study_degrees'] as $degree) {
-                    self::addSectionPerson($sections, 'level:'.$degree, 'level', null, $degree, $contactId, $term['languages']);
-                    $assigned = true;
-                }
-            }
-
-            $unassignedPeople += $assigned ? 0 : 1;
-            // Otherwise the language filter would find this person on the page but in no section.
-            $uncovered = array_diff($loose, $covered);
-            if (! $assigned || $uncovered !== []) {
-                $other[$contactId] = ['contact_id' => $contactId, 'languages' => StudyLanguage::ordered($uncovered)];
+            if (! self::collectPersonSections($sections, $other, $contactId, $terms)) {
+                $unassignedPeople++;
             }
         }
 
@@ -185,36 +169,105 @@ class ContactPresentationService
             return null;
         }
 
+        $sorted = self::sortCuratorSections($sections, $locale);
+        if ($other !== []) {
+            $sorted[] = ['key' => 'other', 'kind' => 'other', 'name' => null, 'degree' => null, 'people' => $other];
+        }
+
+        return array_map(fn (array $section): array => [...$section, 'people' => array_values($section['people'])], $sorted);
+    }
+
+    /**
+     * @param  array<string, array{key: string, kind: 'program'|'level', name: string|null, degree: string, people: array<string, array{contact_id: string, languages: list<string>, note?: string|null}>}>  $sections
+     * @param  array<string, array{contact_id: string, languages: list<string>, note?: string|null}>  $other
+     * @param  list<array{study_programs: list<array{id: string, name: string, degree: string}>, study_degrees: list<string>, languages: list<string>, study_program_note?: string|null}>  $terms
+     */
+    private static function collectPersonSections(array &$sections, array &$other, string $contactId, array $terms): bool
+    {
+        $assigned = false;
+        $covered = [];
+        $loose = [];
+        $looseNotes = [];
+
+        foreach ($terms as $term) {
+            $note = trim((string) ($term['study_program_note'] ?? '')) ?: null;
+            if ($term['study_programs'] === [] && $term['study_degrees'] === []) {
+                $loose = [...$loose, ...$term['languages']];
+                if ($note !== null) {
+                    $looseNotes[] = $note;
+                }
+
+                continue;
+            }
+            $covered = [...$covered, ...$term['languages']];
+            foreach ($term['study_programs'] as $program) {
+                self::addSectionPerson($sections, 'program:'.$program['id'], 'program', $program['name'], $program['degree'], $contactId, $term['languages'], $note);
+                $assigned = true;
+            }
+            foreach ($term['study_degrees'] as $degree) {
+                self::addSectionPerson($sections, 'level:'.$degree, 'level', null, $degree, $contactId, $term['languages'], $note);
+                $assigned = true;
+            }
+        }
+
+        // Otherwise the language filter would find this person on the page but in no section.
+        $uncovered = array_diff($loose, $covered);
+        if (! $assigned || $uncovered !== []) {
+            $person = ['contact_id' => $contactId, 'languages' => StudyLanguage::ordered($uncovered)];
+            $uniqueLooseNotes = array_values(array_unique($looseNotes));
+            if ($uniqueLooseNotes !== []) {
+                $person['note'] = implode(', ', $uniqueLooseNotes);
+            }
+            $other[$contactId] = $person;
+        }
+
+        return $assigned;
+    }
+
+    /**
+     * @param  array<string, array{key: string, kind: 'program'|'level', name: string|null, degree: string, people: array<string, array{contact_id: string, languages: list<string>, note?: string|null}>}>  $sections
+     * @return list<array{key: string, kind: 'program'|'level', name: string|null, degree: string, people: array<string, array{contact_id: string, languages: list<string>, note?: string|null}>}>
+     */
+    private static function sortCuratorSections(array $sections, string $locale): array
+    {
         $degrees = array_flip(array_map(fn (DegreeEnum $degree): string => $degree->value, [
             DegreeEnum::BA, DegreeEnum::INTEGRATED_STUDIES, DegreeEnum::MA,
-            DegreeEnum::PROFESSIONAL_PEDAGOGY, DegreeEnum::PHD, DegreeEnum::OTHER,
+            DegreeEnum::PROFESSIONAL_PEDAGOGY, DegreeEnum::PHD, DegreeEnum::MINOR_STUDIES, DegreeEnum::OTHER,
         ]));
         $collator = new \Collator($locale);
         $collator->setStrength(\Collator::SECONDARY);
         $collator->setAttribute(\Collator::NUMERIC_COLLATION, \Collator::ON);
-        usort($sections, fn (array $a, array $b): int => [
+        $list = array_values($sections);
+        usort($list, fn (array $a, array $b): int => [
             $degrees[$a['degree']] ?? count($degrees), $a['kind'] !== 'level',
         ] <=> [
             $degrees[$b['degree']] ?? count($degrees), $b['kind'] !== 'level',
         ] ?: ($collator->compare($a['name'] ?? '', $b['name'] ?? '') ?: strcmp($a['key'], $b['key'])));
 
-        if ($other !== []) {
-            $sections[] = ['key' => 'other', 'kind' => 'other', 'name' => null, 'degree' => null, 'people' => $other];
-        }
-
-        return array_map(fn (array $section): array => [...$section, 'people' => array_values($section['people'])], $sections);
+        return $list;
     }
 
     /**
-     * @param  array<string, array{key: string, kind: 'program'|'level', name: string|null, degree: string, people: array<string, array{contact_id: string, languages: list<string>}>}>  $sections
+     * @param  array<string, array{key: string, kind: 'program'|'level', name: string|null, degree: string, people: array<string, array{contact_id: string, languages: list<string>, note?: string|null}>}>  $sections
      * @param  'program'|'level'  $kind
      * @param  list<string>  $languages
      */
-    private static function addSectionPerson(array &$sections, string $key, string $kind, ?string $name, string $degree, string $contactId, array $languages): void
+    private static function addSectionPerson(array &$sections, string $key, string $kind, ?string $name, string $degree, string $contactId, array $languages, ?string $note = null): void
     {
         $sections[$key] ??= ['key' => $key, 'kind' => $kind, 'name' => $name, 'degree' => $degree, 'people' => []];
-        $existing = $sections[$key]['people'][$contactId]['languages'] ?? [];
-        $sections[$key]['people'][$contactId] = ['contact_id' => $contactId, 'languages' => StudyLanguage::ordered([...$existing, ...$languages])];
+        $existing = $sections[$key]['people'][$contactId] ?? null;
+        $person = [
+            'contact_id' => $contactId,
+            'languages' => StudyLanguage::ordered([...($existing['languages'] ?? []), ...$languages]),
+        ];
+        $notes = array_values(array_unique(array_filter([
+            ...($existing !== null && isset($existing['note']) ? explode(', ', $existing['note']) : []),
+            $note,
+        ], filled(...))));
+        if ($notes !== []) {
+            $person['note'] = implode(', ', $notes);
+        }
+        $sections[$key]['people'][$contactId] = $person;
     }
 
     /**
@@ -386,7 +439,7 @@ class ContactPresentationService
         $programme = $dutiable->studyPrograms->first(fn (StudyProgram $program): bool => ! $program->trashed());
         $degree = $dutiable->studyDegreeValues()[0] ?? null;
 
-        return $programme->name ?? ($degree === null ? $this->fallbackGroupName() : __("study_levels.all.$degree"));
+        return $programme->name ?? ($degree === null ? $this->fallbackGroupName() : __("study_levels.level.$degree"));
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Support\Dutiables\DutyAssignmentActor;
+use App\Support\Dutiables\StudyScopeKey;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -44,7 +45,9 @@ class CollapseOverlappingDutiables
             ->orderBy('start_date')->orderBy('id')
             ->get();
 
-        foreach ($rows->groupBy(fn (Dutiable $row) => $row->dutiable_type.'|'.$row->dutiable_id.'|'.$row->tenant_id) as $group) {
+        $groupByScope = $kept->allowsConcurrentTerms();
+
+        foreach ($rows->groupBy(fn (Dutiable $row) => $row->dutiable_type.'|'.$row->dutiable_id.'|'.$row->tenant_id.($groupByScope ? '|'.StudyScopeKey::forTerm($row) : '')) as $group) {
             foreach (self::overlappingGroups($group) as $overlap) {
                 $survivor = $overlap->first();
                 foreach ($overlap->skip(1) as $row) {

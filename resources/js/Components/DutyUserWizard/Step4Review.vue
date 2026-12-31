@@ -44,7 +44,7 @@
       </h3>
       <CollectionRowList
         :items="group.changes"
-        :item-key="(change) => change.userId"
+        :item-key="(change) => change.id ?? change.userId"
         :row-hover="() => false"
         frame="box"
       >

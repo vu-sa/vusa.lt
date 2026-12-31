@@ -9,6 +9,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
 use App\Support\Dutiables\DutiablePeriods;
+use App\Support\Dutiables\StudyScopeKey;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -83,7 +84,8 @@ class ApplyDutyUserChanges
             return;
         }
 
-        $terms = $this->assignments->manualTerms($duty->id, $change['user_id'], $tenantId)->notEnded();
+        $terms = $this->assignments->manualTerms($duty->id, $change['user_id'], $tenantId)->notEnded()
+            ->when(isset($change['term_id']), fn ($query) => $query->whereKey($change['term_id']));
         if (! (clone $terms)->exists()) {
             throw ValidationException::withMessages(["$attribute.user_id" => __('dutiables.assign.no_manual_term')]);
         }
@@ -115,7 +117,10 @@ class ApplyDutyUserChanges
 
         $attributes['start_date'] = $existing->start_date->toDateString();
         $endDate = array_key_exists('end_date', $attributes) ? $attributes['end_date'] : $existing->end_date?->toDateString();
-        $this->assignments->validateTermEdit($existing, $attributes['start_date'], $endDate, $tenantId, $attribute);
+        $this->assignments->validateTermEdit(
+            $existing, $attributes['start_date'], $endDate, $tenantId, $attribute,
+            scopeKey: $duty->allowsConcurrentTerms() ? StudyScopeKey::forAttributes($attributes, $existing) : null,
+        );
         $windows = $this->assignments->addedSeatPeriods($existing, null, $endDate, $tenantId);
         $existing->update($attributes);
 

@@ -13,6 +13,7 @@ export function getDegreeOptions() {
       label: 'Profesinės pedagogikos studijos (Professional Pedagogy)',
       value: DegreeEnum.PROFESSIONAL_PEDAGOGY,
     },
+    { label: 'Gretutinės studijos (Minor Studies)', value: DegreeEnum.MINOR_STUDIES },
     { label: 'Kita (Other)', value: DegreeEnum.OTHER },
   ];
 }

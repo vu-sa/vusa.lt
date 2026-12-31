@@ -2,10 +2,18 @@
 
 return [
     'all' => [
-        'BA' => 'Visos bakalauro programos',
-        'MA' => 'Visos magistrantūros programos',
-        'PHD' => 'Visos doktorantūros programos',
-        'INTEGRATED_STUDIES' => 'Visos vientisųjų studijų programos',
-        'PROFESSIONAL_PEDAGOGY' => 'Visos profesinės pedagogikos programos',
+        'BA' => 'Visos bakalauro',
+        'MA' => 'Visos magistrantūros',
+        'PHD' => 'Visos doktorantūros',
+        'INTEGRATED_STUDIES' => 'Visos vientisosios',
+        'PROFESSIONAL_PEDAGOGY' => 'Visos PPS',
+    ],
+    'level' => [
+        'BA' => 'Bakalauro studijos',
+        'MA' => 'Magistrantūros studijos',
+        'PHD' => 'Doktorantūros studijos',
+        'INTEGRATED_STUDIES' => 'Vientisosios studijos',
+        'PROFESSIONAL_PEDAGOGY' => 'PPS',
+        'MINOR_STUDIES' => 'Gretutinės studijos',
     ],
 ];

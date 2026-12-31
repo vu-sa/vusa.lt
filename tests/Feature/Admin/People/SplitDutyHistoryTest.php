@@ -119,9 +119,10 @@ test('an old meeting keeps its representatives after a reorganisation', function
     $representatives = fn (): array => app(MeetingRepresentativeResolver::class)->resolve($meeting->fresh())->modelKeys();
     $before = $representatives();
 
-    asUser($this->admin)->patch(route('duties.update', $duty), movePayload($duty, $this->joint, [
-        'history' => 'split', 'effective_on' => '2024-11-05',
-    ]))->assertSessionHasNoErrors();
+    asUser($this->admin)->patch(route('duties.update', $duty), movePayload($duty, $this->joint))->assertSessionHasNoErrors();
+    asUser($this->admin)->post(route('duties.splitHistory', $duty), [
+        'previous_institution_id' => $this->previous->id, 'effective_on' => '2024-11-05',
+    ])->assertSessionHasNoErrors();
 
     expect($before)->toEqualCanonicalizing([$former->dutiable_id, $spanning->dutiable_id])
         ->and($representatives())->toEqualCanonicalizing($before)
@@ -129,15 +130,11 @@ test('an old meeting keeps its representatives after a reorganisation', function
         ->and($duty->fresh()->roles->pluck('id'))->toEqual($duty->predecessors()->sole()->roles->pluck('id'));
 });
 
-test('moving a duty with past terms asks why', function (): void {
+test('moving a duty with past terms moves it directly without creating a predecessor', function (): void {
     $duty = Duty::factory()->for($this->previous)->create();
     $term = splitTerm($duty, '2022-06-01', '2023-07-03');
 
-    asUser($this->admin)->patch(route('duties.update', $duty), movePayload($duty, $this->joint))->assertSessionHasErrors('history');
-    asUser($this->admin)->patch(route('duties.update', $duty), movePayload($duty, $this->joint, ['history' => 'split']))->assertSessionHasErrors('effective_on');
-    expect($duty->fresh()->institution_id)->toBe($this->previous->id);
-
-    asUser($this->admin)->patch(route('duties.update', $duty), movePayload($duty, $this->joint, ['history' => 'move']))->assertSessionHasNoErrors();
+    asUser($this->admin)->patch(route('duties.update', $duty), movePayload($duty, $this->joint))->assertSessionHasNoErrors();
     expect($duty->fresh()->institution_id)->toBe($this->joint->id)
         ->and($term->fresh()->duty_id)->toBe($duty->id)
         ->and($duty->predecessors()->exists())->toBeFalse();

@@ -316,10 +316,10 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
         return $this->hasMany(Dutiable::class);
     }
 
-    /** Whether someone already served before today, so moving the duty would move history. */
-    public function hasPastTerms(): bool
+    /** Concurrent manual terms on the same duty are allowed when holders are distinguished by study scope. */
+    public function allowsConcurrentTerms(): bool
     {
-        return $this->dutiables()->whereDate('start_date', '<', today())->exists();
+        return $this->contacts_grouping === 'study_program';
     }
 
     /** @return array<string, int> */

@@ -749,6 +749,51 @@ describe('useDutyUserWizard', () => {
         ['2027-01-15', '2027-08-31'],
       ]);
     });
+
+    it('allows concurrent additions on a study-programme duty when notes differ and flags identical duplicates', () => {
+      const wizard = useDutyUserWizard({
+        preSelectedDuty: {
+          id: 'duty1',
+          contacts_grouping: 'study_program',
+          current_or_upcoming_users: [],
+        } as unknown as App.Entities.Duty,
+      });
+      const curator = { id: 'u1', name: 'Jonas' } as App.Entities.User;
+
+      wizard.addUserToAdd(curator, {
+        details: {
+          studyProgramIds: ['sp1'],
+          studyDegrees: [],
+          languages: null,
+          note: { lt: '1 grupė', en: '' },
+        },
+      });
+      wizard.addUserToAdd(curator, {
+        details: {
+          studyProgramIds: ['sp1'],
+          studyDegrees: [],
+          languages: null,
+          note: { lt: '1 grupė', en: '' },
+        },
+      });
+
+      expect(wizard.state.userChanges).toHaveLength(2);
+      expect(wizard.duplicateScopeIds.value.size).toBe(2);
+      expect(wizard.state.validation.users).toBe(false);
+
+      const secondId = wizard.state.userChanges[1]!.id!;
+      wizard.updateUserChange(secondId, {
+        details: {
+          studyProgramIds: ['sp1'],
+          studyDegrees: [],
+          languages: null,
+          note: { lt: '2 grupė', en: '' },
+        },
+      });
+
+      expect(wizard.duplicateScopeIds.value.size).toBe(0);
+      expect(wizard.state.validation.users).toBe(true);
+    });
   });
 
   describe('validation', () => {

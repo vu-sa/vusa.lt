@@ -1010,7 +1010,7 @@ describe('show page', function (): void {
                     $byId = collect($users)->keyBy('id');
 
                     return $byId[$current->id]['email'] === 'current@example.com'
-                        && $byId[$current->id]['pivot']['study_program_note'] === null
+                        && $byId[$current->id]['pivot']['study_program_note'] === 'Vidinė pastaba'
                         && $byId[$former->id]['email'] === null
                         && $byId[$former->id]['phone'] === null
                         && $byId[$former->id]['pivot']['additional_email'] === null
