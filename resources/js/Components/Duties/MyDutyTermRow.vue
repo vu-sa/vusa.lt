@@ -48,7 +48,7 @@
               :name="term.institutionName"
               :archived="term.institutionIsActive === false"
               :href="term.institutionHref ?? undefined"
-              class="relative z-10 underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              class="relative z-10 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             />
             <template v-if="term.tenant">
               <span v-if="term.institutionName" aria-hidden="true"> · </span>{{ term.tenant }}
