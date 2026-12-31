@@ -267,7 +267,7 @@ describe('per-persona visibility', function (): void {
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'institucijos', 'institucijos_grafas', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
             'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'kalendorius', 'greitosios_nuorodos', 'baneriai', 'failai', 'dokumentai', 'studiju_rinkiniai', 'nariai', 'pareigybes', 'institucijos'],
-            'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'pareigybiu_laikotarpiai', 'institucijos', 'studiju_programos', 'formos'],
+            'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'pareigybiu_laikotarpiai', 'institucijos', 'studiju_programos', 'formos', 'apklausos', 'apklausu_sablonai'],
         ]);
     });
 
