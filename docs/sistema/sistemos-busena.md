@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Sistemos būsena
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-31
 tests:
   - tests/Feature/System/SystemStatusTest.php
   - tests/Unit/Services/SystemMonitorServiceTest.php
@@ -11,6 +11,7 @@ tests:
   - tests/Feature/SystemMonitorStatusTest.php
   - tests/Feature/System/HealthUpTest.php
   - tests/Feature/System/RecordTaskRunsTest.php
+  - tests/Feature/Services/UptimeRobotClientTest.php
   - resources/js/Pages/Admin/__tests__/SystemStatus.component.test.ts
 ---
 
@@ -29,7 +30,7 @@ Skiltis **Sistemos būsena** (`/mano/system-status`) skirta platformos technini�
 
 ## Kaip tai veikia
 
-Puslapyje pateikiama penkių rūšių informacija: paslaugų sveikatos patikros, nepavykę fono darbai, priežiūros veiksmai, prisijungimų pagal įrenginius ir sąrašų naudojimo statistika.
+Puslapyje pateikiama šešių rūšių informacija: paslaugų sveikatos patikros, kitų sistemų būsena, nepavykę fono darbai, priežiūros veiksmai, prisijungimų pagal įrenginius ir sąrašų naudojimo statistika.
 
 ### Paslaugų stebėsena
 
@@ -57,6 +58,34 @@ Kiekviena paslauga turi būseną:
 - **Neveikia** – sutriko ryšys arba įvyko klaida.
 - **Išjungta** – paslauga šioje aplinkoje nenaudojama.
 - **Nežinoma** – būsenos nepavyko nustatyti.
+
+### Kitos sistemos {#kitos-sistemos}
+
+<ChangelogNote date="2026-12-31" title="Kitos sistemos">
+
+Sistemos būsenoje matyti, ar veikia kitos VU SA svetainės.
+
+</ChangelogNote>
+
+Ar veikia vusa.lt ir kitos VU SA svetainės, iš išorės tikrina paslauga **UptimeRobot**. Skiltyje **Kitos sistemos**
+prie kiekvienos svetainės rodoma jos būsena, kiek procentų laiko ji veikė per 30 dienų ir kada prasidėjo bei kiek
+truko paskutinis sutrikimas. Duomenys atnaujinami kas 5 minutes, o 30 dienų rodiklis – kas 6 valandas.
+
+- **Reikia dėmesio** – svetainė neatsakė, bet sutrikimas dar nepatvirtintas.
+- **Pristabdyta** – svetainės tikrinimas UptimeRobot paskyroje sustabdytas.
+- **Nežinoma** – svetainė dar nepatikrinta arba nepavyko gauti UptimeRobot duomenų. Tada nurodoma, kada jie gauti paskutinį kartą.
+
+Kai svetainė neveikia, tai rodoma ir Sistemos apžvalgoje. Skiltis matoma tik tada, kai serveryje nurodytas UptimeRobot raktas.
+
+Įspėjimus siunčia pats UptimeRobot, todėl jie ateina ir tada, kai neveikia vusa.lt. Svetainės, įspėjimų gavėjai ir
+tikrinimo nustatymai keičiami UptimeRobot paskyroje: pridėta svetainė skiltyje atsiranda pati. Keičiantis
+administratoriams, reikia perduoti ir prieigą prie šios paskyros, ir įspėjimų gavėjų sąrašą.
+
+Jei svetainė neveikia:
+
+1. Pabandyk ją atverti pats.
+2. Paspausk svetainės pavadinimą – UptimeRobot parodys sutrikimo priežastį. Tam reikia prisijungti prie bendros paskyros.
+3. Jei neveikia ir vusa.lt, tikrink serverį: dalis svetainių veikia tame pačiame.
 
 ### Fono darbai {#fono-darbai}
 

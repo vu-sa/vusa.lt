@@ -19,6 +19,7 @@ return [
             'background_work' => 'Background work',
             'digest' => 'Digest emails',
             'mail' => 'Mail',
+            'external_sites' => 'Other systems',
             'key_expiry' => 'Key expiry',
         ],
         'statuses' => [
@@ -45,6 +46,13 @@ return [
             'skipped' => 'Skipped',
             'late' => 'Late',
         ],
+    ],
+    'external_sites' => [
+        'open' => 'Open UptimeRobot',
+        'uptime' => 'Uptime, 30 days',
+        'last_outage' => 'Last outage',
+        'unavailable' => 'UptimeRobot data could not be loaded.',
+        'last_data' => 'Last data: :date',
     ],
     'key_expiry' => [
         'expired' => 'At least one key has expired.',

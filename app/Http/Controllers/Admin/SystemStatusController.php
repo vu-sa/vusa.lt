@@ -11,6 +11,7 @@ use App\Services\KeyExpiryService;
 use App\Services\ListMetricService;
 use App\Services\Monitoring\MaintenanceRunLog;
 use App\Services\Monitoring\MaintenanceRunPresenter;
+use App\Services\Monitoring\UptimeRobotClient;
 use App\Services\SystemMaintenanceService;
 use App\Services\SystemMonitorService;
 use Illuminate\Http\RedirectResponse;
@@ -27,13 +28,17 @@ class SystemStatusController extends AdminController
     ) {}
 
     #[Authorize('viewAny', Role::class)]
-    public function index(Request $request, KeyExpiryService $keyExpiry, MaintenanceRunLog $runs)
+    public function index(Request $request, KeyExpiryService $keyExpiry, MaintenanceRunLog $runs, UptimeRobotClient $uptimeRobot)
     {
         $isSuperAdmin = $request->user()->isSuperAdmin();
 
         return Inertia::render('Admin/SystemStatus', [
             'lastUpdated' => now()->toISOString(),
             'status' => fn () => $this->status($isSuperAdmin, $keyExpiry),
+            // Unconfigured is known at once, so the page shows no skeleton for a section that never comes.
+            'externalSites' => $uptimeRobot->isConfigured()
+                ? Inertia::defer(fn () => $uptimeRobot->overview())
+                : null,
             'deviceMetrics' => fn () => $this->deviceMetrics->getRecentMetrics(30),
             'listMetrics' => fn () => $this->listMetrics->recent(30),
             'maintenanceRuns' => fn () => $isSuperAdmin ? MaintenanceRunPresenter::recent($runs) : [],
