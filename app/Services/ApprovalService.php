@@ -92,7 +92,8 @@ class ApprovalService
             return;
         }
 
-        $locked = $approvable->newQuery()->lockForUpdate()->findOrFail($approvable->getKey());
+        // Not newQuery(): the lock must be taken on the connection this transaction runs on.
+        $locked = $approvable::query()->lockForUpdate()->findOrFail($approvable->getKey());
 
         if ($locked instanceof Survey && $locked->submission !== $submission) {
             throw new \InvalidArgumentException(__('surveys.flash.stale_submission'));
