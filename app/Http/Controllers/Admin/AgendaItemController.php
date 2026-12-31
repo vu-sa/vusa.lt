@@ -14,8 +14,6 @@ use App\Http\Requests\StoreAgendaItemsRequest;
 use App\Http\Requests\UpdateAgendaItemRequest;
 use App\Http\Resources\ProblemSummaryResource;
 use App\Models\Goal;
-use App\Models\Institution;
-use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\User;
@@ -24,6 +22,7 @@ use App\Services\AgendaItemPresenter;
 use App\Services\LiveRecordChanges;
 use App\Services\MeetingCompletionService;
 use App\Services\MeetingRepresentativeResolver;
+use App\Services\Meetings\AgendaItemIndexPresenter;
 use App\Services\Meetings\MeetingPanelPresenter;
 use App\Services\Meetings\PendingAgendaItemsPresenter;
 use App\Services\Typesense\MeetingSearchLock;
@@ -50,12 +49,8 @@ class AgendaItemController extends AdminController
     {
         return Inertia::render('Admin/Representation/IndexAgendaItem', [
             'defaultTenantShortnames' => GetUserTenantShortnames::execute($request->user()),
-            'agendaTemplates' => AgendaItemTemplate::schemas(AgendaItemTemplate::cases()),
-            'institutionTypes' => InstitutionType::query()->get()->map(fn (InstitutionType $type): array => [
-                'id' => $type->id,
-                'title' => $type->title,
-                'templates' => array_column(Institution::agendaTemplatesForTypes([$type]), 'value'),
-            ])->all(),
+            'agendaTemplates' => AgendaItemIndexPresenter::templates(),
+            'institutionTypes' => AgendaItemIndexPresenter::institutionTypes(),
         ]);
     }
 
