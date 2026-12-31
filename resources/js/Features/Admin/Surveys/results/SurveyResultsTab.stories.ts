@@ -1,10 +1,15 @@
+import { trans as $t } from 'laravel-vue-i18n';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+
 import preview from '#storybook/preview';
 import { ALL_QUESTION_TYPES } from '@/Features/Admin/Surveys/__tests__/testFixtures';
+import type { ApiRoutes } from '@/mocks/emptyApi';
 import { formStage } from '@/mocks/formStory';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import { SurveyQuestionType } from '@/Types/enums';
 
 import SurveyResultsTab from './SurveyResultsTab.vue';
-import type { SurveyResultsData } from './types';
+import type { SurveyResponseResult, SurveyResultsData } from './types';
 
 const sampleResults: SurveyResultsData = {
   is_available: true,
@@ -126,4 +131,69 @@ export const TooFewResponses = meta.story({
 export const DarkCheck = meta.story({
   tags: ['dark-check'],
   globals: { theme: 'dark' },
+});
+
+const individualAnswers = [
+  'Aiškūs paskaitų pavyzdžiai',
+  'Daugiau laiko diskusijoms',
+  'Naudingos praktinės užduotys',
+];
+let responseTotal = 2;
+
+export const IndividualResponses = meta.story({
+  beforeEach: () => {
+    responseTotal = 2;
+  },
+  args: { stats: null },
+  parameters: {
+    apiRoutes: {
+      'surveys.results.index': () => ({
+        success: true,
+        data: { ...sampleResults, completed: responseTotal },
+      }),
+      'surveys.results.show': (_request, url) => {
+        const position = Number(url.searchParams.get('position'));
+        const data: SurveyResponseResult = {
+          is_available: true,
+          position,
+          total: responseTotal,
+          submitted_at: null,
+          sections: [
+            {
+              id: 'sec-1',
+              title: 'Dėstymo kokybė',
+              questions: [
+                {
+                  id: 'q-1',
+                  code: 'K1',
+                  text: 'Kas padėtų mokytis?',
+                  shown: true,
+                  answers: [{ label: null, value: individualAnswers[position - 1]! }],
+                },
+              ],
+            },
+          ],
+        };
+        return { success: true, data };
+      },
+    } satisfies ApiRoutes,
+  },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('radio', { name: $t('surveys.results.responses') }),
+    );
+    await expect(await canvas.findByText(individualAnswers[0]!)).toBeVisible();
+    await userEvent.click(canvas.getByTestId('next-response'));
+    await expect(await canvas.findByText(individualAnswers[1]!)).toBeVisible();
+    await expect(canvas.getByTestId('next-response')).toBeDisabled();
+
+    responseTotal = 3;
+    await userEvent.click(canvas.getByTestId('refresh-results'));
+    await waitFor(() => expect(canvas.getByTestId('next-response')).toBeEnabled());
+    await userEvent.click(canvas.getByTestId('next-response'));
+    await expect(await canvas.findByText(individualAnswers[2]!)).toBeVisible();
+  },
 });

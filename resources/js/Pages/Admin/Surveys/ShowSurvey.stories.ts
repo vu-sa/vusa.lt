@@ -1,3 +1,6 @@
+import { trans as $t } from 'laravel-vue-i18n';
+import { expect, userEvent, within } from 'storybook/test';
+
 import preview from '#storybook/preview';
 import type { SurveyComparisonData, SurveyDetail } from '@/Features/Admin/Surveys';
 import {
@@ -6,6 +9,8 @@ import {
   makeServerSection,
   TEST_SCALES,
 } from '@/Features/Admin/Surveys/__tests__/testFixtures';
+import { router } from '@/mocks/inertia.storybook';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import {
   isEditor,
   recordPageMeta,
@@ -65,14 +70,14 @@ const sampleComparison: SurveyComparisonData = {
 
 function makeSurvey(args: RecordStoryArgs, title: (short: string) => string): SurveyDetail {
   const editor = isEditor(args);
-  const status =
-    args.state === 'pending'
-      ? SurveyStatus.PendingApproval
-      : args.state === 'rejected'
-        ? SurveyStatus.Rejected
-        : args.state === 'active'
-          ? SurveyStatus.Active
-          : SurveyStatus.Draft;
+  const statuses: Record<string, SurveyStatus> = {
+    pending: SurveyStatus.PendingApproval,
+    rejected: SurveyStatus.Rejected,
+    active: SurveyStatus.Active,
+    publishFailed: SurveyStatus.Approved,
+  };
+  const status = statuses[args.state] ?? SurveyStatus.Draft;
+  const publishFailed = args.state === 'publishFailed';
 
   return {
     id: 'survey-1',
@@ -103,7 +108,7 @@ function makeSurvey(args: RecordStoryArgs, title: (short: string) => string): Su
           ],
     limesurvey_survey_id: status === SurveyStatus.Active ? 642819 : null,
     limesurvey_url: status === SurveyStatus.Active ? 'https://apklausos.vusa.lt/642819' : null,
-    sync_status: status === SurveyStatus.Active ? 'synced' : null,
+    sync_status: status === SurveyStatus.Active ? 'synced' : publishFailed ? 'failed' : null,
     sync_error_message: null,
     response_stats:
       status === SurveyStatus.Active ? { completed: 86, incomplete: 14, total: 100 } : null,
@@ -164,7 +169,7 @@ function makeSurvey(args: RecordStoryArgs, title: (short: string) => string): Su
       delete: editor && status !== SurveyStatus.Active,
       requestApproval:
         editor && (status === SurveyStatus.Draft || status === SurveyStatus.Rejected),
-      resync: editor && status === SurveyStatus.Active,
+      resync: editor && (status === SurveyStatus.Active || publishFailed),
       viewResults: status === SurveyStatus.Active,
     },
   };
@@ -178,6 +183,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       pending: 'Pending approval',
       rejected: 'Rejected',
       active: 'Active',
+      publishFailed: 'Publishing failed',
     },
     tabs: ['summary', 'questions', 'results', 'approvals'],
     props: (args, title) => ({
@@ -204,4 +210,24 @@ export const DarkCheck = meta.story({
   tags: ['dark-check'],
   globals: { theme: 'dark' },
   args: { state: 'pending' },
+});
+
+export const PublishingFailure = meta.story({
+  args: { state: 'publishFailed' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    await expect(canvas.getByTestId('survey-publish-failed-alert')).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('button', { name: $t('surveys.actions.retry_publish') }),
+    );
+    await expect(router.post).toHaveBeenLastCalledWith(
+      route('surveys.resync', 'survey-1'),
+      {},
+      {
+        preserveScroll: true,
+      },
+    );
+  },
 });
