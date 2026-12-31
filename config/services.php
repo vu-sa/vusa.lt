@@ -70,6 +70,15 @@ return [
         'data_since' => env('UMAMI_DATA_SINCE', '2026-07-26'),
     ],
 
+    /*
+     * The external monitor, shown read-only on Sistemos būsena (UptimeRobotClient). Use the
+     * account's read-only API key: the main key can edit and delete monitors.
+     */
+    'uptimerobot' => [
+        'api_key' => env('APP_ENV') === 'staging' ? null : env('UPTIMEROBOT_API_KEY'),
+        'dashboard_url' => env('UPTIMEROBOT_DASHBOARD_URL', 'https://dashboard.uptimerobot.com/monitors'),
+    ],
+
     'carto' => [
         'api_key' => env('CARTO_API_KEY'),
     ],

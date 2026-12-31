@@ -10,11 +10,14 @@ use App\Models\User;
 use App\Settings\KeyExpirySettings;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
+    Cache::forget('uptimerobot.monitors');
     $this->tenant = Tenant::query()->first();
     $this->admin = makeAdminUser($this->tenant);
     $this->member = makeUser($this->tenant);
@@ -147,6 +150,25 @@ describe('what it counts', function (): void {
                 ))
             );
     });
+
+    test('another system is a problem only when UptimeRobot says it is down', function (int $code, string $status, bool $listed): void {
+        config(['services.uptimerobot.api_key' => 'read-only-key']);
+        Http::fake(['api.uptimerobot.com/*' => Http::response(['data' => [
+            ['id' => 1, 'friendlyName' => 'Apklausos', 'url' => 'https://apklausa.vusa.lt', 'status' => $status],
+        ]], $code)]);
+
+        asUserWithInertia($this->admin)->get(route('dashboard.sistema'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->loadDeferredProps('secondary', fn (Assert $deferred) => $deferred->where(
+                    'problems',
+                    fn ($problems): bool => $problems->contains(['check' => 'external_sites', 'status' => 'error']) === $listed,
+                ))
+            );
+    })->with([
+        'down' => [200, 'DOWN', true],
+        'paused' => [200, 'PAUSED', false],
+        'UptimeRobot unreachable' => [500, 'DOWN', false],
+    ]);
 
     test('a role reader never sees the key expiry problem', function (): void {
         app(KeyExpirySettings::class)->fill(['microsoft_login_expires_on' => '2024-01-01'])->save();

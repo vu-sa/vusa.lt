@@ -18,6 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 
@@ -62,6 +63,28 @@ describe('SystemStatus: Page Content', function (): void {
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('status.key_expiry.status', 'error')
                 ->where('status.key_expiry.details.0.key', __('settings.key_expiry.microsoft_login')));
+    });
+
+    test('monitored sites load after the page, and are absent without a key', function (): void {
+        Cache::forget('uptimerobot.monitors');
+        asUserWithInertia($this->user)->get(route('systemStatus'))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('externalSites', null));
+
+        config(['services.uptimerobot.api_key' => 'read-only-key']);
+        Http::fake([
+            'api.uptimerobot.com/v3/monitors/1/stats/uptime*' => Http::response(['uptime' => 99.5]),
+            'api.uptimerobot.com/v3/monitors*' => Http::response(['data' => [
+                ['id' => 1, 'friendlyName' => 'Apklausos', 'url' => 'https://apklausa.vusa.lt', 'status' => 'UP'],
+            ]]),
+        ]);
+
+        asUserWithInertia($this->user)->get(route('systemStatus'))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->missing('externalSites')
+                ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
+                    ->where('externalSites.state', 'ok')
+                    ->where('externalSites.monitors.0.status', 'up')
+                    ->where('externalSites.monitors.0.uptime', 99.5)));
     });
 
     test('system status page includes aggregated list usage metrics', function (): void {

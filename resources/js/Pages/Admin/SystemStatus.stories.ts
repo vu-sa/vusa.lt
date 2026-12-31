@@ -2,6 +2,11 @@ import { expect, userEvent, within } from 'storybook/test';
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
+import {
+  siteDown,
+  sitesUp,
+  unavailableSites,
+} from '@/Features/Admin/SystemStatus/externalSitesFixtures';
 import { adminPage } from '@/mocks/adminPageStory';
 import { phoneStory } from '@/mocks/phoneStory';
 
@@ -64,6 +69,24 @@ const meta = preview.meta({
 export default meta;
 
 export const Default = meta.story();
+
+export const OtherSystems = meta.story({ args: { externalSites: sitesUp } });
+
+export const OtherSystemDown = meta.story({ args: { externalSites: siteDown } });
+
+export const OtherSystemDownPhone = meta.story({
+  ...phoneStory,
+  args: { externalSites: siteDown },
+});
+
+export const OtherSystemDownDarkCheck = meta.story({
+  args: { externalSites: siteDown },
+  globals: { theme: 'dark' },
+  tags: ['variant', 'dark-check'],
+});
+
+/** UptimeRobot cannot be reached: the last known sites stay, but none counts as working. */
+export const OtherSystemsUnavailable = meta.story({ args: { externalSites: unavailableSites } });
 
 export const BackgroundProblems = meta.story({
   args: {
