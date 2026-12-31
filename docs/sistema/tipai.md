@@ -33,7 +33,7 @@ Institucijų ir pareigybių tipai tvarkomi atskirai. Renkantis sąrašą išliek
 
 </ChangelogNote>
 
-Susiejant pareigybes su tipu, prie kiekvienos rodoma jos institucija, todėl vienodai vadinamas pareigybes lengva atskirti. Ieškoti galima ir pagal institucijos pavadinimą.
+Prie kiekvienos su tipu susietos ar siejamos pareigybės rodoma jos institucija, todėl vienodai vadinamas pareigybes lengva atskirti. Susiejant ieškoti galima ir pagal institucijos pavadinimą.
 
 Skiltyje **Sistema → Tipai ir kategorijos** pasirenkamas vienas iš penkių sąrašų:
 

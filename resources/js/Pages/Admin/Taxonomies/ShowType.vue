@@ -103,6 +103,9 @@
           <template #default="{ item: model }">
             <CollectionRow :class="[ROW_PADDING_CLASS, 'text-sm font-medium']">
               {{ model.name }}
+              <span v-if="model.institution" :class="[ROW_SUB_CLASS, 'block font-normal']">
+                {{ model.institution }}
+              </span>
             </CollectionRow>
           </template>
         </CollectionRowList>
@@ -246,7 +249,7 @@ import { computed, ref } from 'vue';
 import { ArchivedRecordAlert, ArchiveRecordDialog } from '@/Components/Archive';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import { ROW_LINK_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import { ROW_LINK_CLASS, ROW_PADDING_CLASS, ROW_SUB_CLASS } from '@/Components/Collection/rowList';
 import { InflectedDutyName, ResponsibilityList } from '@/Components/Duties';
 import RecordPage, {
   type RecordAction,
@@ -277,12 +280,12 @@ const props = withDefaults(
     contentType: (App.Entities.InstitutionType | App.Entities.DutyType) & {
       parent?: { title?: Translation };
     };
-    attachedModels: Array<{ id: string; name: string }>;
+    /** `institution` is for duties only: many share a name. */
+    attachedModels: Array<{ id: string; name: string; institution?: string | null }>;
     modelOptions?: Array<{
       id: string;
       name?: string;
       title?: Translation;
-      /** Duties only: many share a name. */
       institution?: string | null;
       can_change?: boolean;
     }>;

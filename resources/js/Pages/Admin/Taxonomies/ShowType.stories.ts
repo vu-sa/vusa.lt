@@ -37,7 +37,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       },
       attachedModels:
         args.state === 'dutyType'
-          ? [{ id: 'duty-1', name: 'Studentų atstovas' }]
+          ? [{ id: 'duty-1', name: 'Studentų atstovas', institution: 'VU Senatas' }]
           : args.state === 'empty'
             ? []
             : [{ id: 'institution-1', name: 'VU Senatas' }],
@@ -101,7 +101,8 @@ export const ChooseDuties = meta.story({
     if (inDocsFrame()) return;
 
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('button', { name: 'Tvarkyti susietus įrašus' }));
+    await expect(await canvas.findByText('VU Senatas')).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Tvarkyti susietus įrašus' }));
     const sheet = within(await screen.findByRole('dialog', { name: 'Susieti įrašai' }));
     await expect(sheet.getByRole('checkbox', { name: /VU Senatas/ })).toBeChecked();
     await userEvent.type(sheet.getByRole('searchbox'), 'mif');
