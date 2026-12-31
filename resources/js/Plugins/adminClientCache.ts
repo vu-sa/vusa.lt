@@ -7,18 +7,32 @@ const MAX_TRACKED_URLS = 200;
 
 let mutationEpoch = 0;
 const freshEpochByUrl = new Map<string, number>();
+const freshEpochByPathname = new Map<string, number>();
 
-function recordFreshUrl(url: string, epoch: number): void {
-  if (freshEpochByUrl.has(url)) {
-    freshEpochByUrl.delete(url);
-  } else if (freshEpochByUrl.size >= MAX_TRACKED_URLS) {
-    const oldest = freshEpochByUrl.keys().next().value;
+function setBounded(map: Map<string, number>, key: string, value: number): void {
+  if (map.has(key)) {
+    map.delete(key);
+  } else if (map.size >= MAX_TRACKED_URLS) {
+    const oldest = map.keys().next().value;
     if (oldest !== undefined) {
-      freshEpochByUrl.delete(oldest);
+      map.delete(oldest);
     }
   }
 
-  freshEpochByUrl.set(url, epoch);
+  map.set(key, value);
+}
+
+function pathnameOf(url: string): string {
+  const queryIndex = url.indexOf('?');
+  const hashIndex = url.indexOf('#');
+  const cut = [queryIndex, hashIndex].filter((index) => index >= 0);
+
+  return cut.length === 0 ? url : url.slice(0, Math.min(...cut));
+}
+
+function recordFreshUrl(url: string, epoch: number): void {
+  setBounded(freshEpochByUrl, url, epoch);
+  setBounded(freshEpochByPathname, pathnameOf(url), epoch);
 }
 
 /** Drops cached Inertia prefetches and marks earlier browser history entries as stale. */
@@ -78,7 +92,15 @@ export function initAdminClientCache(): () => void {
       return;
     }
 
-    if ((freshEpochByUrl.get(page.url) ?? -1) < mutationEpoch) {
+    if (mutationEpoch === 0) {
+      return;
+    }
+
+    // `history.replaceState` filter URLs never went through a visit, so fall back to their pathname's epoch.
+    const loadedAt =
+      freshEpochByUrl.get(page.url) ?? freshEpochByPathname.get(pathnameOf(page.url)) ?? 0;
+
+    if (loadedAt < mutationEpoch) {
       recordFreshUrl(page.url, mutationEpoch);
       router.reload();
     }
@@ -129,4 +151,5 @@ export function initAdminClientCache(): () => void {
 export function resetAdminClientCacheState(): void {
   mutationEpoch = 0;
   freshEpochByUrl.clear();
+  freshEpochByPathname.clear();
 }

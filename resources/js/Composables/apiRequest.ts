@@ -15,6 +15,8 @@ export interface ApiRequestOptions {
   showErrorToast?: boolean;
   /** Keep the body as-is instead of unwrapping `{ success, data }`. */
   raw?: boolean;
+  /** Set `false` for non-domain telemetry or UI-preference writes that must not flush page caches. */
+  invalidatesCache?: boolean;
 }
 
 export interface ApiResult<T> {
@@ -230,7 +232,11 @@ export async function apiRequest<T = unknown>(
     notifySessionExpired();
   } else if (!result.ok && showErrorToast) {
     toast.error(result.message ?? $t('common.request_failed'));
-  } else if (result.ok && (options.method ?? 'GET') !== 'GET') {
+  } else if (
+    result.ok &&
+    (options.method ?? 'GET') !== 'GET' &&
+    options.invalidatesCache !== false
+  ) {
     mutationListeners.forEach((listener) => listener());
   }
 

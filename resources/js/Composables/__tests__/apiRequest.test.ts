@@ -162,6 +162,10 @@ describe('apiRequest', () => {
     expect(listener).not.toHaveBeenCalled();
 
     mockFetch.mockResolvedValueOnce(respond({ success: true, data: {} }));
+    await apiRequest('/api/v1/admin/x', { method: 'PATCH', body: {}, invalidatesCache: false });
+    expect(listener).not.toHaveBeenCalled();
+
+    mockFetch.mockResolvedValueOnce(respond({ success: true, data: {} }));
     await apiRequest('/api/v1/admin/x', { method: 'PATCH', body: {} });
     expect(listener).toHaveBeenCalledTimes(1);
 

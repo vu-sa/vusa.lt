@@ -151,4 +151,26 @@ describe('adminClientCache', () => {
     navigate('/mano/institutions/1', 'history');
     expect(router.reload).toHaveBeenCalledTimes(1);
   });
+
+  it('does not reload replaceState query URLs on history navigation unless a mutation happened after load', () => {
+    // Load `/mano/users`, client filters rewrite URL via `history.replaceState` to `?duplicates=possible`.
+    navigate('/mano/users', 'initial');
+    navigate('/mano/users/1', 'visit');
+
+    // No mutation occurred at all -> history back to the replaceState URL must not reload.
+    navigate('/mano/users?duplicates=possible', 'history');
+    expect(router.reload).not.toHaveBeenCalled();
+
+    // After a prior mutation, a fresh visit to `/mano/users` followed by replaceState must not reload either.
+    markAdminDataMutated();
+    navigate('/mano/users', 'visit');
+    navigate('/mano/users/1', 'visit');
+    navigate('/mano/users?duplicates=possible', 'history');
+    expect(router.reload).not.toHaveBeenCalled();
+
+    // If a mutation occurs after visiting `/mano/users`, returning to the replaceState URL reloads.
+    markAdminDataMutated();
+    navigate('/mano/users?duplicates=possible', 'history');
+    expect(router.reload).toHaveBeenCalledTimes(1);
+  });
 });
