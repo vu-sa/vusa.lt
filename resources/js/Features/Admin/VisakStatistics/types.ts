@@ -237,7 +237,8 @@ export interface TemplateStatistics {
   }>;
   items: TemplateRecord[];
   /** Voted items of the same bodies that use no template, so are missing from `items`. */
-  plain: number;
+  /** Null where a template covers only some of the body's items, so the rest is not worth counting. */
+  plain: number | null;
 }
 
 export interface StatisticsTemplates {

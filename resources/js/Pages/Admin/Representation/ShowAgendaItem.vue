@@ -341,8 +341,12 @@
       :description="
         $t(
           nextTemplate === null
-            ? 'agenda_templates.ui.to_plain_body'
-            : 'agenda_templates.ui.to_other_body',
+            ? isPrivate
+              ? 'agenda_templates.ui.to_plain_body'
+              : 'agenda_templates.ui.to_plain_open_body'
+            : isPrivate
+              ? 'agenda_templates.ui.to_other_body'
+              : 'agenda_templates.ui.to_other_open_body',
         )
       "
       :confirm-label="$t('agenda_templates.ui.change')"
@@ -431,6 +435,7 @@ import { agendaItemTypeOptions } from '@/Components/AgendaItems/agendaItemTypes'
 import AgendaItemVotesSheetForm from '@/Components/AgendaItems/AgendaItemVotesSheetForm.vue';
 import {
   isTemplateFilled,
+  suggestedTemplate,
   templateFieldGroups,
   type AgendaTemplateData,
   type AgendaTemplateSchema,
@@ -621,14 +626,14 @@ const openSheet = (field: typeof sheetFocusField.value = null) => {
   sheetOpen.value = true;
 };
 const convertingSchema = ref<AgendaTemplateSchema | null>(null);
+let beforeConversion: Partial<AgendaItemFormData> = {};
 
 watch(sheetOpen, (open) => {
   if (!open) {
     sheetFocusField.value = null;
     // The sheet writes into the live form before the server answers, so a refused conversion is undone here.
     if (convertingSchema.value && convertingSchema.value.key !== props.agendaItem.template) {
-      form.template = props.agendaItem.template ?? null;
-      form.template_data = props.agendaItem.template_data ?? null;
+      Object.assign(form, beforeConversion);
       form.clearErrors();
     }
     convertingSchema.value = null;
@@ -1223,7 +1228,25 @@ const journeyHere = computed(() => {
   };
 });
 
+const suggestedSchema = computed(() =>
+  canUpdate.value && !form.template && form.type !== 'break'
+    ? suggestedTemplate(offeredSchemas.value, form.title.lt ?? '')
+    : null,
+);
+
 const nextActions = computed<RecordNextAction[]>(() => [
+  ...(suggestedSchema.value
+    ? [
+        {
+          key: 'use-template',
+          label: $t('agenda_templates.ui.use', { template: suggestedSchema.value.label }),
+          icon: ClipboardList,
+          run: () => {
+            if (suggestedSchema.value) startConversion(suggestedSchema.value.key);
+          },
+        },
+      ]
+    : []),
   ...(canUpdate.value && !templateFilled.value && !hasJourney.value
     ? [
         {
@@ -1344,6 +1367,7 @@ const nextTemplate = ref<string | null>(null);
 
 const startConversion = (template: string) => {
   // The sheet commits the template with its first save; cancelling leaves the item as it was.
+  beforeConversion = JSON.parse(JSON.stringify(form.data())) as AgendaItemFormData;
   convertingSchema.value = offeredSchemas.value.find((schema) => schema.key === template) ?? null;
   openSheet('details');
 };

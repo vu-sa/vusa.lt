@@ -47,8 +47,16 @@
               :maxlength="field.max_length ?? undefined"
               autocomplete="off"
               :data-field="field.key"
+              :aria-describedby="helpFor(row, field) ? `${row.key}-${field.key}-help` : undefined"
               @update:model-value="(value: string | number) => setField(index, field.key, value)"
             />
+            <p
+              v-if="helpFor(row, field)"
+              :id="`${row.key}-${field.key}-help`"
+              class="text-xs text-muted-foreground"
+            >
+              {{ field.help }}
+            </p>
           </template>
           <div class="grid gap-2 sm:grid-cols-2">
             <NativeSelect
@@ -82,6 +90,7 @@
             :aria-label="$t('agenda_templates.ui.plain')"
             @update:model-value="(value: string | number) => setTitle(index, String(value))"
           />
+          <StudentNumberWarning v-if="!row.is_private" class="mt-2" :texts="[row.title]" />
           <p
             v-for="message in rowErrors(index)"
             :key="message"
@@ -158,8 +167,9 @@ import { NativeSelect } from '@/Components/ui/native-select';
 import type { PendingAgendaItems } from '@/Types/PendingAgendaItem';
 
 import AgendaTemplateChoices from './AgendaTemplateChoices.vue';
-import type { AgendaTemplateSchema } from './agendaTemplates';
+import type { AgendaTemplateField, AgendaTemplateSchema } from './agendaTemplates';
 import PendingAgendaPicker from './PendingAgendaPicker.vue';
+import StudentNumberWarning from './StudentNumberWarning.vue';
 import { filledTemplatedRows, newAgendaRow, type TemplatedAgendaRow } from './templatedAgendaRows';
 
 const props = withDefaults(
@@ -196,6 +206,10 @@ const textFields = (row: TemplatedAgendaRow) =>
   identityFields(row).filter((field) => field.kind !== 'select');
 const selectFields = (row: TemplatedAgendaRow) =>
   identityFields(row).filter((field) => field.kind === 'select');
+
+/** Items that may be public say what not to write; always-private ones keep the row short. */
+const helpFor = (row: TemplatedAgendaRow, field: AgendaTemplateField) =>
+  schemaOf(row)?.always_private ? null : field.help;
 
 const replace = (index: number, row: TemplatedAgendaRow) => {
   rows.value = rows.value.map((current, i) => (i === index ? row : current));

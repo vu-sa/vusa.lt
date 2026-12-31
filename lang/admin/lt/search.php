@@ -8,6 +8,7 @@ return [
     'facet_only' => 'Tik šis',
     'facet_none_is_all' => 'Nieko nepažymėjus rodoma viskas.',
     'facets' => [
+        'template' => 'Šablonas',
         'activity' => 'Aktyvumas',
         'lendable' => 'Ar skolinamas',
         'vote_alignment' => 'Balsavimo atitikimas',

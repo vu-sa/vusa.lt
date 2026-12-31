@@ -558,7 +558,7 @@ const {
 const shownTemplates = computed(
   () =>
     templates.value?.templates.filter(
-      (template) => template.items.length > 0 || template.plain > 0,
+      (template) => template.items.length > 0 || Boolean(template.plain),
     ) ?? [],
 );
 

@@ -11,7 +11,7 @@ abstract class InstitutionPassesRequest extends FormRequest
     /** @return array<string, mixed> */
     protected function passRules(): array
     {
-        $templates = AgendaItemTemplate::cases();
+        $templates = AgendaItemTemplate::passable();
         $rules = ['passes' => ['nullable', 'array:'.implode(',', array_column($templates, 'value'))]];
 
         foreach ($templates as $template) {

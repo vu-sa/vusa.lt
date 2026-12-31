@@ -11,7 +11,7 @@ final class InstitutionPassTemplatesPresenter
     {
         $templates = [];
 
-        foreach ($allowed ? AgendaItemTemplate::cases() : [] as $template) {
+        foreach ($allowed ? AgendaItemTemplate::passable() : [] as $template) {
             $definition = $template->definition();
             $schema = $definition->schema();
             $filter = null;

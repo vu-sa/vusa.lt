@@ -77,7 +77,7 @@ export const MEETING_FACET_CONFIG: CollectionFacetConfig = {
  */
 export const AGENDA_ITEM_FACET_CONFIG: CollectionFacetConfig = {
   facetBy:
-    'meeting_year,type,student_vote,decision,has_student_position,student_benefit,is_complete,brought_by_students,vote_alignment_status,tenant_shortnames',
+    'meeting_year,type,template,institution_type_ids,student_vote,decision,has_student_position,student_benefit,is_complete,brought_by_students,vote_alignment_status,tenant_shortnames',
   queryBy: ADMIN_SEARCH_FALLBACKS.agenda_items.queryBy,
   defaultSortBy: ADMIN_SEARCH_FALLBACKS.agenda_items.defaultSort,
   fields: [
@@ -103,6 +103,23 @@ export const AGENDA_ITEM_FACET_CONFIG: CollectionFacetConfig = {
       type: 'checkbox',
       icon: 'Tag',
       defaultOpen: true,
+      sortBy: 'count',
+    },
+    {
+      field: 'template',
+      label: 'search.facets.template',
+      type: 'checkbox',
+      icon: 'ClipboardList',
+      defaultOpen: false,
+      sortBy: 'count',
+    },
+    {
+      field: 'institution_type_ids',
+      label: 'types.institutionType.singular',
+      type: 'checkbox',
+      icon: 'Building2',
+      defaultOpen: false,
+      maxValues: 50,
       sortBy: 'count',
     },
     {

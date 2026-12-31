@@ -35,6 +35,7 @@ export enum ActivityRequestSkipReason {
 }
 export enum AgendaItemTemplate {
     StaffEvaluation = 'staff_evaluation',
+    StudentRequest = 'student_request',
 }
 export enum AgendaItemType {
     Voting = 'voting',
@@ -445,6 +446,14 @@ export enum SharepointScopeEnum {
 export enum StaffEvaluationProcedure {
     Attestation = 'attestation',
     Competition = 'competition',
+}
+export enum StudentRequestCategory {
+    CourseCredit = 'course_credit',
+    PracticeCredit = 'practice_credit',
+    PracticeArrangement = 'practice_arrangement',
+    IndividualPlan = 'individual_plan',
+    ThesisChange = 'thesis_change',
+    Other = 'other',
 }
 export enum StudyLanguage {
     Lithuanian = 'lt',

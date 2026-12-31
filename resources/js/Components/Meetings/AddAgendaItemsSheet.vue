@@ -116,6 +116,10 @@
       </CollectionRowList>
     </div>
 
+    <StudentNumberWarning
+      v-if="mode === 'paste' && !pastePrivate && !pasteSchema"
+      :texts="items.map((item) => item.title)"
+    />
     <p v-if="mode === 'paste' && items.length" class="text-sm font-medium text-foreground">
       {{ $t('meetings.agenda.paste_preview', { count: String(items.length) }) }}
     </p>
@@ -153,6 +157,7 @@ import { computed, ref, watch } from 'vue';
 import AgendaItemsEditor from '@/Components/ActionWindow/AgendaItemsEditor.vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
+import StudentNumberWarning from '@/Components/AgendaItems/StudentNumberWarning.vue';
 import {
   agendaRowFromLine,
   agendaRowFromPending,

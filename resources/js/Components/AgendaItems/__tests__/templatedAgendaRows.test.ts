@@ -6,7 +6,11 @@ import {
   templatedRowsPayload,
   type TemplatedAgendaRow,
 } from '@/Components/AgendaItems/templatedAgendaRows';
-import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
+import {
+  publicTemplate,
+  staffEvaluationTemplate,
+  studentRequestTemplate,
+} from '@/mocks/agendaTemplates';
 
 describe('templatedAgendaRows', () => {
   it('sends privateFlags aligned index-by-index with filled rows and drops blank rows', () => {
@@ -57,6 +61,22 @@ describe('templatedAgendaRows', () => {
     expect(newAgendaRow(staffEvaluationTemplate).is_private).toBe(true);
     expect(newAgendaRow(publicTemplate).is_private).toBe(false);
     expect(newAgendaRow(null).is_private).toBe(false);
+  });
+
+  it('leaves names out of a public subject and keeps an unrecognised line as a plain item', () => {
+    const line = (title: string) => ({ title, startTime: null, endTime: null });
+
+    expect(
+      agendaRowFromLine(
+        studentRequestTemplate,
+        line('Vardenio Pavardenio prašymas dėl dalyko įskaitymo'),
+      ),
+    ).toMatchObject({ kind: 'template', data: { category: 'course_credit', subject: null } });
+    expect(agendaRowFromLine(studentRequestTemplate, line('Kiti reikalai'), true)).toMatchObject({
+      kind: 'other',
+      title: 'Kiti reikalai',
+      is_private: true,
+    });
   });
 
   it('carries the paste privacy flag onto non-always-private template rows', () => {

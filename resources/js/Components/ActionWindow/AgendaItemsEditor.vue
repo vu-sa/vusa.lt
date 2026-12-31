@@ -55,6 +55,7 @@
       </Button>
     </div>
 
+    <StudentNumberWarning :texts="items.filter((_, index) => !isPrivate(index))" />
     <p class="text-xs text-muted-foreground">
       {{ $t('meetings.privacy.creation_hint') }}
     </p>
@@ -75,6 +76,7 @@
 import { Lock, LockOpen, Plus, X } from '@lucide/vue';
 import { nextTick, ref } from 'vue';
 
+import StudentNumberWarning from '@/Components/AgendaItems/StudentNumberWarning.vue';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 

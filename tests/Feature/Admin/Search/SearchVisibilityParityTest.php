@@ -293,6 +293,17 @@ test('private agenda items follow the view policy from an already cached key, wi
         ->and(parityAllowedIds($global, $items, 'view'))->toHaveCount(2);
 });
 
+test('the template filter cannot reveal an always-private item to a reader of the public meeting', function (): void {
+    $institution = Institution::factory()->for($this->otherTenant)->create();
+    $institution->types()->attach($this->publicType);
+    $meeting = parityMeetingOf($institution);
+    $item = AgendaItem::factory()->for($meeting)->create(['template' => 'staff_evaluation']);
+    $item->searchable();
+
+    expect($item->toSearchableArray()['template'])->toBe('staff_evaluation')
+        ->and(parityAdmittedIds(AgendaItem::class, parityKeyFilter($this->member, 'agenda_items'), [$item]))->toBeEmpty();
+});
+
 test('moving a meeting out of a former members term takes its private items out of their search', function (): void {
     $institution = Institution::factory()->for($this->otherTenant)->create();
     $meeting = parityMeetingOf($institution);

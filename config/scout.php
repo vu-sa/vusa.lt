@@ -703,7 +703,8 @@ $settings = [
                         ['name' => 'institution_name_en', 'type' => 'string', 'facet' => true, 'optional' => true],
                         ['name' => 'institution_ids', 'type' => 'string[]', 'facet' => true], // ULIDs for .own scope filtering
                         ['name' => 'inactive_institution_ids', 'type' => 'string[]', 'optional' => true],
-                        ['name' => 'institution_type_ids', 'type' => 'int32[]', 'optional' => true],
+                        ['name' => 'institution_type_ids', 'type' => 'int32[]', 'facet' => true, 'optional' => true],
+                        ['name' => 'template', 'type' => 'string', 'facet' => true, 'optional' => true],
 
                         // Completion indicators
                         ['name' => 'has_student_vote', 'type' => 'bool', 'facet' => true],

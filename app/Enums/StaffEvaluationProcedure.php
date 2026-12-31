@@ -15,6 +15,9 @@ enum StaffEvaluationProcedure: string
     /** @return list<string> */
     public function aliases(): array
     {
-        return $this === self::Competition ? ['konkursas'] : [];
+        return match ($this) {
+            self::Attestation => ['atestacijos', 'atestacijai', 'atestavimas', 'atestavimo'],
+            self::Competition => ['konkursas', 'konkurso', 'konkursui', 'kandidatūra', 'kandidatūros', 'pretendentas', 'pretendento', 'pretendentė', 'pretendentės'],
+        };
     }
 }

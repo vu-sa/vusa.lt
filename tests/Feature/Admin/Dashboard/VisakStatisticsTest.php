@@ -689,17 +689,31 @@ test('the records query count stays constant as meetings are added', function ()
     expect($queryCount(7))->toBe($oneMeeting);
 });
 
-function visakTemplatedItem(Institution $institution, array $data, string $decision, string $studentVote): AgendaItem
+function visakTemplatedItem(Institution $institution, array $data, string $decision, string $studentVote, string $template = 'staff_evaluation'): AgendaItem
 {
     $item = AgendaItem::factory()->for(Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-10 10:00:00']))->create([
         'type' => AgendaItemType::Voting,
-        'template' => AgendaItemTemplate::StaffEvaluation,
-        'template_data' => $data + ['full_name' => 'Žydrūnė Šimkūnaitė', 'student_grounds' => 'Privatūs argumentai'],
+        'template' => $template,
+        'template_data' => $data + ($template === 'staff_evaluation' ? ['full_name' => 'Žydrūnė Šimkūnaitė', 'student_grounds' => 'Privatūs argumentai'] : []),
     ]);
     Vote::factory()->for($item)->create(['is_main' => true, 'is_consensus' => false, 'decision' => $decision, 'student_vote' => $studentVote]);
 
     return $item;
 }
+
+test('ordinary items are not counted beside a template that covers only some of them', function (): void {
+    $this->committee->update(['extra_attributes' => ['agenda_templates' => ['student_request']]]);
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Komitetas');
+    $item = visakTemplatedItem($institution, ['category' => 'course_credit', 'subject' => 'Fizika'], 'positive', 'positive', 'student_request');
+    AgendaItem::factory()->for($item->meeting)->create(['type' => AgendaItemType::Voting]);
+
+    asUser($this->coordinator)
+        ->getJson(route('api.v1.admin.visak.statistics', ['group' => 'templates', 'type_ids' => [$this->committee->id]]))
+        ->assertOk()
+        ->assertJsonPath('data.templates.0.dimensions.*.key', ['category'])
+        ->assertJsonPath('data.templates.0.items.0.values', ['category' => 'course_credit'])
+        ->assertJsonPath('data.templates.0.plain', null);
+});
 
 test('template statistics appear for a picked type that offers a template', function (): void {
     $this->committee->update(['extra_attributes' => ['agenda_templates' => ['staff_evaluation']]]);

@@ -102,3 +102,56 @@ export const publicTemplate: AgendaTemplateSchema = {
     }),
   ],
 };
+
+/** Mirrors `StudentRequestTemplate`, with a few of its words. */
+export const studentRequestTemplate: AgendaTemplateSchema = {
+  key: 'student_request',
+  label: 'Studento prašymas',
+  always_private: false,
+  title_hint: 'Pavadinimas sudaromas iš prašymo rūšies ir patikslinimo.',
+  title_example: 'Studento prašymas — dalyko įskaitymas: Anglų kalba',
+  replaces: [],
+  types: ['voting', 'informational', 'deferred', 'withdrawn'],
+  default_type: 'voting',
+  requires_confirmation: false,
+  fixed: {},
+  fields: [
+    field('category', 'Ko prašoma', {
+      kind: 'select',
+      required: true,
+      options: [
+        {
+          value: 'course_credit',
+          label: 'Dalyko įskaitymas',
+          aliases: ['dalyko įskaitymo', 'dalykų įskaitymo'],
+        },
+        {
+          value: 'practice_credit',
+          label: 'Praktikos įskaitymas',
+          aliases: ['praktikos įskaitymo', 'išankstinės praktikos įskaitymo'],
+        },
+        {
+          value: 'practice_arrangement',
+          label: 'Praktikos vieta ar atlikimas',
+          aliases: ['praktikos vietos', 'išankstinės praktikos'],
+        },
+        {
+          value: 'individual_plan',
+          label: 'Individualus studijų planas',
+          aliases: ['individualaus studijų plano'],
+        },
+        {
+          value: 'thesis_change',
+          label: 'Baigiamojo darbo tema ar vadovas',
+          aliases: ['temos keitimo'],
+        },
+        { value: 'other', label: 'Kitas prašymas', aliases: [] },
+      ],
+    }),
+    field('subject', 'Kas įskaitoma ar keičiama', {
+      max_length: 255,
+      help: 'Matoma viešai, todėl nerašyk studento vardo ir numerio.',
+      example: 'Anglų kalba (IELTS)',
+    }),
+  ],
+};
