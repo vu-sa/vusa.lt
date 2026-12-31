@@ -17,11 +17,12 @@ import type Echo from 'laravel-echo';
  * @see https://laravel.com/docs/broadcasting
  * @see https://laravel.com/docs/notifications#broadcast-notifications
  */
-import { ref, computed, onUnmounted, watch, markRaw, h } from 'vue';
-import { toast } from 'vue-sonner';
+import { ref, computed, onUnmounted, watch } from 'vue';
 
 import type { Notification } from '@/Composables/useNotificationFormatting';
 import { afterQuietMode } from '@/Composables/useQuietMode';
+
+import { showNotificationToast } from './notificationToast';
 
 // Types for broadcast notification events
 // Laravel may broadcast fields flat (at root) or nested under 'data' property
@@ -149,7 +150,7 @@ export function useRealtimeNotifications() {
     triggerNewNotificationAnimation();
 
     // Show toast notification
-    afterQuietMode(() => void showNotificationToast(notification));
+    afterQuietMode(() => displayNotificationToast(notification));
 
     // Soft-refresh Inertia shared props to update notification count
     // This updates the bell icon badge without full page reload
@@ -176,7 +177,7 @@ export function useRealtimeNotifications() {
   /**
    * Show a toast notification for the incoming notification
    */
-  async function showNotificationToast(notification: NotificationEvent) {
+  function displayNotificationToast(notification: NotificationEvent) {
     // Extract data using helper that handles both flat and nested structures
     const extractedData = extractNotificationData(notification);
 
@@ -188,27 +189,7 @@ export function useRealtimeNotifications() {
       read_at: null,
     };
 
-    try {
-      // Dynamically import the toast component to avoid circular dependencies
-      const { default: NotificationToast } =
-        await import('@/Components/Notifications/NotificationToast.vue');
-
-      // Use markRaw to prevent Vue from making the component reactive
-      toast(markRaw(h(NotificationToast, { notification: notificationData })), {
-        duration: 6000,
-        position: 'bottom-right',
-      });
-    } catch (error) {
-      // Fallback to simple toast if custom component fails
-      console.error('[Reverb] Failed to show custom toast:', error);
-      const fallbackData = extractNotificationData(notification);
-      const title = String(fallbackData.title || 'Naujas pranešimas');
-      toast.info(title, {
-        description: fallbackData.body ? String(fallbackData.body) : undefined,
-        duration: 6000,
-        position: 'bottom-right',
-      });
-    }
+    showNotificationToast(notificationData);
   }
 
   /**

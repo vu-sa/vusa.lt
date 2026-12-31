@@ -5,6 +5,7 @@ use App\Actions\GetRecentAccessChanges;
 use App\Actions\GetUserAccessSummary;
 use App\Actions\MergeDuties;
 use App\Enums\EmailDelivery;
+use App\Enums\NotificationUrgency;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
@@ -208,10 +209,12 @@ describe('notifications:access-changes', function (): void {
             ->toBe(['access-change-2026-09-19', 'access-change-2026-09-18']);
     });
 
-    test('it is a digest item, not an email of its own', function (): void {
+    test('it stays in-app by default without sending email or queueing a digest item', function (): void {
         $notification = new AccessChangedNotification([], '2026-09-20');
 
-        expect($notification->type()->defaultEmail())->toBe(EmailDelivery::Digest);
+        expect($notification->urgency())->toBe(NotificationUrgency::Record)
+            ->and($notification->type()->defaultEmail())->toBe(EmailDelivery::Off)
+            ->and($notification->via($this->user))->toBe(['database', 'broadcast']);
     });
 });
 
