@@ -4,7 +4,7 @@ namespace App\Enums;
 
 /**
  * How much a notification asks of its reader. It sets each NotificationType's default channels
- * (act → email now + push; know/record → digest; onboarding → in-app only) and the push TTL.
+ * (act → email now + push where set; know → digest; record/onboarding → in-app only) and the push TTL.
  */
 enum NotificationUrgency: string
 {

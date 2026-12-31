@@ -55,7 +55,7 @@ išskyrus žemiau aprašytus registracijų pranešimus. Visi pranešimai taip pa
 | ------------ | ------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Veiksmas** | Laiškas iškart                  | Reikalauja greito tavo žingsnio ar sprendimo            | Užduoties priminimas, vėlavimas, patvirtinimo prašymas, paminėjimas komentare, besibaigiantis pareigybės laikotarpis, klausimas dėl įvykusio posėdžio |
 | **Žinoti**   | Suvestinė el. paštu             | Reikšminga informacija, nereikalaujanti skubaus veiksmo | Naujai paskirta užduotis, naujas posėdis, užpildyta posėdžio darbotvarkė, diskusija komentuotoje temoje                                               |
-| **Įrašas**   | Nesiunčiama                     | Sistemos užfiksuotas faktas                             | Automatiškai sistemos užbaigta užduotis                                                                                                               |
+| **Įrašas**   | Nesiunčiama                     | Sistemos užfiksuotas faktas                             | Automatiškai sistemos užbaigta užduotis, pasikeitusios prieigos pradėjus ar baigus pareigas                                                           |
 | **Įvadas**   | Nesiunčiama                     | Pirmieji sistemos žingsniai                             | Sveikinimo pranešimas                                                                                                                                 |
 
 Pranešimai į įrenginį nustatomi atskirai. Jie numatytai įjungti užduočių ir posėdžių priminimams,

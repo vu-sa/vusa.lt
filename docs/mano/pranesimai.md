@@ -12,7 +12,7 @@ tests:
   - resources/js/Features/Admin/Notifications/__tests__/NotificationCard.component.test.ts
   - resources/js/Components/Layouts/Shell/__tests__/NotificationsIndicator.component.test.ts
   - resources/js/Components/Notifications/__tests__/NotificationLink.component.test.ts
-  - resources/js/Components/Notifications/__tests__/NotificationToast.component.test.ts
+  - resources/js/Components/Notifications/__tests__/notificationToast.test.ts
   - tests/Browser/AdminPublicLinksTest.php
 ---
 

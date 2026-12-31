@@ -75,7 +75,7 @@ enum NotificationType: string
             self::SupportRequestCreated, self::SupportRequestAssigned, self::KeyExpiring, self::SystemFailure,
             // The only notice a requester gets of an approval, rejection or pickup to make.
             self::ReservationStatusChanged => NotificationUrgency::Act,
-            self::TaskAutoCompleted => NotificationUrgency::Record,
+            self::TaskAutoCompleted, self::AccessChanged => NotificationUrgency::Record,
             self::Welcome, self::TestPush => NotificationUrgency::Onboarding,
             default => NotificationUrgency::Know,
         };
