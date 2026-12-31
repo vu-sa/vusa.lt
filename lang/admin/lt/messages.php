@@ -153,7 +153,7 @@ return [
 
     'system_maintenance' => [
         'done' => 'Atlikta.',
-        'queued' => 'Užduotis įtraukta į eilę — ji bus įvykdyta per kelias minutes.',
+        'queued' => 'Darbo eigą gali stebėti skiltyje „Priežiūros darbai“.',
         'failed' => 'Nepavyko atlikti veiksmo. Patikrink žurnalą.',
     ],
 

@@ -29,6 +29,7 @@ class StagingRefreshDatabase extends Command
     private const array DISPOSABLE_TABLES = [
         'jobs',
         'job_batches',
+        'system_maintenance_runs',
         'failed_jobs',
         'notifications',
         'notification_digest_queue',

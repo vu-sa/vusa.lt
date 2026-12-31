@@ -7,6 +7,7 @@ const mock = createInertiaMock((implementation) => vi.fn(implementation));
 
 export const {
   useRemember,
+  usePoll,
   router,
   useForm,
   useHttp,

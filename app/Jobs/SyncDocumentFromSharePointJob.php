@@ -8,6 +8,7 @@ use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
 class SyncDocumentFromSharePointJob implements ShouldQueue
 {
@@ -35,13 +36,18 @@ class SyncDocumentFromSharePointJob implements ShouldQueue
      */
     public bool $deleteWhenMissingModels = true;
 
+    public bool $maintenanceCheck = false;
+
     /**
      * Create a new job instance.
      */
     public function __construct(
         public Document $document,
         public bool $force = false,
-    ) {}
+        bool $maintenanceCheck = false,
+    ) {
+        $this->maintenanceCheck = $maintenanceCheck;
+    }
 
     /**
      * @return array<int, object>
@@ -77,6 +83,12 @@ class SyncDocumentFromSharePointJob implements ShouldQueue
         try {
             // Call the model's sync method which now has proper error handling
             $result = $this->document->refreshFromSharepoint($this->force);
+
+            if ($this->maintenanceCheck && $this->document->sync_status === Document::SYNC_STATUS_FAILED) {
+                $this->fail(new RuntimeException((string) $this->document->sync_error_message));
+
+                return;
+            }
 
             if ($result === null) {
                 Log::info('SharePoint document was already up to date', [
@@ -127,7 +139,7 @@ class SyncDocumentFromSharePointJob implements ShouldQueue
 
         $batch = $this->batch();
 
-        if ($batch !== null && ! $batch->cancelled()) {
+        if (! $this->maintenanceCheck && $batch !== null && ! $batch->cancelled()) {
             $batch->add([new RefreshDocumentThumbnailJob($document)]);
 
             return;

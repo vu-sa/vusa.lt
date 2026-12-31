@@ -7,6 +7,7 @@ use App\Models\PublicInstitution;
 use App\Models\PublicMeeting;
 use App\Models\PublicNews;
 use App\Models\PublicPage;
+use App\Services\Monitoring\MaintenanceRunLog;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -19,7 +20,7 @@ use Typesense\Exceptions\HTTPStatus0Error;
 use Typesense\Exceptions\TypesenseClientError;
 
 #[Description('Reconcile visibility in the public search index')]
-#[Signature('search:sync-public {--full : Recheck all records, regardless of when they changed}')]
+#[Signature('search:sync-public {--full : Recheck all records, regardless of when they changed} {--maintenance-run= : Dashboard run ID}')]
 class SyncPublicSearchIndex extends Command
 {
     private const int WINDOW_HOURS = 24;
@@ -57,15 +58,28 @@ class SyncPublicSearchIndex extends Command
                 ->orWhereBetween('end_date', [$since, $until]));
         }
 
-        $synced = [
-            'news' => $this->sync($news, 'news', fn (PublicNews $article) => $article->syncPublicSearchIndex()),
-            'pages' => $this->sync($pages, 'pages'),
-            'institutions' => $this->sync($institutions, 'institutions'),
-            'calendar events' => $this->sync($calendar, 'calendar events'),
+        $stages = [
+            'news' => fn () => $this->sync($news, 'news', fn (PublicNews $article) => $article->syncPublicSearchIndex()),
+            'pages' => fn () => $this->sync($pages, 'pages'),
+            'institutions' => fn () => $this->sync($institutions, 'institutions'),
+            'calendar' => fn () => $this->sync($calendar, 'calendar events'),
         ];
 
         if ($full) {
-            $synced['meetings'] = $this->sync(PublicMeeting::withTrashed()->with('institutions.types'), 'meetings');
+            $stages['meetings'] = fn () => $this->sync(PublicMeeting::withTrashed()->with('institutions.types'), 'meetings');
+        }
+
+        $run = $this->option('maintenance-run');
+        $synced = [];
+        foreach ($stages as $stage => $sync) {
+            if (is_string($run)) {
+                app(MaintenanceRunLog::class)->progress($run, $stage, count($synced), count($stages));
+            }
+            $synced[$stage === 'calendar' ? 'calendar events' : $stage] = $sync();
+        }
+
+        if (is_string($run)) {
+            app(MaintenanceRunLog::class)->progress($run, 'public_search', count($synced), count($stages));
         }
 
         $summary = collect($synced)->map(fn (int $count, string $label) => "{$count} {$label}")->implode(', ');

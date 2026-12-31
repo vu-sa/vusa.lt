@@ -4,12 +4,15 @@ namespace App\Services;
 
 use App\Enums\SystemMaintenanceAction;
 use App\Http\Middleware\HandleInertiaRequests;
-use App\Jobs\ReindexSearchJob;
+use App\Jobs\RunSystemMaintenance;
 use App\Models\User;
 use App\Services\ContentResolution\ContentPartResolver;
+use App\Services\Monitoring\MaintenanceRunLog;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 class SystemMaintenanceService
 {
@@ -22,16 +25,20 @@ class SystemMaintenanceService
     ];
 
     /**
-     * @return bool false only when a synchronous action reported failure
+     * @return bool whether an action completed synchronously or was accepted for processing
      */
     public function run(SystemMaintenanceAction $action, User $user): bool
     {
+        if ($action->isQueued()) {
+            return $this->queue($action, $user);
+        }
+
         $succeeded = match ($action) {
             SystemMaintenanceAction::RefreshPublicContent => $this->refreshPublicContent(),
             SystemMaintenanceAction::ClearApplicationCache => $this->clearApplicationCache(),
             SystemMaintenanceAction::RestartQueueWorkers => Artisan::call('queue:restart') === Command::SUCCESS,
             SystemMaintenanceAction::SendTestMail => Artisan::call('mail:test', ['email' => $user->email]) === Command::SUCCESS,
-            default => $this->queue($action),
+            default => false,
         };
 
         activity()
@@ -62,14 +69,37 @@ class SystemMaintenanceService
         return Artisan::call('cache:clear') === Command::SUCCESS;
     }
 
-    private function queue(SystemMaintenanceAction $action): bool
+    private function queue(SystemMaintenanceAction $action, User $user): bool
     {
-        if ($action === SystemMaintenanceAction::ReindexSearch) {
-            ReindexSearchJob::dispatch();
-        } else {
-            Artisan::queue((string) $action->command());
+        $runs = app(MaintenanceRunLog::class);
+        $run = $runs->enqueue($action, $user);
+        if (! $run['created']) {
+            return true;
         }
 
-        return true;
+        try {
+            $job = new RunSystemMaintenance($run['id'], $action);
+            $connection = $job->connection ?? config('queue.default');
+
+            // Scout registers its import commands in the CLI process.
+            if (app()->isLocal() && config("queue.connections.{$connection}.driver") === 'sync') {
+                $job->onConnection('background');
+            }
+
+            Bus::dispatch($job);
+            $accepted = true;
+        } catch (Throwable $exception) {
+            $runs->finish($run['id'], 'failed', expectedState: 'queued');
+            report($exception);
+            $accepted = false;
+        }
+
+        activity()
+            ->causedBy($user)
+            ->event('system_maintenance')
+            ->withProperties(['action' => $action->value, 'accepted' => $accepted, 'run_id' => $run['id']])
+            ->log('system_maintenance');
+
+        return $accepted;
     }
 }

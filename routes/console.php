@@ -11,6 +11,7 @@ use App\Models\ContentEditorDraft;
 use App\Models\PendingUpload;
 use App\Models\ReservationDraft;
 use App\Models\User;
+use App\Services\Monitoring\MaintenanceRunLog;
 use App\Services\Monitoring\TaskRunLog;
 use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
 use Illuminate\Foundation\Inspiring;
@@ -268,6 +269,10 @@ Schedule::command('queue:prune-failed --hours=720')
 Schedule::command('queue:prune-batches --hours=720 --unfinished=720')
     ->dailyAt('02:25')
     ->name('prune-job-batches');
+
+Schedule::call(fn () => app(MaintenanceRunLog::class)->reconcile())
+    ->everyFiveMinutes()
+    ->name('reconcile-maintenance-runs');
 
 Schedule::call(fn () => app(TaskRunLog::class)->forgetUnscheduled(
     collect(Schedule::events())->map(fn ($event) => $event->description)->filter()->values()->all(),
