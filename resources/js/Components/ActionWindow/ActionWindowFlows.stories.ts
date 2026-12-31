@@ -67,7 +67,9 @@ const meta = preview.type<{ args: Args }>().meta({
 
 export default meta;
 
-const choose = async (name: RegExp) => userEvent.click(await screen.findByRole('button', { name }));
+/** Screens load on demand, and the first one can take over a second in CI. */
+const choose = async (name: RegExp) =>
+  userEvent.click(await screen.findByRole('button', { name }, { timeout: 5000 }));
 
 /** Walks every step up to the review. */
 export const NewMeeting = meta.story({
