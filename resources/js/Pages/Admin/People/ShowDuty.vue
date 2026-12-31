@@ -27,7 +27,7 @@
             :name="duty.institution.name ?? '—'"
             :archived="duty.institution.is_active === false || duty.institution.is_active === 0"
             :href="route('institutions.show', duty.institution.id)"
-            class="text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand pointer-coarse:relative pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-3.5"
+            class="text-brand pointer-coarse:relative pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-3.5"
           />
         </div>
       </div>

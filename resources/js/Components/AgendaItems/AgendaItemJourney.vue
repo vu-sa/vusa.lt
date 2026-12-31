@@ -73,7 +73,7 @@
               <span v-if="index > 0" class="text-muted-foreground" aria-hidden="true">·</span>
               <button
                 type="button"
-                class="relative text-left underline decoration-foreground/40 underline-offset-4 before:absolute before:-inset-x-1 before:-inset-y-3 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                class="relative text-left u-link before:absolute before:-inset-x-1 before:-inset-y-3 focus-visible:outline-2 focus-visible:outline-ring"
                 :class="check.optional ? 'text-muted-foreground' : 'text-foreground'"
                 :data-check="check.key"
                 :data-optional="check.optional || undefined"

@@ -135,16 +135,13 @@
                 :href="rulesHref"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand pointer-coarse:min-h-11"
+                class="inline-flex items-center gap-1 text-brand u-link pointer-coarse:min-h-11"
               >
                 {{ $t('reservations.dashboard.rules') }}
               </a>
               <Link
                 :href="route('reservations.index', { scope: 'mine' })"
-                :class="[
-                  'inline-flex items-center gap-1 text-muted-foreground underline decoration-border underline-offset-4',
-                  'hover:text-foreground hover:decoration-foreground pointer-coarse:min-h-11',
-                ]"
+                class="inline-flex items-center gap-1 text-muted-foreground u-link hover:text-foreground pointer-coarse:min-h-11"
               >
                 {{ $t('reservations.overview.mine_link') }}
               </Link>
