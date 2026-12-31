@@ -13,8 +13,8 @@ export interface TurtleNod {
 const HALVE_BELOW = 60_000 / 140;
 const WHOLE_ABOVE = 60_000 / 132;
 
-/** How clear the beat must be to start nodding, and to go on. */
-const START = 0.5;
+/** How clear the beat must be to start nodding, and to go on. Speech can seem regular up to about 0.45. */
+const START = 0.6;
 const GO_ON = 0.3;
 
 /** How long the head takes to go down, in ms and at most as a share of a nod. It ends on the beat; the way up is slower. */

@@ -89,6 +89,7 @@ resources/js/Types/typescript-transformer-manifest.json
 
 # === Storybook ===
 *storybook.log
+/resources/js/mocks/songs
 storybook-static
 
 # === Pest browser testing ===

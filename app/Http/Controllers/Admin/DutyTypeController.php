@@ -72,7 +72,7 @@ class DutyTypeController extends AdminController
     {
         $type->load([
             'parent:id,title',
-            'duties' => fn ($query) => $query->select('id', 'name'),
+            'duties' => fn ($query) => $query->select('id', 'name', 'institution_id')->with('institution:id,name'),
         ]);
 
         // A type's duties also receive what its ancestors are given.
@@ -107,18 +107,20 @@ class DutyTypeController extends AdminController
                 ...$grant->scopePayload(),
                 'needs_scope' => $grant->needsScope(),
             ])->values(),
-            'attachedModels' => $type->duties->map(fn ($model): array => [
-                'id' => $model->getKey(),
-                'name' => $model->getAttribute('name'),
-            ])->values(),
+            'attachedModels' => $type->duties->map(fn (Duty $duty): array => [
+                'id' => $duty->id,
+                'name' => (string) $duty->getTranslation('name', app()->getLocale()),
+                'institution' => $duty->institution?->getTranslation('name', app()->getLocale()),
+            ])->sortBy([['name', 'asc'], ['institution', 'asc']])->values(),
             'modelOptions' => Inertia::optional(fn () => $canManageAssignments
-                ? Duty::query()->with('tenants')->get()
+                ? Duty::query()->with(['tenants', 'institution'])->get()
                     ->map(fn (Duty $duty): array => [
                         'id' => $duty->id, 'name' => (string) $duty->getTranslation('name', app()->getLocale()),
+                        'institution' => $duty->institution?->getTranslation('name', app()->getLocale()),
                         'can_change' => $actor->can('update', $duty),
                     ])
                     ->filter(fn (array $duty): bool => $duty['can_change'] || $type->duties->contains('id', $duty['id']))
-                    ->sortBy('name')->values()
+                    ->sortBy([['name', 'asc'], ['institution', 'asc']])->values()
                 : []),
             'responsibleDuties' => [],
             'can' => [

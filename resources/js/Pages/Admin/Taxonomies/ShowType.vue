@@ -103,6 +103,9 @@
           <template #default="{ item: model }">
             <CollectionRow :class="[ROW_PADDING_CLASS, 'text-sm font-medium']">
               {{ model.name }}
+              <span v-if="model.institution" :class="[ROW_SUB_CLASS, 'block font-normal']">
+                {{ model.institution }}
+              </span>
             </CollectionRow>
           </template>
         </CollectionRowList>
@@ -205,7 +208,12 @@
             :model-value="modelIds.includes(model.id)"
             @update:model-value="(checked) => toggleModel(model.id, Boolean(checked))"
           />
-          {{ localized(model.name ?? model.title) }}
+          <span>
+            {{ localized(model.name ?? model.title) }}
+            <span v-if="model.institution" class="block text-xs text-muted-foreground">
+              {{ model.institution }}
+            </span>
+          </span>
         </label>
         <p
           v-for="model in filteredModelOptions.filter((option) => option.can_change === false)"
@@ -213,6 +221,7 @@
           class="py-2 text-sm text-muted-foreground"
         >
           {{ localized(model.name ?? model.title) }} · {{ $t('types.assignment_readonly') }}
+          <span v-if="model.institution" class="block text-xs">{{ model.institution }}</span>
         </p>
       </div>
     </template>
@@ -240,7 +249,7 @@ import { computed, ref } from 'vue';
 import { ArchivedRecordAlert, ArchiveRecordDialog } from '@/Components/Archive';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
-import { ROW_LINK_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import { ROW_LINK_CLASS, ROW_PADDING_CLASS, ROW_SUB_CLASS } from '@/Components/Collection/rowList';
 import { InflectedDutyName, ResponsibilityList } from '@/Components/Duties';
 import RecordPage, {
   type RecordAction,
@@ -271,8 +280,15 @@ const props = withDefaults(
     contentType: (App.Entities.InstitutionType | App.Entities.DutyType) & {
       parent?: { title?: Translation };
     };
-    attachedModels: Array<{ id: string; name: string }>;
-    modelOptions?: Array<{ id: string; name?: string; title?: Translation; can_change?: boolean }>;
+    /** `institution` is for duties only: many share a name. */
+    attachedModels: Array<{ id: string; name: string; institution?: string | null }>;
+    modelOptions?: Array<{
+      id: string;
+      name?: string;
+      title?: Translation;
+      institution?: string | null;
+      can_change?: boolean;
+    }>;
     responsibilityGrants?: Array<{
       id: string;
       title: string;
@@ -338,7 +354,7 @@ const title = computed(() => localized(props.contentType.title));
 const description = computed(() => localized(props.contentType.description));
 const filteredModelOptions = computed(() =>
   (props.modelOptions ?? []).filter((model) =>
-    localized(model.name ?? model.title)
+    `${localized(model.name ?? model.title)} ${model.institution ?? ''}`
       .toLocaleLowerCase()
       .includes(modelSearch.value.toLocaleLowerCase()),
   ),
