@@ -58,6 +58,10 @@ class MergeUsers
         ['steps', 'created_by'],
         ['support_requests', 'assigned_to'],
         ['support_requests', 'created_by'],
+        ['survey_template_versions', 'created_by_id'],
+        ['survey_templates', 'created_by_id'],
+        ['surveys', 'created_by_id'],
+        ['surveys', 'submitted_by_id'],
         ['system_maintenance_runs', 'started_by'],
         // Transitional(text-box): remove when no text-box parts remain and production has run this migration.
         ['text_box_submissions', 'user_id'],

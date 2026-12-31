@@ -12,6 +12,7 @@ use App\Models\Approval;
 use App\Models\Pivots\ReservationResource;
 use App\Models\Reservation;
 use App\Models\Resource;
+use App\Models\Survey;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
@@ -41,7 +42,7 @@ class ApprovalService
      *
      * @param  ApprovableModel  $approvable
      *
-     * @throws \InvalidArgumentException If user cannot approve at the given step
+     * @throws \InvalidArgumentException If the decision is unavailable or the submission is stale
      */
     public function approve(
         Model&Approvable $approvable,
@@ -52,39 +53,16 @@ class ApprovalService
         ?int $approvedQuantity = null,
         ?string $expectedState = null,
         bool $closingOldRequest = false,
+        ?int $submission = null,
     ): Approval {
-        return DB::transaction(function () use ($approvable, $user, $decision, $notes, $step, $approvedQuantity, $expectedState, $closingOldRequest): Approval {
-            if ($approvable instanceof ReservationResource) {
-                $locked = ReservationResource::query()->lockForUpdate()->findOrFail($approvable->getKey());
-                $approvable->setRawAttributes($locked->getAttributes(), true);
-                $approvable->unsetRelations();
-
-                Reservation::query()->lockForUpdate()->findOrFail($locked->reservation_id);
-            }
+        return DB::transaction(function () use ($approvable, $user, $decision, $notes, $step, $approvedQuantity, $expectedState, $closingOldRequest, $submission): Approval {
+            $this->lockApprovable($approvable, $submission);
 
             $step ??= $approvable->currentApprovalStep();
-
-            if (! $approvable->canBeApprovedBy($user, $step, $decision)) {
-                throw new \InvalidArgumentException(__('reservations.messages.decision_forbidden'));
-            }
+            $this->ensureDecisionAllowed($approvable, $user, $step, $decision);
 
             if ($approvable instanceof ReservationResource) {
-                $this->ensureExpectedState($approvable, $expectedState);
-            }
-
-            if (! $approvable->isDecisionAllowed($decision)) {
-                throw new \InvalidArgumentException(__('Šis veiksmas negalimas dabartinėje būsenoje.'));
-            }
-
-            // A dialog left open past the booking's end would otherwise reserve time already gone.
-            if ($approvable instanceof ReservationResource && $decision === ApprovalDecision::Approved && ! $closingOldRequest
-                && $approvable->state->getValue() === 'created' && $approvable->end_time?->isPast()) {
-                throw new \InvalidArgumentException(__('reservations.messages.approval_too_late'));
-            }
-
-            if ($approvable instanceof ReservationResource && $decision === ApprovalDecision::Approved && $approvedQuantity !== null) {
-                $this->ensureManaged($approvable, $user);
-                $approvable->updateApprovedQuantity($approvedQuantity);
+                $this->applyReservationChecks($approvable, $user, $decision, $expectedState, $approvedQuantity, $closingOldRequest);
             }
 
             $approval = Approval::create([
@@ -105,6 +83,63 @@ class ApprovalService
 
             return $approval;
         });
+    }
+
+    /** @param ApprovableModel $approvable */
+    private function lockApprovable(Model&Approvable $approvable, ?int $submission): void
+    {
+        if (! $approvable instanceof ReservationResource && ! $approvable instanceof Survey) {
+            return;
+        }
+
+        $locked = $approvable->newQuery()->lockForUpdate()->findOrFail($approvable->getKey());
+
+        if ($locked instanceof Survey && $locked->submission !== $submission) {
+            throw new \InvalidArgumentException(__('surveys.flash.stale_submission'));
+        }
+
+        $approvable->setRawAttributes($locked->getAttributes(), true);
+        $approvable->unsetRelations();
+
+        if ($locked instanceof ReservationResource) {
+            Reservation::query()->lockForUpdate()->findOrFail($locked->reservation_id);
+        }
+    }
+
+    /** @param ApprovableModel $approvable */
+    private function ensureDecisionAllowed(Model&Approvable $approvable, User $user, int $step, ApprovalDecision $decision): void
+    {
+        if (! $approvable->canBeApprovedBy($user, $step, $decision)) {
+            throw new \InvalidArgumentException($approvable instanceof Survey
+                ? __('surveys.flash.cannot_decide')
+                : __('reservations.messages.decision_forbidden'));
+        }
+
+        if (! $approvable->isDecisionAllowed($decision)) {
+            throw new \InvalidArgumentException(__('Šis veiksmas negalimas dabartinėje būsenoje.'));
+        }
+    }
+
+    private function applyReservationChecks(
+        ReservationResource $approvable,
+        User $user,
+        ApprovalDecision $decision,
+        ?string $expectedState,
+        ?int $approvedQuantity,
+        bool $closingOldRequest,
+    ): void {
+        $this->ensureExpectedState($approvable, $expectedState);
+
+        // A dialog left open past the booking's end would otherwise reserve time already gone.
+        if ($decision === ApprovalDecision::Approved && ! $closingOldRequest
+            && $approvable->state->getValue() === 'created' && $approvable->end_time?->isPast()) {
+            throw new \InvalidArgumentException(__('reservations.messages.approval_too_late'));
+        }
+
+        if ($decision === ApprovalDecision::Approved && $approvedQuantity !== null) {
+            $this->ensureManaged($approvable, $user);
+            $approvable->updateApprovedQuantity($approvedQuantity);
+        }
     }
 
     /**

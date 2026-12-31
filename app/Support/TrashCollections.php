@@ -19,6 +19,8 @@ use App\Models\QuickLink;
 use App\Models\Resource;
 use App\Models\StudyProgram;
 use App\Models\StudySet;
+use App\Models\Survey;
+use App\Models\SurveyTemplate;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -47,6 +49,8 @@ class TrashCollections
         'resources' => Resource::class,
         'studyPrograms' => StudyProgram::class,
         'studySets' => StudySet::class,
+        'surveys' => Survey::class,
+        'surveyTemplates' => SurveyTemplate::class,
         'tags' => Tag::class,
         'users' => User::class,
     ];

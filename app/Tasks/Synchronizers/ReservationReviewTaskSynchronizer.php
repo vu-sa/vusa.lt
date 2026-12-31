@@ -76,6 +76,10 @@ class ReservationReviewTaskSynchronizer
                 }
             }, 100);
 
+        if (! app(SurveyReviewTaskSynchronizer::class)->reconcileAll()) {
+            $succeeded = false;
+        }
+
         return $succeeded;
     }
 

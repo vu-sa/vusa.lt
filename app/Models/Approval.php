@@ -102,7 +102,7 @@ class Approval extends Model
      */
     public function scopeRejected($query)
     {
-        return $query->where('decision', ApprovalDecision::Rejected);
+        return $query->where('decision', ApprovalDecision::Rejected)->whereNull('reverted_at');
     }
 
     /**
@@ -110,6 +110,6 @@ class Approval extends Model
      */
     public function scopeCancelled($query)
     {
-        return $query->where('decision', ApprovalDecision::Cancelled);
+        return $query->where('decision', ApprovalDecision::Cancelled)->whereNull('reverted_at');
     }
 }

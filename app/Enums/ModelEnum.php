@@ -47,6 +47,7 @@ enum ModelEnum: string
     case ROLE = 'role';
     case STUDY_PROGRAM = 'study_program';
     case STUDY_SET = 'study_set';
+    case SURVEY = 'survey';
     case TAG = 'tag';
     case TASK = 'task';
     case TENANT = 'tenant';
@@ -143,6 +144,7 @@ enum ModelEnum: string
             self::RESOURCE,
             self::STUDY_PROGRAM,
             self::STUDY_SET,
+            self::SURVEY,
             self::TASK,
             self::USER => ['padalinys', '*'],
 

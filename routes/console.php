@@ -80,6 +80,12 @@ Schedule::command('notifications:send-digests')
     ->name('notification-digests')
     ->withoutOverlapping(55);
 
+// Response counts of running surveys.
+Schedule::command('limesurvey:sync-stats')
+    ->hourly()
+    ->name('limesurvey-sync-stats')
+    ->withoutOverlapping(15);
+
 Schedule::call(fn () => app(ReservationReviewTaskSynchronizer::class)->reconcileAll())
     ->dailyAt('00:05')
     ->timezone('Europe/Vilnius')

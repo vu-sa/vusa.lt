@@ -25,6 +25,8 @@ enum ResponsibilityPurpose: string
 
     case ReservationHandling = 'reservation_handling';
 
+    case SurveyApproval = 'survey_approval';
+
     /**
      * Levels a grant may cover. Empty means the purpose applies where the duty sits.
      *
@@ -35,7 +37,7 @@ enum ResponsibilityPurpose: string
         return match ($this) {
             self::StudentRepresentation => [],
             self::StudentRepCoordination => [ResponsibilityScope::Tenant, ResponsibilityScope::InstitutionType, ResponsibilityScope::Institution],
-            self::MemberRegistration, self::ReservationHandling => [ResponsibilityScope::Tenant],
+            self::MemberRegistration, self::ReservationHandling, self::SurveyApproval => [ResponsibilityScope::Tenant],
         };
     }
 
@@ -64,6 +66,7 @@ enum ResponsibilityPurpose: string
     {
         return match ($this) {
             self::ReservationHandling => ['resources.update.padalinys', 'reservations.read.padalinys'],
+            self::SurveyApproval => ['surveys.read.padalinys'],
             self::StudentRepCoordination => [
                 'institutions.read.padalinys',
                 'meetings.read.padalinys',

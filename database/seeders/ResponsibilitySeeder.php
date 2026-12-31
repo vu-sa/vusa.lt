@@ -26,6 +26,8 @@ class ResponsibilitySeeder extends Seeder
 
     public const string RESERVATIONS = 'rezervaciju-administravimas';
 
+    public const string SURVEY_APPROVAL = 'apklausu-tvirtinimas';
+
     public const string MEMBER_REGISTRATION = 'Narių registracijos duomenų gavėjas';
 
     public const string PROBLEMS = 'Problemų redaktorius';
@@ -275,6 +277,14 @@ class ResponsibilitySeeder extends Seeder
                     'studySets.read.*',
                     'tasks.read.*',
                     'users.read.*',
+                ],
+            ],
+            self::SURVEY_APPROVAL => [
+                'title' => ['lt' => 'Apklausų tvirtinimas', 'en' => 'Survey approval'],
+                'description' => ['lt' => 'Peržiūrėti, tvirtinti arba atmesti padalinio apklausas prieš jas paskelbiant „LimeSurvey“.'],
+                'purpose' => ResponsibilityPurpose::SurveyApproval,
+                'permissions' => [
+                    'surveys.read.padalinys',
                 ],
             ],
             self::FULL_ADMIN => [

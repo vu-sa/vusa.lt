@@ -581,9 +581,9 @@ class SystemMonitorService
             return [
                 'status' => 'healthy',
                 'connected' => true,
-                'memory_used' => $this->formatBytes($info['used_memory'] ?? 0),
-                'memory_rss' => $this->formatBytes($info['used_memory_rss'] ?? 0),
-                'memory_peak' => $this->formatBytes($info['used_memory_peak'] ?? 0),
+                'memory_used' => $this->probes->formatBytes($info['used_memory'] ?? 0),
+                'memory_rss' => $this->probes->formatBytes($info['used_memory_rss'] ?? 0),
+                'memory_peak' => $this->probes->formatBytes($info['used_memory_peak'] ?? 0),
                 'connected_clients' => $info['connected_clients'] ?? 0,
                 'commands_processed' => number_format($info['total_commands_processed'] ?? 0),
                 'keyspace_hits' => number_format($info['keyspace_hits'] ?? 0),
@@ -670,48 +670,13 @@ class SystemMonitorService
     }
 
     /**
-     * Get integration configuration status (Microsoft, SharePoint, Mail, Scout).
+     * Get integration configuration status (Microsoft, SharePoint, LimeSurvey, Mail, Scout).
+     *
+     * @return array<string, array<string, mixed>>
      */
     public function getIntegrationsStatus(): array
     {
-        $msConfigured = ! empty(config('services.microsoft.client_id')) && ! empty(config('services.microsoft.client_secret'));
-        $spConfigured = ! empty(config('filesystems.sharepoint.client_id')) && ! empty(config('filesystems.sharepoint.client_secret'));
-        $mailConfigured = ! empty(config('mail.mailers.smtp.host'));
-        $scoutConfigured = ! empty(config('scout.driver')) && config('scout.driver') !== 'null';
-
-        return [
-            'microsoft' => [
-                'configured' => $msConfigured,
-                'client_id_set' => ! empty(config('services.microsoft.client_id')),
-                'client_secret_set' => ! empty(config('services.microsoft.client_secret')),
-                'redirect_uri' => config('services.microsoft.redirect'),
-                'status' => $msConfigured ? 'configured' : 'missing',
-            ],
-            'sharepoint' => [
-                'configured' => $spConfigured,
-                'client_id_set' => ! empty(config('filesystems.sharepoint.client_id')),
-                'client_secret_set' => ! empty(config('filesystems.sharepoint.client_secret')),
-                'tenant_id' => config('filesystems.sharepoint.tenant_id'),
-                'status' => $spConfigured ? 'configured' : 'missing',
-            ],
-            'mail' => [
-                'driver' => config('mail.default'),
-                'host' => config('mail.mailers.smtp.host'),
-                'port' => config('mail.mailers.smtp.port'),
-                'encryption' => config('mail.mailers.smtp.encryption'),
-                'configured' => $mailConfigured,
-                'status' => $mailConfigured ? 'configured' : 'missing',
-            ],
-            'scout' => [
-                'driver' => config('scout.driver'),
-                'configured' => $scoutConfigured,
-                'queue_enabled' => config('scout.queue'),
-                'after_commit' => config('scout.after_commit'),
-                'chunk_size' => config('scout.chunk.searchable'),
-                'typesense_configured' => TypesenseManager::isConfigured(),
-                'status' => $scoutConfigured ? 'configured' : 'disabled',
-            ],
-        ];
+        return $this->probes->integrationsStatus();
     }
 
     /**
@@ -730,7 +695,7 @@ class SystemMonitorService
             'memory_limit' => ini_get('memory_limit'),
             'max_execution_time' => ini_get('max_execution_time'),
             'upload_max_filesize' => ini_get('upload_max_filesize'),
-            'disk_space' => $this->getDiskSpace(),
+            'disk_space' => $this->probes->diskSpace(),
         ];
     }
 
@@ -865,19 +830,6 @@ class SystemMonitorService
     }
 
     /**
-     * Format a byte count into a human-readable string.
-     */
-    private function formatBytes(int|float $bytes): string
-    {
-        $units = ['B', 'KB', 'MB', 'GB'];
-        $bytes = max($bytes, 0);
-        $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
-        $pow = min($pow, count($units) - 1);
-
-        return round($bytes / (1024 ** $pow), 2).' '.$units[$pow];
-    }
-
-    /**
      * Calculate the Redis keyspace hit ratio.
      */
     private function calculateHitRatio(array $info): string
@@ -911,33 +863,5 @@ class SystemMonitorService
         }
 
         return "{$minutes}m";
-    }
-
-    /**
-     * Get disk space usage for the application root.
-     *
-     * @return array<string, string>|array{error: string}
-     */
-    private function getDiskSpace(): array
-    {
-        $path = base_path();
-
-        try {
-            $total = disk_total_space($path);
-            $free = disk_free_space($path);
-            $used = $total - $free;
-            $percentage = round(($used / $total) * 100, 1);
-
-            return [
-                'total' => $this->formatBytes($total),
-                'used' => $this->formatBytes($used),
-                'free' => $this->formatBytes($free),
-                'percentage' => $percentage.'%',
-            ];
-        } catch (\Exception) {
-            return [
-                'error' => 'Unable to determine disk space',
-            ];
-        }
     }
 }

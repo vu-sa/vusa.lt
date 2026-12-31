@@ -69,6 +69,10 @@ const PLAIN_TEXT_COLUMNS = [
     'study_sets.description' => 'Textarea in StudySetForm',
     'support_requests.description' => 'plain input',
     'support_requests.selected_text' => 'text the reporter selected on the page',
+    'survey_sections.intro' => 'plain survey section introduction',
+    'surveys.description' => 'plain survey description',
+    'surveys.sync_error_message' => 'sync error written by code',
+    'surveys.welcome_text' => 'plain survey welcome text',
     'tasks.description' => 'plain input',
     // Transitional(text-box): remove when no text-box parts remain and production has run this migration.
     'text_box_submissions.text' => 'plain input',

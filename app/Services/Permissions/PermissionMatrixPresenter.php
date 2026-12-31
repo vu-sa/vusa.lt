@@ -40,6 +40,7 @@ final class PermissionMatrixPresenter
         'dutiables' => 'organizacija',
         'studyPrograms' => 'organizacija',
         'forms' => 'organizacija',
+        'surveys' => 'organizacija',
         'mailingLists' => 'organizacija',
         'roles' => 'sistema',
         'permissions' => 'sistema',

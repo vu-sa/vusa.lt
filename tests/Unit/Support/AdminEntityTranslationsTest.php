@@ -14,7 +14,7 @@ $projectRoot = dirname(__DIR__, 3);
 $entityNames = [
     'agendaItem', 'banner', 'calendar', 'document', 'duty', 'dutyType', 'eventType', 'form', 'goal',
     'institution', 'institutionType', 'mailingList', 'meeting', 'news', 'page', 'permission', 'problem',
-    'quickLink', 'reservation', 'resource', 'role', 'studyProgram', 'studySet', 'tag', 'task', 'tenant', 'user',
+    'quickLink', 'reservation', 'resource', 'role', 'studyProgram', 'studySet', 'survey', 'surveyTemplate', 'tag', 'task', 'tenant', 'user',
 ];
 
 dataset('admin index entity names', array_map(

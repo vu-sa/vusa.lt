@@ -12,6 +12,7 @@
  */
 
 use App\Models\Form;
+use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\AdminNavigation\AdminNavigationCatalog;
@@ -298,7 +299,7 @@ describe('per-persona visibility', function (): void {
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'uzduociu_suvestine', 'institucijos', 'institucijos_grafas', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'problemu_kategorijos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai', 'kategorijos'],
             'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'zymos', 'kalendorius', 'renginiu_tipai', 'navigacija', 'greitosios_nuorodos', 'baneriai', 'failai', 'dokumentai', 'studiju_rinkiniai', 'nariai', 'pareigybes', 'institucijos'],
-            'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'pareigybiu_laikotarpiai', 'institucijos', 'padaliniai', 'studiju_programos', 'formos', 'konferencijos'],
+            'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'pareigybiu_laikotarpiai', 'institucijos', 'padaliniai', 'studiju_programos', 'formos', 'apklausos', 'apklausu_sablonai', 'konferencijos'],
             'sistema' => ['apzvalga', 'roles', 'leidimai', 'tipai', 'instituciju_tipai', 'pareigybiu_tipai', 'renginiu_tipai', 'zymos', 'kategorijos', 'problemu_kategorijos', 'nustatymai', 'pagalbos_uzklausos', 'sistemos_busena', 'laisku_eile', 'laisku_perziura'],
         ]);
     });
@@ -350,6 +351,21 @@ describe('per-persona visibility', function (): void {
         $member = collect($this->catalog->for(makeUser($this->tenant))['workspaces'])->firstWhere('key', 'wiki');
         expect(array_column($member['sections'], 'key'))->not->toContain('kelio_zingsniai')
             ->and($member['createActions'])->toBe([]);
+    });
+
+    test('survey create actions are available to creators without survey read access', function (): void {
+        $creator = makeUser($this->tenant);
+        $role = Role::firstOrCreate(['name' => 'Survey creator', 'guard_name' => 'web']);
+        $role->syncPermissions(['surveys.create.padalinys']);
+        $creator->current_duties()->firstOrFail()->assignRole($role);
+
+        $catalog = $this->catalog->for($creator);
+
+        expect(collect($catalog['workspaces'])->firstWhere('key', 'organizacija'))->toBeNull()
+            ->and(collect($catalog['commandActions'])->pluck('target.routeName', 'key')->all())->toMatchArray([
+                'new_survey' => 'surveys.create',
+                'new_survey_template' => 'surveyTemplates.create',
+            ]);
     });
 
     test('every section but an overview carries a tile description', function (): void {
@@ -409,7 +425,7 @@ describe('menu', function (): void {
         $this->tenant->update(['goals_enabled' => true]);
 
         expect(catalogMenus($this->catalog, makeAdminUser($this->tenant))->map->count()->all())->toEqual([
-            'pradzia' => 4, 'atstovavimas' => 7, 'rezervacijos' => 3, 'svetaine' => 10, 'organizacija' => 8, 'sistema' => 6, 'wiki' => 5,
+            'pradzia' => 4, 'atstovavimas' => 7, 'rezervacijos' => 3, 'svetaine' => 10, 'organizacija' => 9, 'sistema' => 6, 'wiki' => 5,
         ]);
     });
 
@@ -583,6 +599,8 @@ describe('route resolution', function (): void {
         'reservation record' => ['reservations.show', 'rezervacijos', 'rezervacijos'],
         'reservation resource' => ['reservationResources.show', 'rezervacijos', 'rezervacijos'],
         'news editor' => ['news.edit', 'svetaine', 'naujienos'],
+        'survey record' => ['surveys.show', 'organizacija', 'apklausos'],
+        'survey template' => ['surveyTemplates.show', 'organizacija', 'apklausu_sablonai'],
         'duty record' => ['duties.show', 'organizacija', 'pareigybes'],
         'occupancy edit' => ['dutiables.edit', 'organizacija', 'pareigybes'],
         'the duty wizard beats the duties wildcard' => ['duties.updateUsersWizard', 'organizacija', 'pareigybiu_atnaujinimas'],

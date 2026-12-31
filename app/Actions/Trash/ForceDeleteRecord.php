@@ -3,6 +3,7 @@
 namespace App\Actions\Trash;
 
 use App\Contracts\GuardsForceDelete;
+use App\Models\SurveyTemplate;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
@@ -27,6 +28,11 @@ class ForceDeleteRecord
                 // tenants. Row by row: a raw pivot delete skips DutiableChanged and the ex-officio cascade.
                 if ($record instanceof User) {
                     $record->dutiables()->get()->each->delete();
+                }
+
+                // Published template versions guard against single-row deletion; clear them before removing an unused trashed template.
+                if ($record instanceof SurveyTemplate) {
+                    $record->versions()->delete();
                 }
 
                 $record->forceDelete();
