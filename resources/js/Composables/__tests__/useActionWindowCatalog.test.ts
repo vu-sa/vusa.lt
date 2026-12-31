@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h } from 'vue';
 
+import { SurveyIcon, SurveyTemplateIcon } from '@/Components/icons';
 import { useActionWindowCatalog } from '@/Composables/useActionWindowCatalog';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -237,4 +238,36 @@ it('does not show coordinator with only the companion link when no server coordi
   const resolved = resolveCatalog();
   expect(resolved.personas.value.map((persona) => persona.key)).toEqual(['member']);
   expect(resolved.findPersona('coordinator')).toBeUndefined();
+});
+
+it('groups survey and template creation under the coordinator persona with icons', () => {
+  vi.mocked(usePage).mockReturnValue(
+    createMockPage({
+      adminNavigation: catalog([
+        action('new_survey', { kind: 'route', routeName: 'surveys.create' }),
+        action('new_survey_template', { kind: 'route', routeName: 'surveyTemplates.create' }),
+      ]),
+    }),
+  );
+
+  const resolved = resolveCatalog();
+  const coordinator = resolved.findPersona('coordinator');
+
+  expect(coordinator?.actions.map((item) => item.key)).toEqual([
+    'new_survey',
+    'new_survey_template',
+    'manage_info',
+  ]);
+  expect(coordinator?.actions[0]).toMatchObject({
+    key: 'new_survey',
+    icon: SurveyIcon,
+    target: { kind: 'route', route: 'surveys.create' },
+  });
+  expect(coordinator?.actions[1]).toMatchObject({
+    key: 'new_survey_template',
+    icon: SurveyTemplateIcon,
+    target: { kind: 'route', route: 'surveyTemplates.create' },
+  });
+  expect(resolved.findPersona('representative')).toBeUndefined();
+  expect(resolved.findPersona('member')).toBeUndefined();
 });

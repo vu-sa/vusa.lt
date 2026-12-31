@@ -35,6 +35,7 @@ import {
 } from '@lucide/vue';
 
 import {
+  ApprovalDecision,
   DocumentStatus,
   GoalStatus,
   InstitutionActivityStatus,
@@ -43,6 +44,7 @@ import {
   MailingListMode,
   MailingListSyncStatus,
   SupportRequestStatus,
+  SurveyStatus,
   VoteValue,
 } from '@/Types/enums';
 
@@ -304,4 +306,38 @@ function withIcon(presentation: data.StatusPresentation, icon: LucideIcon): Stat
 
 export const discussionTopicStatuses = {
   closed: withIcon(data.discussionTopicStatuses.closed, CircleCheck),
+};
+
+export const surveyStatuses: Record<SurveyStatus, StatusPresentation> = {
+  [SurveyStatus.Draft]: withIcon(data.surveyStatuses[SurveyStatus.Draft], FilePenLine),
+  [SurveyStatus.PendingApproval]: withIcon(
+    data.surveyStatuses[SurveyStatus.PendingApproval],
+    Clock3,
+  ),
+  [SurveyStatus.Approved]: withIcon(data.surveyStatuses[SurveyStatus.Approved], CircleCheck),
+  [SurveyStatus.Rejected]: withIcon(data.surveyStatuses[SurveyStatus.Rejected], CircleX),
+  [SurveyStatus.Active]: withIcon(data.surveyStatuses[SurveyStatus.Active], CircleDot),
+  [SurveyStatus.Closed]: withIcon(data.surveyStatuses[SurveyStatus.Closed], CircleSlash),
+};
+
+export const surveyTemplateStatuses = {
+  unpublished: withIcon(data.surveyTemplateStatuses.unpublished, FilePenLine),
+  unpublishedChanges: withIcon(data.surveyTemplateStatuses.unpublishedChanges, Clock3),
+  published: withIcon(data.surveyTemplateStatuses.published, CircleCheck),
+  inactive: withIcon(data.surveyTemplateStatuses.inactive, CircleSlash),
+};
+
+export const approvalDecisionStatuses: Record<ApprovalDecision, StatusPresentation> = {
+  [ApprovalDecision.Approved]: withIcon(
+    data.approvalDecisionStatuses[ApprovalDecision.Approved],
+    CircleCheck,
+  ),
+  [ApprovalDecision.Rejected]: withIcon(
+    data.approvalDecisionStatuses[ApprovalDecision.Rejected],
+    CircleX,
+  ),
+  [ApprovalDecision.Cancelled]: withIcon(
+    data.approvalDecisionStatuses[ApprovalDecision.Cancelled],
+    Ban,
+  ),
 };

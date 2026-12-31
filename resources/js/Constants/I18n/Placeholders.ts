@@ -86,6 +86,15 @@ export const FIELD_EXAMPLES = {
   tag: { lt: 'pvz. Stipendijos', en: 'e.g. Scholarships' },
   action: { lt: 'pvz. Atidaryti posėdžius', en: 'e.g. Open meetings' },
   studyProgram: { lt: 'pvz. Ekonomika', en: 'e.g. Economics' },
+  survey: {
+    lt: 'pvz. Rudens semestro studijų kokybės apklausa',
+    en: 'e.g. Autumn semester study quality survey',
+  },
+  surveyTemplate: {
+    lt: 'pvz. Standartinė renginio grįžtamojo ryšio apklausa',
+    en: 'e.g. Standard event feedback survey',
+  },
+  surveyTemplateCategory: { lt: 'pvz. Studijų kokybė', en: 'e.g. Study quality' },
 } as const;
 
 export const FORM_FIELD_EXAMPLES = {

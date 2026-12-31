@@ -169,6 +169,8 @@ export function getTaskableUrl(
       return route('institutions.show', task.taskable_id);
     case 'user':
       return route('users.show', task.taskable_id);
+    case 'survey':
+      return route('surveys.show', task.taskable_id);
     default:
       return null;
   }

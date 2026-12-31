@@ -1,4 +1,5 @@
 import {
+  ApprovalDecision,
   DocumentStatus,
   GoalStatus,
   InstitutionActivityStatus,
@@ -7,6 +8,7 @@ import {
   MailingListMode,
   MailingListSyncStatus,
   SupportRequestStatus,
+  SurveyStatus,
   VoteValue,
 } from '@/Types/enums';
 
@@ -326,4 +328,29 @@ export function statusFor<K extends string, T extends StatusPresentation>(
 /** A discussion topic: only a closed one carries a badge. */
 export const discussionTopicStatuses = {
   closed: status('discussions.topic.closed', 'success'),
+};
+
+export const surveyStatuses: Record<SurveyStatus, StatusPresentation> = {
+  [SurveyStatus.Draft]: status('entities.survey.status_options.draft', 'neutral'),
+  [SurveyStatus.PendingApproval]: status(
+    'entities.survey.status_options.pending_approval',
+    'attention',
+  ),
+  [SurveyStatus.Approved]: status('entities.survey.status_options.approved', 'success'),
+  [SurveyStatus.Rejected]: status('entities.survey.status_options.rejected', 'danger'),
+  [SurveyStatus.Active]: status('entities.survey.status_options.active', 'progress'),
+  [SurveyStatus.Closed]: status('entities.survey.status_options.closed', 'neutral'),
+};
+
+export const surveyTemplateStatuses = {
+  unpublished: status('surveys.template.unpublished', 'neutral'),
+  unpublishedChanges: status('surveys.template.unpublished_changes', 'attention'),
+  published: status('surveys.template.published', 'success'),
+  inactive: status('navigation.builder.inactive', 'neutral'),
+} satisfies Record<string, StatusPresentation>;
+
+export const approvalDecisionStatuses: Record<ApprovalDecision, StatusPresentation> = {
+  [ApprovalDecision.Approved]: status('Patvirtinta', 'success'),
+  [ApprovalDecision.Rejected]: status('Atmesta', 'danger'),
+  [ApprovalDecision.Cancelled]: status('Atšaukta', 'neutral'),
 };

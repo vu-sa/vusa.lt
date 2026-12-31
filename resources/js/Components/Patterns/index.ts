@@ -70,3 +70,4 @@ export { default as ModelTimestamps } from './ModelTimestamps.vue';
 
 export { default as RecordActionMenu } from './RecordActionMenu.vue';
 export { default as TabStrip } from './TabStrip.vue';
+export { default as FormLocaleSwitch } from './FormLocaleSwitch.vue';
