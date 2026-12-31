@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+    <metadata>
+        <name>vusa</name>
+        <title>VU SA</title>
+        <type>theme</type>
+        <creationDate>2026-11-30</creationDate>
+        <author>VU SA</author>
+        <authorEmail>it@vusa.lt</authorEmail>
+        <authorUrl>https://www.vusa.lt</authorUrl>
+        <copyright>VU SA</copyright>
+        <license>GNU General Public License version 2 or later</license>
+        <version>1.0.0</version>
+        <apiVersion>3.0</apiVersion>
+        <description>vusa.lt: popieriaus fonas, VU SA raudona, tiesūs kampai.</description>
+        <lastUpdate>2026-11-30 12:00:00</lastUpdate>
+        <extends>vanilla</extends>
+    </metadata>
+    <compatibility>
+        <version>7.0</version>
+    </compatibility>
+    <files>
+        <css>
+            <add>css/vusa.css</add>
+        </css>
+        <js>
+            <add>scripts/vusa.js</add>
+        </js>
+    </files>
+    <options>
+        <animatebody>off</animatebody>
+        <brandlogo>off</brandlogo>
+        <container>on</container>
+        <showpopups>0</showpopups>
+        <showclearall>off</showclearall>
+        <questionhelptextposition>top</questionhelptextposition>
+        <hideprivacyinfo>off</hideprivacyinfo>
+        <fixnumauto>enable</fixnumauto>
+        <font>noto</font>
+    </options>
+    <engine>
+        <optionspage>core</optionspage>
+        <cssframework>
+            <name>bootstrap</name>
+        </cssframework>
+        <viewdirectory>views</viewdirectory>
+        <filesdirectory>files</filesdirectory>
+        <packages>
+            <add>pjax</add>
+            <add>moment</add>
+        </packages>
+    </engine>
+</config>

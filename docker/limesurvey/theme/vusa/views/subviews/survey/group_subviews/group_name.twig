@@ -1,0 +1,6 @@
+{% if aGroup.showgroupinfo == 'N' or aGroup.showgroupinfo == 'B' %}
+    <div class="vu-group">
+        <p class="vu-eyebrow">{{ processString(aSurveyInfo.name,1) }}</p>
+        <h2 class="{{ aSurveyInfo.class.grouptitle }} vu-group__title" {{ aSurveyInfo.attr.grouptitle }}>{{ processString(aGroup.name, false, 3, {'GID': aGroup.gid}) }}</h2>
+    </div>
+{% endif %}
