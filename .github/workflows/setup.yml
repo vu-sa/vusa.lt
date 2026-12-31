@@ -38,7 +38,7 @@ jobs:
           coverage: ${{ inputs.include-coverage && 'pcov' || 'none' }}
 
       - name: Install Composer dependencies
-        uses: ./.github/actions/composer-install
+        uses: $/.github/actions/composer-install
 
       - name: Copy .env and generate key
         run: |

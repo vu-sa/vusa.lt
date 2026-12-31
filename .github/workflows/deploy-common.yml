@@ -60,7 +60,7 @@ jobs:
           extensions: dom, curl, libxml, mbstring, zip, fileinfo
 
       - name: Install Composer dependencies
-        uses: ./.github/actions/composer-install
+        uses: $/.github/actions/composer-install
         with:
           args: --optimize-autoloader
 
