@@ -24,7 +24,7 @@ class SitemapController extends Controller
             $cacheKey = "sitemap_index_{$tenant->id}";
 
             $xmlContent = Cache::tags(['sitemap'])
-                ->remember($cacheKey, 3600, function () {
+                ->flexible($cacheKey, [3600, 86400], function () {
                     $sitemap = Sitemap::create();
 
                     // Add sitemap index entries
@@ -44,7 +44,7 @@ class SitemapController extends Controller
                     );
 
                     return $sitemap->render();
-                });
+                }, lock: ['seconds' => 30]);
 
             return response($xmlContent, 200)
                 ->header('Content-Type', 'application/xml; charset=UTF-8');
@@ -66,7 +66,7 @@ class SitemapController extends Controller
         $cacheKey = "sitemap_pages_{$tenant->id}";
 
         $xmlContent = Cache::tags(['sitemap', PublicCacheTags::pagesSitemap($tenant->id)])
-            ->remember($cacheKey, 3600, function () use ($tenant) {
+            ->flexible($cacheKey, [3600, 86400], function () use ($tenant) {
                 $sitemap = Sitemap::create();
 
                 // Add homepage
@@ -88,7 +88,7 @@ class SitemapController extends Controller
                 }
 
                 return $sitemap->render();
-            });
+            }, lock: ['seconds' => 30]);
 
         return response($xmlContent, 200)
             ->header('Content-Type', 'application/xml; charset=UTF-8');

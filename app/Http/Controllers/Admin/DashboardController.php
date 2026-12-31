@@ -159,10 +159,15 @@ class DashboardController extends AdminController
         ])->get(['id', 'name', 'tenant_id', 'archived_at', 'is_public']);
 
         $relations = app(InstitutionRelationService::class);
-        $graphs = Cache::remember('dashboard:institution-graphs:'.app()->getLocale().':'.InstitutionRelationService::version(), now()->addDay(), fn () => [
-            'institutions' => $relations->institutionGraph(),
-            'types' => $relations->typeGraph(),
-        ]);
+        $graphs = Cache::flexible(
+            'dashboard:institution-graphs:'.app()->getLocale().':'.InstitutionRelationService::version(),
+            [now()->addDay(), now()->addDays(7)],
+            fn () => [
+                'institutions' => $relations->institutionGraph(),
+                'types' => $relations->typeGraph(),
+            ],
+            lock: ['seconds' => 30],
+        );
 
         return Inertia::render('Admin/ShowInstitutionGraph', [
             'institutions' => $institutions,

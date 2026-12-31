@@ -122,6 +122,32 @@ test('counts duty type facets using the same filters as the results', function (
         ->assertJsonPath('data.facets.duty_type_id.none', 1);
 });
 
+test('bypasses cached facet counts when refresh_facets is requested', function (): void {
+    $institution = $this->manager->duties()->first()->institution;
+    $archived = Duty::factory()->for($institution)->archived()->create();
+
+    $params = [
+        'include_facets' => 'true',
+        'facet_single' => json_encode(['data_quality']),
+        'facet_values' => json_encode(['data_quality' => ['inactive']]),
+    ];
+
+    asUser($this->manager)->getJson(route('api.v1.admin.duties.index', $params))
+        ->assertOk()
+        ->assertJsonPath('data.facets.data_quality.inactive', 1);
+
+    $archived->forceFill(['archived_at' => null])->save();
+
+    asUser($this->manager)->getJson(route('api.v1.admin.duties.index', [...$params, 'refresh_facets' => '1']))
+        ->assertOk()
+        ->assertJsonPath('data.facets.data_quality.inactive', 0);
+
+    // The refreshed count is now cached for normal reads too.
+    asUser($this->manager)->getJson(route('api.v1.admin.duties.index', $params))
+        ->assertOk()
+        ->assertJsonPath('data.facets.data_quality.inactive', 0);
+});
+
 test('returns 403 to a user without duty access', function (): void {
     asUser($this->plainUser)
         ->getJson(route('api.v1.admin.duties.index'))

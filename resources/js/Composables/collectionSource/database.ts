@@ -329,7 +329,7 @@ export function useDatabaseCollectionSource<T>(
   let latestFacetRequest = 0;
 
   // A separate, one-row request, so the list never waits on the counting.
-  async function fetchFacetCounts(): Promise<void> {
+  async function fetchFacetCounts(refresh = false): Promise<void> {
     if (facetDefinitions.value.length === 0) {
       return;
     }
@@ -337,6 +337,9 @@ export function useDatabaseCollectionSource<T>(
     const current = ++latestFacetRequest;
     const url = buildRequestUrl(1, 1);
     url.searchParams.set('include_facets', '1');
+    if (refresh) {
+      url.searchParams.set('refresh_facets', '1');
+    }
     url.searchParams.set(
       'facet_values',
       JSON.stringify(
@@ -391,7 +394,12 @@ export function useDatabaseCollectionSource<T>(
 
   const overlay = useOptimisticOverlay<T>();
 
-  const refresh = () => void fetchPage(1, false, Math.min(currentPage.value, MAX_RESTORED_PAGES));
+  const refresh = () => {
+    void fetchPage(1, false, Math.min(currentPage.value, MAX_RESTORED_PAGES));
+    if (facetsWanted) {
+      void fetchFacetCounts(true);
+    }
+  };
   onPageRefresh(refresh);
 
   return {

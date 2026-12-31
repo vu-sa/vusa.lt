@@ -30,6 +30,7 @@ export function useListUsage(options: UseListUsageOptions) {
       body: { list: toValue(options.collection), view },
       keepalive: true,
       showErrorToast: false,
+      invalidatesCache: false,
     }).catch(() => {});
   }
 

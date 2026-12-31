@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Navigation;
+use App\Services\ContentResolution\ContentPartResolver;
 use App\Services\NavigationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -35,7 +36,7 @@ describe('NavigationService caching', function (): void {
         app()->setLocale('lt');
 
         $result1 = NavigationService::getNavigationForPublic();
-        expect(Cache::tags(['resolved_content'])->has('navigation:public:'.str(request()->getHost())->before('.').':lt'))->toBeTrue();
+        expect(Cache::tags(NavigationService::CACHE_TAGS)->has('navigation:public:'.str(request()->getHost())->before('.').':lt'))->toBeTrue();
 
         $queries = 0;
         DB::listen(function () use (&$queries): void {
@@ -84,15 +85,35 @@ describe('NavigationService caching', function (): void {
         NavigationService::getNavigationForPublic();
 
         // Verify caches exist
-        expect(Cache::tags(['resolved_content'])->has('navigation:public:'.str(request()->getHost())->before('.').':lt'))->toBeTrue();
-        expect(Cache::tags(['resolved_content'])->has('navigation:public:'.str(request()->getHost())->before('.').':en'))->toBeTrue();
+        expect(Cache::tags(NavigationService::CACHE_TAGS)->has('navigation:public:'.str(request()->getHost())->before('.').':lt'))->toBeTrue();
+        expect(Cache::tags(NavigationService::CACHE_TAGS)->has('navigation:public:'.str(request()->getHost())->before('.').':en'))->toBeTrue();
 
         // Clear caches
         NavigationService::clearCache();
 
         // Verify caches are cleared
-        expect(Cache::tags(['resolved_content'])->has('navigation:public:'.str(request()->getHost())->before('.').':lt'))->toBeFalse();
-        expect(Cache::tags(['resolved_content'])->has('navigation:public:'.str(request()->getHost())->before('.').':en'))->toBeFalse();
+        expect(Cache::tags(NavigationService::CACHE_TAGS)->has('navigation:public:'.str(request()->getHost())->before('.').':lt'))->toBeFalse();
+        expect(Cache::tags(NavigationService::CACHE_TAGS)->has('navigation:public:'.str(request()->getHost())->before('.').':en'))->toBeFalse();
+    });
+
+    test('clearCache leaves unrelated resolved content intact, while flushing resolved content still clears navigation', function (): void {
+        NavigationService::clearCache();
+        app()->setLocale('lt');
+
+        $subdomain = (string) str(request()->getHost())->before('.');
+        $navKey = "navigation:public:{$subdomain}:lt";
+        Cache::tags([ContentPartResolver::CACHE_TAG])->put('resolved_parts:unrelated', ['ok' => true], 300);
+
+        NavigationService::getNavigationForPublic();
+        NavigationService::clearCache();
+
+        expect(Cache::tags(NavigationService::CACHE_TAGS)->has($navKey))->toBeFalse()
+            ->and(Cache::tags([ContentPartResolver::CACHE_TAG])->has('resolved_parts:unrelated'))->toBeTrue();
+
+        NavigationService::getNavigationForPublic();
+        Cache::tags([ContentPartResolver::CACHE_TAG])->flush();
+
+        expect(Cache::tags(NavigationService::CACHE_TAGS)->has($navKey))->toBeFalse();
     });
 
     test('cache is invalidated when navigation is saved', function (): void {
@@ -284,11 +305,11 @@ describe('footer navigation', function (): void {
         app()->setLocale('lt');
         NavigationService::getFooterNavigationForPublic();
 
-        expect(Cache::tags(['resolved_content'])->has('navigation:footer:'.str(request()->getHost())->before('.').':lt'))->toBeTrue();
+        expect(Cache::tags(NavigationService::CACHE_TAGS)->has('navigation:footer:'.str(request()->getHost())->before('.').':lt'))->toBeTrue();
 
         NavigationService::clearCache();
 
-        expect(Cache::tags(['resolved_content'])->has('navigation:footer:'.str(request()->getHost())->before('.').':lt'))->toBeFalse();
+        expect(Cache::tags(NavigationService::CACHE_TAGS)->has('navigation:footer:'.str(request()->getHost())->before('.').':lt'))->toBeFalse();
     });
 
     test('getFooterTreeForAdmin returns only footer-location roots, inactive included', function (): void {

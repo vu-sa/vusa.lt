@@ -148,7 +148,11 @@ function persist(routeName: string, body: Record<string, unknown>): void {
   if (typeof window === 'undefined') {
     return;
   }
-  void apiRequest(route(routeName), { method: 'PATCH', body }).catch(() => {});
+  void apiRequest(route(routeName), {
+    method: 'PATCH',
+    body,
+    invalidatesCache: false,
+  }).catch(() => {});
 }
 
 /**
@@ -179,6 +183,7 @@ function savedPreference<T extends string | boolean>(
       const result = await apiRequest(route('api.v1.admin.user-preferences.update'), {
         method: 'PATCH',
         body: { [key]: requested },
+        invalidatesCache: false,
       }).catch(() => null);
       if (result?.ok) {
         saved = requested;

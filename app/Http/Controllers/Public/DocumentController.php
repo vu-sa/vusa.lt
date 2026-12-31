@@ -29,8 +29,7 @@ class DocumentController extends PublicController
         // Since the frontend now handles search via Typesense directly,
         // we only need to provide static data for page initialization
         $staticData = Cache::tags(['documents'])
-            ->remember('documents_static_data', 7200,
-                // 2 hours TTL
+            ->flexible('documents_static_data', [7200, 86400],
                 fn () => [
                     'contentTypes' => Document::query()
                         ->published()
@@ -40,7 +39,7 @@ class DocumentController extends PublicController
                         ->pluck('content_type')
                         ->sort()
                         ->values(),
-                ]);
+                ], lock: ['seconds' => 30]);
 
         return Inertia::render('Public/ShowDocuments', [
             'tenantSwitchTarget' => 'same-page',
