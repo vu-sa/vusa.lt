@@ -59,6 +59,7 @@ jobs:
               - '**/*.tsx'
               - 'package.json'
               - 'package-lock.json'
+              - '.npmrc'
               - 'vite.config.mts'
               - 'tsconfig*.json'
               - 'knip.jsonc'
@@ -447,7 +448,7 @@ jobs:
           extensions: dom, curl, libxml, mbstring, zip, fileinfo
 
       - name: Install Composer dependencies
-        uses: ./.github/actions/composer-install
+        uses: $/.github/actions/composer-install
 
       - name: Generate translation catalogues
         run: |
@@ -465,7 +466,7 @@ jobs:
         run: npm ci
 
       - name: Install Playwright Browsers
-        uses: ./.github/actions/playwright-chromium
+        uses: $/.github/actions/playwright-chromium
 
       # Here because `vitest --changed` in js-tests cannot tell that this spec reads the story files.
       - name: Check story conventions
@@ -517,7 +518,7 @@ jobs:
         run: npm ci
 
       - name: Install Playwright Browsers
-        uses: ./.github/actions/playwright-chromium
+        uses: $/.github/actions/playwright-chromium
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
