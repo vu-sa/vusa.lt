@@ -309,7 +309,7 @@ class InstitutionRelationService
     private function edges(): array
     {
         // Bounded TTL so superseded versions age out of the store.
-        return Cache::remember('institution-relations:edges:'.self::version(), now()->addDay(), fn () => $this->buildEdges());
+        return Cache::memo()->remember('institution-relations:edges:'.self::version(), now()->addDay(), fn () => $this->buildEdges());
     }
 
     /**

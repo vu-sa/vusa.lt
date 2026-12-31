@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Carbon\CarbonInterface;
+use Closure;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -32,7 +33,11 @@ class UmamiClient
     /** Well under Umami's own token lifetime, so a cached token is not served past expiry. */
     private const TOKEN_TTL = 60 * 60 * 6;
 
-    private const RESULT_TTL = 60 * 10;
+    private const int RESULT_TTL = 60 * 10;
+
+    private const int STALE_TTL = 60 * 60;
+
+    private const int REFRESH_LOCK_SECONDS = 30;
 
     private const int TIMEOUT = 5;
 
@@ -66,7 +71,7 @@ class UmamiClient
 
         $cacheKey = sprintf('umami.overview.%s.%s.%s', $hostname, $start->toDateString(), $end->toDateString());
 
-        return Cache::remember($cacheKey, self::RESULT_TTL, function () use ($hostname, $start, $end) {
+        return $this->rememberFlexible($cacheKey, function () use ($hostname, $start, $end) {
             $range = $this->range($start, $end, ['hostname' => $hostname]);
 
             $stats = $this->get('stats', $range);
@@ -100,9 +105,9 @@ class UmamiClient
             return null;
         }
 
-        $cacheKey = sprintf('umami.content.%s.%s.%s', $hostname, md5(implode(',', $paths)), $start->toDateString());
+        $cacheKey = sprintf('umami.content.%s.%s.%s.%s', $hostname, md5(implode(',', $paths)), $start->toDateString(), $end->toDateString());
 
-        return Cache::remember($cacheKey, self::RESULT_TTL, function () use ($hostname, $paths, $start, $end) {
+        return $this->rememberFlexible($cacheKey, function () use ($hostname, $paths, $start, $end) {
             $range = $this->range($start, $end, ['hostname' => $hostname, 'path' => implode(',', $paths)]);
 
             $stats = $this->get('stats', $range);
@@ -135,7 +140,7 @@ class UmamiClient
 
         $cacheKey = sprintf('umami.paths.%s.%s.%s.%d', $hostname, $start->toDateString(), $end->toDateString(), $limit);
 
-        return Cache::remember($cacheKey, self::RESULT_TTL, function () use ($hostname, $start, $end, $limit) {
+        return $this->rememberFlexible($cacheKey, function () use ($hostname, $start, $end, $limit) {
             $metrics = $this->get('metrics', $this->range($start, $end, ['hostname' => $hostname, 'type' => 'path', 'limit' => $limit]));
 
             if ($metrics === null) {
@@ -150,6 +155,35 @@ class UmamiClient
 
             return ['views' => $views, 'complete' => count($views) < $limit];
         });
+    }
+
+    /**
+     * Serve stale analytics while refreshing after the response, keeping the prior value if a background refresh fails.
+     *
+     * @template T of array<string, mixed>
+     *
+     * @param  Closure(): (T|null)  $fetch
+     * @return T|null
+     */
+    private function rememberFlexible(string $cacheKey, Closure $fetch): ?array
+    {
+        /** @var T|null */
+        return Cache::flexible(
+            $cacheKey,
+            [self::RESULT_TTL, self::STALE_TTL],
+            function () use ($cacheKey, $fetch): ?array {
+                $fresh = $fetch();
+
+                if ($fresh !== null) {
+                    return $fresh;
+                }
+
+                $previous = Cache::get($cacheKey);
+
+                return is_array($previous) ? $previous : null;
+            },
+            lock: ['seconds' => self::REFRESH_LOCK_SECONDS],
+        );
     }
 
     /**

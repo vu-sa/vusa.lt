@@ -69,10 +69,20 @@ export function csrfHeaders(): Record<string, string> {
 }
 
 let socketId: () => string | null = () => null;
+const mutationListeners = new Set<() => void>();
 
 /** Set by the live transport. Importing Inertia's own resolver would load all of its core into every spec. */
 export function sendSocketIdFrom(resolve: () => string | null): void {
   socketId = resolve;
+}
+
+/** Notified after any successful non-GET request so admin caches can drop stale prefetches. */
+export function onApiMutation(listener: () => void): () => void {
+  mutationListeners.add(listener);
+
+  return () => {
+    mutationListeners.delete(listener);
+  };
 }
 
 export function jsonHeaders(withBody: boolean): Record<string, string> {
@@ -220,6 +230,8 @@ export async function apiRequest<T = unknown>(
     notifySessionExpired();
   } else if (!result.ok && showErrorToast) {
     toast.error(result.message ?? $t('common.request_failed'));
+  } else if (result.ok && (options.method ?? 'GET') !== 'GET') {
+    mutationListeners.forEach((listener) => listener());
   }
 
   return result;

@@ -4,11 +4,15 @@ namespace App\Services;
 
 use App\Models\Navigation;
 use App\Models\News;
+use App\Services\ContentResolution\ContentPartResolver;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class NavigationService
 {
+    /** Navigation flushes its own tag on edits while still clearing when resolved news visibility changes. */
+    public const array CACHE_TAGS = ['navigation', ContentPartResolver::CACHE_TAG];
+
     /**
      * Cache TTL in seconds (1 hour)
      */
@@ -29,7 +33,7 @@ class NavigationService
         $observedAt = now();
         $subdomain = Str::before(request()->getHost(), '.');
 
-        return Cache::tags(['resolved_content'])->remember("navigation:public:{$subdomain}:{$locale}",
+        return Cache::tags(self::CACHE_TAGS)->remember("navigation:public:{$subdomain}:{$locale}",
             fn () => News::publicationCacheSeconds(self::CACHE_TTL, $observedAt), function () use ($locale, $subdomain) {
                 $navigation = Navigation::where('lang', $locale)
                     ->where('is_active', true)
@@ -111,7 +115,7 @@ class NavigationService
         $observedAt = now();
         $subdomain = Str::before(request()->getHost(), '.');
 
-        return Cache::tags(['resolved_content'])->remember("navigation:footer:{$subdomain}:{$locale}",
+        return Cache::tags(self::CACHE_TAGS)->remember("navigation:footer:{$subdomain}:{$locale}",
             fn () => News::publicationCacheSeconds(self::CACHE_TTL, $observedAt), function () use ($locale, $subdomain) {
                 $navigation = Navigation::where('lang', $locale)
                     ->where('is_active', true)
@@ -250,7 +254,7 @@ class NavigationService
      */
     public static function clearCache(): void
     {
-        Cache::tags(['resolved_content'])->flush();
+        Cache::tags(['navigation'])->flush();
 
         foreach (self::LOCALES as $locale) {
             Cache::forget("navigation:public:{$locale}");

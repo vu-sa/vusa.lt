@@ -41,8 +41,8 @@ class PublicPageController extends PublicController
         $cacheKey = "homepage_content_{$this->tenant->id}_{$locale}";
 
         $content = Cache::tags(['homepage'])
-            ->remember($cacheKey, 3600, fn () => $this->homepageContentForLocale($this->tenant, $locale)
-                ?? $this->homepageContentForLocale(Tenant::main(), $locale));
+            ->flexible($cacheKey, [3600, 86400], fn () => $this->homepageContentForLocale($this->tenant, $locale)
+                ?? $this->homepageContentForLocale(Tenant::main(), $locale), lock: ['seconds' => 30]);
 
         // Only authenticated users pay for edit-link resolution.
         if (Auth::check()) {

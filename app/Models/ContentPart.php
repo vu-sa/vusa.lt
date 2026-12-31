@@ -391,6 +391,7 @@ class ContentPart extends Model
     {
         $cacheKey = $this->htmlCacheKey();
         Cache::forget($cacheKey);
+        Cache::forget($cacheKey.'_texts');
     }
 
     private function htmlCacheKey(): string

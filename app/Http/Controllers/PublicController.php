@@ -84,10 +84,10 @@ class PublicController extends Controller
     {
         // The tenant's own banners come first, each group in a fresh random order per request.
         [$tenantBanners, $mainBanners] = Cache::tags(['banners'])
-            ->remember("banner_groups_{$this->tenant->id}", 3600, fn () => [
+            ->flexible("banner_groups_{$this->tenant->id}", [3600, 86400], fn () => [
                 $this->tenant->isMain() ? (new Banner)->newCollection() : $this->tenant->banners()->where('is_active', 1)->with('media')->get(),
                 Tenant::main()->banners()->where('is_active', 1)->with('media')->get(),
-            ]);
+            ], lock: ['seconds' => 30]);
 
         Inertia::share('tenant.banners', $tenantBanners->shuffle()->merge($mainBanners->shuffle())->values()
             ->map(fn (Banner $banner): array => [...$banner->withoutRelations()->toArray(), 'image_media' => $banner->imageData('image')]));
@@ -99,14 +99,14 @@ class PublicController extends Controller
         $cacheKey = "tenant_links_{$this->tenant->id}_{$locale}";
 
         $quickLinks = Cache::tags(['quick_links', PublicCacheTags::quickLinks($this->tenant->id, $locale)])
-            ->remember($cacheKey, 3600, fn () => QuickLink::query()
+            ->flexible($cacheKey, [3600, 86400], fn () => QuickLink::query()
                 ->where([
                     ['tenant_id', $this->tenant->id],
                     ['lang', $locale],
                     ['is_active', true],
                 ])
                 ->orderBy('order')
-                ->get(['id', 'link', 'text', 'icon', 'is_important']));
+                ->get(['id', 'link', 'text', 'icon', 'is_important']), lock: ['seconds' => 30]);
 
         $hiddenLinks = app(PublicUrlService::class)->hiddenNewsLinks($quickLinks->pluck('link'), $this->subdomain);
         $quickLinks = $quickLinks->reject(fn (QuickLink $link) => isset($hiddenLinks[$link->link]))->values();

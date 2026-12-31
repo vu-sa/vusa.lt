@@ -14,6 +14,7 @@ import {
 } from './Composables/useAccessibilityPreferences';
 import { initPWA } from './Composables/usePWA';
 import { initProgress } from './Composables/useTutorialProgress';
+import { initAdminClientCache } from './Plugins/adminClientCache';
 import { createLiveTransport } from './Plugins/inertiaLive';
 import { mountTranslatedApp } from './Utils/mountTranslatedApp';
 import { createTranslationResolver, type TranslationModule } from './Utils/resolveTranslations';
@@ -33,6 +34,8 @@ http.onError((error) => {
 // Without this, a visit's 419 also opens Laravel's error page in Inertia's modal, over the toast.
 router.on('httpException', (event) => event.detail.response.status !== 419);
 
+initAdminClientCache();
+
 const AdminLayout = defineAsyncComponent(() => import('./Components/Layouts/AdminLayout.vue'));
 
 const metaTitle = window.document.getElementsByTagName('title')[0]?.innerText || 'VU SA';
@@ -46,6 +49,9 @@ void createInertiaApp({
     return title ? `${title} - VU SA` : pageTitle;
   },
   defaults: {
+    prefetch: {
+      cacheFor: ['15s', '1m'],
+    },
     visitOptions: (href, options) => {
       return { viewTransition: !isReducedMotionActive() && wantsViewTransition(options) };
     },

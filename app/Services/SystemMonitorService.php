@@ -328,10 +328,11 @@ class SystemMonitorService
             ]);
         }
 
-        $probe = Cache::remember(
+        $probe = Cache::flexible(
             'system.mail_status',
-            self::MAIL_CHECK_TTL,
-            fn () => $this->probeMailTransport()
+            [self::MAIL_CHECK_TTL, self::MAIL_CHECK_TTL * 6],
+            fn () => $this->probeMailTransport(),
+            lock: ['seconds' => 15],
         );
 
         return array_merge($config, $probe);
@@ -415,11 +416,16 @@ class SystemMonitorService
             ];
         }
 
-        $probe = Cache::remember('system.mailman_status', self::MAIL_CHECK_TTL, fn (): array => [
-            'api' => $this->probe(fn () => $mailman->ping()),
-            'archive' => $hyperkitty->isConfigured() ? $this->probe(fn () => $hyperkitty->ping()) : 'not configured',
-            'checked_at' => now()->toISOString(),
-        ]);
+        $probe = Cache::flexible(
+            'system.mailman_status',
+            [self::MAIL_CHECK_TTL, self::MAIL_CHECK_TTL * 6],
+            fn (): array => [
+                'api' => $this->probe(fn () => $mailman->ping()),
+                'archive' => $hyperkitty->isConfigured() ? $this->probe(fn () => $hyperkitty->ping()) : 'not configured',
+                'checked_at' => now()->toISOString(),
+            ],
+            lock: ['seconds' => 15],
+        );
 
         $warningMessage = match (true) {
             $probe['archive'] !== 'ok' => 'Archive: '.$probe['archive'],

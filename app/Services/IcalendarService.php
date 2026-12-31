@@ -15,6 +15,8 @@ class IcalendarService
      */
     private const int CACHE_TTL = 3600;
 
+    private const int STALE_TTL = 86400;
+
     /**
      * @param  Collection<CalendarModel>  $calendars  Calendar events to parse
      * @param  bool  $en  Use English translations
@@ -61,7 +63,7 @@ class IcalendarService
         $lang = in_array(request()->lang, ['lt', 'en'], true) ? request()->lang : 'lt';
         $cacheKey = "ical:calendar:{$lang}";
 
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($lang) {
+        return Cache::flexible($cacheKey, [self::CACHE_TTL, self::STALE_TTL], function () use ($lang) {
             if ($lang === 'en') {
                 $calendars = CalendarModel::query()->where('is_international', true)->where('is_draft', false)->orderBy('date', 'desc')->select('id', 'date', 'end_date', 'title', 'description', 'location', 'is_all_day', 'cto_url')->take(250)->get();
             } else {
@@ -75,7 +77,7 @@ class IcalendarService
                 ->get();
 
             return $calendar;
-        });
+        }, lock: ['seconds' => 30]);
     }
 
     /**

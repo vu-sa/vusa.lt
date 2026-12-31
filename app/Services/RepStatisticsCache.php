@@ -44,20 +44,24 @@ class RepStatisticsCache
         $locale = $localized ? app()->getLocale() : '';
         $key = 'visak:statistics:v7:'.md5($scope.':'.$locale.':'.today()->toDateString().':'.self::revision($history, $tenantIds));
 
+        $freshTtl = $ttl ?? ($history ? 86400 : 600);
+        $staleTtl = $ttl !== null ? $ttl * ($history ? 7 : 6) : ($history ? 604800 : 3600);
+
         // One forced rebuild per key every few seconds: the revision already follows every write,
         // so ?refresh=1 must not let a caller keep evicting an entry everyone shares.
         $rebuild = $refresh && Cache::add($key.':refreshed', true, 10);
 
-        if (! $rebuild && ($cached = Cache::get($key)) !== null) {
-            return $cached;
+        if (! $rebuild && Cache::has($key)) {
+            return Cache::flexible($key, [$freshTtl, $staleTtl], $compute, lock: ['seconds' => 60]);
         }
 
-        return Cache::lock($key.':lock', 60)->block(10, function () use ($key, $compute, $history, $ttl, $rebuild) {
+        // Cold misses and forced rebuilds stay locked against thundering herds; warm hits use flexible SWR above.
+        return Cache::lock($key.':lock', 60)->block(10, function () use ($key, $compute, $freshTtl, $staleTtl, $rebuild) {
             if ($rebuild) {
                 Cache::forget($key);
             }
 
-            return Cache::remember($key, $ttl ?? ($history ? 86400 : 600), $compute);
+            return Cache::flexible($key, [$freshTtl, $staleTtl], $compute, lock: ['seconds' => 60]);
         });
     }
 

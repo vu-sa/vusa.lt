@@ -27,6 +27,8 @@ class CityWeather
 
     private const int CACHE_MINUTES = 10;
 
+    private const int STALE_MINUTES = 60;
+
     private const int FAILURE_CACHE_MINUTES = 2;
 
     /** A station silent for longer than this has no current weather. */
@@ -45,7 +47,20 @@ class CityWeather
 
         $cached = Cache::get($key);
 
-        $cached ??= $this->refresh($key, $city);
+        if ($cached === false) {
+            return null;
+        }
+
+        if (is_array($cached)) {
+            return Cache::flexible(
+                $key,
+                [self::CACHE_MINUTES * 60, self::STALE_MINUTES * 60],
+                fn (): array => $this->fetch($city) ?? $cached,
+                lock: ['seconds' => self::TIMEOUT + 5],
+            );
+        }
+
+        $cached = $this->refresh($key, $city);
 
         return is_array($cached) ? $cached : null;
     }
@@ -65,11 +80,21 @@ class CityWeather
                     return $cached;
                 }
 
-                $fresh = $this->fetch($city) ?? false;
-                // Failed lookups cache briefly so a single transient timeout does not blank weather city-wide.
-                Cache::put($key, $fresh, now()->addMinutes($fresh === false ? self::FAILURE_CACHE_MINUTES : self::CACHE_MINUTES));
+                $fresh = $this->fetch($city);
 
-                return $fresh;
+                if ($fresh === null) {
+                    // Failed lookups cache briefly so a single transient timeout does not blank weather city-wide.
+                    Cache::put($key, false, now()->addMinutes(self::FAILURE_CACHE_MINUTES));
+
+                    return false;
+                }
+
+                return Cache::flexible(
+                    $key,
+                    [self::CACHE_MINUTES * 60, self::STALE_MINUTES * 60],
+                    static fn (): array => $fresh,
+                    lock: ['seconds' => self::TIMEOUT + 5],
+                );
             });
         } catch (LockTimeoutException) {
             return false;

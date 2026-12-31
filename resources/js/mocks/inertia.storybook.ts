@@ -11,6 +11,7 @@ export const {
   useRemember,
   usePoll,
   router,
+  http,
   useHttp,
   Head,
   Link,
