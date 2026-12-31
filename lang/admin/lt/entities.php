@@ -218,8 +218,9 @@ return [
             'BA' => 'Bakalauras',
             'MA' => 'Magistras',
             'PHD' => 'Daktaras',
-            'INTEGRATED_STUDIES' => 'Vientisosios studijos',
+            'INTEGRATED_STUDIES' => 'Vientisosios',
             'PROFESSIONAL_PEDAGOGY' => 'Profesinės pedagogikos studijos',
+            'MINOR_STUDIES' => 'Gretutinės',
             'OTHER' => 'Kita',
         ],
         'languages_options' => [

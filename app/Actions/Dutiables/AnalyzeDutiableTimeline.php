@@ -10,6 +10,7 @@ use App\Support\Dutiables\BaseTermCoverage;
 use App\Support\Dutiables\CadenceMatcher;
 use App\Support\Dutiables\DutiableDiagnostic;
 use App\Support\Dutiables\ExOfficioSeatDates;
+use App\Support\Dutiables\StudyScopeKey;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -172,6 +173,7 @@ class AnalyzeDutiableTimeline
     private static function overlapsAndBoundaries(Collection $rows, array $periods): array
     {
         $findings = [];
+        new EloquentCollection($rows->all())->loadMissing(['duty:id,contacts_grouping', 'studyPrograms:id']);
 
         $groups = $rows->groupBy(fn (Dutiable $row) => implode('|', [$row->duty_id, $row->dutiable_id, $row->tenant_id]));
 
@@ -186,6 +188,11 @@ class AnalyzeDutiableTimeline
                 $laterStart = $periods[$later->id]['start'];
 
                 if ($earlierEnd === null || $earlierEnd > $laterStart) {
+                    if ($earlier->duty?->allowsConcurrentTerms()
+                        && StudyScopeKey::forTerm($earlier) !== StudyScopeKey::forTerm($later)) {
+                        continue;
+                    }
+
                     $findings[] = new DutiableDiagnostic(
                         'overlap',
                         DutiableDiagnostic::SEVERITY_ERROR,

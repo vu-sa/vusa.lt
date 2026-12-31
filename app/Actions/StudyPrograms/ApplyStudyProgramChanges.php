@@ -209,7 +209,7 @@ final class ApplyStudyProgramChanges
                 $degrees = $decision['degrees'] ?? [];
                 if (($codes === [] && $degrees === []) || count($codes) > 20
                     || array_any($codes, fn (string $code): bool => ! isset($comparison->official[$code]) || $comparison->official[$code]->deregisteredOn !== null)
-                    || array_diff($degrees, array_diff(DegreeEnum::values(), [DegreeEnum::OTHER->value])) !== []) {
+                    || array_diff($degrees, array_map(fn (DegreeEnum $degree): string => $degree->value, DegreeEnum::wholeLevels())) !== []) {
                     throw ValidationException::withMessages(['decisions' => __('study_program_import.invalid_split')]);
                 }
                 $splits['split:'.$id] = [

@@ -165,3 +165,25 @@ test('teaching languages are read only when every part names one', function (str
     ['Verslas (anglų k., Vilniuje)', null, 'anglų k., Vilniuje'],
     ['Verslas (anglų k., kita: prancūzų ir vokiečių kalbomis)', null, 'anglų k., kita: prancūzų ir vokiečių kalbomis'],
 ]);
+
+test('registry and admission list recognise minor-study codes such as MX004G01 as MINOR_STUDIES', function (): void {
+    $stream = fopen('php://temp', 'w+b');
+    fwrite($stream, <<<'CSV'
+prg_valst_kodas,prg_pavad_lt,prg_pavad_en,stud_pakopa_lt,prg_reg_inst_kodas,prg_isreg_data,prg_paskut_kitimas
+MX004G01,Dalyko pedagogika,Subject Pedagogy,Pirmosios pakopos studijos,211950810,,2026-01-10
+CSV);
+    rewind($stream);
+    try {
+        $registry = RegistryCsv::parse($stream);
+    } finally {
+        fclose($stream);
+    }
+
+    $admission = AdmissionListText::parse("FILOSOFIJOS FAKULTETAS\n1 MX004G01 Dalyko pedagogika");
+
+    expect($registry->programs)->toHaveKey('MX004G01')
+        ->and($registry->programs['MX004G01']->degree)->toBe(DegreeEnum::MINOR_STUDIES)
+        ->and($admission->programs)->toHaveKey('MX004G01')
+        ->and($admission->programs['MX004G01']->degree)->toBe(DegreeEnum::MINOR_STUDIES)
+        ->and($admission->programs['MX004G01']->tenantAlias)->toBe('fsf');
+});

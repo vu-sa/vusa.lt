@@ -15,7 +15,7 @@ final class StudyProgramUsagePresenter
      * Every term that keeps the programme from being deleted, current ones first. Terms on duties
      * the viewer may not open are only counted.
      *
-     * @return array{terms: list<array{id: string, start_date: string, end_date: string|null, person: array{id: string|null, name: string, pronouns: string|null, profile_photo_path: string|null, profile_photo_focal_point: string|null}, duty: array{id: string|null, name: string, institution: string|null}, use_original_duty_name: bool, cadences: list<array{id: string}>}>, cadences: list<array{id: string, label: string, start_date: string, end_date: string}>, hidden_count: int}
+     * @return array{terms: list<array{id: string, start_date: string, end_date: string|null, study_program_note: string|null, person: array{id: string|null, name: string, pronouns: string|null, profile_photo_path: string|null, profile_photo_focal_point: string|null}, duty: array{id: string|null, name: string, institution: string|null}, use_original_duty_name: bool, cadences: list<array{id: string}>}>, cadences: list<array{id: string, label: string, start_date: string, end_date: string}>, hidden_count: int}
      */
     public static function forEdit(StudyProgram $program, User $viewer): array
     {
@@ -41,7 +41,7 @@ final class StudyProgramUsagePresenter
 
     /**
      * @param  list<array{id: string}>  $cadences
-     * @return array{id: string, start_date: string, end_date: string|null, person: array{id: string|null, name: string, pronouns: string|null, profile_photo_path: string|null, profile_photo_focal_point: string|null}, duty: array{id: string|null, name: string, institution: string|null}, use_original_duty_name: bool, cadences: list<array{id: string}>}
+     * @return array{id: string, start_date: string, end_date: string|null, study_program_note: string|null, person: array{id: string|null, name: string, pronouns: string|null, profile_photo_path: string|null, profile_photo_focal_point: string|null}, duty: array{id: string|null, name: string, institution: string|null}, use_original_duty_name: bool, cadences: list<array{id: string}>}
      */
     private static function term(Dutiable $row, array $cadences): array
     {
@@ -52,6 +52,7 @@ final class StudyProgramUsagePresenter
             'id' => $row->id,
             'start_date' => $row->start_date->toDateString(),
             'end_date' => $row->end_date?->toDateString(),
+            'study_program_note' => $row->getRawOriginal('study_program_note') === null ? null : (string) $row->study_program_note,
             'person' => [
                 'id' => $user === null || $user->trashed() ? null : $user->id,
                 'name' => $user->name ?? '',

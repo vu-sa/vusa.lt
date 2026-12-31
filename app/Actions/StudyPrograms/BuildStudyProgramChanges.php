@@ -239,7 +239,7 @@ final class BuildStudyProgramChanges
 
         // Nearly every row says BA, so an unmarked one says nothing about being a master's programme.
         $unprovenLevel = $levels === [] && $program->degree === DegreeEnum::BA->value
-            && in_array($candidates[0]->degree ?? null, [DegreeEnum::MA, DegreeEnum::PROFESSIONAL_PEDAGOGY], true);
+            && in_array($candidates[0]->degree ?? null, [DegreeEnum::MA, DegreeEnum::PROFESSIONAL_PEDAGOGY, DegreeEnum::MINOR_STUDIES], true);
 
         return [$candidates, count($levels) > 1 || $unprovenLevel];
     }

@@ -107,14 +107,14 @@ describe('ContactWithPhoto', () => {
     wrapper.unmount();
   });
 
-  it('names a curator by mentoring language only among curators', () => {
+  it('names a curator by mentoring language without flags on cards', () => {
     const contact = makeContact({ name: 'Ona Onaitė', pronouns: 'ji / jos' });
     const duty = makeDuty({ name: 'VU SA MIF kuratorius', languages: ['lt', 'en'] });
 
     wrapper = mountCard(contact, [duty], { mentoring: true });
     const labels = wrapper.get('[data-testid="contact-duty-mentoring"]');
-    expect(labels.findAllComponents({ name: 'LocaleFlag' })).toHaveLength(2);
-    expect(labels.text()).toMatch(/contacts\.curator\s*contacts\.mentor/);
+    expect(labels.findAllComponents({ name: 'LocaleFlag' })).toHaveLength(0);
+    expect(labels.text()).toBe('contacts.curator · contacts.mentor');
     expect(wrapper.text()).not.toContain('MIF');
     wrapper.unmount();
 

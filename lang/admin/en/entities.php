@@ -189,8 +189,9 @@ return [
             'BA' => 'Bachelor\'s',
             'MA' => 'Master\'s',
             'PHD' => 'PhD',
-            'INTEGRATED_STUDIES' => 'Integrated studies',
+            'INTEGRATED_STUDIES' => 'Integrated',
             'PROFESSIONAL_PEDAGOGY' => 'Professional pedagogy',
+            'MINOR_STUDIES' => 'Minor',
             'OTHER' => 'Other',
         ],
         'languages_options' => [

@@ -175,16 +175,16 @@
                 answers "there is one" when the question is "which".
               -->
               <span
-                v-if="lane.row?.extras?.study_program && !narrowLabels"
-                class="max-w-20 shrink truncate text-xs opacity-70"
-                :title="lane.row.extras.study_program"
+                v-if="laneStudyScope(lane.row?.extras) && !narrowLabels"
+                class="max-w-28 shrink truncate text-xs opacity-70"
+                :title="laneStudyScope(lane.row?.extras)"
               >
-                {{ lane.row.extras.study_program }}
+                {{ laneStudyScope(lane.row?.extras) }}
               </span>
               <DutiableExtrasBadge
                 v-if="lane.row?.extras && !narrowLabels"
                 :extras="lane.row.extras"
-                :omit="['study_program']"
+                :omit="['study_program', 'study_program_note']"
               />
               <!--
                 How long the seat was held, right-aligned so the column reads as one number
@@ -367,6 +367,10 @@ function laneLabel(lane: TimelineLayoutRow): string {
       ? timelineDutyName(lane.row, usePage().props.app.locale)
       : '—'
     : (lane.row?.holder_name ?? '—');
+}
+
+function laneStudyScope(extras?: ParsedRow['extras']): string {
+  return [extras?.study_program, extras?.study_program_note].filter(Boolean).join(' · ');
 }
 
 /**

@@ -39,8 +39,8 @@ final class RegistryCsv
                 $latest = $change;
             }
 
-            $degree = self::degree($read('stud_pakopa_lt'));
             $code = $read('prg_valst_kodas');
+            $degree = self::degree($read('stud_pakopa_lt'), $code);
             $name = preg_replace('/\s+/u', ' ', $read('prg_pavad_lt'));
             if ($degree === null || ! preg_match(OfficialStudyProgram::CODE_PATTERN, $code) || ! $name) {
                 continue;
@@ -59,9 +59,10 @@ final class RegistryCsv
         return new StudyProgramSource($programs, $latest);
     }
 
-    private static function degree(string $cycle): ?DegreeEnum
+    private static function degree(string $cycle, string $code = ''): ?DegreeEnum
     {
         return match (true) {
+            preg_match(OfficialStudyProgram::MINOR_CODE_PATTERN, $code) === 1 || mb_stripos($cycle, 'gretutin') !== false => DegreeEnum::MINOR_STUDIES,
             str_contains($cycle, '(pedagogikos)') => DegreeEnum::PROFESSIONAL_PEDAGOGY,
             str_starts_with($cycle, 'Pirmosios') => DegreeEnum::BA,
             str_starts_with($cycle, 'Antrosios') => DegreeEnum::MA,

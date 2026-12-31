@@ -48,6 +48,18 @@ describe('MemberTermRow', () => {
     expect(wrapper.get('[data-testid="member-term-study-scope"]').text()).toMatch(
       /, Genetika, Biologija$/,
     );
+    await wrapper.setProps({
+      user: {
+        ...user,
+        pivot: {
+          study_programs: [{ name: 'Genetika' }],
+          study_program_note: '1 grupė',
+        },
+      },
+    });
+    expect(wrapper.get('[data-testid="member-term-study-scope"]').text()).toBe(
+      'Genetika · 1 grupė',
+    );
     await wrapper.setProps({ user });
     expect(wrapper.find('[data-testid="member-term-study-scope"]').exists()).toBe(false);
   });

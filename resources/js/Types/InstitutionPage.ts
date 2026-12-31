@@ -70,6 +70,9 @@ export interface PastMemberTerm {
     end_date: string | null;
     additional_photo: string | null;
     additional_photo_focal_point: string | null;
+    study_programs?: { id: string; name: string; degree: string; languages: string[] | null }[];
+    study_degrees?: string[];
+    study_program_note?: string | null;
   };
 }
 

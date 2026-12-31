@@ -98,6 +98,7 @@ export interface StudyProgramTerm {
   id: string;
   start_date: string;
   end_date: string | null;
+  study_program_note?: string | null;
   person: {
     id: string | null;
     name: string;

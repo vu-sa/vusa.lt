@@ -4,7 +4,7 @@ export interface CuratorSection {
   kind: 'program' | 'level' | 'other';
   name: string | null;
   degree: string | null;
-  people: { contact_id: string; languages: string[] }[];
+  people: { contact_id: string; languages: string[]; note?: string | null }[];
 }
 
 /** A duty as a public contact card shows it. */

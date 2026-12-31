@@ -243,7 +243,6 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
         'Duty list',
         'Duty',
         'Duty form',
-        'Duty institution change',
         'Duty holders',
         'Link previous duty',
         'Separate duty history',

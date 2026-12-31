@@ -78,6 +78,7 @@ interface Term {
   tenant_id?: number | null;
   study_programs?: { id: string; name?: string }[];
   study_degrees?: string[];
+  study_program_note?: string | { lt?: string | null; en?: string | null } | null;
 }
 
 const props = defineProps<{

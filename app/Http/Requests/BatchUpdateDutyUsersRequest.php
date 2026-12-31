@@ -13,7 +13,9 @@ use App\Models\User;
 use App\Rules\UniqueAmongTrashed;
 use App\Services\Duties\DutyAssignmentService;
 use App\Services\ModelAuthorizer;
+use App\Support\Dutiables\DutiablePeriods;
 use App\Support\Dutiables\DutiableQuotaPeriods;
+use App\Support\Dutiables\StudyScopeKey;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
@@ -84,7 +86,7 @@ class BatchUpdateDutyUsersRequest extends FormRequest
                 'bail',
                 'required',
                 'string',
-                'distinct:ignore_case',
+                ...($duty->allowsConcurrentTerms() ? [] : ['distinct:ignore_case']),
                 function ($attribute, $value, $fail): void {
                     if (str_starts_with($value, 'new-')) {
                         return;
@@ -95,8 +97,8 @@ class BatchUpdateDutyUsersRequest extends FormRequest
                     }
                 },
             ],
-            // The term a handover adds to; it must also be listed in expected_terms.
-            'user_changes.*.term_id' => ['nullable', 'ulid', 'in_array:expected_terms.*.id'],
+            // Handover additions reference expected_terms; concurrent removals may target a specific term on this duty.
+            'user_changes.*.term_id' => ['nullable', 'ulid', $this->termIdRule($duty)],
             'expected_terms' => ['nullable', 'array', 'list'],
             'expected_terms.*.id' => ['required', 'ulid', 'distinct'],
             'expected_terms.*.user_id' => ['required', 'ulid'],
@@ -127,7 +129,7 @@ class BatchUpdateDutyUsersRequest extends FormRequest
                 },
             ],
             'user_changes.*.study_degrees' => ['bail', 'nullable', 'array', 'list', $distinct],
-            'user_changes.*.study_degrees.*' => ['required', Rule::enum(DegreeEnum::class)->except(DegreeEnum::OTHER)],
+            'user_changes.*.study_degrees.*' => ['required', Rule::enum(DegreeEnum::class)->only(DegreeEnum::wholeLevels())],
             'user_changes.*.study_program_note' => 'nullable|array:lt,en',
             'user_changes.*.study_program_note.lt' => 'nullable|string|max:100',
             'user_changes.*.study_program_note.en' => 'nullable|string|max:100',
@@ -139,6 +141,32 @@ class BatchUpdateDutyUsersRequest extends FormRequest
             'new_users.*.temp_id' => 'required|string',
             ...$this->personPhotoRules('new_users.*.profile_photo_media', null),
         ];
+    }
+
+    private function termIdRule(Duty $duty): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($duty): void {
+            if ($value === null) {
+                return;
+            }
+            [, $index] = explode('.', $attribute);
+            if ($this->input("user_changes.{$index}.action") === 'remove') {
+                $userId = (string) $this->input("user_changes.{$index}.user_id");
+                $exists = app(DutyAssignmentService::class)
+                    ->manualTerms($duty->id, $userId, $this->actingTenantId())
+                    ->notEnded()->whereKey($value)->exists();
+                if (! $exists) {
+                    $fail('validation.exists')->translate();
+                }
+
+                return;
+            }
+
+            $expectedIds = collect($this->input('expected_terms', []))->pluck('id')->all();
+            if (! in_array($value, $expectedIds, true)) {
+                $fail('validation.in_array')->translate(['other' => 'expected_terms.*.id']);
+            }
+        };
     }
 
     private function photoPerson(string $attribute): ?User
@@ -207,10 +235,50 @@ class BatchUpdateDutyUsersRequest extends FormRequest
             }
 
             $changes = collect($v->validated()['user_changes']);
+            $this->validateConcurrentChanges($v, $changes->all());
+            if ($v->errors()->isNotEmpty()) {
+                return;
+            }
             if ($changes->contains('action', 'add')) {
                 $this->validateQuota($v);
             }
         });
+    }
+
+    /** @param array<int, array<string, mixed>> $changes */
+    private function validateConcurrentChanges(Validator $v, array $changes): void
+    {
+        /** @var Duty $duty */
+        $duty = $this->route('duty');
+        if (! $duty->allowsConcurrentTerms()) {
+            return;
+        }
+
+        $seenRemovals = [];
+        $additionsByUser = [];
+        foreach ($changes as $index => $change) {
+            $userKey = strtolower((string) $change['user_id']);
+            if ($change['action'] === 'remove') {
+                $removeKey = $userKey.'|'.strtolower((string) ($change['term_id'] ?? '*'));
+                if (isset($seenRemovals[$removeKey])) {
+                    $v->errors()->add("user_changes.$index.user_id", __('validation.distinct', ['attribute' => "user_changes.$index.user_id"]));
+                }
+                $seenRemovals[$removeKey] = true;
+
+                continue;
+            }
+
+            $period = DutiableQuotaPeriods::dates($change['start_date'] ?? today()->toDateString(), $change['end_date'] ?? null);
+            $scopeKey = StudyScopeKey::forAttributes($change);
+            foreach ($additionsByUser[$userKey] ?? [] as $other) {
+                if ($other['scope'] === $scopeKey && DutiablePeriods::overlap($other['period'], $period) > 0) {
+                    $v->errors()->add("user_changes.$index.user_id", __('dutiables.assign.already_assigned'));
+
+                    break;
+                }
+            }
+            $additionsByUser[$userKey][] = ['period' => $period, 'scope' => $scopeKey];
+        }
     }
 
     private function validateQuota(Validator $v): void
