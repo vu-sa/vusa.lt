@@ -46,9 +46,7 @@
           <span
             v-if="count !== undefined && count !== null"
             class="text-xs font-normal tracking-normal text-muted-foreground"
-            :class="
-              variant !== 'home' && 'rounded-sm bg-foreground/[0.07] px-2 py-0.5 tabular-nums'
-            "
+            :class="variant !== 'home' && 'rounded-sm u-tag px-2 py-0.5 tabular-nums'"
             data-slot="overview-section-count"
           >
             {{ count }}
