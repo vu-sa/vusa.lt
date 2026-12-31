@@ -59,10 +59,10 @@ class ApprovalService
             $this->lockApprovable($approvable, $submission);
 
             $step ??= $approvable->currentApprovalStep();
-            $this->ensureDecisionAllowed($approvable, $user, $step, $decision);
+            $this->ensureDecisionAllowed($approvable, $user, $step, $decision, $expectedState);
 
             if ($approvable instanceof ReservationResource) {
-                $this->applyReservationChecks($approvable, $user, $decision, $expectedState, $approvedQuantity, $closingOldRequest);
+                $this->applyReservationChecks($approvable, $user, $decision, $approvedQuantity, $closingOldRequest);
             }
 
             $approval = Approval::create([
@@ -108,12 +108,17 @@ class ApprovalService
     }
 
     /** @param ApprovableModel $approvable */
-    private function ensureDecisionAllowed(Model&Approvable $approvable, User $user, int $step, ApprovalDecision $decision): void
+    private function ensureDecisionAllowed(Model&Approvable $approvable, User $user, int $step, ApprovalDecision $decision, ?string $expectedState): void
     {
         if (! $approvable->canBeApprovedBy($user, $step, $decision)) {
             throw new \InvalidArgumentException($approvable instanceof Survey
                 ? __('surveys.flash.cannot_decide')
                 : __('reservations.messages.decision_forbidden'));
+        }
+
+        // Before the transition check, so a stale dialog learns that the item changed.
+        if ($approvable instanceof ReservationResource) {
+            $this->ensureExpectedState($approvable, $expectedState);
         }
 
         if (! $approvable->isDecisionAllowed($decision)) {
@@ -125,12 +130,9 @@ class ApprovalService
         ReservationResource $approvable,
         User $user,
         ApprovalDecision $decision,
-        ?string $expectedState,
         ?int $approvedQuantity,
         bool $closingOldRequest,
     ): void {
-        $this->ensureExpectedState($approvable, $expectedState);
-
         // A dialog left open past the booking's end would otherwise reserve time already gone.
         if ($decision === ApprovalDecision::Approved && ! $closingOldRequest
             && $approvable->state->getValue() === 'created' && $approvable->end_time?->isPast()) {
