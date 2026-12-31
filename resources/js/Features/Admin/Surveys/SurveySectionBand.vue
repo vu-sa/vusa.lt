@@ -174,7 +174,6 @@
           summarizeVisibility(question.visible_if, sections, locale, typeMap, $t)
         "
         :errors="errorsForQuestion(sectionIndex, questionIndex)"
-        :has-errors="Object.keys(errorsForQuestion(sectionIndex, questionIndex)).length > 0"
         :missing="questionMissing[questionIndex] ?? 0"
         :has-text="Boolean(question.question[locale].trim() || question.question.lt.trim())"
         :display-text="
@@ -183,19 +182,6 @@
           $t('surveys.editor.untitled_question')
         "
         :type-label="typeLabel(question.type)"
-        @toggle="emit('toggle-question', question.localKey)"
-        @close="emit('close-question')"
-        @remove="emit('remove-question', questionIndex)"
-        @unlink-template="emit('unlink-question-template', questionIndex)"
-        @update:question="emit('update-question', questionIndex, $event)"
-        @request-type-change="emit('request-type-change', questionIndex, $event)"
-        @request-toggle-required="emit('request-toggle-required', questionIndex, $event)"
-        @request-remove-option="
-          (optIdx, apply) => emit('request-remove-option', questionIndex, optIdx, apply)
-        "
-        @request-toggle-other="emit('request-toggle-other', questionIndex, $event)"
-        @request-remove-row="emit('request-remove-row', questionIndex, $event)"
-        @request-replace-scale="emit('request-replace-scale', questionIndex, $event)"
       />
     </ol>
     <p
@@ -272,7 +258,6 @@ import {
 } from '@/Components/ui/dropdown-menu';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
-import type { SurveyQuestionType } from '@/Types/enums';
 
 import OtherLocaleText from './OtherLocaleText.vue';
 import { canMoveSection, earlierQuestionsFor, summarizeVisibility } from './surveyFlow';
@@ -280,13 +265,7 @@ import SurveyQuestionRow from './SurveyQuestionRow.vue';
 import SurveySectionRouting from './SurveySectionRouting.vue';
 import SurveyTemplateLinkError from './SurveyTemplateLinkError.vue';
 import { formatTemplateLink } from './surveyTree';
-import type {
-  EditorSection,
-  QuestionDraft,
-  QuestionTypeOption,
-  SurveyLocale,
-  SurveyScaleOptions,
-} from './types';
+import type { EditorSection, QuestionTypeOption, SurveyLocale, SurveyScaleOptions } from './types';
 
 const section = defineModel<EditorSection>('section', { required: true });
 
@@ -323,18 +302,7 @@ const emit = defineEmits<{
   'remove-section': [];
   'move-section': [delta: -1 | 1];
   'unlink-section-template': [];
-  'unlink-question-template': [questionIndex: number];
   'toggle-routing': [];
-  'toggle-question': [key: string];
-  'close-question': [];
-  'remove-question': [questionIndex: number];
-  'update-question': [questionIndex: number, next: QuestionDraft];
-  'request-type-change': [questionIndex: number, nextType: SurveyQuestionType];
-  'request-toggle-required': [questionIndex: number, required: boolean];
-  'request-remove-option': [questionIndex: number, optionIndex: number, apply: () => void];
-  'request-toggle-other': [questionIndex: number, enabled: boolean];
-  'request-remove-row': [questionIndex: number, rowIndex: number];
-  'request-replace-scale': [questionIndex: number, apply: () => void];
 }>();
 
 const introRevealed = ref(false);

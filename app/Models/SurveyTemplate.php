@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -37,6 +38,7 @@ use LogicException;
  * @property Carbon|null $deleted_at
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read User|null $createdBy
+ * @property-read Collection<int, SurveyTemplateVersion> $draftOrigins
  * @property-read SurveyTemplateVersion|null $latestVersion
  * @property-read Tenant|null $tenant
  * @property-read Collection<int, SurveyTemplateVersion> $versions
@@ -71,6 +73,30 @@ class SurveyTemplate extends Model implements GuardsForceDelete
                 $template->draft = SurveyTree::fromArray(['settings' => [], 'sections' => $template->draft['sections']])->toArray();
             }
         });
+    }
+
+    #[\Override]
+    public function save(array $options = []): bool
+    {
+        if ($this->exists && ! $this->isDirty('draft')) {
+            return parent::save($options);
+        }
+
+        return $this->getConnection()->transaction(function () use ($options): bool {
+            if (! parent::save($options)) {
+                return false;
+            }
+
+            $this->draftOrigins()->sync(SurveyTree::originVersionIds($this->draft));
+
+            return true;
+        });
+    }
+
+    /** @return BelongsToMany<SurveyTemplateVersion, $this> */
+    public function draftOrigins(): BelongsToMany
+    {
+        return $this->belongsToMany(SurveyTemplateVersion::class, 'survey_template_draft_origins', 'survey_template_id', 'origin_version_id');
     }
 
     #[\Override]

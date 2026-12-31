@@ -62,15 +62,20 @@ final readonly class SurveyTree
         return in_array($key, array_column($this->nodes($question), 'key'), true);
     }
 
-    public static function hasOriginIn(array $tree, array $versionIds): bool
+    /** @return list<string> */
+    public static function originVersionIds(array $tree): array
     {
-        foreach (array_merge($tree['sections'], ...array_column($tree['sections'], 'questions')) as $node) {
-            if (isset($versionIds[$node['origin']['version_id'] ?? ''])) {
-                return true;
+        $versions = [];
+        foreach ($tree['sections'] as $section) {
+            foreach ([$section, ...$section['questions']] as $node) {
+                $id = $node['origin']['version_id'] ?? null;
+                if (is_string($id)) {
+                    $versions[$id] = $id;
+                }
             }
         }
 
-        return false;
+        return array_values($versions);
     }
 
     public function questionCount(): int

@@ -1,6 +1,6 @@
 import { router, useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, toValue, watch, type MaybeRefOrGetter } from 'vue';
+import { computed, ref, toValue, watch, type InjectionKey, type MaybeRefOrGetter } from 'vue';
 
 import { SurveyQuestionType } from '@/Types/enums';
 
@@ -626,3 +626,22 @@ export function useSurveyEditor(options: UseSurveyEditorOptions) {
 }
 
 export type SurveyEditorState = ReturnType<typeof useSurveyEditor>;
+
+type SurveyQuestionEditor = Pick<
+  SurveyEditorState,
+  | 'sections'
+  | 'expandedKey'
+  | 'toggleExpand'
+  | 'requestRemoveQuestion'
+  | 'unlinkQuestionTemplate'
+  | 'updateQuestion'
+  | 'requestChangeQuestionType'
+  | 'requestToggleRequired'
+  | 'requestRemoveOption'
+  | 'requestToggleOther'
+  | 'requestRemoveRow'
+  | 'requestReplaceScale'
+>;
+
+export const surveyQuestionEditorKey: InjectionKey<SurveyQuestionEditor> =
+  Symbol('surveyQuestionEditor');

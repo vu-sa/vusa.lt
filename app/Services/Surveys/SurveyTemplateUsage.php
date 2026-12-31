@@ -8,9 +8,9 @@ use App\Models\Survey;
 use App\Models\SurveyQuestion;
 use App\Models\SurveySection;
 use App\Models\SurveyTemplate;
-use App\Models\SurveyTemplateVersion;
 use App\Models\User;
-use App\Support\Surveys\SurveyTree;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 final readonly class SurveyTemplateUsage
 {
@@ -25,11 +25,7 @@ final readonly class SurveyTemplateUsage
             }
         }
 
-        foreach ($this->templateReferences($versions->pluck('id')->flip()->all(), withTrashed: true) as $usage) {
-            return true;
-        }
-
-        return false;
+        return $this->referencingTemplates($template)->withTrashed()->exists();
     }
 
     /** @return array{surveys: list<array{id: string, name: string, tenant: string|null, status: SurveyStatus, version_number: int, kind: string, can_view: bool}>, hidden_count: int, templates: list<array{id: string, name: string, tenant: string|null, kind: SurveyTemplateKind, can_view: bool}>, hidden_template_count: int} */
@@ -54,13 +50,9 @@ final readonly class SurveyTemplateUsage
             ];
         }
 
-        $templateIds = [];
-        foreach ($this->templateReferences($numbers) as $id) {
-            $templateIds[$id] = true;
-        }
-
+        $templates = $this->referencingTemplates($template)->with('tenant')->orderBy('id')->get();
         $templateRows = [];
-        foreach (SurveyTemplate::query()->whereKey(array_keys($templateIds))->with('tenant')->orderBy('id')->get() as $source) {
+        foreach ($templates as $source) {
             if ($viewer->can('view', $source)) {
                 $templateRows[] = [
                     'id' => $source->id,
@@ -76,7 +68,7 @@ final readonly class SurveyTemplateUsage
             'surveys' => $surveyRows,
             'hidden_count' => $total - count($surveyRows),
             'templates' => $templateRows,
-            'hidden_template_count' => count($templateIds) - count($templateRows),
+            'hidden_template_count' => $templates->count() - count($templateRows),
         ];
     }
 
@@ -103,25 +95,18 @@ final readonly class SurveyTemplateUsage
         return $references;
     }
 
-    /** @return iterable<string> */
-    private function templateReferences(array $versions, bool $withTrashed = false): iterable
+    /** @return Builder<SurveyTemplate> */
+    private function referencingTemplates(SurveyTemplate $template): Builder
     {
-        if ($versions === []) {
-            return;
-        }
+        $versions = $template->versions()->select('id');
+        $drafts = DB::table('survey_template_draft_origins')
+            ->whereIn('origin_version_id', clone $versions)
+            ->select('survey_template_id');
+        $published = DB::table('survey_template_version_origins')
+            ->join('survey_template_versions', 'survey_template_versions.id', '=', 'survey_template_version_origins.source_version_id')
+            ->whereIn('origin_version_id', $versions)
+            ->select('survey_template_versions.survey_template_id');
 
-        $templates = SurveyTemplate::query()->withTrashed($withTrashed);
-        foreach ((clone $templates)->select(['id', 'draft'])->lazyById() as $template) {
-            if (SurveyTree::hasOriginIn($template->draft, $versions)) {
-                yield $template->id;
-            }
-        }
-
-        $published = SurveyTemplateVersion::query()->whereIn('survey_template_id', $templates->select('id'));
-        foreach ($published->select(['id', 'survey_template_id', 'tree'])->lazyById() as $version) {
-            if (SurveyTree::hasOriginIn($version->tree, $versions)) {
-                yield $version->survey_template_id;
-            }
-        }
+        return SurveyTemplate::query()->whereIn('id', $drafts->union($published));
     }
 }

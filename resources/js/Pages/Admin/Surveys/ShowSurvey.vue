@@ -143,7 +143,6 @@
           <SurveyQuestionsEditor
             v-show="!comparison || questionsView === 'survey'"
             :picker-context="{ surveyId: survey.id }"
-            :initial-sections="survey.sections"
             :question-types
             :scales
             :editable="canEditQuestions"

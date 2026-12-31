@@ -13,7 +13,7 @@
         ]"
         :aria-expanded="expanded"
         data-testid="toggle-question-row"
-        @click="emit('toggle')"
+        @click="editor.toggleExpand(question.localKey)"
       >
         <span class="w-6 shrink-0 text-right font-mono text-xs text-muted-foreground tabular-nums">
           {{ questionIndex + 1 }}.
@@ -51,7 +51,7 @@
                 {{ $t('surveys.editor.missing_fields', { count: String(missing) }) }}
               </span>
             </template>
-            <template v-if="hasErrors">
+            <template v-if="Object.keys(errors).length > 0">
               <span aria-hidden="true">·</span>
               <span
                 class="inline-flex items-center gap-1 font-medium text-status-danger"
@@ -78,7 +78,7 @@
         size="icon-lg"
         :aria-label="$t('surveys.actions.remove_question')"
         data-testid="remove-question"
-        @click="emit('remove')"
+        @click="act(editor.requestRemoveQuestion)"
       >
         <Trash2 class="size-4 text-muted-foreground hover:text-destructive" aria-hidden="true" />
       </Button>
@@ -88,7 +88,7 @@
       <SurveyTemplateLinkError
         :message="templateError"
         :can-unlink="question.id === null"
-        @unlink="emit('unlink-template')"
+        @unlink="act(editor.unlinkQuestionTemplate)"
       />
     </div>
 
@@ -109,13 +109,13 @@
         :earlier-groups
         :sections
         :is-decider
-        @update:model-value="emit('update:question', $event)"
-        @request-type-change="emit('request-type-change', $event)"
-        @request-toggle-required="emit('request-toggle-required', $event)"
-        @request-remove-option="(idx, apply) => emit('request-remove-option', idx, apply)"
-        @request-toggle-other="emit('request-toggle-other', $event)"
-        @request-remove-row="emit('request-remove-row', $event)"
-        @request-replace-scale="emit('request-replace-scale', $event)"
+        @update:model-value="act(editor.updateQuestion, $event)"
+        @request-type-change="act(editor.requestChangeQuestionType, $event)"
+        @request-toggle-required="act(editor.requestToggleRequired, $event)"
+        @request-remove-option="(idx, apply) => act(editor.requestRemoveOption, idx, apply)"
+        @request-toggle-other="act(editor.requestToggleOther, $event)"
+        @request-remove-row="act(editor.requestRemoveRow, $event)"
+        @request-replace-scale="act(editor.requestReplaceScale, $event)"
       />
 
       <div class="mt-5 flex justify-end border-t border-border pt-3">
@@ -125,7 +125,7 @@
           size="sm"
           voice="sentence"
           data-testid="close-question-row"
-          @click="emit('close')"
+          @click="editor.expandedKey.value = null"
         >
           {{ $t('surveys.actions.done_editing') }}
         </Button>
@@ -137,10 +137,9 @@
 <script setup lang="ts">
 import { AlertCircle, ChevronDown, Trash2 } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed } from 'vue';
+import { computed, inject } from 'vue';
 
 import { Button } from '@/Components/ui/button';
-import type { SurveyQuestionType } from '@/Types/enums';
 
 import type { EarlierQuestionGroup } from './surveyFlow';
 import SurveyQuestionFields from './SurveyQuestionFields.vue';
@@ -149,11 +148,11 @@ import { formatTemplateLink } from './surveyTree';
 import type {
   EditorQuestion,
   EditorSection,
-  QuestionDraft,
   QuestionTypeOption,
   SurveyLocale,
   SurveyScaleOptions,
 } from './types';
+import { surveyQuestionEditorKey } from './useSurveyEditor';
 
 const props = defineProps<{
   question: EditorQuestion;
@@ -168,7 +167,6 @@ const props = defineProps<{
   isDecider: boolean;
   visibilitySummary: string | null;
   errors: Record<string, string>;
-  hasErrors: boolean;
   /** Texts left empty in the shown language. */
   missing: number;
   hasText: boolean;
@@ -176,19 +174,26 @@ const props = defineProps<{
   typeLabel: string;
 }>();
 
-const emit = defineEmits<{
-  toggle: [];
-  close: [];
-  remove: [];
-  'unlink-template': [];
-  'update:question': [next: QuestionDraft];
-  'request-type-change': [nextType: SurveyQuestionType];
-  'request-toggle-required': [required: boolean];
-  'request-remove-option': [index: number, apply: () => void];
-  'request-toggle-other': [enabled: boolean];
-  'request-remove-row': [index: number];
-  'request-replace-scale': [apply: () => void];
-}>();
+const providedEditor = inject(surveyQuestionEditorKey);
+if (!providedEditor) {
+  throw new Error('Survey question rows require an editor.');
+}
+const editor = providedEditor;
+
+function act<Args extends unknown[]>(
+  action: (sectionIndex: number, questionIndex: number, ...args: Args) => void,
+  ...args: Args
+): void {
+  for (const [sectionIndex, section] of editor.sections.value.entries()) {
+    const questionIndex = section.questions.findIndex(
+      (question) => question.localKey === props.question.localKey,
+    );
+    if (questionIndex !== -1) {
+      action(sectionIndex, questionIndex, ...args);
+      return;
+    }
+  }
+}
 
 const templateMeta = computed(() => formatTemplateLink(props.question.template, $t));
 

@@ -11,7 +11,7 @@ import { formStage } from '@/mocks/formStory';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { SurveyQuestionType } from '@/Types/enums';
 
-import SurveyQuestionsEditor from './SurveyQuestionsEditor.vue';
+import { SurveyEditorHarness } from './__tests__/surveyEditorHarness';
 
 const sampleSections = [
   makeServerSection({
@@ -51,7 +51,7 @@ const sampleSections = [
 /** Section and question editor supporting multilingual text, visibility rules, routing and reordering. */
 const meta = preview.meta({
   title: 'Admin/Surveys/Survey questions editor',
-  component: SurveyQuestionsEditor,
+  component: SurveyEditorHarness,
   globals: { surface: 'admin' },
   decorators: [formStage()],
   parameters: {

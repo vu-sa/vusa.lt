@@ -33,12 +33,9 @@
         <SurveyQuestionsEditor
           v-if="can.update"
           :picker-context="{ tenantId: template.tenant_id }"
-          :initial-sections="draft.sections"
-          :initial-settings="draft.settings"
           :question-types
           :scales
           :editable="true"
-          :kind="editorKind"
           :state="editorState"
         >
           <template

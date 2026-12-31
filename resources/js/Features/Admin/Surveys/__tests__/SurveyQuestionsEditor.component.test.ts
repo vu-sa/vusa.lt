@@ -7,7 +7,6 @@ import { apiRequest } from '@/Composables/useApi';
 import { commonStubs } from '@/tests/stubs';
 import { SurveyQuestionType } from '@/Types/enums';
 
-import SurveyQuestionsEditor from '../SurveyQuestionsEditor.vue';
 import type {
   QuestionTypeOption,
   SurveyEditorKind,
@@ -16,6 +15,7 @@ import type {
   SurveyTemplateChoice,
   SurveyTreeSettings,
 } from '../types';
+import { SurveyEditorHarness } from './surveyEditorHarness';
 import {
   ALL_QUESTION_TYPES,
   makeServerQuestion,
@@ -97,7 +97,7 @@ describe('SurveyQuestionsEditor', () => {
       kind: SurveyEditorKind;
     }> = {},
   ) {
-    wrapper = mount(SurveyQuestionsEditor, {
+    wrapper = mount(SurveyEditorHarness, {
       props: {
         saveUrl: '/mocked-route/surveys.syncQuestions',
         draftKey: 'survey:survey-1',

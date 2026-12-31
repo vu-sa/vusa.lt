@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Support\Surveys\SurveyTree;
 use Database\Factories\SurveyTemplateVersionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
 use LogicException;
 
@@ -20,6 +23,7 @@ use LogicException;
  * @property Carbon|null $updated_at
  * @property-read User|null $createdBy
  * @property-read SurveyTemplate $template
+ * @property-read Collection<int, SurveyTemplateVersion> $origins
  *
  * @method static SurveyTemplateVersionFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SurveyTemplateVersion newModelQuery()
@@ -42,7 +46,21 @@ class SurveyTemplateVersion extends Model
             throw new LogicException('A published survey template version cannot be updated.');
         }
 
-        return parent::save($options);
+        return $this->getConnection()->transaction(function () use ($options): bool {
+            if (! parent::save($options)) {
+                return false;
+            }
+
+            $this->origins()->attach(SurveyTree::originVersionIds($this->tree));
+
+            return true;
+        });
+    }
+
+    /** @return BelongsToMany<SurveyTemplateVersion, $this> */
+    public function origins(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'survey_template_version_origins', 'source_version_id', 'origin_version_id');
     }
 
     #[\Override]

@@ -697,3 +697,30 @@ test('whoever may create surveys in a padalinys can read what they would copy', 
     asUser($user)->getJson($route)->assertOk();
     asUser(surveyTemplateEditor($home))->getJson($route)->assertForbidden();
 });
+
+test('removing the draft link leaves published usage until the referencing template is permanently deleted', function (): void {
+    $tenant = Tenant::query()->firstOrFail();
+    $editor = surveyTemplateEditor($tenant);
+    $source = SurveyTemplate::factory()->for($tenant)->published()->create();
+    $origin = $source->versions()->sole();
+    $target = SurveyTemplate::factory()->for($tenant)->section()->create();
+    $link = ['version_id' => $origin->id, 'key' => $origin->tree['sections'][0]['questions'][0]['key']];
+
+    asUser($editor)->put(route('surveyTemplates.content', $target), surveyTemplateDraft([], ['template' => $link]))
+        ->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('survey_template_draft_origins', ['survey_template_id' => $target->id, 'origin_version_id' => $origin->id]);
+
+    asUser($editor)->post(route('surveyTemplates.publish', $target), ['revision' => 1])->assertSessionHas('success');
+
+    asUser($editor)->put(route('surveyTemplates.content', $target), [...surveyTemplateDraft(), 'revision' => 1])
+        ->assertSessionHasNoErrors();
+    $this->assertDatabaseMissing('survey_template_draft_origins', ['survey_template_id' => $target->id, 'origin_version_id' => $origin->id]);
+
+    $source->delete();
+    asUser($editor)->delete(route('surveyTemplates.forceDelete', $source))
+        ->assertSessionHas('error', __('surveys.flash.template_in_use'));
+
+    $target->delete();
+    asUser($editor)->delete(route('surveyTemplates.forceDelete', $target))->assertSessionHas('success');
+    asUser($editor)->delete(route('surveyTemplates.forceDelete', $source))->assertSessionHas('success');
+});

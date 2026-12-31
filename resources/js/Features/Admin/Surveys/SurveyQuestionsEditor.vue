@@ -1,7 +1,7 @@
 <template>
   <div class="max-w-4xl space-y-5" data-slot="survey-questions-editor" :inert="form.processing">
     <RecordAlert v-if="!editable" tone="neutral" data-testid="questions-locked-notice">
-      {{ lockedNotice ?? $t('surveys.helpers.locked') }}
+      {{ $t('surveys.helpers.locked') }}
     </RecordAlert>
 
     <RecordAlert
@@ -204,22 +204,7 @@
         @remove-section="requestRemoveSection(sectionIndex)"
         @move-section="moveSection(sectionIndex, $event)"
         @unlink-section-template="unlinkSectionTemplate(sectionIndex)"
-        @unlink-question-template="unlinkQuestionTemplate(sectionIndex, $event)"
         @toggle-routing="toggleRouting(section.localKey)"
-        @toggle-question="toggleExpand"
-        @close-question="expandedKey = null"
-        @remove-question="requestRemoveQuestion(sectionIndex, $event)"
-        @update-question="(qi, next) => updateQuestion(sectionIndex, qi, next)"
-        @request-type-change="
-          (qi, nextType) => requestChangeQuestionType(sectionIndex, qi, nextType)
-        "
-        @request-toggle-required="(qi, req) => requestToggleRequired(sectionIndex, qi, req)"
-        @request-remove-option="
-          (qi, optIdx, apply) => requestRemoveOption(sectionIndex, qi, optIdx, apply)
-        "
-        @request-toggle-other="(qi, enabled) => requestToggleOther(sectionIndex, qi, enabled)"
-        @request-replace-scale="(qi, apply) => requestReplaceScale(sectionIndex, qi, apply)"
-        @request-remove-row="(qi, rowIdx) => requestRemoveRow(sectionIndex, qi, rowIdx)"
       />
 
       <div
@@ -293,32 +278,13 @@
         </li>
       </ul>
     </ConfirmDialog>
-
-    <ConfirmDialog
-      v-if="!ownsExternalState"
-      v-model:open="leaveDialogOpen"
-      :title="
-        isTemplateEditor
-          ? $t('surveys.editor.unsaved_template_leave_title')
-          : $t('surveys.editor.unsaved_leave_title')
-      "
-      :description="
-        isTemplateEditor
-          ? $t('surveys.editor.unsaved_template_leave_description')
-          : $t('surveys.editor.unsaved_leave_description')
-      "
-      :confirm-label="$t('meetings.item.leave_unsaved.leave')"
-      :cancel-label="$t('meetings.item.leave_unsaved.stay')"
-      destructive
-      @confirm="confirmLeave"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ArrowUpDown, Check, Library, Plus } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, watch } from 'vue';
+import { computed, provide, ref } from 'vue';
 
 import { SurveyIcon } from '@/Components/icons';
 import { ConfirmDialog, EmptyState, FormLocaleSwitch, RecordAlert } from '@/Components/Patterns';
@@ -333,59 +299,30 @@ import SurveySectionBand from './SurveySectionBand.vue';
 import SurveyTemplatePickerDialog from './SurveyTemplatePickerDialog.vue';
 import type {
   QuestionTypeOption,
-  SurveyEditorKind,
   SurveyLocale,
   SurveyScaleOptions,
-  SurveySection,
   SurveyTemplateChoice,
   SurveyTemplatePickerContext,
   SurveyTemplateVersionPayload,
-  SurveyTreeSettings,
 } from './types';
-import { useSurveyEditor, type SurveyEditorState } from './useSurveyEditor';
+import { surveyQuestionEditorKey, type SurveyEditorState } from './useSurveyEditor';
 
 const LOCALES: SurveyLocale[] = ['lt', 'en'];
 
-const props = withDefaults(
-  defineProps<{
-    pickerContext?: SurveyTemplatePickerContext;
-    saveUrl?: string;
-    draftKey?: string;
-    initialSections: SurveySection[];
-    initialSettings?: SurveyTreeSettings | null;
-    questionTypes: QuestionTypeOption[];
-    scales: SurveyScaleOptions;
-    editable: boolean;
-    kind?: SurveyEditorKind;
-    lockedNotice?: string;
-    state?: SurveyEditorState;
-  }>(),
-  {
-    kind: 'survey',
-  },
-);
-
-const emit = defineEmits<{
-  dirtyChange: [dirty: boolean];
+const props = defineProps<{
+  pickerContext?: SurveyTemplatePickerContext;
+  questionTypes: QuestionTypeOption[];
+  scales: SurveyScaleOptions;
+  editable: boolean;
+  state: SurveyEditorState;
 }>();
 
-const ownsExternalState = Boolean(props.state);
 const pickerOpen = ref(false);
 const pickerTargetSectionKey = ref<string | undefined>(undefined);
 const pickerAllowedKinds = ref<('question' | 'section')[]>(['question']);
 
-const editor =
-  props.state ??
-  useSurveyEditor({
-    saveUrl: () => props.saveUrl ?? '',
-    draftKey: () => props.draftKey ?? 'editor',
-    initialSections: () => props.initialSections,
-    initialSettings: () => props.initialSettings,
-    questionTypes: () => props.questionTypes,
-    scales: () => props.scales,
-    editable: () => props.editable,
-    kind: () => props.kind,
-  });
+const editor = props.state;
+provide(surveyQuestionEditorKey, editor);
 
 const {
   editorKind,
@@ -405,33 +342,22 @@ const {
   problems,
   form,
   formErrors,
-  leaveDialogOpen,
   typeLabel,
   errorsForSection,
   errorsForQuestion,
-  toggleExpand,
   enterReorderMode,
   addSection,
   addQuestion,
   insertTemplate,
   unlinkSectionTemplate,
-  unlinkQuestionTemplate,
   updateQuestion,
-  requestRemoveQuestion,
   requestRemoveSection,
-  requestChangeQuestionType,
-  requestToggleRequired,
-  requestRemoveOption,
-  requestToggleOther,
-  requestRemoveRow,
-  requestReplaceScale,
   moveQuestion,
   moveSection,
   confirmPendingAction,
   discardChanges,
   reloadFromServer,
   saveQuestions,
-  confirmLeave,
 } = editor;
 
 const isQuestionTemplate = computed(() => editorKind.value === 'template-question');
@@ -505,12 +431,4 @@ const generalErrors = computed(() => [
       .map(([, message]) => message),
   ),
 ]);
-
-watch(isDirty, (value) => emit('dirtyChange', value), { immediate: true });
-
-defineExpose({
-  openNewQuestion: addQuestion,
-  saveQuestions,
-  isDirty,
-});
 </script>

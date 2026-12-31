@@ -8,8 +8,8 @@ import { commonStubs } from '@/tests/stubs';
 import { SurveyQuestionType } from '@/Types/enums';
 
 import { surveyDraftKey } from '../surveyDraftStorage';
-import SurveyQuestionsEditor from '../SurveyQuestionsEditor.vue';
 import type { SurveySection } from '../types';
+import { SurveyEditorHarness } from './surveyEditorHarness';
 import {
   ALL_QUESTION_TYPES,
   makeServerQuestion,
@@ -44,6 +44,8 @@ interface MockedForm {
   put: ReturnType<typeof vi.fn>;
 }
 
+import type { SurveyEditorState } from '../useSurveyEditor';
+
 const lastCreatedForm = (): MockedForm =>
   vi.mocked(useForm).mock.results.at(-1)?.value as MockedForm;
 
@@ -59,8 +61,12 @@ describe('SurveyQuestionsEditor reorder, translations, guard and draft storage',
     wrapper?.unmount();
   });
 
+  function editorState(): SurveyEditorState {
+    return (wrapper.vm as unknown as { editor: SurveyEditorState }).editor;
+  }
+
   function mountEditor(surveyId: string, initialSections: SurveySection[]) {
-    wrapper = mount(SurveyQuestionsEditor, {
+    wrapper = mount(SurveyEditorHarness, {
       props: {
         saveUrl: `/surveys/${surveyId}/questions`,
         draftKey: surveyId,
@@ -176,7 +182,7 @@ describe('SurveyQuestionsEditor reorder, translations, guard and draft storage',
     expect(cleanEvent.preventDefault).not.toHaveBeenCalled();
 
     await wrapper.get('[data-testid="add-question"]').trigger('click');
-    expect(wrapper.emitted('dirtyChange')?.at(-1)).toEqual([true]);
+    expect(editorState().isDirty.value).toBe(true);
 
     for (const cb of ['onFinish', 'onCancel', 'onError'] as const) {
       const dirtyEvent = makeNavEvent();
@@ -314,12 +320,10 @@ describe('SurveyQuestionsEditor reorder, translations, guard and draft storage',
         options?.onFinish?.();
       },
     );
-    (wrapper.vm as unknown as { saveQuestions: (callback: () => void) => void }).saveQuestions(
-      onSaved,
-    );
+    editorState().saveQuestions(onSaved);
     await nextTick();
 
     expect(onSaved).not.toHaveBeenCalled();
-    expect(wrapper.emitted('dirtyChange')?.at(-1)).toEqual([true]);
+    expect(editorState().isDirty.value).toBe(true);
   });
 });
