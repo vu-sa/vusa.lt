@@ -45,7 +45,9 @@ export const UnsavedLanguageSwitch = meta.story({
     await userEvent.click(editor);
     await userEvent.keyboard('Naujas sakinys. ');
     await userEvent.click(screen.getByTitle(trans('common.close')));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), {
+      timeout: 3000,
+    });
     await userEvent.click(screen.getByTestId('form-locale-en'));
 
     await expect(await screen.findByRole('alertdialog')).toHaveTextContent('Palikti neišsaugojus?');

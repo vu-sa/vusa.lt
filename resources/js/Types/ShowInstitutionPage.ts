@@ -305,6 +305,7 @@ export interface ShowInstitutionPageProps {
     askAboutActivity: boolean;
     createProblem: boolean;
     createDuty?: boolean;
+    mergeDuties?: boolean;
     manageLinks: boolean;
   };
   duties?: InstitutionPageDuty[];

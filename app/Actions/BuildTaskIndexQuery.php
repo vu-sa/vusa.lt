@@ -34,11 +34,20 @@ final class BuildTaskIndexQuery
         $query = self::base($scope, $user, $authorizer, $tenantFilter)->withListingRelations();
 
         if ($scope === self::SCOPE_MINE) {
-            if ($request->validated('past_terms') === '1') {
+            $pastTerms = $request->validated('past_terms') === '1';
+
+            if ($pastTerms) {
                 $query->fromPastTermOf($user);
             } else {
                 $query->where(fn (Builder $tasks) => $tasks->whereNotNull('completed_at')
                     ->orWhere(fn (Builder $open) => $open->notFromPastTermOf($user)));
+            }
+
+            if ($request->validated('later') === '1') {
+                $query->later();
+            } elseif (! $pastTerms) {
+                $query->where(fn (Builder $tasks) => $tasks->whereNotNull('completed_at')
+                    ->orWhere(fn (Builder $open) => $open->notLater()));
             }
         }
 
@@ -106,7 +115,7 @@ final class BuildTaskIndexQuery
      * Chip counts over the scope, ignoring the chips' own filters so each count stays what its
      * chip would show.
      *
-     * @return array{pending: int, overdue: int, auto: int, assigned: int, completed: int, past_terms: int}
+     * @return array{pending: int, overdue: int, auto: int, assigned: int, completed: int, past_terms: int, later: int}
      */
     public static function counts(string $scope, User $user, ModelAuthorizer $authorizer): array
     {
@@ -114,9 +123,12 @@ final class BuildTaskIndexQuery
 
         $pending = (clone $base)->whereNull('completed_at');
         $pastTerms = 0;
+        $later = 0;
         if ($scope === self::SCOPE_MINE) {
             $pastTerms = (clone $pending)->fromPastTermOf($user)->count();
             $pending->notFromPastTermOf($user);
+            $later = (clone $pending)->later()->count();
+            $pending->notLater();
         }
 
         return [
@@ -128,6 +140,7 @@ final class BuildTaskIndexQuery
                 : (clone $pending)->count(),
             'completed' => (clone $base)->whereNotNull('completed_at')->count(),
             'past_terms' => $pastTerms,
+            'later' => $later,
         ];
     }
 
@@ -194,13 +207,14 @@ final class BuildTaskIndexQuery
     }
 
     /**
-     * Whether the user's default list holds an open „Pranešti apie veiklą“ for an institution the metrics count.
+     * Whether the user's default list holds an open „Ar vyko posėdis?“ for an institution the metrics count.
      */
     public static function hasOpenCountedReport(User $user, ModelAuthorizer $authorizer): bool
     {
         return self::base(self::SCOPE_MINE, $user, $authorizer)
             ->whereNull('completed_at')
             ->notFromPastTermOf($user)
+            ->notLater()
             ->where('action_type', ActionType::PeriodicityGap->value)
             ->where('taskable_type', MorphMap::alias(Institution::class))
             ->whereIn('taskable_id', RepStatisticsScope::institutions()->select('institutions.id'))

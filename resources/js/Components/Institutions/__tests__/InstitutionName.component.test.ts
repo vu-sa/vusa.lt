@@ -38,4 +38,15 @@ describe('InstitutionName', () => {
     expect(visibleName.classes()).toContain('font-semibold');
     expect(visibleName.attributes('data-test-name')).toBe('archive');
   });
+
+  it('gives linked institution names a soft underline on the name text only', () => {
+    const linked = mount(InstitutionName, {
+      props: { name: 'Senatas', href: '/mano/institutions/1' },
+    });
+    const plain = mount(InstitutionName, { props: { name: 'Senatas' } });
+
+    expect(linked.get('[data-slot="institution-name"]').classes()).toContain('group');
+    expect(linked.get('[data-slot="institution-name-text"]').classes()).toContain('u-link');
+    expect(plain.get('[data-slot="institution-name-text"]').classes()).not.toContain('u-link');
+  });
 });

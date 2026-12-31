@@ -1,3 +1,4 @@
+import type { ImageData } from '@/Types/media';
 import type { DutyPronouns } from '@/Utils/String';
 
 export interface AssignmentDuty {
@@ -45,6 +46,8 @@ export interface AssignmentTerm {
   additional_email?: string | null;
   additional_photo?: string | null;
   additional_photo_focal_point?: string | null;
+  photo_media?: ImageData | null;
+  curator_lead_photo_media?: ImageData | null;
   use_original_duty_name?: boolean;
   duty?: AssignmentDuty | null;
   user?: AssignmentUser | null;

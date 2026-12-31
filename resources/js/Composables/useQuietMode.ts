@@ -110,11 +110,19 @@ function markPath(turtle: HTMLElement): () => void {
   };
 }
 
+export interface QuietModeOptions {
+  /** Enter quiet mode straight away once a turtle is in view, without waiting for idle or fade timers. */
+  immediate?: boolean;
+}
+
 /**
  * Fades Mano VU SA away once START FM plays, a background is on, a turtle is in view and nobody has
  * touched anything for a while. The turtle, any key or stopping the music brings it back.
  */
-export function useQuietMode(radio: Pick<StartFmContext, 'isListening' | 'status' | 'muted'>) {
+export function useQuietMode(
+  radio: Pick<StartFmContext, 'isListening' | 'status' | 'muted'>,
+  options: QuietModeOptions = {},
+) {
   let idleTimer: ReturnType<typeof setTimeout> | undefined;
   let phaseTimer: ReturnType<typeof setTimeout> | undefined;
   let dropoutTimer: ReturnType<typeof setTimeout> | undefined;
@@ -122,6 +130,7 @@ export function useQuietMode(radio: Pick<StartFmContext, 'isListening' | 'status
   let unmarkPath: (() => void) | null = null;
   let stayed: HTMLElement | null = null;
   let pointer = { x: 0, y: 0 };
+  let pendingImmediate = Boolean(options.immediate);
 
   const isAway = () => phase.value === 'leaving' || phase.value === 'quiet';
 
@@ -151,7 +160,7 @@ export function useQuietMode(radio: Pick<StartFmContext, 'isListening' | 'status
     phaseTimer = setTimeout(finish, QUIET_TIMES.return);
   }
 
-  function start() {
+  function start(instant = false) {
     const turtle = [...turtles].find(isInView);
     const hasScene = document.querySelector('[data-slot="app-background-scene"]') !== null;
     const highContrast = document.documentElement.classList.contains('a11y-contrast');
@@ -159,6 +168,10 @@ export function useQuietMode(radio: Pick<StartFmContext, 'isListening' | 'status
 
     stayed = turtle;
     unmarkPath = markPath(turtle);
+    if (instant) {
+      setPhase('quiet');
+      return;
+    }
     setPhase('leaving');
     phaseTimer = setTimeout(() => setPhase('quiet'), QUIET_TIMES.leave);
   }
@@ -176,6 +189,11 @@ export function useQuietMode(radio: Pick<StartFmContext, 'isListening' | 'status
   function waitForIdle() {
     clearTimeout(idleTimer);
     if (phase.value !== 'off' || !radio.isListening.value || turtles.size === 0) {
+      return;
+    }
+    if (pendingImmediate) {
+      pendingImmediate = false;
+      start(true);
       return;
     }
     idleTimer = setTimeout(start, QUIET_TIMES.idle);

@@ -5,7 +5,7 @@
     :class="[
       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
       plain
-        ? 'relative whitespace-nowrap underline underline-offset-2 hover:text-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3'
+        ? 'relative whitespace-nowrap u-link hover:text-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3'
         : 'inline-flex w-fit items-center gap-1 font-semibold text-brand underline-offset-4 hover:underline pointer-coarse:min-h-11',
     ]"
     :data-tasks-link="tier"

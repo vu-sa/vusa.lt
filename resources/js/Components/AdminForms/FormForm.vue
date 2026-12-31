@@ -57,10 +57,7 @@
       :description="$t('forms.helpers.registrations_count', { count: String(registrationsCount) })"
     >
       <div v-if="hasRegistrations" class="mb-2">
-        <Link
-          :href="route('forms.show', form.id)"
-          class="text-xs font-medium text-primary underline underline-offset-2"
-        >
+        <Link :href="route('forms.show', form.id)" class="text-xs font-medium text-primary u-link">
           {{ $t('forms.helpers.view_registrations') }}
         </Link>
       </div>

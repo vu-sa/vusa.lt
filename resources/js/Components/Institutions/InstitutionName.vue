@@ -13,7 +13,7 @@
           :class="
             cn(
               'inline-flex max-w-full min-w-0 items-baseline gap-1.5',
-              href && 'hover:underline',
+              href && 'group',
               props.class,
             )
           "
@@ -30,7 +30,11 @@
           >
           <span
             class="min-w-0"
-            :class="archived && 'text-muted-foreground'"
+            :class="[
+              archived && 'text-muted-foreground',
+              href &&
+                'u-link group-hover:decoration-current group-focus-visible:decoration-current',
+            ]"
             data-slot="institution-name-text"
             ><slot>{{ name }}</slot></span
           >

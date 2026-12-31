@@ -430,6 +430,49 @@ describe('RecordPage', () => {
     expect(wrapper.findAll('[role="tab"]')[0]!.attributes('aria-selected')).toBe('true');
   });
 
+  it('keeps the latest tab when switching away and back before Inertia finishes pushing the URL', async () => {
+    const page = reactive({ ...createMockPage(), url: '/mano/institutions/1?tab=tasks' });
+    vi.mocked(usePage).mockReturnValue(page as unknown as ReturnType<typeof usePage>);
+    vi.mocked(router.push).mockClear();
+    const wrapper = mount(RecordPage, {
+      props: {
+        title: 'Senato posėdis',
+        entityType: 'meeting',
+        sectionQueryKey: 'tab',
+        sections: [
+          { value: 'agenda', label: 'Darbotvarkė' },
+          { value: 'files', label: 'Failai' },
+          { value: 'tasks', label: 'Užduotys' },
+        ],
+      },
+      global: { stubs: commonStubs },
+    });
+
+    await wrapper.findAll('[role="tab"]')[0]!.trigger('click');
+    await wrapper.findAll('[role="tab"]')[2]!.trigger('click');
+
+    expect(vi.mocked(router.push).mock.calls).toEqual([
+      [expect.objectContaining({ url: '/mano/institutions/1?tab=agenda' })],
+      [expect.objectContaining({ url: '/mano/institutions/1?tab=tasks' })],
+    ]);
+
+    // The earlier push lands while the reader is already back on tasks; stay on tasks.
+    page.url = '/mano/institutions/1?tab=agenda';
+    await wrapper.vm.$nextTick();
+    expect(wrapper.findAll('[role="tab"]')[2]!.attributes('aria-selected')).toBe('true');
+
+    page.url = '/mano/institutions/1?tab=tasks';
+    await wrapper.vm.$nextTick();
+    expect(wrapper.findAll('[role="tab"]')[2]!.attributes('aria-selected')).toBe('true');
+    expect(router.push).toHaveBeenCalledTimes(2);
+
+    // Once the queue has drained, browser Back still restores the previous tab.
+    page.url = '/mano/institutions/1?tab=agenda';
+    await wrapper.vm.$nextTick();
+    expect(wrapper.findAll('[role="tab"]')[0]!.attributes('aria-selected')).toBe('true');
+    expect(router.push).toHaveBeenCalledTimes(2);
+  });
+
   it('leaves the URL alone without a section key', async () => {
     vi.mocked(router.push).mockClear();
     const wrapper = createWrapper();

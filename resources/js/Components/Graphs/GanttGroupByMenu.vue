@@ -15,7 +15,7 @@
           size="xs"
           variant="ghost"
           voice="sentence"
-          class="h-6 gap-1 px-1.5"
+          class="h-6 gap-1 px-1.5 pointer-coarse:text-xs"
           data-slot="gantt-group-by"
           data-tour="gantt-group-by"
           :aria-label="$t('visak.gantt.group_by_current', { option: label })"

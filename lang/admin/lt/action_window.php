@@ -23,8 +23,8 @@ return [
         ],
     ],
     'report' => [
-        'none' => 'Šios institucijos veiklos fiksuoti negali. Kreipkis į savo koordinatorių.',
-        'title' => 'Pranešti apie veiklą',
+        'none' => 'Pranešti apie šios institucijos posėdžius negali. Kreipkis į savo koordinatorių.',
+        'title' => 'Ar vyko posėdis?',
         'meeting' => [
             'title' => 'Fiksuoti posėdį',
             'description' => 'Posėdis įvyko arba įvyks — užfiksuok jį ir darbotvarkę.',

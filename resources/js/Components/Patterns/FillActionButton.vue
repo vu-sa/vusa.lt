@@ -7,7 +7,7 @@
     voice="sentence"
     :class="
       cn(
-        'border-dashed border-muted-foreground/50 text-muted-foreground pointer-coarse:h-11',
+        'border-dashed border-muted-foreground/50 px-3 text-muted-foreground pointer-coarse:h-11 pointer-coarse:text-[13px]',
         props.class,
       )
     "

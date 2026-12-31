@@ -169,8 +169,14 @@
               <span v-else class="text-white/40">{{ $t('rich-content.description') }}</span>
             </button>
             <template v-else>
+              <!-- v-html: sanitized on render (ContentPart::renderTiptapHtml) -->
+              <div
+                v-if="descriptionHtml"
+                class="rc-prose tracking-normal"
+                v-html="descriptionHtml"
+              />
               <RichContentTiptapHTML
-                v-if="hasTiptapContent(slide.description)"
+                v-else-if="hasTiptapContent(slide.description)"
                 :json_content="slide.description"
               />
               <!-- v-html: sanitized on write (ContentPart::sanitizeJsonContentHtml) -->
@@ -235,8 +241,8 @@ import { hasHtmlText, stripHtmlTags } from '@/Utils/String';
 import RCInlineText from '../Editor/Fullscreen/RCInlineText.vue';
 import { ACTIVE_HOTSPOT_KEY } from '../Editor/Fullscreen/useActiveHotspot';
 import HeroButtons from '../RCHeroSection/HeroButtons.vue';
-import RichContentTiptapHTML from '../RichContentTiptapHTML.vue';
 
+const RichContentTiptapHTML = defineAsyncComponent(() => import('../RichContentTiptapHTML.vue'));
 const TiptapEditor = defineAsyncComponent(() => import('@/Components/TipTap/TiptapEditor.vue'));
 // Lazy-loaded: only ever mounted while `editable` — a static import would bundle the
 // editable buttons row and the image hotspot's picker/focal-point UI into every public
@@ -255,6 +261,8 @@ type Slide = HeroCarousel['json_content'][number];
 
 const props = defineProps<{
   slide: Slide;
+  /** The saved description as HTML; public pages only. */
+  descriptionHtml?: string;
   slideIndex: number;
   slideHeightClass: string;
   height: NonNullable<HeroCarousel['options']['height']>;

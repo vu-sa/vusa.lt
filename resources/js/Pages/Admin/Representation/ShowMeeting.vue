@@ -104,10 +104,7 @@
               :class="
                 readOnly
                   ? undefined
-                  : [
-                      'relative before:absolute before:inset-x-0 before:-inset-y-3',
-                      INSTITUTION_LINK_CLASS,
-                    ]
+                  : 'relative before:absolute before:inset-x-0 before:-inset-y-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
               "
             />
           </span>
@@ -139,7 +136,7 @@
           :href="publicVisibility.url"
           target="_blank"
           rel="noopener noreferrer"
-          class="relative inline-flex min-w-0 items-center gap-1.5 underline decoration-foreground/40 underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:decoration-foreground"
+          class="relative inline-flex min-w-0 items-center gap-1.5 u-link before:absolute before:inset-x-0 before:-inset-y-3"
         >
           {{ meetingVisibilityLabel(publicVisibility) }}
           <ExternalLink class="size-3.5 shrink-0" aria-hidden="true" />
@@ -902,7 +899,7 @@ const meetingTitle = computed(() =>
 
 /** Underlined only: brand in a headline would compete with the primary action. */
 const INSTITUTION_LINK_CLASS =
-  'underline decoration-foreground/40 decoration-1 underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'u-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 watch(
   () => props.meeting.id,

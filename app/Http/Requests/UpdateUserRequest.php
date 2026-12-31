@@ -31,7 +31,7 @@ class UpdateUserRequest extends FormRequest
             'email' => ['nullable', 'email', UniqueAmongTrashed::of('users', 'email')->ignore($user->id)],
             'facebook_url' => ['nullable', 'string', 'max:255', new SafeUrl],
             'phone' => ['nullable', 'string', 'max:50'],
-            ...$this->imageMediaRules('profile_photo_media', $this->route('user') instanceof User ? $this->route('user') : new User, 'profile_photo'),
+            ...$this->personPhotoRules('profile_photo_media', $this->route('user') instanceof User ? $this->route('user') : null),
             'pronouns' => ['nullable', 'array'],
             'pronouns.lt' => ['nullable', 'string', 'max:50'],
             'pronouns.en' => ['nullable', 'string', 'max:50'],

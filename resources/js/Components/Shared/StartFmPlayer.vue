@@ -64,15 +64,17 @@
             href="https://startfm.lt"
             target="_blank"
             rel="noopener noreferrer"
-            class="underline-offset-4 after:absolute after:inset-0 hover:text-brand focus-visible:outline-ring"
+            class="min-w-0 underline-offset-4 after:absolute after:inset-0 hover:text-brand focus-visible:outline-ring"
           >
-            <span data-slot="start-fm-title">START FM</span>
+            <span class="block truncate" data-slot="start-fm-title">
+              {{ trackNamesStation ? track : 'START FM' }}
+            </span>
           </a>
           <button
             v-if="isAudible"
             ref="foldButton"
             type="button"
-            class="relative z-10 flex cursor-pointer items-center after:absolute after:-inset-x-3 after:-inset-y-4 focus-visible:outline-ring"
+            class="relative z-10 flex shrink-0 cursor-pointer items-center after:absolute after:-inset-x-3 after:-inset-y-4 focus-visible:outline-ring"
             data-slot="start-fm-fold"
             :aria-label="$t('radio.show_bars')"
             @click="fold(true)"
@@ -84,7 +86,7 @@
         <span role="status" class="sr-only">{{ $t(`radio.${status}`) }}</span>
         <Transition name="line" mode="out-in">
           <span
-            v-if="track"
+            v-if="track && !trackNamesStation"
             :key="track"
             class="truncate text-xs text-muted-foreground"
             data-slot="start-fm-track"
@@ -175,7 +177,7 @@
       data-slot="start-fm-bars"
       @click="fold(false)"
     >
-      <RadioBars v-if="bare || quietPhase !== 'off'" class="scale-150" />
+      <RadioBars v-if="bare || quietPhase !== 'off'" class="h-[18px] w-[21px]" />
     </button>
     <Transition name="new-track" :duration="{ enter: 1700, leave: 900 }">
       <div
@@ -228,13 +230,14 @@ import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPrefe
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { quietPhase } from '@/Composables/useQuietMode';
 import { useStartFm } from '@/Composables/useStartFm';
-import { splitTrack } from '@/Composables/useStartFmTrack';
+import { includesStationName, splitTrack } from '@/Composables/useStartFmTrack';
 
 import RadioBars from './RadioBars.vue';
 
 const props = withDefaults(defineProps<{ surface?: 'public' | 'admin' }>(), { surface: 'public' });
 const player = useStartFm();
 const { isOpen, status, volume, muted, volumeSupported, isAudible, elementKey, track } = player;
+const trackNamesStation = computed(() => includesStationName(track.value ?? ''));
 const audio = useTemplateRef<HTMLAudioElement>('audio');
 const panel = useTemplateRef<HTMLElement>('panel');
 const { isReducedMotion } = useAccessibilityPreferences();

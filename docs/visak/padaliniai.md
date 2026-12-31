@@ -109,7 +109,7 @@ Archyvuotos institucijos laiko juostoje nerodomos, įskaitant susijusias institu
 ### Reikia dėmesio
 
 Rodomos institucijos, kurios vėluoja, neturi veiklos arba kurioms artėja terminas (svarbiausios
-pirmiausia). Rodomos pirmos keturios. **Rodyti visas** atveria [institucijų sąrašą](/visak/institucijos#sarasas) su pritaikytu dėmesio filtru ir pasirinktais padalinių bei tipų filtrais. Mygtukas **Fiksuoti veiklą** leidžia užregistruoti posėdį arba pranešti, kad posėdžio
+pirmiausia). Rodomos pirmos keturios. **Rodyti visas** atveria [institucijų sąrašą](/visak/institucijos#sarasas) su pritaikytu dėmesio filtru ir pasirinktais padalinių bei tipų filtrais. Mygtukas **Ar vyko posėdis?** leidžia užregistruoti posėdį arba pranešti, kad posėdžio
 nebuvo, o **Paklausti atstovų** atveria užklausos langą su pasirinktais padaliniais (numatytai tik
 **VU organai**; žr. [užklausų taisykles ir 100 institucijų ribą](/visak/veiklos-uzklausos#paklausti)).
 

@@ -12,7 +12,7 @@
     <button
       v-if="overflows || expanded"
       type="button"
-      class="mt-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground pointer-coarse:min-h-11"
+      class="mt-1 text-sm text-muted-foreground u-link hover:text-foreground pointer-coarse:min-h-11"
       :aria-expanded="expanded"
       @click="expanded = !expanded"
     >

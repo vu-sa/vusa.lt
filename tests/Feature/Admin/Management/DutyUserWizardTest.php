@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\Media\SyncImageMedia;
+use App\Actions\Media\SyncPersonPhoto;
 use App\Enums\SystemDutyType;
 use App\Enums\TenantType;
 use App\Models\Duty;
@@ -671,7 +671,7 @@ test('batch additions attach a new person’s profile photo and an existing pers
     $this->dutyManagerDuty->givePermissionTo('users.create.padalinys');
     $existing = makeUser($this->tenant);
     $profile = stageImage($this->dutyManager, 'existing.png');
-    app(SyncImageMedia::class)->execute($existing, 'profile_photo', ['id' => $profile->id], $this->dutyManager);
+    app(SyncPersonPhoto::class)->execute($existing, 'profile_photo', ['id' => $profile->id], $this->dutyManager);
     $newProfile = stageImage($this->dutyManager, 'new.png');
     $termPhoto = stageImage($this->dutyManager, 'term.png');
 
@@ -689,11 +689,11 @@ test('batch additions attach a new person’s profile photo and an existing pers
     $new = User::query()->where('email', 'new-profile@example.com')->sole();
     $newTerm = $new->dutiables()->where('duty_id', $this->duty->id)->sole();
     $existingTerm = $existing->dutiables()->where('duty_id', $this->duty->id)->sole();
-    expect($new->getFirstMedia('profile_photo')->id)->toBe($newProfile->id)
-        ->and($newTerm->getFirstMedia('photo'))->toBeNull()
-        ->and($existing->fresh()->getFirstMedia('profile_photo')->id)->toBe($profile->id)
-        ->and($existingTerm->getFirstMedia('photo')->id)->toBe($termPhoto->id)
-        ->and($existingTerm->getFirstMedia('photo')->getCustomProperty('focal_point'))->toBe('40% 30%');
+    expect($new->loadMissing('profilePhotoMedia')->profilePhotoMedia->id)->toBe($newProfile->id)
+        ->and($newTerm->loadMissing('photoMedia')->photoMedia)->toBeNull()
+        ->and($existing->fresh()->loadMissing('profilePhotoMedia')->profilePhotoMedia->id)->toBe($profile->id)
+        ->and($existingTerm->loadMissing('photoMedia')->photoMedia->id)->toBe($termPhoto->id)
+        ->and($existingTerm->loadMissing('photoMedia')->photoMedia->getCustomProperty('focal_point'))->toBe('40% 30%');
 });
 
 test('another person’s upload refuses the whole batch', function (bool $onProfile): void {
@@ -852,3 +852,20 @@ test('a delegate sees private term details only for seats of tenants they may up
         $own->id => 'own@example.com', $foreign->id => null,
     ]);
 });
+
+test('batch photo validation resolves the person on each change', function (bool $newUser): void {
+    Storage::fake('spatieMediaLibrary');
+    $this->dutyManagerDuty->givePermissionTo('users.create.padalinys');
+    $incoming = makeUser($this->tenant);
+    $foreign = setPersonPhoto($this->dutyManager, 'profile_photo');
+    $ref = ['id' => $foreign->id];
+    $payload = $newUser ? [
+        'user_changes' => [['user_id' => 'new-person', 'action' => 'add']],
+        'new_users' => [['name' => 'New Member', 'temp_id' => 'new-person', 'profile_photo_media' => $ref]],
+    ] : [
+        'user_changes' => [['user_id' => $incoming->id, 'action' => 'add', 'photo_media' => $ref]],
+    ];
+
+    asUser($this->dutyManager)->post(route('duties.batchUpdateUsers', $this->duty), $payload)
+        ->assertSessionHasErrors($newUser ? 'new_users.0.profile_photo_media.id' : 'user_changes.0.photo_media.id');
+})->with([true, false]);

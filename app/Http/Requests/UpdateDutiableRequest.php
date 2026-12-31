@@ -100,7 +100,7 @@ class UpdateDutiableRequest extends FormRequest
             'study_program_note.lt' => 'nullable|string|max:100',
             'study_program_note.en' => 'nullable|string|max:100',
             'additional_email' => 'nullable|email',
-            ...$this->imageMediaRules('photo_media', $term ?? new Dutiable, 'photo'),
+            ...$this->termPhotoRules('', $term?->user()->withTrashed()->first(), $this->moveTarget() ?? $term?->duty),
             'use_original_duty_name' => 'nullable|boolean',
             'tenant_id' => $this->quotaTenantRules($this->moveTarget() ?? $term?->duty),
         ];

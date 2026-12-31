@@ -15,11 +15,7 @@
       <p class="text-destructive">
         {{ error }}
       </p>
-      <Link
-        v-if="entity === 'resources'"
-        :href="route('resources.show', recordId)"
-        class="underline underline-offset-4"
-      >
+      <Link v-if="entity === 'resources'" :href="route('resources.show', recordId)" class="u-link">
         {{ $t('archive.show_reservations') }}
       </Link>
     </div>
@@ -30,7 +26,7 @@
           <Link
             v-if="blocker.kind === 'meeting'"
             :href="route('meetings.show', blocker.id)"
-            class="underline underline-offset-4"
+            class="u-link"
           >
             {{ blocker.title }}
           </Link>

@@ -13,29 +13,31 @@ export interface ImageData {
   author: string | null;
 }
 
-/**
- * An image known only by its cached URL (avatars read from a pivot). Posted back with `id: null`,
- * the server keeps the record's current image and updates its properties.
- */
-export function imageFromCachedUrl(
-  url: string | null | undefined,
-  focalPoint: string | null = null,
-): ImageData | null {
-  if (!url) {
-    return null;
-  }
+/** A photo from a person's library; the viewer sees only what they may use. */
+export interface PersonPhoto extends ImageData {
+  uses: Array<{
+    slot: 'profile' | 'term' | 'curator_lead';
+    dutiable_id: string | null;
+    label: string | null;
+  }>;
+  /** Quotes in articles that copied this photo; deleting it empties them too. */
+  quotes: number;
+  uploaded_by: string | null;
+  uploaded_at: string | null;
+  can_edit: boolean;
+  can_delete: boolean;
+}
 
-  return {
-    id: null,
-    url,
-    thumb: url,
-    srcset: null,
-    width: null,
-    height: null,
-    focal_point: focalPoint,
-    alt: null,
-    author: null,
-  };
+/** One of the person's own duties, on their profile. */
+export interface PhotoTerm {
+  id: string;
+  duty_name: string;
+  institution_name: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  photo_media: ImageData | null;
+  curator_lead_photo_media: ImageData | null;
+  takes_curator_lead_photo: boolean;
 }
 
 export function imageFromSearch(
@@ -64,6 +66,9 @@ export function imageFromSearch(
     author: null,
   };
 }
+
+/** Set by the public parser only: the saved `rendered_texts` match what is shown. Editors show unsaved text. */
+export const publishedContentKey: InjectionKey<boolean> = Symbol('publishedContent');
 
 /** Server-checked candidates for plain CMS image URLs. */
 export const cmsImageSrcsetsKey: InjectionKey<ComputedRef<Record<string, string>>> =

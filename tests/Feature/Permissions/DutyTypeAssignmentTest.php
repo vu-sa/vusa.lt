@@ -238,3 +238,26 @@ test('the type record lists what a subtype inherits from its parent', function (
     asUser($this->actor)->get(route('dutyTypes.show', $child))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('responsibilityGrants.0.inherited_from.title', $this->type->getTranslation('title', 'lt')));
 });
+
+test('the duties offered for a type name their institution', function (): void {
+    $this->manager->attachable_types()->attach($this->type);
+    $institution = Institution::factory()->for($this->tenant)->create();
+    $duty = Duty::factory()->for($institution)->create();
+
+    asUser($this->actor)->get(route('dutyTypes.show', $this->type))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->missing('modelOptions')
+            ->reloadOnly('modelOptions', fn (Assert $reload) => $reload->where('modelOptions', fn ($options) => collect($options)
+                ->firstWhere('id', $duty->id)['institution'] === $institution->getTranslation('name', 'lt'))));
+});
+
+test('the duties linked to a type name their institution', function (): void {
+    $duties = collect(['B taryba', 'A taryba'])->map(fn (string $name): Duty => Duty::factory()
+        ->for(Institution::factory()->for($this->tenant)->create(['name' => ['lt' => $name, 'en' => $name]]))
+        ->create(['name' => ['lt' => 'Atstovas', 'en' => 'Representative']]));
+    $this->type->duties()->sync($duties->pluck('id'));
+
+    asUser($this->actor)->get(route('dutyTypes.show', $this->type))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->has('attachedModels', 2)
+            ->where('attachedModels.0.institution', 'A taryba')
+            ->where('attachedModels.1.institution', 'B taryba'));
+});

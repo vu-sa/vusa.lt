@@ -383,3 +383,58 @@ it('switches to the deleted duties and offers to restore them', async () => {
 it('has no trash toggle without deleted duties', () => {
   expect(mountSection().find('[data-slot="duties-trash-toggle"]').exists()).toBe(false);
 });
+
+describe('merging duties', () => {
+  const mergeDialog = {
+    name: 'MergeRecordsDialog',
+    props: ['open', 'records', 'extraPayload'],
+    emits: ['close', 'merged'],
+    template: '<div data-testid="merge-dialog" :data-open="open" />',
+  };
+  const mountMerging = (props: Record<string, unknown> = {}) =>
+    mount(InstitutionDutiesSection, {
+      props: { duties, institutionId: 'inst-1', canManage: true, canMerge: true, ...props },
+      global: { stubs: { ...stubs, MergeRecordsDialog: mergeDialog } },
+    });
+
+  it('is offered only to whoever may merge, and only with two duties in use', () => {
+    const archived = duties.slice(1).map((duty) => ({ ...duty, is_active: false }));
+
+    expect(button(mountMerging(), 'Sujungti pareigybes')).toBeDefined();
+    expect(button(mountMerging({ canMerge: false }), 'Sujungti pareigybes')).toBeUndefined();
+    expect(
+      button(mountMerging({ duties: [duties[0], ...archived] }), 'Sujungti pareigybes'),
+    ).toBeUndefined();
+  });
+
+  it('hands the selected duties to the merge dialog and stops selecting afterwards', async () => {
+    const wrapper = mountMerging({
+      duties: [
+        { ...duties[0], email: 'a@vusa.lt', current_users: [{ id: 'u', name: 'Ona' }] },
+        duties[1],
+        { ...duties[2], is_active: false },
+      ],
+    });
+    await button(wrapper, 'Sujungti pareigybes')!.trigger('click');
+
+    const boxes = wrapper.findAll('[role="checkbox"]');
+    expect(boxes).toHaveLength(2);
+    const submit = () => wrapper.get('[data-slot="duties-merge-selected"]');
+    await boxes[0]!.trigger('click');
+    expect(submit().attributes('disabled')).toBeDefined();
+    await boxes[1]!.trigger('click');
+    await submit().trigger('click');
+
+    const dialog = wrapper.findComponent({ name: 'MergeRecordsDialog' });
+    expect(dialog.props('open')).toBe(true);
+    expect(dialog.props('extraPayload')).toEqual({ stay: true });
+    expect(dialog.props('records')).toEqual([
+      { id: 'a', label: expect.any(String), context: 'Ona · a@vusa.lt' },
+      { id: 'b', label: 'Sekretorius', context: 'Neužimta' },
+    ]);
+
+    dialog.vm.$emit('merged');
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[role="checkbox"]').exists()).toBe(false);
+  });
+});

@@ -582,7 +582,7 @@ it('retains the meeting page noindex override alongside a complete description',
         ->and(HTMLDocument::createFromString($html, LIBXML_NOERROR)->querySelector('meta[name="robots"]')->getAttribute('content'))->toBe('noindex, nofollow');
 });
 
-it('preloads the first homepage news image in the server head', function (): void {
+it('leaves the full-size homepage news image out of the preloads', function (): void {
     Storage::fake('spatieMediaLibrary');
     $tenant = seoTenant('vusa');
     $content = Content::factory()->create();
@@ -604,5 +604,5 @@ it('preloads the first homepage news image in the server head', function (): voi
     $head = HTMLDocument::createFromString($html, LIBXML_NOERROR)->head;
     $preloads = $head->querySelectorAll('link[rel="preload"][as="image"][fetchpriority="high"]');
 
-    expect(array_map(fn ($link) => $link->getAttribute('href'), iterator_to_array($preloads)))->toContain($media->getUrl());
+    expect(array_map(fn ($link) => $link->getAttribute('href'), iterator_to_array($preloads)))->not->toContain($media->getUrl());
 });

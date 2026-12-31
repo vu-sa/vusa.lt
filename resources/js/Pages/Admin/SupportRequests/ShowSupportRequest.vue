@@ -52,7 +52,7 @@
             :href="safeHref(supportRequest.context_url)"
             target="_blank"
             rel="noopener noreferrer"
-            class="break-all underline underline-offset-4"
+            class="break-all u-link"
             >{{ supportRequest.context_url }}</a
           >
           <blockquote

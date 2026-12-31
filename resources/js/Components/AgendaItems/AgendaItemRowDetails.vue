@@ -22,7 +22,7 @@
         v-if="editable && !editing"
         ref="changeButton"
         type="button"
-        class="relative text-sm text-muted-foreground underline underline-offset-4 before:absolute before:-inset-3 hover:text-foreground"
+        class="relative text-sm text-muted-foreground u-link before:absolute before:-inset-3 hover:text-foreground"
         data-testid="agenda-row-change-votes"
         @click="reopen"
       >

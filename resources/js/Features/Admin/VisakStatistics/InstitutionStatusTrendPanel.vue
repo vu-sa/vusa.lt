@@ -54,7 +54,7 @@
       </p>
       <a
         :href="guideHref"
-        class="inline-flex items-center font-medium underline underline-offset-4 pointer-coarse:min-h-11"
+        class="inline-flex items-center font-medium u-link pointer-coarse:min-h-11"
       >
         {{ $t('visak.institution_summary.trend_guide') }}
       </a>

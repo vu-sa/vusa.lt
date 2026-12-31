@@ -22,7 +22,8 @@ test('the portrait endpoint requires authentication and the target user permissi
     $this->getJson($url)->assertUnauthorized();
     asUser(makeUser($tenant))->getJson($url)->assertForbidden();
     Storage::fake('spatieMediaLibrary');
-    $media = app(AddImageMedia::class)->execute($member, UploadedFile::fake()->image('portrait.jpg', 1000, 1500), 'profile_photo');
+    $media = app(AddImageMedia::class)->execute($member, UploadedFile::fake()->image('portrait.jpg', 1000, 1500), User::PHOTOS);
+    $member->forceFill(['profile_photo_media_id' => $media->id])->save();
     asUser($coordinator)->getJson($url)->assertOk()->assertJsonPath('data.image.id', $media->id)
         ->assertJsonPath('data.image.width', 1000);
 });

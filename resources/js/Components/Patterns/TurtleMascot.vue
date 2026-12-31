@@ -390,6 +390,7 @@ watch(
     const dozingOff = mood === 'asleep';
     const lying = [mood, before].includes('lounging');
     const head = easeFromCurrent(parts('.head'), 'transform');
+    const neck = easeFromCurrent(parts('.neck, .face'), 'transform');
     const stance = easeFromCurrent(parts('.posture, .leg'), 'transform');
     const breath = easeFromCurrent(parts('.body'), 'transform');
     const eyelids = easeFromCurrent(parts('.eyelid'), 'opacity');
@@ -397,6 +398,7 @@ watch(
 
     eyelids({ duration: 500, delay: dozingOff ? 1100 : waking ? 450 : 200 });
     head({ duration: lying ? 1800 : 1200, delay: waking ? 900 : 0 });
+    neck({ duration: lying ? 1200 : 900, delay: waking ? 900 : 0 });
     stance({ duration: 900, delay: waking ? 900 : 300 });
     breath({ duration: 900 });
   },

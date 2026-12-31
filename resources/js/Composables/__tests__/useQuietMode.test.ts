@@ -193,4 +193,18 @@ describe('useQuietMode', () => {
     afterQuietMode(message);
     expect(message).toHaveBeenCalledTimes(2);
   });
+
+  it('can enter quiet mode immediately when requested', async () => {
+    withdraw();
+    scope.stop();
+    await nextTick();
+
+    scope = effectScope();
+    scope.run(() => useQuietMode({ isListening, status, muted } as never, { immediate: true }));
+    withdraw = offerQuietTurtle(byId('turtle'));
+    await nextTick();
+
+    expect(quietPhase.value).toBe('quiet');
+    expect(document.documentElement.dataset.quiet).toBe('quiet');
+  });
 });

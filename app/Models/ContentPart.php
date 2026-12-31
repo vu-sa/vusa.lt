@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -40,6 +41,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read mixed $content_summary
  * @property-read mixed $html
  * @property-read array $image_srcsets
+ * @property-read array<string, string> $rendered_texts
  *
  * @method static \Database\Factories\ContentPartFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ContentPart newModelQuery()
@@ -48,7 +50,7 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @mixin \Eloquent
  */
-#[Appends(['html', 'image_srcsets'])]
+#[Appends(['html', 'image_srcsets', 'rendered_texts'])]
 #[Fillable([
     'type',
     'json_content',
@@ -193,7 +195,7 @@ class ContentPart extends Model
      * as FormData — Inertia's FormData serializer encodes every scalar that way (see
      * EditHomePage.vue's `forceFormData`). A stored "0" reads as truthy on the JS side
      * and flips the switch semantics, so normalize by key name on every write path.
-     * Unlisted keys and unrecognizable values are left untouched.
+     * Unlisted keys and unrecognizable values keep their type.
      */
     private const array FORMDATA_BOOLEAN_KEYS = [
         'autoplay', 'showNavigation', 'showThumbnails', 'showArrows', 'showIndicators',
@@ -219,6 +221,11 @@ class ContentPart extends Model
 
             if (! is_string($value) && ! is_int($value)) {
                 continue;
+            }
+
+            if (is_string($value)) {
+                // Browsers read \r\n in HTML as \n, so a stored \r fails hydration.
+                $node[$key] = $value = str_replace("\r\n", "\n", $value);
             }
 
             if (in_array($key, self::FORMDATA_BOOLEAN_KEYS, true)) {
@@ -319,20 +326,50 @@ class ContentPart extends Model
             // Use updated_at timestamp in cache key for automatic invalidation on edit
             $cacheKey = $this->htmlCacheKey();
 
-            return Cache::remember($cacheKey, 86400, fn () => $this->renderTiptapHtml());
+            return Cache::remember($cacheKey, 86400, fn () => $this->renderTiptapHtml($this->json_content->toArray()));
+        });
+    }
+
+    /**
+     * Editor documents inside a block as ready HTML, so public pages need no editor code to show them.
+     * Keyed by their path in json_content, e.g. `0.description`.
+     */
+    protected function renderedTexts(): Attribute
+    {
+        return Attribute::make(get: function (): array {
+            $content = $this->getAttribute('json_content');
+
+            if (! $content instanceof ArrayObject) {
+                return [];
+            }
+
+            $documents = match ($this->type) {
+                'hero-carousel' => Arr::mapWithKeys($content->toArray(), fn (mixed $slide, int|string $index): array => ["{$index}.description" => $slide['description'] ?? null]),
+                'spotify-embed' => ['body' => $content['body'] ?? null],
+                default => [],
+            };
+            $documents = array_filter($documents, fn (mixed $document): bool => ! empty(data_get($document, 'content')));
+
+            if ($documents === []) {
+                return [];
+            }
+
+            return Cache::remember($this->htmlCacheKey().'_texts', 86400, fn (): array => array_filter(
+                array_map($this->renderTiptapHtml(...), $documents),
+                is_string(...),
+            ));
         });
     }
 
     /**
      * Render TipTap JSON content to HTML using the PHP TipTap editor.
+     *
+     * @param  array<array-key, mixed>  $content
      */
-    protected function renderTiptapHtml(): ?string
+    protected function renderTiptapHtml(array $content): ?string
     {
         try {
             $editor = new TiptapEditor;
-
-            // Convert ArrayObject to plain array for TipTap PHP compatibility
-            $content = $this->json_content->toArray();
 
             // The JSON document itself is not HTML, so the write-time mutator can
             // do nothing for this path — a crafted node (an <img> with onerror,
@@ -360,7 +397,9 @@ class ContentPart extends Model
     {
         $version = hash('sha256', json_encode($this->json_content, JSON_THROW_ON_ERROR));
 
-        return "content_part_html_{$this->id}_{$this->updated_at->timestamp}_{$version}";
+        $savedAt = $this->exists ? $this->updated_at->timestamp : 'unsaved';
+
+        return "content_part_html_{$this->id}_{$savedAt}_{$version}";
     }
 
     /**

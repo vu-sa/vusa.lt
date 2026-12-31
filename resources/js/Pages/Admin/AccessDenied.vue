@@ -43,7 +43,7 @@
         :href="docsHref"
         target="_blank"
         rel="noopener noreferrer"
-        class="w-fit text-sm text-foreground underline underline-offset-4 pointer-coarse:py-3"
+        class="w-fit text-sm text-foreground u-link pointer-coarse:py-3"
         >{{ $t('forbidden.help_action') }}</a
       >
 

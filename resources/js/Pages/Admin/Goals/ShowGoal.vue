@@ -19,7 +19,7 @@
         <Briefcase class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <Link
           :href="route('duties.show', goal.responsible_duty.id)"
-          class="min-w-0 underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+          class="min-w-0 u-link pointer-coarse:relative pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-3.5"
         >
           <InflectedDutyName :name="goal.responsible_duty.name" />
         </Link>
@@ -52,7 +52,7 @@
           :href="publicHref"
           target="_blank"
           rel="noopener noreferrer"
-          class="underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+          class="u-link pointer-coarse:relative pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-3.5"
         >
           {{ visibility.value }}
         </a>

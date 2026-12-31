@@ -83,6 +83,9 @@ export function useCityWeather(enabled: () => boolean) {
   onBeforeUnmount(() => {
     consumers.delete(enabled);
     if (consumers.size === 0) {
+      loadedFor = null;
+      loadedAt = 0;
+      weather.value = null;
       if (timer !== null) {
         clearInterval(timer);
         timer = null;

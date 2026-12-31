@@ -179,7 +179,7 @@ Meniu **⋯** visur sudarytas vienodai, o ištrynimas visada paskutinis.
 Meniu **⋯** sąrašuose ir įrašų puslapiuose sudarytas vienodai: redagavimas, darbai su įrašu, nuorodos ir
 peržiūra, sekimas, o ištrynimas visada paskutinis. Iš sąrašo galima nukopijuoti rezervacijos, ištekliaus,
 posėdžio, darbotvarkės klausimo ar formos nuorodą, atverti viešą institucijos, tikslo ar formos puslapį ir
-**Fiksuoti veiklą** institucijoje.
+pranešti apie institucijos posėdžius (**Ar vyko posėdis?**).
 
 ### Peržiūra šalia sąrašo {#perziura}
 
@@ -433,8 +433,9 @@ Studentų radijo gali klausytis pasirinkęs **Klausyti START FM** paskyros meniu
 komandų paletėje (viešoje svetainėje – mygtuku **Start FM** apačioje). Telefone garsumo
 valdikliai išskleidžiami garsiakalbio mygtuku; jei naršyklė neleidžia keisti garsumo, naudok
 įrenginio mygtukus. Paspaudus judančius stulpelius grotuvas susitraukia iki jų, o paspaudus dar kartą
-vėl atsiveria. Grotuve matyti, kas
-dabar groja. Kol radijas groja, tuščių sąrašų vėžliukas užsideda ausines ir linksi į ritmą.
+vėl atsiveria. Svetainės ir įrenginio grotuvuose matyti, kas dabar groja. Jei radijo siųstame
+kūrinio ar laidos pavadinime jau yra „START FM“, tas užrašas rodomas vieną kartą.
+Kol radijas groja, tuščių sąrašų vėžliukas užsideda ausines ir linksi į ritmą.
 
 Jei Mano VU SA įjungtas fonas, groja radijas, matai vėžliuką ir 20 sekundžių nieko nespaudi, meniu ir
 puslapis pamažu išnyksta – lieka tik fonas, vėžliukas ir grotuvo stulpeliai. Tamsioje

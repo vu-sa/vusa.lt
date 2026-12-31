@@ -1,0 +1,70 @@
+name: Lighthouse
+
+on:
+  schedule:
+    - cron: '0 3 * * 1' # Run weekly on Mondays
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Test only this page (https://….vusa.lt/…); empty tests the usual pages'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse
+
+jobs:
+  lighthouse:
+    name: Public pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      # Tests production: CI has neither the real content nor the real images.
+      - name: Run Lighthouse
+        env:
+          PAGE_URL: ${{ inputs.url }}
+        run: |
+          args=(--config=.github/lighthouse/lighthouserc.json)
+          if [[ -n "$PAGE_URL" ]]; then
+            if [[ ! "$PAGE_URL" =~ ^https://([a-z0-9-]+\.)*vusa\.lt(/[A-Za-z0-9/_.~%?=&+,-]*)?$ ]]; then
+              echo '::error::The address must start with https:// and be on vusa.lt or one of its subdomains.'
+              exit 1
+            fi
+            args+=("--collect.url=$PAGE_URL")
+          fi
+          npx --yes @lhci/cli@0.18.0 autorun "${args[@]}"
+
+      - name: Write the summary table
+        if: ${{ !cancelled() && hashFiles('lighthouse-report/manifest.json') != '' }}
+        run: |
+          {
+            echo '| Page | Performance | Accessibility | Best practices | SEO | LCP | Layout shift |'
+            echo '| --- | --- | --- | --- | --- | --- | --- |'
+            jq -r '.[] | select(.isRepresentativeRun) | .jsonPath' lighthouse-report/manifest.json |
+              while IFS= read -r report; do
+                jq -r '
+                  def score: if . == null then "–" else . * 100 | round end;
+                  "| \(.requestedUrl) | \(.categories.performance.score | score) | \(.categories.accessibility.score | score) | \(.categories["best-practices"].score | score) | \(.categories.seo.score | score) | \(.audits["largest-contentful-paint"].displayValue // "–") | \(.audits["cumulative-layout-shift"].displayValue // "–") |"
+                ' "$report"
+              done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-report
+          path: lighthouse-report
+          retention-days: 90
+          if-no-files-found: ignore

@@ -110,10 +110,7 @@
         class="text-xs text-muted-foreground"
       >
         {{ $t('Dabartinių narių programas ir pastabas keisk') }}
-        <Link
-          :href="route('duties.show', wizard.state.duty.id)"
-          class="text-foreground underline underline-offset-2"
-        >
+        <Link :href="route('duties.show', wizard.state.duty.id)" class="text-foreground u-link">
           {{ $t('pareigybės puslapyje') }} </Link
         >.
       </p>

@@ -281,6 +281,13 @@ export const taskRows = [
   }),
 ];
 
+export const laterTask = taskRow('task-7', 'Sukurti posėdžio darbotvarkės klausimus', {
+  ...onMeeting,
+  ...automatic,
+  action_type: TaskActionType.AgendaCreation,
+  due_date: at(24),
+});
+
 export const completedTask = taskRow('task-6', 'Paruošti semestro ataskaitą', {
   due_date: at(-20),
   completed_at: at(-22),

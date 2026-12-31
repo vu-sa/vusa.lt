@@ -24,7 +24,7 @@ return [
     | is used by your application. A default configuration has been added
     | for each back-end shipped with Laravel. You are free to add more.
     |
-    | Drivers: "sync", "database", "beanstalkd", "sqs", "redis", "null"
+    | Drivers: "sync", "background", "database", "beanstalkd", "sqs", "redis", "null"
     |
     */
 
@@ -32,6 +32,10 @@ return [
 
         'sync' => [
             'driver' => 'sync',
+        ],
+
+        'background' => [
+            'driver' => 'background',
         ],
 
         'database' => [

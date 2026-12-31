@@ -40,6 +40,9 @@ class UmamiClient
 
     private const int DAILY_SERIES_MAX_DAYS = 92;
 
+    /** Scrapers on Singapore and China cloud servers pass as ordinary Chrome and were nearly half of all visits. */
+    private const string COUNTRY_FILTER = 'neq.SG,CN';
+
     /**
      * Whether the API is configured at all. Staging and CI leave it empty.
      */
@@ -155,7 +158,7 @@ class UmamiClient
      */
     private function range(CarbonInterface $start, CarbonInterface $end, array $filters): array
     {
-        return ['startAt' => $start->getTimestampMs(), 'endAt' => $end->getTimestampMs(), ...$filters];
+        return ['startAt' => $start->getTimestampMs(), 'endAt' => $end->getTimestampMs(), 'country' => self::COUNTRY_FILTER, ...$filters];
     }
 
     /**

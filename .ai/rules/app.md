@@ -13,7 +13,7 @@ Many timestamp columns are `ON UPDATE current_timestamp()`, so even a `DB::table
 Use `route()` or `tenantRoute()` for internal links. To change an existing URL, use `Uri::of($url)->withHost(...)->withQuery(...)` so parsing and encoding stay with Laravel.
 
 ## Authorization reads go through ModelAuthorizer's permission-scoped API
-Policies, controllers, form requests and services must resolve authorization with
+Resolve authorization with
 `$authorizer->scope($user, $permission)` (or `allows()` / `tenants()` / `duties()`), never from
 ambient state on the service. See `.ai/rules/services.md`, "ModelAuthorizer has no ambient state".
 

@@ -72,6 +72,29 @@ todėl asmeninė paskyros istorija turi likti susieta su konkrečiu žmogumi.
 
 ### Nuotraukos {#nuotraukos}
 
+<ChangelogNote date="2026-12-30" title="Nario nuotraukos vienoje vietoje">
+
+Kartą įkeltą nuotrauką galima pasirinkti ir profiliui, ir bet kurioms savo pareigoms.
+
+</ChangelogNote>
+
+Visos nario nuotraukos laikomos kartu. Profiliui ir kiekvienam pareigybės laikotarpiui pasirenkama viena iš jų arba
+įkeliama nauja. Pakeista ar pašalinta iš lauko nuotrauka neištrinama – ją galima pasirinkti vėl.
+
+- **Narys** savo nuotraukas mato [paskyroje](/mano/paskyra-ir-prieiga#mano-nuotraukos): gali jas ištrinti ir pasirinkti, kuri
+  rodoma prie dabartinių ir būsimų pareigų.
+- **Kas gali redaguoti narį**, tas mato ir gali pasirinkti visas jo nuotraukas.
+- **Kas gali tik priskirti narį ar tvarkyti jo pareigas**, tas mato jau naudojamas ir paties įkeltas nuotraukas.
+
+Paspaudus nuotrauką pasirinkimo lange, matyti, kur ji naudojama, kas ir kada ją įkėlė. Prie anksčiau įkeltų nuotraukų įkėlusio
+žmogaus vardo nėra.
+
+Fokuso taškas priklauso nuotraukai, todėl jį pakeitus, pasikeičia visur, kur ji rodoma. Ištrynus nuotrauką, prie pareigų vietoj
+jos rodoma profilio nuotrauka.
+
+Integracijos koordinatoriui galima pasirinkti atskirą **nuotrauką virš kuratorių**. Ji rodoma tik
+[padalinio kuratorių puslapyje](/organizacija/pareigybes#integracijos-koordinatorius).
+
 Viešoje kontaktų kortelėje pirmojo rodomo pareigybės laikotarpio nuotrauka turi pirmenybę prieš
 profilio nuotrauką. Jei laikotarpis savo nuotraukos neturi, rodoma profilio nuotrauka. Kartu
 naudojamas būtent tos nuotraukos fokuso taškas. Sujungus persidengiančius laikotarpius lieka
@@ -204,7 +227,7 @@ Atidarius formą per **Redaguoti narį** (`/mano/users/{id}/edit`):
   Keisti ar ištrinti esamą el. paštą gali tik tas, kam leidžiama keisti nario tapatybę.
 
 - **Telefonas** ir **Facebook nuoroda** – kontaktinė informacija, matoma viešuose kontaktuose.
-- **Profilio nuotrauka** – įkeliama asmens nuotrauka, kuriai galima nustatyti fokusavimo tašką
+- **Profilio nuotrauka** – įkeliama arba pasirenkama iš [nario nuotraukų](#nuotraukos). Jai galima nustatyti fokusavimo tašką
   (kad apvaliuose kadruose veidas nebūtų nukirptas).
 - **Įvardžiai** – naudok skiltį **Kreipinys ir įvardžiai**. Žr. [profilio ir matomumo nustatymus](/mano/paskyra-ir-prieiga#profilis).
 
@@ -245,8 +268,8 @@ Sujungus:
 
 - pareigybių laikotarpiai ir kiti susiję įrašai perkeliami į paliktą profilį; jei abu įrašai turėjo tą patį (pvz., abu sekė tą patį organą), lieka vienas;
 - paliktas profilis perima prijungto įrašo telefoną, nuotrauką ar įvardžius, jei pats jų neturėjo;
-- prijungiamo profilio nuotrauka automatiškai nukopijuojama į jo pareigybių laikotarpius, kartu su
-  fokuso tašku; jei laikotarpis ar su juo sujungiamas persidengiantis laikotarpis jau turi savo
+- paliktam profiliui perduodamos visos prijungto nario nuotraukos;
+- prijungiamo profilio nuotrauka lieka rodoma prie jo pareigybių laikotarpių; jei laikotarpis ar su juo sujungiamas persidengiantis laikotarpis jau turi savo
   nuotrauką, ji išlieka ir profilio nuotrauka jos nepakeičia;
 - išsaugomi perkeliamuose turinio juodraščiuose naudojami, dar nepriskirti nuotraukų įkėlimai;
 - prijungti įrašai **ištrinami visam laikui** – į šiukšliadėžę jie nepatenka ir atkurti jų negalima;

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\SearchableModelEnum;
+use App\Services\Monitoring\MaintenanceRunLog;
 use App\Services\Typesense\CollectionSchemaSync;
 use App\Services\Typesense\SearchProfiles;
 use App\Services\Typesense\StaleSearchDocuments;
@@ -20,7 +21,7 @@ use Typesense\Collection;
 use Typesense\Exceptions\ObjectNotFound;
 
 #[Description('Refresh search documents and update Typesense collection schemas in place where possible')]
-#[Signature('search:reindex {model? : Searchable model basename} {--dry-run : Preview collection changes} {--fresh : Recreate existing collections}')]
+#[Signature('search:reindex {model? : Searchable model basename} {--dry-run : Preview collection changes} {--fresh : Recreate existing collections} {--maintenance-run= : Dashboard run ID}')]
 class ReindexSearchCommand extends Command
 {
     public function handle(CollectionSchemaSync $schemas, StaleSearchDocuments $staleDocuments): int
@@ -46,6 +47,7 @@ class ReindexSearchCommand extends Command
 
         try {
             $failed = $this->reindex($models, $schemas, $staleDocuments);
+            $this->recordProgress('search_settings', count($models), count($models));
         } finally {
             if (! $dryRun) {
                 config(['scout.queue' => $queued]);
@@ -84,7 +86,8 @@ class ReindexSearchCommand extends Command
         $failed = 0;
         $client = null;
 
-        foreach ($models as $model) {
+        foreach ($models as $index => $model) {
+            $this->recordProgress('collections', $index, count($models));
             try {
                 $this->reindexModel($model, $client ??= $this->client(), $schemas, $staleDocuments);
             } catch (Throwable $exception) {
@@ -204,6 +207,14 @@ class ReindexSearchCommand extends Command
         }
 
         $this->import($model);
+    }
+
+    private function recordProgress(string $stage, int $completed, int $total): void
+    {
+        $run = $this->option('maintenance-run');
+        if (is_string($run)) {
+            app(MaintenanceRunLog::class)->progress($run, $stage, $completed, $total);
+        }
     }
 
     private function finish(int $failed, bool $dryRun): int

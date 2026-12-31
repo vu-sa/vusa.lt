@@ -86,7 +86,7 @@
           <PopoverTrigger as-child>
             <button
               type="button"
-              class="font-semibold underline decoration-border underline-offset-4 hover:text-foreground pointer-coarse:min-h-11"
+              class="font-semibold u-link hover:text-foreground pointer-coarse:min-h-11"
             >
               {{ $t('discussions.poll.who_voted') }}
             </button>

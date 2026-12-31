@@ -49,4 +49,4 @@ Lankomumą skaičiuoja svetainės statistikos įrankis Umami. Duomenys renkami n
 - **Naujienos, puslapio ar renginio formoje:** peržiūros nuo paskelbimo, jų kreivė ir pagrindinis šaltinis. Renginio peržiūros sudedamos iš abiejų kalbų versijų.
 - **Sąrašuose:** stulpelis **Peržiūros** (įjunk jį per **Stulpeliai**) rodo pastarųjų 30 dienų peržiūras tiems įrašams, kuriuos gali redaguoti. Brūkšnys reiškia, kad skaičius nežinomas (pvz., statistika nepasiekiama). Šiukšliadėžėje stulpelio nėra.
 
-Automatinės naršyklės ir žinomi duomenų rinkėjai į statistiką neįskaičiuojami.
+Automatinės naršyklės ir žinomi duomenų rinkėjai į statistiką neįskaičiuojami. Apsilankymai iš Singapūro ir Kinijos taip pat nerodomi, nes beveik visi jie – automatiniai.

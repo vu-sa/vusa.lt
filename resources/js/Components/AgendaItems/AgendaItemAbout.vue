@@ -49,7 +49,7 @@
               :href="visibility.url"
               target="_blank"
               rel="noopener noreferrer"
-              class="relative inline-flex min-w-0 items-center gap-1.5 underline decoration-foreground/40 underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:decoration-foreground"
+              class="relative inline-flex min-w-0 items-center gap-1.5 u-link before:absolute before:inset-x-0 before:-inset-y-3"
             >
               {{ meetingVisibilityLabel(visibility) }}
               <ExternalLink class="size-3.5 shrink-0" aria-hidden="true" />

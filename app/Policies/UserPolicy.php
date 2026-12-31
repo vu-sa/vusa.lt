@@ -2,12 +2,16 @@
 
 namespace App\Policies;
 
+use App\Actions\Responsibilities\AuthorizeDutyAssignment;
 use App\Enums\CRUDEnum;
 use App\Enums\PermissionScopeEnum;
+use App\Models\Duty;
+use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Services\ModelAuthorizer as Authorizer;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Auth\Access\Response;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection as SupportCollection;
 
@@ -37,6 +41,54 @@ class UserPolicy extends ModelPolicy
     public function __construct(public Authorizer $authorizer)
     {
         parent::__construct($authorizer);
+    }
+
+    public function managePhotos(User $actor, User $person): bool
+    {
+        return ! $person->trashed() && ($actor->is($person) || $actor->can('update', $person));
+    }
+
+    public function viewPhotos(User $actor, User $person): bool
+    {
+        if ($this->managePhotos($actor, $person)) {
+            return true;
+        }
+
+        $own = $this->authorizer->scope($actor, 'duties.update.own');
+        $tenantIds = $this->authorizer->tenants($actor, 'duties.update.padalinys')->modelKeys();
+        $global = $this->authorizer->allows($actor, 'duties.update.*');
+        if (! $global && ! $own->granted && $tenantIds === []) {
+            return false;
+        }
+
+        $terms = $person->dutiables()->with('duty.institution.tenant')->lazyById();
+        if ($terms->contains(function (Dutiable $term) use ($actor, $person): bool {
+            $term->setRelation('user', $person);
+
+            return $actor->can('manageDutiable', $term);
+        })) {
+            return true;
+        }
+
+        if ($person->trashed()) {
+            return false;
+        }
+
+        $delegatedIds = $tenantIds === [] ? [] : $person->current_or_upcoming_tenants()
+            ->whereIn('tenants.id', $tenantIds)->pluck('tenants.id')->all();
+
+        return Duty::query()->with(['institution.tenant', 'assignableTenants'])
+            ->unless($global, fn (Builder $duties) => $duties->where(function (Builder $query) use ($actor, $own, $tenantIds, $delegatedIds): void {
+                $ownIds = $this->authorizer->ownModelIds($actor, 'duties.update.own', $own->duties, 'duties');
+                $query->whereKey($ownIds->all())
+                    ->orWhereHas('institution', fn (Builder $institution) => $institution->whereIn('tenant_id', $tenantIds))
+                    ->orWhereHas('assignableTenants', fn (Builder $tenants) => $tenants->whereKey($delegatedIds));
+            }))
+            ->notArchived()
+            ->whereHas('institution')
+            ->lazyById()
+            ->contains(fn (Duty $duty) => $actor->can('managePeople', [$duty, $person])
+                && AuthorizeDutyAssignment::allows($actor, $duty, $person->id));
     }
 
     /**

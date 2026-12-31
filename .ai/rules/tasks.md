@@ -31,6 +31,9 @@ Never send a task notification to $task->users — use $task->notifiableUsers() 
 ## A person's own list shows current work; ended terms are derived, never unassigned
 `Task::fromPastTermOf($user)` (bodies from `GetInstitutionIdsUserServes`) hides automatic meeting and institution tasks of bodies the user has left from the badge, Pradžia and the `mine` list, where `past_terms=1` brings them back. Any new "my open tasks" read must exclude them too; record pages and the `tenant` scope must not. `task_user` is left alone, so an extended term restores the tasks. Agenda tasks stay on a former duty holder's list for `HasNoCurrentAgendaAssignees::GRACE_DAYS`, since they may still edit the meetings they sat in; mail still stops with the term.
 
+## A person's own list holds the next 14 days
+`Task::later()` is an automatic task due after `Task::UPCOMING_DAYS`: a long list discourages people, and nobody can act on it yet. The badge, Pradžia and the `mine` list use `notLater()`, `later=1` shows the rest, and any new "my open tasks" read must do the same; record pages and the `tenant` scope must not. Manual and approval tasks are never "later", because a person waits for them. Keep the window longer than the longest `TASK_REMINDER_DAY_OPTIONS`, so no reminder names a hidden task.
+
 ## A cancelled agenda task stays closed
 `tasks:cancel-ownerless` cancels agenda tasks nobody assigned can be asked about any more. Agenda edits must not reopen a cancelled one and nothing may create another for that meeting; otherwise the daily run and the next edit undo each other.
 

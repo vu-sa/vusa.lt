@@ -2,14 +2,21 @@
 
 use App\Enums\SystemMaintenanceAction;
 use App\Http\Middleware\HandleInertiaRequests;
-use App\Jobs\ReindexSearchJob;
+use App\Jobs\RunSystemMaintenance;
+use App\Jobs\SyncDocumentFromSharePointJob;
 use App\Models\Activity;
 use App\Models\DailyListMetric;
+use App\Models\Document;
+use App\Models\Institution;
 use App\Models\Tenant;
+use App\Services\Monitoring\MaintenanceRunLog;
+use App\Services\Monitoring\MaintenanceRunPresenter;
 use App\Services\Monitoring\TaskRunLog;
 use App\Services\SystemMonitorService;
 use App\Settings\KeyExpirySettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
@@ -269,7 +276,126 @@ describe('SystemStatus: Maintenance actions', function (): void {
         asUser($this->user)->post(route('systemStatus.maintenance'), ['action' => 'reindex-search'])
             ->assertSessionHas('success', __('messages.system_maintenance.queued'));
 
-        Queue::assertPushed(ReindexSearchJob::class, fn (ReindexSearchJob $job) => $job->connection === 'long-running');
+        $runs = app(MaintenanceRunLog::class);
+        $run = $runs->query()->sole();
+        asUser($this->user)->post(route('systemStatus.maintenance'), ['action' => 'reindex-search'])
+            ->assertSessionHas('success');
+
+        Queue::assertPushed(RunSystemMaintenance::class, 1);
+        Queue::assertPushed(RunSystemMaintenance::class, fn (RunSystemMaintenance $job) => $job->connection === 'long-running' && $job->runId === $run->id);
+
+        asUser($this->user)->get(route('systemStatus'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('maintenanceRuns.0.id', $run->id)
+            ->where('maintenanceRuns.0.state', 'queued')
+            ->reloadOnly('maintenanceRuns', fn (AssertableInertia $partial) => $partial
+                ->missing('status')->where('maintenanceRuns.0.action', 'reindex-search')));
+    });
+
+    test('local sync queues launch dashboard maintenance in a background process', function (SystemMaintenanceAction $action): void {
+        app()->instance('env', 'local');
+        config(['queue.default' => 'sync', 'queue.connections.long-running.driver' => 'sync']);
+        Queue::fake();
+
+        asUser($this->user)->withSession(['_token' => 'maintenance-token'])
+            ->post(route('systemStatus.maintenance'), ['action' => $action->value, '_token' => 'maintenance-token'])
+            ->assertSessionHas('success', __('messages.system_maintenance.queued'));
+
+        $run = app(MaintenanceRunLog::class)->query()->sole();
+        expect($run->state)->toBe('queued');
+
+        Queue::assertPushed(RunSystemMaintenance::class, fn (RunSystemMaintenance $job) => $job->connection === 'background'
+            && $job->runId === $run->id
+            && $job->action === $action);
+    })->with([
+        SystemMaintenanceAction::ReindexSearch,
+        SystemMaintenanceAction::SyncSharepointDocuments,
+    ]);
+
+    test('institution refresh reports the number of institutions indexed before completing', function (): void {
+        config(['scout.driver' => 'collection', 'scout.queue' => true]);
+        $runs = app(MaintenanceRunLog::class);
+        $action = SystemMaintenanceAction::RefreshInstitutionActivity;
+        $id = $runs->enqueue($action, $this->user)['id'];
+
+        (new RunSystemMaintenance($id, $action))->handle($runs);
+
+        $total = Institution::query()->count();
+        expect(MaintenanceRunPresenter::recent($runs)[0])->toMatchArray([
+            'state' => 'completed',
+            'stage' => 'institutions',
+            'completed' => $total,
+            'total' => $total,
+        ]);
+    });
+
+    test('a nonzero command exit is failed and a late worker skips an interrupted run', function (): void {
+        $runs = app(MaintenanceRunLog::class);
+        $action = SystemMaintenanceAction::ReindexSearch;
+        $first = $runs->enqueue($action, $this->user)['id'];
+        Artisan::shouldReceive('call')->once()->with('search:reindex', ['--maintenance-run' => $first])->andReturn(1);
+
+        $job = new RunSystemMaintenance($first, $action);
+        try {
+            $job->handle($runs);
+            throw new LogicException('The failed command should throw.');
+        } catch (RuntimeException $exception) {
+            $job->failed($exception);
+        }
+
+        $second = $runs->enqueue($action, $this->user)['id'];
+        $this->travel(25)->hours();
+        $runs->reconcile();
+        (new RunSystemMaintenance($second, $action))->handle($runs);
+
+        expect($runs->query()->where('id', $first)->value('state'))->toBe('failed')
+            ->and($runs->query()->where('id', $second)->value('state'))->toBe('interrupted');
+    });
+
+    test('SharePoint remains active until the last check settles and includes failed checks', function (): void {
+        Queue::fake();
+        config(['scout.driver' => null]);
+        Document::factory()->count(15)->create(['checked_at' => now()->subDays(15)]);
+
+        $runs = app(MaintenanceRunLog::class);
+        $action = SystemMaintenanceAction::SyncSharepointDocuments;
+        $id = $runs->enqueue($action, $this->user)['id'];
+        (new RunSystemMaintenance($id, $action))->handle($runs);
+
+        $batch = Bus::findBatch($runs->query()->where('id', $id)->value('batch_id'));
+        expect($batch->totalJobs)->toBeGreaterThanOrEqual(2);
+        Queue::assertPushed(SyncDocumentFromSharePointJob::class, $batch->totalJobs);
+        $batch->recordFailedJob('failed-document', new RuntimeException('Check failed'));
+
+        expect(MaintenanceRunPresenter::recent($runs)[0])->toMatchArray([
+            'state' => 'running',
+            'completed' => 1,
+            'failed' => 1,
+        ]);
+
+        foreach (range(1, $batch->totalJobs - 1) as $index) {
+            $batch->recordSuccessfulJob("document-{$index}");
+        }
+
+        expect(MaintenanceRunPresenter::recent($runs)[0])->toMatchArray([
+            'state' => 'failed',
+            'completed' => $batch->totalJobs,
+            'failed' => 1,
+        ]);
+    });
+
+    test('SharePoint completes with zero checks when all documents are current', function (): void {
+        Document::query()->update(['checked_at' => now(), 'sync_status' => Document::SYNC_STATUS_SUCCESS]);
+        $runs = app(MaintenanceRunLog::class);
+        $action = SystemMaintenanceAction::SyncSharepointDocuments;
+        $id = $runs->enqueue($action, $this->user)['id'];
+
+        (new RunSystemMaintenance($id, $action))->handle($runs);
+
+        expect(MaintenanceRunPresenter::recent($runs)[0])->toMatchArray([
+            'state' => 'completed',
+            'completed' => 0,
+            'total' => 0,
+        ]);
     });
 });
 
@@ -281,11 +407,12 @@ test('a non-super-admin role reader sees the snapshot but cannot run maintenance
     app(KeyExpirySettings::class)->fill(['microsoft_login_expires_on' => '2024-01-01'])->save();
     $reader = makeUser($this->tenant);
     $reader->givePermissionTo('roles.read.*');
+    app(MaintenanceRunLog::class)->enqueue(SystemMaintenanceAction::ReindexSearch, $this->user);
 
     asUser($reader)->get(route('systemStatus'))->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->has('status')->missing('status.key_expiry')
-            ->has('deviceMetrics')->has('listMetrics')->has('maintenanceActions', 0));
+            ->has('deviceMetrics')->has('listMetrics')->has('maintenanceActions', 0)->has('maintenanceRuns', 0));
     asUser($reader)->post(route('systemStatus.maintenance'), ['action' => 'refresh-public-content'])->assertForbidden();
 });
 

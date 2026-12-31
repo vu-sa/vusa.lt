@@ -11,6 +11,8 @@ export interface CuratorSection {
 export type ContactDuty = App.Entities.Duty & {
   description?: string | null;
   contact_tenant?: string | null;
+  /** Set when the name is in another language than the page. */
+  name_locale?: string | null;
   languages?: string[] | null;
   pivot?: {
     additional_email?: string | null;

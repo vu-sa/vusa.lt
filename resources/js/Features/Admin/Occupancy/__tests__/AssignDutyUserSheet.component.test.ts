@@ -1,11 +1,12 @@
-import { useForm, type InertiaPrecognitiveForm } from '@inertiajs/vue3';
-import { flushPromises, mount } from '@vue/test-utils';
+import { useForm, usePage, type InertiaPrecognitiveForm } from '@inertiajs/vue3';
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { nextTick } from 'vue';
 
 import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 import { MultiSelect } from '@/Components/ui/multi-select';
 import AssignDutyUserSheet from '@/Features/Admin/Occupancy/AssignDutyUserSheet.vue';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
 type FormMock = InertiaPrecognitiveForm<Record<string, unknown>>;
@@ -535,9 +536,8 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(publicWrapper.attributes('inert')).toBeDefined();
       expect(publicWrapper.find('[data-slot="public-contact-card"]').exists()).toBe(true);
       expect(publicWrapper.text()).toContain('Ieva Petrauskaitė');
-      expect(publicWrapper.text()).toContain('Studentų atstovė');
+      expect(publicWrapper.text()).toMatch(/contacts\.curator\s*contacts\.mentor/);
       expect(publicWrapper.text()).toContain('Ekonomika, 1 grupė');
-      expect(publicWrapper.text()).toContain('Lietuvių ir anglų');
       expect(publicWrapper.text()).toContain('duty@vusa.lt');
       expect(preview.get('[data-testid="assign-preview-description"]').text()).toContain(
         'Pareigybės aprašymas',
@@ -545,9 +545,24 @@ describe('AssignDutyUserSheet.vue', () => {
 
       await wrapper.get('#additional_email').setValue('ieva@vusa.lt');
       expect(publicWrapper.text()).toContain('ieva@vusa.lt');
+    });
+
+    it('previews the inflected or the original duty name outside mentoring', async () => {
+      const wrapper = mountSheet({
+        duty: { ...duty, name: 'Studentų atstovas', types: [{ id: 6 }] },
+        dutiable: {
+          id: 'term-1',
+          duty_id: 'duty-1',
+          dutiable_id: 'user-1',
+          start_date: '2026-07-01',
+          user: { id: 'user-1', name: 'Ieva Petrauskaitė', email: 'ieva.stud@vu.lt' },
+        },
+      });
+      const preview = wrapper.get('[data-testid="assign-public-preview"]');
+      expect(preview.text()).toContain('Studentų atstovė');
 
       await wrapper.get('#use_original_duty_name').trigger('click');
-      expect(publicWrapper.text()).toContain('Studentų atstovas');
+      expect(preview.text()).toContain('Studentų atstovas');
     });
 
     it('fills missing duty email and description in the preview from the cadences response meta', async () => {
@@ -574,6 +589,65 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(preview.get('[data-testid="assign-preview-description"]').text()).toContain(
         'Iš serverio',
       );
+    });
+
+    it('offers and sends a second photo only on an integration coordinator duty', () => {
+      vi.mocked(usePage).mockReturnValue(createMockPage({ integrationCoordinatorTypeIds: [31] }));
+      const sent = (props: Record<string, unknown>, photo: { id: number } | null = null) => {
+        const wrapper = mountSheet(props);
+        const transform = vi.mocked(lastForm().transform).mock.calls[0]![0] as (
+          data: Record<string, unknown>,
+        ) => Record<string, unknown>;
+        const empty = { lt: '', en: '' };
+
+        return {
+          field: wrapper.find('[for="curator_lead_photo_media"]').exists(),
+          payload: transform({
+            curator_lead_photo_media: photo,
+            description: empty,
+            study_program_note: empty,
+          }),
+        };
+      };
+      const lead = { ...duty, types: [{ id: 6 }, { id: 31 }] };
+      const term = { id: 'term-1', duty_id: 'duty-1', dutiable_id: 'user-1' };
+
+      const coordinator = sent({ duty: { ...duty, types: [{ id: 6 }] } });
+      expect(coordinator.field).toBe(false);
+      expect(coordinator.payload).not.toHaveProperty('curator_lead_photo_media');
+
+      const withPhoto = { ...term, curator_lead_photo_media: { id: 7 } };
+      const cleared = sent({ duty: lead, dutiable: withPhoto });
+      expect(cleared.field).toBe(true);
+      expect(cleared.payload).toHaveProperty('curator_lead_photo_media', null);
+
+      // Untouched, whether the term was loaded with the photo or without it.
+      for (const untouched of [
+        sent({ duty: lead, dutiable: term }),
+        sent({ duty: lead, dutiable: withPhoto }, { id: 7 }),
+      ]) {
+        expect(untouched.payload).not.toHaveProperty('curator_lead_photo_media');
+      }
+    });
+
+    it.each([
+      { id: 'user-1', name: 'Ona' },
+      { id: 'new', name: 'Ona Nauja', isNew: true },
+    ])('drops a photo chosen for $name when another person is picked', async (first) => {
+      const wrapper = mountSheet();
+      const form = lastForm();
+      const search = wrapper.findComponent('[data-testid="member-search"]') as VueWrapper;
+
+      search.vm.$emit('update:modelValue', first);
+      await nextTick();
+      form.photo_media = { id: 7 };
+      form.curator_lead_photo_media = { id: 8 };
+      search.vm.$emit('update:modelValue', { id: 'user-2', name: 'Rūta' });
+      await nextTick();
+
+      expect(form.user_id).toBe('user-2');
+      expect(form.photo_media).toBeNull();
+      expect(form.curator_lead_photo_media).toBeNull();
     });
 
     it('offers a study programme only on a curator duty', () => {

@@ -17,6 +17,10 @@ html {
   font-size: calc(100% * var(--a11y-font-scale, 1));
 }
 
+html.a11y-underline {
+  --link-underline-mix: 100%;
+}
+
 html.a11y-underline a {
   text-decoration: underline;
   text-underline-offset: 2px;

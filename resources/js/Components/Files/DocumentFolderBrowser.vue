@@ -229,7 +229,7 @@
                       <button
                         v-if="file.can.update"
                         type="button"
-                        class="font-semibold underline underline-offset-2 disabled:opacity-50 pointer-coarse:min-h-11"
+                        class="font-semibold u-link disabled:opacity-50 pointer-coarse:min-h-11"
                         :disabled="busyIds.has(file.id)"
                         :title="file.sync_error_message ?? undefined"
                         @click="retryLink(file)"
@@ -383,7 +383,7 @@
                       <button
                         v-if="row.file.can.update"
                         type="button"
-                        class="font-semibold underline underline-offset-2 disabled:opacity-50 pointer-coarse:min-h-11"
+                        class="font-semibold u-link disabled:opacity-50 pointer-coarse:min-h-11"
                         :disabled="busyIds.has(row.file.id)"
                         @click="retryLink(row.file)"
                       >

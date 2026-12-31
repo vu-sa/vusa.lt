@@ -23,8 +23,8 @@ return [
         ],
     ],
     'report' => [
-        'none' => 'You cannot record activity for this institution. Ask your coordinator.',
-        'title' => 'Report activity',
+        'none' => 'You cannot report on this institution\'s meetings. Ask your coordinator.',
+        'title' => 'Did a meeting take place?',
         'meeting' => [
             'title' => 'Record a meeting',
             'description' => 'A meeting took place or is coming up — record it and its agenda.',

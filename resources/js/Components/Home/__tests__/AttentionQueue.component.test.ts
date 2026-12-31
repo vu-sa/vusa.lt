@@ -125,11 +125,8 @@ describe('AttentionQueue', () => {
     expect(wrapper.find('[data-slot="status-badge"]').exists()).toBe(false);
   });
 
-  it('distinguishes no open tasks from no tasks due soon', () => {
-    const wrapper = mountQueue([], { total: 0 });
-
-    expect(wrapper.text()).toContain('Šiuo metu nieko nelaukia');
-    expect(mountQueue([], { total: 2 }).text()).toContain('Artimiausiu metu užduočių nėra');
+  it('says that nothing is waiting when the queue is empty', () => {
+    expect(mountQueue([], { total: 0 }).text()).toContain('Šiuo metu nieko nelaukia');
   });
 
   it("hands an empty queue to the page's all-clear list instead of showing its own section", () => {

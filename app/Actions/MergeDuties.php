@@ -347,13 +347,8 @@ class MergeDuties
             return false;
         }
 
-        $hasPhotoMedia = $history !== [] && $seat->getFirstMedia('photo') !== null;
         if ($overlapsSource) {
-            CollapseOverlappingDutiables::copyDetails($source, $seat, copyPhoto: blank($source->additional_photo));
-        }
-        if ($hasPhotoMedia) {
-            // Only the row receiving the Media should rebuild its photo cache.
-            $seat->fill(['additional_photo' => null, 'additional_photo_focal_point' => null]);
+            CollapseOverlappingDutiables::copyDetails($source, $seat);
         }
         foreach ($history as $period) {
             $remainder = $seat->replicate()->unsetRelations();

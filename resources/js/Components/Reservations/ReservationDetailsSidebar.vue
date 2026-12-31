@@ -91,15 +91,11 @@ import { formatEventDateSpan, parseDate } from '@/Utils/dateTime';
 import ReservationInfoCard from './ReservationInfoCard.vue';
 import type { ReservationRecordUser } from './types';
 
-const CONTACT_LINK_CLASS = [
-  'inline-flex items-center underline decoration-border underline-offset-4',
-  'hover:text-foreground hover:decoration-foreground pointer-coarse:min-h-11',
-].join(' ');
+const CONTACT_LINK_CLASS =
+  'inline-flex items-center u-link hover:text-foreground pointer-coarse:min-h-11';
 
-const HELP_LINK_CLASS = [
-  'inline-flex items-center gap-1 text-muted-foreground underline decoration-border underline-offset-4',
-  'hover:text-foreground hover:decoration-foreground pointer-coarse:min-h-11',
-].join(' ');
+const HELP_LINK_CLASS =
+  'inline-flex items-center gap-1 text-muted-foreground u-link hover:text-foreground pointer-coarse:min-h-11';
 
 const props = defineProps<{
   startTime: string;

@@ -55,6 +55,16 @@ describe('Calendar/EventCard.vue', () => {
     expect(wrapper.text()).not.toContain('Nuotolinis renginys');
   });
 
+  it('loads the image early only when told to', () => {
+    const event = makeEvent({ main_image_url: '/renginys.webp' });
+
+    expect(mountCard({ event }).get('img').attributes()).toMatchObject({ loading: 'lazy' });
+    expect(mountCard({ event, eager: true }).get('img').attributes()).toMatchObject({
+      loading: 'eager',
+      fetchpriority: 'high',
+    });
+  });
+
   it('renders event type and tenant badges by default', () => {
     const wrapper = mountCard();
 

@@ -43,7 +43,7 @@ describe('periodicity gap action', () => {
 
     const report = wrapper
       .findAll('button')
-      .find((button) => button.text().includes('tasks.periodicity_gap.report_no_meeting'));
+      .find((button) => button.text().includes('action_window.report.title'));
     await report!.trigger('click');
 
     expect(wrapper.emitted('report')).toBeTruthy();
@@ -52,7 +52,7 @@ describe('periodicity gap action', () => {
   it('leaves it out for any other task', () => {
     const wrapper = mountDialog(makeTask({ action_type: TaskActionType.Manual }));
 
-    expect(wrapper.text()).not.toContain('tasks.periodicity_gap.report_no_meeting');
+    expect(wrapper.text()).not.toContain('action_window.report.title');
   });
 });
 
@@ -69,7 +69,7 @@ describe('cancelled task', () => {
 
     expect(wrapper.get('[data-slot="task-cancelled"]').text()).toContain('tasks.cancelled');
     expect(wrapper.text()).toContain('tasks.cancelled_hint');
-    expect(wrapper.text()).not.toContain('tasks.periodicity_gap.report_no_meeting');
+    expect(wrapper.text()).not.toContain('action_window.report.title');
   });
 });
 

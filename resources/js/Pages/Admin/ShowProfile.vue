@@ -57,21 +57,13 @@
           />
         </FormFieldWrapper>
       </div>
-
-      <FormFieldWrapper
-        id="user-picture"
-        :label="$t('forms.fields.picture')"
-        :error="form.errors['profile_photo_media.id']"
-      >
-        <ImageUpload
-          v-model:image="form.profile_photo_media"
-          mode="media"
-          cropper
-          focal-point
-          preview-aspect="4/3"
-        />
-      </FormFieldWrapper>
     </div>
+
+    <PersonPhotoLibrary
+      :user-id="user.id"
+      :profile-photo="user.profile_photo_media ?? null"
+      :terms="photoTerms"
+    />
 
     <!-- Slaptažodžio keitimas -->
     <div v-if="user.has_password" ref="passwordSection" data-slot="profile-password">
@@ -307,7 +299,6 @@ import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
-import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FillActionButton, FormPanel, FormSection } from '@/Components/Patterns';
 import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
@@ -318,12 +309,15 @@ import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { useApiMutation } from '@/Composables/useApi';
 import { resetInitialization } from '@/Composables/useTutorialProgress';
+import PersonPhotoLibrary from '@/Features/Admin/Photos/PersonPhotoLibrary.vue';
 import { ModelEnum } from '@/Types/enums';
-import type { ImageData } from '@/Types/media';
+import type { ImageData, PhotoTerm } from '@/Types/media';
 import { cn } from '@/Utils/Shadcn/utils';
 
 const props = defineProps<{
-  user: App.Entities.User;
+  user: App.Entities.User & { profile_photo_media?: ImageData | null };
+  /** The person's own current and upcoming duties. */
+  photoTerms: PhotoTerm[];
 }>();
 
 const userTitle = computed(() => props.user.name || $t('Profilis'));
@@ -360,8 +354,6 @@ const relatedPages = computed(() => [
 const form = useForm({
   phone: (props.user.phone ?? null) as string | null,
   facebook_url: (props.user.facebook_url ?? null) as string | null,
-  profile_photo_media: ((props.user as unknown as Record<string, unknown>).profile_photo_media ??
-    null) as ImageData | null,
   pronouns: (Array.isArray(props.user.pronouns) || !props.user.pronouns
     ? { lt: '', en: '' }
     : { lt: '', en: '', ...(props.user.pronouns as Record<string, string>) }) as Record<
@@ -401,7 +393,6 @@ const closePasswordSection = () => {
 const fieldIds = {
   phone: 'user-phone',
   facebook_url: 'user-facebook',
-  profile_photo_media: 'user-picture',
   pronouns: 'user-pronouns',
   show_pronouns: 'user-show-pronouns',
 };

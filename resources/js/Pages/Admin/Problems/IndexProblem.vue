@@ -32,10 +32,7 @@
       </p>
       <p class="mt-3 text-sm">
         {{ $t('problems.internal_support.guidance') }}
-        <Link
-          :href="route('mySupportRequests.index')"
-          class="text-brand underline underline-offset-4"
-        >
+        <Link :href="route('mySupportRequests.index')" class="text-brand u-link">
           {{ $t('problems.internal_support.link') }}
         </Link>
       </p>

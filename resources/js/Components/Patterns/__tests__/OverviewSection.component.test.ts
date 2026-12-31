@@ -24,4 +24,12 @@ describe('OverviewSection', () => {
     expect(headerOf({ count: 0 }).get('[data-slot="overview-section-count"]').text()).toBe('0');
     expect(headerOf({}).find('[data-slot="overview-section-count"]').exists()).toBe(false);
   });
+
+  it('gives default overview counts the translucent tag surface so they backdrop-blur', () => {
+    const count = headerOf({ variant: 'default', count: 3 }).get(
+      '[data-slot="overview-section-count"]',
+    );
+    expect(count.classes()).toContain('u-tag');
+    expect(count.classes()).not.toContain('bg-foreground/[0.07]');
+  });
 });

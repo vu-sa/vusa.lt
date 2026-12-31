@@ -6,6 +6,7 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 import type { HeroCarousel } from '@/Types/contentParts';
+import { publishedContentKey } from '@/Types/media';
 
 import { ACTIVE_HOTSPOT_KEY, useActiveHotspot } from '../../Editor/Fullscreen/useActiveHotspot';
 import { createContentItem } from '../../Types';
@@ -112,7 +113,7 @@ describe('HeroCarouselDisplay', () => {
     }
   });
 
-  it('renders slide eyebrow, title as h2, subtitle, description and buttons', () => {
+  it('renders slide eyebrow, title as h2, subtitle, description and buttons', async () => {
     const wrapper = mount(HeroCarouselDisplay, {
       props: { element: makeElement() },
       global: { stubs },
@@ -132,10 +133,25 @@ describe('HeroCarouselDisplay', () => {
     );
     expect(wrapper.text()).toContain('VU SA kviečia');
     expect(wrapper.text()).toContain('Paantraštė');
-    expect(wrapper.text()).toContain('Aprašymas');
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Aprašymas'));
 
     const link = wrapper.findAll('a').find((a) => a.text().includes('Tapk nariu'));
     expect(link?.attributes('href')).toBe('/lt/narys');
+  });
+
+  it.each([
+    ['the saved HTML on a public page', true, 'Išsaugotas'],
+    ['the unsaved text in the editor preview', false, 'Aprašymas'],
+  ])('shows %s', async (_, published, expected) => {
+    const wrapper = mount(HeroCarouselDisplay, {
+      props: {
+        element: { ...makeElement(), rendered_texts: { '0.description': '<p>Išsaugotas</p>' } },
+      },
+      global: { stubs, provide: published ? { [publishedContentKey as symbol]: true } : {} },
+    });
+
+    await vi.waitFor(() => expect(wrapper.find('.rc-prose p').exists()).toBe(true));
+    expect(wrapper.get('.rc-prose p').text()).toBe(expected);
   });
 
   it('steps a long title down in size, ignoring its markup', () => {

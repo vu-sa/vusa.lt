@@ -121,4 +121,16 @@ describe('useCityWeather', () => {
     await flushPromises();
     await consumer.teardown();
   });
+
+  it('clears the cache once the last consumer unmounts so the next mount fetches fresh weather', async () => {
+    const first = mountConsumer();
+    await flushPromises();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await first.teardown();
+
+    const second = mountConsumer();
+    await flushPromises();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    await second.teardown();
+  });
 });

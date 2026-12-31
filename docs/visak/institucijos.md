@@ -336,9 +336,9 @@ komentarų ir sekretorių toks lankytojas nemato.
 
 ## Veiksmai
 
-### Fiksuoti veiklą
+### Ar vyko posėdis? {#fiksuoti-veikla}
 
-Institucijos puslapio mygtukas **Fiksuoti veiklą** atveria [veiksmų langą](/pagrindai/platforma)
+Institucijos puslapio mygtukas **Ar vyko posėdis?** atveria [veiksmų langą](/pagrindai/platforma)
 jau pasirinktai institucijai: čia galima **užregistruoti posėdį** (žr.
 [Posėdžiai](/visak/posedziai#fiksuoti)) arba pranešti, kad **posėdžio nebuvo**.
 

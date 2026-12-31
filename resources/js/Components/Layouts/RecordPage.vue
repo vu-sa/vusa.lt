@@ -83,7 +83,7 @@
             <button
               v-if="titleOverflows || titleExpanded"
               type="button"
-              class="mt-1 text-left text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground pointer-coarse:min-h-11"
+              class="mt-1 text-left text-sm text-muted-foreground u-link hover:text-foreground pointer-coarse:min-h-11"
               :aria-expanded="titleExpanded"
               data-testid="record-title-toggle"
               @click="titleExpanded = !titleExpanded"
@@ -574,19 +574,30 @@ const switcherOptions = computed(() => [
   })),
 ]);
 
+const page = usePage();
+// Inertia's router.push() settles asynchronously; track queued URLs so rapid A → B → A switches
+// still push A and ignore B when it lands later.
+const pendingUrls: string[] = [];
+const latestUrl = () => pendingUrls.at(-1) ?? (page.url || window.location.href);
+
 watch(
   () => props.sections,
   (sections) => {
     if (!sections.some((section) => section.value === mobileSection.value)) {
       const fallback = sections[0]?.value ?? '';
       if (props.sectionQueryKey) {
-        const url = new URL(page.url || window.location.href, window.location.origin);
+        const url = new URL(latestUrl(), window.location.origin);
+        const before = `${url.pathname}${url.search}${url.hash}`;
         url.searchParams.delete(props.sectionQueryKey);
-        router.replace({
-          url: `${url.pathname}${url.search}${url.hash}`,
-          preserveState: true,
-          preserveScroll: true,
-        });
+        const next = `${url.pathname}${url.search}${url.hash}`;
+        if (next !== before) {
+          pendingUrls.push(next);
+          router.replace({
+            url: next,
+            preserveState: true,
+            preserveScroll: true,
+          });
+        }
       }
       currentSection.value = fallback;
     }
@@ -594,8 +605,6 @@ watch(
 );
 
 // --- The open section in the URL: each tab change is a history entry --------------------------
-
-const page = usePage();
 
 const sectionInUrl = (url: string) => {
   if (!props.sectionQueryKey) {
@@ -619,10 +628,12 @@ const recordSection = (value: string) => {
   if (!props.sectionQueryKey) {
     return;
   }
-  const url = new URL(page.url || window.location.href, window.location.origin);
+  const url = new URL(latestUrl(), window.location.origin);
+  const before = `${url.pathname}${url.search}${url.hash}`;
   url.searchParams.set(props.sectionQueryKey, value);
   const next = `${url.pathname}${url.search}${url.hash}`;
-  if (next !== page.url) {
+  if (next !== before) {
+    pendingUrls.push(next);
     // A client-side entry: no request, and the reveal below decides the scroll.
     router.push({ url: next, preserveScroll: true, preserveState: true });
   }
@@ -632,6 +643,13 @@ const recordSection = (value: string) => {
 watch(
   () => page.url,
   (url, previous) => {
+    const matchIndex = pendingUrls.indexOf(url);
+    if (matchIndex !== -1) {
+      pendingUrls.splice(0, matchIndex + 1);
+      return;
+    }
+    pendingUrls.length = 0;
+
     const requested = props.sectionQueryKey
       ? new URL(url || window.location.href, window.location.origin).searchParams.get(
           props.sectionQueryKey,
@@ -640,8 +658,10 @@ watch(
     if (requested && !props.sections.some((section) => section.value === requested)) {
       const normalized = new URL(url || window.location.href, window.location.origin);
       normalized.searchParams.delete(props.sectionQueryKey!);
+      const next = `${normalized.pathname}${normalized.search}${normalized.hash}`;
+      pendingUrls.push(next);
       router.replace({
-        url: `${normalized.pathname}${normalized.search}${normalized.hash}`,
+        url: next,
         preserveState: true,
         preserveScroll: true,
       });
@@ -669,8 +689,7 @@ const stripTabs = computed(() =>
 );
 
 watch(currentSection, (value, previous) => {
-  if (value && previous && value !== sectionInUrl(page.url || window.location.href))
-    recordSection(value);
+  if (value && previous && value !== sectionInUrl(latestUrl())) recordSection(value);
   if (hasTabs.value && value && previous && !isDesktop.value) {
     void nextTick(() =>
       document

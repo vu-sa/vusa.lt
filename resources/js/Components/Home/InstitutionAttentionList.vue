@@ -178,7 +178,7 @@ const emit = defineEmits<{
 
 const recordAction = computed<AdminRecordAction>(() => ({
   key: 'record',
-  label: $t('Fiksuoti veiklą'),
+  label: $t('action_window.report.title'),
   icon: NotebookText,
   primary: true,
 }));

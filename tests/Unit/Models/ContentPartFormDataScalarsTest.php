@@ -91,3 +91,15 @@ test('real booleans and absent options are unaffected', function (): void {
 
     expect($nullOptions->fresh()->options)->toBeNull();
 });
+
+test('Windows line breaks are stored as plain ones at every depth', function (): void {
+    $part = makeFormDataPart('hero-carousel', [
+        ['title' => 'T', 'subtitle' => "Pirma\r\nAntra\r\n", 'buttons' => [['text' => "Daugiau\r\n"]]],
+    ], ['title' => "Antraštė\r\n"]);
+
+    $slide = $part->fresh()->json_content->toArray()[0];
+
+    expect($slide['subtitle'])->toBe("Pirma\nAntra\n")
+        ->and($slide['buttons'][0]['text'])->toBe("Daugiau\n")
+        ->and($part->fresh()->options['title'])->toBe("Antraštė\n");
+});

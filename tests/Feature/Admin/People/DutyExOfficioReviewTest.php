@@ -101,7 +101,7 @@ test('splits inclusive remainders and preserves their study details', function (
         ->and($remainders[1]->start_date->toDateString())->toBe('2025-01-01')
         ->and($remainders[1]->additional_email)->toBe('seat@example.com')
         ->and($remainders[1]->getTranslation('description', 'en'))->toBe('<p>Text</p>')
-        ->and($remainders[1]->additional_photo)->toBeNull()
+        ->and($remainders[1]->additional_photo)->toBe('/photo.jpg')
         ->and($row->fresh()->additional_photo)->toBe('/photo.jpg');
 });
 

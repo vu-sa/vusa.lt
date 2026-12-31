@@ -13,7 +13,7 @@ import {
 import { type Beat, createBeatTracker, type SoundStep, STEP } from './beatTracker';
 import { createTurtleNod, type TurtleNod } from './turtleNod';
 import { createAudioLevels } from './useAudioLevels';
-import { createStartFmTrack, splitTrack } from './useStartFmTrack';
+import { createStartFmTrack, includesStationName, splitTrack } from './useStartFmTrack';
 
 export type StartFmStatus = 'idle' | 'connecting' | 'playing' | 'paused' | 'error';
 
@@ -272,13 +272,15 @@ function createStartFmContext() {
   const session = typeof navigator === 'undefined' ? undefined : navigator.mediaSession;
   watch([isOpen, track], ([opened, name]) => {
     if (!session || typeof MediaMetadata === 'undefined') return;
-    const { artist, title } = splitTrack(name ?? 'START FM');
+    const trackName = name ?? 'START FM';
+    const { artist, title } = splitTrack(trackName);
     session.metadata = opened
       ? new MediaMetadata({
           title,
           // Phones often leave the album out.
-          artist: [artist, name && 'START FM'].filter(Boolean).join(' · '),
-          album: 'START FM',
+          artist: [artist, !includesStationName(trackName) && 'START FM']
+            .filter(Boolean)
+            .join(' · '),
           artwork: [{ src: '/images/start-fm.png', sizes: '512x512', type: 'image/png' }],
         })
       : null;

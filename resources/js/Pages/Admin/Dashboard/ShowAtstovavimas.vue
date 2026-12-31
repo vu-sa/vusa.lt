@@ -108,7 +108,7 @@
       data-slot="atstovavimas-timeline-phone-note"
     >
       {{ $t('visak.overview.timeline.phone_note') }}
-      <Link :href="route('meetings.index')" class="text-foreground underline underline-offset-4">
+      <Link :href="route('meetings.index')" class="text-foreground u-link">
         {{ $t('visak.overview.timeline.phone_link') }}
       </Link>
     </p>

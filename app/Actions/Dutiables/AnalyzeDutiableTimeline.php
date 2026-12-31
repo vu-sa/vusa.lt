@@ -266,7 +266,6 @@ class AnalyzeDutiableTimeline
 
             return $projection;
         })->keyBy('id');
-        new EloquentCollection($rows->all())->loadMissing('media');
         $plans = [];
         $findings = [];
 

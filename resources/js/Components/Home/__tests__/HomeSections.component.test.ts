@@ -383,7 +383,7 @@ describe('InstitutionsNeedingAttention', () => {
     });
     const [untracked, noAccess] = wrapper.findAll('[data-slot="institution-attention-row"]');
 
-    expect(untracked!.text()).toContain('Fiksuoti veiklą');
-    expect(noAccess!.text()).not.toContain('Fiksuoti veiklą');
+    expect(untracked!.text()).toContain('action_window.report.title');
+    expect(noAccess!.text()).not.toContain('action_window.report.title');
   });
 });

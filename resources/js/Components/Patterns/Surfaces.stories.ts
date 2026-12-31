@@ -51,6 +51,7 @@ const meta = preview.meta({
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" :class="controlVariants({ size: 'sm', voice: 'sentence' })">Be balsavimų</button>
             <button type="button" aria-pressed="true" :class="controlVariants({ size: 'sm', voice: 'sentence', active: true })">Mano institucijos</button>
+            <span class="rounded-sm u-tag px-2 py-0.5 text-xs text-muted-foreground tabular-nums" data-surface-name="tag">12</span>
           </div>
         </section>
 
@@ -84,7 +85,7 @@ export default meta;
 
 export const Plain = meta.story({
   play: async ({ canvasElement }) => {
-    for (const name of ['field', 'button', 'control', 'panel']) {
+    for (const name of ['field', 'button', 'control', 'panel', 'tag']) {
       const surface = canvasElement.querySelector<HTMLElement>(`[data-surface-name="${name}"]`)!;
       await expect(getComputedStyle(surface).backdropFilter).toContain('blur');
     }

@@ -62,7 +62,7 @@ describe('tasks behind a locked look', () => {
     expect(wrapper.get('[data-look="cord"] [data-slot="ornament-look-note"]').text()).toMatch(
       /\S season\.tree\.tier_personal_tasks$/,
     );
-    expect(link.classes()).toContain('underline');
+    expect(link.classes()).toContain('u-link');
     expect(link.classes()).not.toContain('text-brand');
   });
 

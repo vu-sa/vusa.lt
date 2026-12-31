@@ -158,13 +158,9 @@
                   sourceHref && 'group-hover:text-brand',
                 ]"
               >
-                <span
-                  :class="
-                    sourceHref &&
-                    'underline decoration-border underline-offset-4 group-hover:decoration-brand'
-                  "
-                  >{{ sourceLabel }}</span
-                >
+                <span :class="sourceHref && 'u-link group-hover:decoration-brand'">{{
+                  sourceLabel
+                }}</span>
                 <ArrowUpRight
                   v-if="sourceHref"
                   class="ml-1 inline size-3.5 align-[-1px]"
@@ -188,10 +184,7 @@
             rel="noopener noreferrer"
             class="group inline-flex items-start gap-1.5 text-sm leading-snug font-semibold text-foreground hover:text-brand"
           >
-            <span
-              class="underline decoration-border underline-offset-4 group-hover:decoration-brand"
-              >{{ sourceLabel }}</span
-            >
+            <span class="u-link group-hover:decoration-brand">{{ sourceLabel }}</span>
             <ArrowUpRight class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           </a>
           <p v-else class="text-sm leading-snug font-semibold">
@@ -235,11 +228,7 @@
               <component
                 :is="subject.url ? Link : 'span'"
                 :href="subject.url ?? undefined"
-                :class="[
-                  'font-semibold text-foreground',
-                  subject.url &&
-                    'underline decoration-border underline-offset-4 hover:decoration-foreground',
-                ]"
+                :class="['font-semibold text-foreground', subject.url && 'u-link']"
               >
                 {{ subject.title }}
               </component>

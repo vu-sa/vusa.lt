@@ -21,7 +21,7 @@ class CheckExOfficioIntegrity
         Dutiable::query()->where('dutiable_type', MorphMap::alias(User::class))
             ->whereNull('via_dutiable_id')->where('ended_by_institution_deactivation', false)
             ->with(['duty.institution', 'duty.exOfficioTargetDuties.assignableTenants',
-                'duty.exOfficioTargetDuties.institution', 'derivedDutiables.media'])
+                'duty.exOfficioTargetDuties.institution'])
             ->orderBy('id')->each(function (Dutiable $source) use (&$findings): void {
                 array_push($findings, ...self::findingsForSource($source));
             });

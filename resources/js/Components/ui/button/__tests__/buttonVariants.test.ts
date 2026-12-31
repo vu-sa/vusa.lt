@@ -62,6 +62,23 @@ describe('buttonVariants', () => {
     expect(cn(buttonVariants({ variant: 'brand', size: 'sm' })).split(' ')).toContain('text-xs');
   });
 
+  it('grows the label with the box on touch', () => {
+    for (const size of ['xs', 'sm', 'default'] as const) {
+      expect(cn(buttonVariants({ variant: 'brand', size })).split(' ')).toContain(
+        'pointer-coarse:text-sm',
+      );
+    }
+    // A field keeps the 16px that text inputs have on phones.
+    expect(buttonVariants({ variant: 'field' })).not.toContain('pointer-coarse:text-sm');
+  });
+
+  it("lets a caller's padding win on touch too", () => {
+    const classes = cn(buttonVariants({ size: 'sm' }), 'size-8 p-0').split(' ');
+
+    expect(classes).toContain('p-0');
+    expect(classes.filter((name) => /(^|:)px-/.test(name))).toEqual([]);
+  });
+
   it('leaves an explicit size alone', () => {
     expect(buttonVariants({ voice: 'sentence', size: 'sm' })).not.toContain('min-h-10');
     expect(buttonVariants({ variant: 'brand' })).not.toContain('min-h-10');

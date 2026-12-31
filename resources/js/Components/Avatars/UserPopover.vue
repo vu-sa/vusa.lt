@@ -14,10 +14,7 @@
       >
         <UserAvatar :user="avatarUser" :size="avatarSize" decorative class="shrink-0" />
         <span
-          :class="[
-            nameTextClass,
-            'underline decoration-border underline-offset-4 group-hover:text-brand group-hover:decoration-brand',
-          ]"
+          :class="[nameTextClass, 'u-link group-hover:text-brand group-hover:decoration-brand']"
           >{{ user.name }}</span
         >
       </button>

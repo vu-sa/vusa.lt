@@ -151,7 +151,7 @@
         <li v-for="(error, key) in errors" :key>
           <button
             type="button"
-            class="text-left underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current focus-visible:decoration-current pointer-coarse:py-2.5"
+            class="text-left u-link pointer-coarse:py-2.5"
             @click="focusField(String(key))"
           >
             {{ error }}

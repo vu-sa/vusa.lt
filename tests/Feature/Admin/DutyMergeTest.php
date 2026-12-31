@@ -434,7 +434,7 @@ describe('merging what the duty owns', function (): void {
             ->toEqualCanonicalizing([null, $sourceSeat->id]);
     });
 
-    test('moves the folded photo to the source and clears the caches on both historical remainders', function (): void {
+    test('keeps the folded seat photo on the source and both historical remainders', function (): void {
         $person = User::factory()->create();
         $term = Dutiable::factory()->forDuty($this->target)->forUser($person)->create([
             'start_date' => '2024-02-01', 'end_date' => '2024-02-29',
@@ -445,23 +445,28 @@ describe('merging what the duty owns', function (): void {
             'via_dutiable_id' => $term->id, 'start_date' => '2024-01-01', 'end_date' => '2024-03-31',
             'additional_photo' => '/uploads/seat.png', 'additional_photo_focal_point' => '40% 60%',
         ]);
-        $photo = $seat->media()->create([
-            'collection_name' => 'photo', 'name' => 'Seat photo', 'file_name' => 'seat.png', 'mime_type' => 'image/png',
+        $photo = $person->media()->create([
+            'collection_name' => User::PHOTOS, 'name' => 'Seat photo', 'file_name' => 'seat.png', 'mime_type' => 'image/png',
             'disk' => 'spatieMediaLibrary', 'conversions_disk' => 'spatieMediaLibrary', 'size' => 8,
             'manipulations' => [], 'custom_properties' => ['focal_point' => '40% 60%'],
             'generated_conversions' => [], 'responsive_images' => [],
         ]);
+
+        $seat->forceFill(['photo_media_id' => $photo->id, 'curator_lead_photo_media_id' => $photo->id])->save();
 
         asUser($this->admin)->post(route('duties.mergeDuties'), [
             'target_duty_id' => $this->target->id, 'source_duty_ids' => [$this->source->id],
         ])->assertSessionHasNoErrors();
 
         $history = $person->dutiables()->whereKeyNot($term->id)->orderBy('start_date')->get();
-        expect($photo->fresh()->model_id)->toBe($term->id)
+        expect($photo->fresh()->model_id)->toBe($person->id)
+            ->and($term->fresh()->photo_media_id)->toBe($photo->id)
+            ->and($term->fresh()->curator_lead_photo_media_id)->toBe($photo->id)
             ->and($term->fresh()->additional_photo_focal_point)->toBe('40% 60%')
             ->and($history)->toHaveCount(2)
-            ->and($history->pluck('additional_photo')->all())->toBe([null, null])
-            ->and($history->pluck('additional_photo_focal_point')->all())->toBe([null, null]);
+            ->and($history->pluck('photo_media_id')->all())->toBe([$photo->id, $photo->id])
+            ->and($history->pluck('curator_lead_photo_media_id')->all())->toBe([$photo->id, $photo->id])
+            ->and($history->pluck('additional_photo_focal_point')->all())->toBe(['40% 60%', '40% 60%']);
     });
 
     test('copies details and comment attribution when withdrawing a cross-tenant seat with no past days', function (): void {
@@ -537,6 +542,30 @@ describe('merge link from the duplicate warning', function (): void {
     test('offers nothing to someone who may not merge', function (): void {
         asUserWithInertia($this->dutyManager)->get(route('duties.index', ['merge' => 1, 'source' => $this->source->id, 'target' => $this->target->id]))
             ->assertInertia(fn (Assert $page) => $page->where('mergePreset', null));
+    });
+});
+
+describe('from an institution page', function (): void {
+    test('returns to the institution after merging', function (): void {
+        $page = route('institutions.show', ['institution' => $this->institution, 'tab' => 'duties']);
+
+        asUser($this->admin)->from($page)->post(route('duties.mergeDuties'), [
+            'target_duty_id' => $this->target->id,
+            'source_duty_ids' => [$this->source->id],
+            'stay' => true,
+        ])->assertRedirect($page)->assertSessionHas('success');
+
+        expect($this->source->fresh())->toBeNull();
+    });
+
+    test('is offered only to whoever may merge, and not in an archived institution', function (): void {
+        $show = fn ($user) => asUserWithInertia($user)->get(route('institutions.show', $this->institution));
+
+        $show($this->dutyManager)->assertInertia(fn (Assert $page) => $page->where('can.mergeDuties', false));
+        $show($this->admin)->assertInertia(fn (Assert $page) => $page->where('can.mergeDuties', true));
+
+        $this->institution->forceFill(['archived_at' => now()])->saveQuietly();
+        $show($this->admin)->assertInertia(fn (Assert $page) => $page->where('can.mergeDuties', false));
     });
 });
 

@@ -3,7 +3,7 @@
 namespace App\Actions\Duties;
 
 use App\Actions\Dutiables\EnsureTermsUnchanged;
-use App\Actions\Media\SyncImageMedia;
+use App\Actions\Media\SyncPersonPhoto;
 use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
@@ -19,7 +19,7 @@ class ApplyDutyUserChanges
     public function __construct(
         private readonly DutyAssignmentService $assignments,
         private readonly EnsureTermsUnchanged $ensureTermsUnchanged,
-        private readonly SyncImageMedia $images,
+        private readonly SyncPersonPhoto $images,
     ) {}
 
     /** @param array<string, mixed> $validated */
@@ -50,7 +50,7 @@ class ApplyDutyUserChanges
         $additions = $changes->get('add', collect());
         $memberIds = $removals->concat($additions)->pluck('user_id')
             ->map(fn (string $id) => str_starts_with($id, 'new-') ? ($createdUsers[$id] ?? $id) : $id)->unique()->all();
-        $members = User::whereKey($memberIds)->get();
+        $members = User::whereKey($memberIds)->orderBy('id')->lockForUpdate()->get();
 
         $this->assignments->auditMemberships(collect([$duty]), $members, function () use ($duty, $tenantId, $removals, $additions, $actor, $createdUsers): void {
             foreach ($removals as $index => $change) {
@@ -68,7 +68,7 @@ class ApplyDutyUserChanges
                 }
 
                 [$term, $addedDays] = $this->addTerm($duty, $tenantId, $userId, $change, "user_changes.$index.end_date");
-                $this->images->fromValidated($term, 'photo', $change, 'photo_media', $actor);
+                $this->images->termFromValidated($term, $change, $actor);
                 $windows = [...$windows, ...$addedDays];
             }
 

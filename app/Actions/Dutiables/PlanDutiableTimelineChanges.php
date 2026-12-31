@@ -384,7 +384,7 @@ class PlanDutiableTimelineChanges
         }
 
         return Dutiable::query()
-            ->with(['duty:id,name,institution_id,base_duty_id,cadence_institution_id', 'user:id,name,pronouns', 'derivedDutiables.duty:id,name', 'derivedDutiables.media'])
+            ->with(['duty:id,name,institution_id,base_duty_id,cadence_institution_id', 'user:id,name,pronouns', 'derivedDutiables.duty:id,name'])
             ->whereIn('id', $rowIds)
             ->when($lockRows, fn ($rows) => $rows->orderBy('id')->lockForUpdate())
             ->get()

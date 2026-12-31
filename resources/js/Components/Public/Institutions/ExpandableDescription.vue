@@ -14,7 +14,7 @@
     <button
       v-if="overflows"
       type="button"
-      class="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-brand underline decoration-brand/40 underline-offset-4 transition-colors hover:decoration-brand"
+      class="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-brand u-link"
       :aria-expanded="expanded"
       :aria-controls="contentId"
       @click="expanded = !expanded"

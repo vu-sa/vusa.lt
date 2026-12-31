@@ -29,9 +29,15 @@ const FITS = 0.8;
 const SHORTEST = 33;
 const LONGEST = 100;
 
-/** What a sound says about the tempo, and about where the beat is: hi-hats like to fall between the beats. */
-const FOR_TEMPO = [1, 1, 0.6] as const;
+/**
+ * What a sound says about the tempo, and about where the beat is: the radio's compression flattens the bass most,
+ * and hi-hats like to fall between the beats.
+ */
+const FOR_TEMPO = [0.5, 1, 1] as const;
 const FOR_PLACE = [2.5, 1, 0.15] as const;
+
+/** How much a hit counts in the steps around it: people don't play as evenly as machines. */
+const LOOSELY = [1 / 9, 2 / 9, 3 / 9, 2 / 9, 1 / 9] as const;
 
 /** Sounds this far below the loudest are silence, and a rise beyond this says no more, in decibels. */
 const FLOOR = 50;
@@ -44,11 +50,13 @@ const WINS = 5;
 /**
  * A new song is noticed in what was heard last, in steps, long before it outweighs the old one. The old is forgotten
  * once its tempo explains less than this share of the recent repetition, this many times in a row: with more, real
- * music keeps being taken for a new song in its breaks.
+ * music keeps being taken for a new song in its breaks. The new song must repeat itself at least `ANEW`, or a few
+ * regular words would count as one.
  */
-const RECENT = 600;
+const RECENT = 500;
 const EXPLAINS = 0.15;
-const SURPRISES = 6;
+const SURPRISES = 4;
+const ANEW = 0.2;
 
 /** How much the present tempo is favoured once the memory is full. */
 const HOLD = 0.4;
@@ -66,11 +74,11 @@ const HALFWAY = 0.6;
 
 /**
  * From where to where a beat grows clear: how much the music repeats itself after one, two and four of them, and
- * how strong it is, as `FOR_PLACE` weighs it. Speech stands out from its pauses as much as music does, but
- * doesn't repeat.
+ * how strong it is, as `FOR_PLACE` weighs it. Speech doesn't repeat, though it is stronger than a soft song the
+ * radio has compressed. Music that only swells repeats, but is weak.
  */
-const REPEATS = [0.05, 0.12] as const;
-const STRENGTH = [0.5, 0.75] as const;
+const REPEATS = [0.08, 0.16] as const;
+const STRENGTH = [0.48, 0.6] as const;
 
 const clearness = (value: number, [from, to]: readonly [number, number]) =>
   Math.min(1, Math.max(0, (value - from) / (to - from)));
@@ -98,6 +106,7 @@ export function createBeatTracker() {
   const place = new Float32Array(MEMORY);
   const repeats = new Float32Array(LONGEST * 4 + 2);
   let recent: SoundStep[] = [];
+  let latest: number[] = LOOSELY.map(() => 0);
   let loudest = [-Infinity, -Infinity, -Infinity];
   let count = 0;
   let filled = 0;
@@ -111,6 +120,7 @@ export function createBeatTracker() {
 
   function reset() {
     recent = [];
+    latest = LOOSELY.map(() => 0);
     loudest = [-Infinity, -Infinity, -Infinity];
     filled = 0;
     period = 0;
@@ -228,7 +238,7 @@ export function createBeatTracker() {
     const surprised =
       found !== null &&
       !isPresent(found.length) &&
-      found.repeats > REPEATS[1] &&
+      found.repeats > ANEW &&
       repeatsAfter(period, RECENT) < found.repeats * EXPLAINS;
     surprises = surprised ? surprises + 1 : 0;
     if (surprises < SURPRISES) return;
@@ -267,13 +277,14 @@ export function createBeatTracker() {
       wins = 1;
     }
     rival = best.length;
-    const clear = wins
-      ? 0
-      : Math.min(
-          (filled - ENOUGH) / ENOUGH,
-          clearness(best.repeats, REPEATS),
-          clearness(best.strength, STRENGTH),
-        );
+    const clear =
+      wins || surprises > 1
+        ? 0
+        : Math.min(
+            (filled - ENOUGH) / ENOUGH,
+            clearness(best.repeats, REPEATS),
+            clearness(best.strength, STRENGTH),
+          );
     // Slowly up and quickly down: speech can seem regular for a moment.
     confidence += (clear - confidence) * (clear > confidence ? 0.2 : 0.4);
   }
@@ -286,10 +297,10 @@ export function createBeatTracker() {
       if (!step) recent = [];
       tempo.copyWithin(0, 1);
       place.copyWithin(0, 1);
-      tempo[MEMORY - 1] = values.reduce<number>(
-        (sum, value, band) => sum + value * FOR_TEMPO[band]!,
-        0,
-      );
+      latest.push(values.reduce<number>((sum, value, band) => sum + value * FOR_TEMPO[band]!, 0));
+      latest.shift();
+      // Two steps late, which doesn't matter for the time between beats.
+      tempo[MEMORY - 1] = LOOSELY.reduce<number>((sum, share, i) => sum + share * latest[i]!, 0);
       // The root: a softer sound on every beat says more than a loud one on some.
       place[MEMORY - 1] = Math.sqrt(
         values.reduce<number>((sum, value, band) => sum + value * FOR_PLACE[band]!, 0),

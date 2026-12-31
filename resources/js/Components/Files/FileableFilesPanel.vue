@@ -31,7 +31,7 @@
           :href="filesDocsHref"
           target="_blank"
           rel="noopener noreferrer"
-          class="underline underline-offset-4 hover:text-foreground"
+          class="u-link hover:text-foreground"
           >{{ $t('Plačiau') }}</a
         ><template v-if="folderUrl">
           ·
@@ -39,7 +39,7 @@
             :href="safeHref(folderUrl)"
             target="_blank"
             rel="noopener noreferrer"
-            class="underline underline-offset-4 hover:text-foreground"
+            class="u-link hover:text-foreground"
             data-slot="fileable-sharepoint-folder"
             >{{ $t('files.record.open_in_sharepoint') }}</a
           >
@@ -107,7 +107,7 @@
           :href="filesDocsHref"
           target="_blank"
           rel="noopener noreferrer"
-          class="underline underline-offset-4 hover:text-foreground"
+          class="u-link hover:text-foreground"
           >{{ $t('Plačiau') }}</a
         ><template v-if="folderUrl">
           ·
@@ -115,7 +115,7 @@
             :href="safeHref(folderUrl)"
             target="_blank"
             rel="noopener noreferrer"
-            class="underline underline-offset-4 hover:text-foreground"
+            class="u-link hover:text-foreground"
             data-slot="fileable-sharepoint-folder"
             >{{ $t('files.record.open_in_sharepoint') }}</a
           >

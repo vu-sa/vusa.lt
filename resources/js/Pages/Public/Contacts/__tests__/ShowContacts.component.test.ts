@@ -65,6 +65,33 @@ describe('ShowContacts', () => {
     mockSearch.mockClear();
   });
 
+  it('loads early only the first photo in the top row', () => {
+    mockResults.value = [
+      { id: 'be-nuotraukos', name: 'A' },
+      { id: 'pirma', name: 'B', image_url: '/b.webp' },
+      { id: 'antra', name: 'C', image_url: '/c.webp' },
+    ];
+
+    const wrapper = mount(ShowContacts, {
+      props: { studentRepTypeSlugs: [], institutionTypes: [] },
+      global: {
+        stubs: {
+          ...stubs,
+          NewInstitutionCard: {
+            props: ['institution', 'eager'],
+            template: '<i :data-eager="eager" />',
+          },
+        },
+      },
+    });
+
+    expect(wrapper.findAll('i').map((card) => card.attributes('data-eager'))).toEqual([
+      'false',
+      'true',
+      'false',
+    ]);
+  });
+
   it('renders standard NewInstitutionCard for normal institutions', () => {
     mockResults.value = [
       {

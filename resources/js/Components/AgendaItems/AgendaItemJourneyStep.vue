@@ -10,7 +10,7 @@
           <Link
             v-if="href"
             :href
-            class="relative min-w-0 font-semibold wrap-anywhere text-foreground underline decoration-foreground/40 underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2.5 hover:decoration-foreground"
+            class="relative min-w-0 font-semibold wrap-anywhere text-foreground u-link before:absolute before:inset-x-0 before:-inset-y-2.5"
           >
             {{ institution }}
           </Link>

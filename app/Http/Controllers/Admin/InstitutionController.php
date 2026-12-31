@@ -214,7 +214,7 @@ class InstitutionController extends AdminController
             'passTemplates' => fn () => InstitutionPassTemplatesPresenter::options($request->user()->can('create', InstitutionLink::class)),
             'can' => fn () => InstitutionPresenter::abilities($institution, $request->user(), $readOnly()),
             'management' => Inertia::optional(fn () => $forManagers(fn () => InstitutionPresenter::management($institution, request()->user()), null)),
-            'assignmentTerms' => Inertia::optional(fn () => $forManagers(fn () => InstitutionPresenter::assignmentTerms($institution))),
+            'assignmentTerms' => Inertia::optional(fn () => $forManagers(fn () => InstitutionPresenter::assignmentTerms($institution, $request->user()))),
             'assignmentPicker' => Inertia::optional(fn () => $forManagers(fn () => InstitutionPresenter::assignmentPicker($institution, $request->user()))),
             'subscription' => fn () => InstitutionPresenter::subscription($institution, $request->user()),
             'isOwn' => fn (): bool => in_array($institution->id, GetInstitutionIdsUserServes::execute($request->user()), true),

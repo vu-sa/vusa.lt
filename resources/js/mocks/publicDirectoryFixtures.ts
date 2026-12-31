@@ -524,7 +524,37 @@ const secondContact = {
   duties: [{ ...duty, name: 'Studijų kuratorius', email: null, languages: ['lt'] }],
 };
 
-export const curatorContacts = [contact, secondContact];
+const thirdContact = {
+  ...secondContact,
+  id: 'ula-zaliene',
+  name: 'Ula Žalienė',
+  email: 'ula.zaliene@example.test',
+  pronouns: 'ji',
+  duty_pronouns: { lt: 'ji', en: 'she' },
+  duties: [
+    { ...duty, name: 'VU SR MIF Mentor', name_locale: 'en', email: null, languages: ['en'] },
+  ],
+};
+
+export const curatorContacts = [contact, secondContact, thirdContact];
+export const curatorLeads = [
+  {
+    ...contact,
+    id: 'jore-gintare',
+    name: 'Jorė Gintarė',
+    email: 'jore.gintare@example.test',
+    duties: [
+      {
+        ...duty,
+        id: 'integracijos-koordinatore',
+        name: 'Integracijos proceso koordinatorė',
+        email: 'integracija@example.test',
+        languages: null,
+        pivot: { ...duty.pivot, study_programs: [] },
+      },
+    ],
+  },
+];
 export const curatorSections: CuratorSection[] = [
   {
     key: `program:${programme.id}`,
@@ -534,6 +564,7 @@ export const curatorSections: CuratorSection[] = [
     people: [
       { contact_id: contact.id, languages: ['lt', 'en'] },
       { contact_id: secondContact.id, languages: ['lt'] },
+      { contact_id: thirdContact.id, languages: ['en'] },
     ],
   },
 ];

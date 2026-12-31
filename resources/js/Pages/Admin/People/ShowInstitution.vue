@@ -33,8 +33,8 @@
         variant="outline"
         size="icon-lg"
         voice="sentence"
-        :aria-label="$t('Fiksuoti veiklą')"
-        :title="$t('Fiksuoti veiklą')"
+        :aria-label="$t('action_window.report.title')"
+        :title="$t('action_window.report.title')"
         data-testid="institution-activity"
         @click="openActivityWindow"
       >
@@ -123,6 +123,7 @@
           :duties="sortedDuties"
           :institution-id="institution.id"
           :can-create="can.createDuty"
+          :can-merge="can.mergeDuties"
           :can-manage="can.update"
           :highlight-reorder
           :trashed-duties
@@ -869,7 +870,7 @@ const activityLeads = computed(() => canRecordActivity.value && (props.isOwn || 
 
 const primaryAction = computed<ActionDescriptor | undefined>(() => {
   if (activityLeads.value) {
-    return { key: 'activity', label: $t('Fiksuoti veiklą'), icon: CalendarIcon };
+    return { key: 'activity', label: $t('action_window.report.title'), icon: CalendarIcon };
   }
 
   return props.can.update

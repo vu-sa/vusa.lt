@@ -107,6 +107,30 @@ describe('ContactWithPhoto', () => {
     wrapper.unmount();
   });
 
+  it('names a curator by mentoring language only among curators', () => {
+    const contact = makeContact({ name: 'Ona Onaitė', pronouns: 'ji / jos' });
+    const duty = makeDuty({ name: 'VU SA MIF kuratorius', languages: ['lt', 'en'] });
+
+    wrapper = mountCard(contact, [duty], { mentoring: true });
+    const labels = wrapper.get('[data-testid="contact-duty-mentoring"]');
+    expect(labels.findAllComponents({ name: 'LocaleFlag' })).toHaveLength(2);
+    expect(labels.text()).toMatch(/contacts\.curator\s*contacts\.mentor/);
+    expect(wrapper.text()).not.toContain('MIF');
+    wrapper.unmount();
+
+    wrapper = mountCard(contact, [duty]);
+    expect(wrapper.text()).toContain('VU SA MIF kuratorė');
+    expect(wrapper.findAllComponents({ name: 'LocaleFlag' })).toHaveLength(0);
+    wrapper.unmount();
+  });
+
+  it('keeps an English duty name as written on the Lithuanian page', () => {
+    const contact = makeContact({ name: 'Ona Onaitė', pronouns: 'ji / jos' });
+    wrapper = mountCard(contact, [makeDuty({ name: 'Mentorius', name_locale: 'en' })]);
+    expect(wrapper.text()).toContain('Mentorius');
+    wrapper.unmount();
+  });
+
   it('names the represented tenant next to the inflected duty', () => {
     wrapper = mountCard(makeContact({ pronouns: 'ji / jos' }), [
       makeDuty({ name: 'Parlamento narys', contact_tenant: 'VU SA MIF' }),

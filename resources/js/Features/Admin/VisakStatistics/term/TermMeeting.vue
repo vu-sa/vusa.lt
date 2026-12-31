@@ -36,7 +36,7 @@
     <Link
       v-if="meeting.id"
       :href="route('meetings.show', meeting.id)"
-      class="mt-3 inline-flex items-center text-sm underline underline-offset-4 pointer-coarse:min-h-11"
+      class="mt-3 inline-flex items-center text-sm u-link pointer-coarse:min-h-11"
     >
       {{ $t('visak.statistics.term.meeting.open') }}
     </Link>

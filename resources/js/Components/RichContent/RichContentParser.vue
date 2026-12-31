@@ -43,7 +43,7 @@
 import { computed, provide } from 'vue';
 
 import type { Section } from '@/Types/contentParts';
-import { cmsImageSrcsetsKey } from '@/Types/media';
+import { cmsImageSrcsetsKey, publishedContentKey } from '@/Types/media';
 
 import {
   endsSectionWrapping,
@@ -65,6 +65,7 @@ const props = defineProps<{
   resolved?: Record<number, unknown>;
 }>();
 
+provide(publishedContentKey, true);
 provide(
   cmsImageSrcsetsKey,
   computed(() => Object.assign({}, ...props.content.map((part) => part.image_srcsets ?? {}))),

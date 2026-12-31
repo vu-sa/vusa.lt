@@ -24,7 +24,10 @@ class ReindexSearchJob implements ShouldBeUnique, ShouldQueue
 
     public function __construct()
     {
-        $this->onConnection('long-running');
+        // Scout registers its import commands in the CLI process.
+        $this->onConnection(app()->isLocal() && config('queue.connections.long-running.driver') === 'sync'
+            ? 'background'
+            : 'long-running');
     }
 
     public function handle(): void

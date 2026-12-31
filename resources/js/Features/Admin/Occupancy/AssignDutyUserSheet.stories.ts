@@ -5,6 +5,7 @@ import { people, studyPrograms, text, timestamps } from '@/mocks/formFixtures';
 import { sheetForm } from '@/mocks/formStory';
 import { useForm } from '@/mocks/inertia.storybook';
 import { inDocsFrame, openOverlay, overlayStory } from '@/mocks/overlayStory';
+import { personPhotoRoutes } from '@/mocks/personPhotoFixtures';
 import { phoneStory } from '@/mocks/phoneStory';
 
 import AssignDutyUserSheet from './AssignDutyUserSheet.vue';
@@ -87,6 +88,41 @@ export const CuratorTerm = meta.story({
       additional_email: 'ieva@vusa.lt',
       ...timestamps,
     },
+  },
+});
+
+/** Their photo above the curators can differ from the one among the coordinators. */
+export const IntegrationCoordinatorTerm = meta.story({
+  parameters: { apiRoutes: personPhotoRoutes },
+  args: {
+    duty: {
+      id: 'duty-10',
+      name: 'Integracijos koordinatorius',
+      email: 'integracija@mif.vusa.lt',
+      institution: { name: 'VU SA MIF' },
+      types: [{ id: 6 }, { id: 31 }],
+    },
+    dutiable: {
+      id: 'term-4',
+      duty_id: 'duty-10',
+      dutiable_id: people[0]!.id,
+      start_date: '2026-07-01',
+      end_date: '2027-06-30',
+      user: people[0],
+      study_programs: [],
+      curator_lead_photo_media: null,
+      description: text(),
+      ...timestamps,
+    },
+  },
+  play: async (context) => {
+    if (inDocsFrame()) return;
+
+    await openOverlay(context);
+    await expect(await screen.findByText('Nuotrauka virš kuratorių')).toBeInTheDocument();
+    await expect(
+      await screen.findAllByRole('button', { name: 'Pasirinkti nuotrauką' }),
+    ).toHaveLength(2);
   },
 });
 

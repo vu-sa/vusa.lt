@@ -87,6 +87,8 @@ const InfiniteScroll = defineComponent({
 export function createInertiaMock(spy: SpyFactory) {
   const useRemember = spy((data: object, _key?: string) => ref(data));
 
+  const usePoll = spy(() => ({ start: spy(), stop: spy(), polling: ref(false) }));
+
   // Registry for router event listeners (used in tests)
   const listeners: Record<string, Array<(event: unknown) => void>> = {};
 
@@ -222,6 +224,7 @@ export function createInertiaMock(spy: SpyFactory) {
 
   return {
     useRemember,
+    usePoll,
     router,
     useForm,
     useHttp,

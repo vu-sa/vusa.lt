@@ -72,7 +72,7 @@
               <li v-for="section in workspace.sections" :key="section.key">
                 <Link
                   :href="sectionHref(section)"
-                  class="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline pointer-coarse:inline-block pointer-coarse:py-2"
+                  class="text-sm text-muted-foreground u-link hover:text-foreground pointer-coarse:inline-block pointer-coarse:py-2"
                 >
                   {{ $t(section.label) }}
                 </Link>

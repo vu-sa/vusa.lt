@@ -348,7 +348,9 @@ class DutyController extends AdminController
 
         $summary = MergeDuties::execute($kept, $sources, $request->user());
 
-        return redirect()->route('duties.edit', $kept)->with('success', trans('forms.merge_duty_summary', [
+        $redirect = $request->safe()->boolean('stay') ? back() : redirect()->route('duties.edit', $kept);
+
+        return $redirect->with('success', trans('forms.merge_duty_summary', [
             'assignments' => $summary['moved_assignments'],
             'collapsed' => $summary['collapsed_assignments'],
             'types' => $summary['moved_types'],

@@ -193,12 +193,10 @@ const props = withDefaults(
   },
 );
 
-const FACT_LINK_CLASS =
-  'text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand';
+const FACT_LINK_CLASS = 'text-brand u-link';
 
 /** Underlined only: the card's tint already carries the colour. */
-const DETAIL_LINK_CLASS =
-  'relative underline decoration-foreground/40 underline-offset-4 before:absolute before:-inset-y-3 before:inset-x-0 hover:decoration-foreground';
+const DETAIL_LINK_CLASS = 'relative u-link before:absolute before:-inset-y-3 before:inset-x-0';
 
 const SIZE_ORDER: Record<RecordFactSize, number> = { short: 0, medium: 1, long: 2 };
 

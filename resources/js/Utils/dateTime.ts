@@ -535,7 +535,8 @@ export function formatEventDateSpan(
   const rangeFormatter = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone });
 
   return {
-    primary: rangeFormatter.formatRange(startDate, endDate),
+    // Node puts thin spaces around the dash where Chrome puts plain ones, which breaks hydration.
+    primary: rangeFormatter.formatRange(startDate, endDate).replace(/[\u2009\u202F]/g, ' '),
     secondary: allDay
       ? formatDayCount(startDate, endDate, locale, timeZone)
       : `${time(startDate)} → ${time(endDate)}`,

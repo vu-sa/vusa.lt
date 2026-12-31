@@ -25,7 +25,7 @@
           :class="[
             'min-w-0 leading-6 font-semibold',
             compact ? 'text-base' : 'text-lg',
-            'underline decoration-border underline-offset-4 hover:decoration-foreground',
+            'u-link',
             isResolved ? 'text-muted-foreground' : 'text-foreground',
           ]"
         >

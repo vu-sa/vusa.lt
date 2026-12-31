@@ -33,7 +33,7 @@ Copy `Pages/Admin/Reservations/ShowResource.vue`; see `ShowMeeting.vue` for tab 
 - Facts (`RecordFactStrip`) are equal-width cards filling the row. `status` / `statusDetail` make the first card, tinted in its role; who sees the record is a `tone`. The rest go by `size` (how long a value *can* get). Values wrap, phones show one card of label/value rows, and a fact the viewer may edit holds its control. `facts-density="compact"` makes one-line cards.
 - Say a state once: the status card carries it, so no band, empty text or second button repeats it.
 - Action bar, in order: the primary action (the only brand fill), `nextActions` (neutral outline), then dashed `+ Pridėti` (`fillActions` plus every empty `OverviewSection` with `emptyAction`), `#actions`, ⋯. `ShowInstitution.vue` uses `actions-placement="below"`, `ShowAgendaItem.vue` `"content"`.
-- An institution's Edit and „Fiksuoti veiklą“ are never in ⋯: recording leads for its own people (`isOwn`), editing for the rest, the other is an icon button. A meeting's Edit is that icon button whenever „Papildyti“ leads.
+- An institution's Edit and „Ar vyko posėdis?“ are never in ⋯: recording leads for its own people (`isOwn`), editing for the rest, the other is an icon button. A meeting's Edit is that icon button whenever „Papildyti“ leads.
 - Inside a record, `EmptyState` actions and section save or paste buttons are outline. Read-only viewers get only what they may use.
 - Institution records open Santrauka at every viewport, and phones use a sticky single-section selector. Duties stay a section of their own, and institution-wide discussion lives in Komentarai. Keep an emptied optional section visible for the current visit.
 

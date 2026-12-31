@@ -585,7 +585,7 @@ provide(OVERVIEW_STATUS_KEY, createOverviewStatusRegistry());
 
 /** Underlined only: brand in header context would compete with the primary action. */
 const SUBTLE_LINK_CLASS =
-  'relative text-foreground underline decoration-foreground/40 decoration-1 underline-offset-4 before:absolute before:-inset-y-3 before:inset-x-0 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'relative u-link text-foreground before:absolute before:-inset-y-3 before:inset-x-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 const isDesktop = useAtLeast('lg');
 const canUpdate = computed(() => props.abilities.update);
 

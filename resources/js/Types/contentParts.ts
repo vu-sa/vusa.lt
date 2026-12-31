@@ -180,6 +180,8 @@ export interface DecorationConfig {
 }
 
 export interface SpotifyEmbed {
+  /** Saved editor documents as HTML, keyed by path (`ContentPart::renderedTexts`). */
+  rendered_texts?: Record<string, string>;
   json_content: {
     url: string;
     /** `promo` variant only — small boxed kicker beside a headphones icon, e.g. "START FM 94.2". */
@@ -382,6 +384,8 @@ export interface CardStack {
  * No SectionOptions — the photo is the background, so section chrome has no surface.
  */
 export interface HeroCarousel {
+  /** Saved editor documents as HTML, keyed by path (`ContentPart::renderedTexts`). */
+  rendered_texts?: Record<string, string>;
   json_content: {
     /** Small uppercase label above the title (Hero's `eyebrow`). Optional. */
     eyebrow?: string;

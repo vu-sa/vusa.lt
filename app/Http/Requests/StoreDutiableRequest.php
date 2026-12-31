@@ -8,7 +8,6 @@ use App\Enums\StudyLanguage;
 use App\Http\Requests\Concerns\HasImageValidation;
 use App\Http\Requests\Concerns\ValidatesQuotaTenant;
 use App\Models\Duty;
-use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Policies\DutyPolicy;
 use App\Rules\SoftDeleteRules;
@@ -100,7 +99,7 @@ class StoreDutiableRequest extends FormRequest
             'study_program_note.lt' => ['nullable', 'string', 'max:100'],
             'study_program_note.en' => ['nullable', 'string', 'max:100'],
             'additional_email' => ['nullable', 'email'],
-            ...$this->imageMediaRules('photo_media', new Dutiable, 'photo'),
+            ...$this->termPhotoRules('', $this->model('user_id', User::class), $this->duty()),
             'description' => ['nullable', 'array'],
             'description.lt' => ['nullable', 'string'],
             'description.en' => ['nullable', 'string'],

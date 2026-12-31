@@ -15,13 +15,13 @@
           :href="BACHELOR_ADMISSION_PAGE"
           target="_blank"
           rel="noopener noreferrer"
-          class="font-medium text-brand underline underline-offset-4"
+          class="font-medium text-brand u-link"
           >{{ $t('bakalauro priėmimas') }}</a>,
         <a
           :href="MASTER_ADMISSION_PAGE"
           target="_blank"
           rel="noopener noreferrer"
-          class="font-medium text-brand underline underline-offset-4"
+          class="font-medium text-brand u-link"
           >{{ $t('magistrantūros priėmimas') }}</a>.
       </p>
       <FileChoice

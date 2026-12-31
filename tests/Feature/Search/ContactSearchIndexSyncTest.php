@@ -1,7 +1,6 @@
 <?php
 
 use App\Actions\CollapseOverlappingDutiables;
-use App\Actions\Media\AddImageMedia;
 use App\Events\DutiableChanged;
 use App\Listeners\SyncContactSearchIndexes;
 use App\Models\Duty;
@@ -11,7 +10,6 @@ use App\Models\PublicInstitution;
 use App\Models\User;
 use App\Services\ContactSearchIndexSynchronizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -81,7 +79,7 @@ test('a collapsed assignment republishes its inherited photo only after commit',
     $loser = Dutiable::factory()->forDuty($duty)->forUser($user)->create([
         'start_date' => now()->subMonth(), 'end_date' => null,
     ]);
-    $photo = app(AddImageMedia::class)->execute($loser, UploadedFile::fake()->image('merged.jpg'), 'photo', properties: ['focal_point' => '20% 40%']);
+    $photo = setPersonPhoto($loser, 'photo', ['focal_point' => '20% 40%']);
     app(SyncContactSearchIndexes::class)->handle(new DutiableChanged($survivor));
     $public = PublicInstitution::findOrFail($institution->id);
     $before = indexedContactDocument($public);
@@ -94,7 +92,7 @@ test('a collapsed assignment republishes its inherited photo only after commit',
 
     $document = indexedContactDocument($public);
     expect($document['contacts'])->toHaveCount(1)
-        ->and($document['contacts'][0]['additional_photo'])->toContain('/'.$photo->id.'/')->not->toBe('/stale.jpg')
+        ->and($document['contacts'][0]['additional_photo'])->toContain(dirname($photo->getPathRelativeToRoot()).'/')->not->toBe('/stale.jpg')
         ->and($document['contacts'][0]['additional_photo_focal_point'])->toBe('20% 40%');
 });
 

@@ -5,7 +5,6 @@ namespace App\Models\Pivots;
 use App\Actions\Dutiables\ReconcileExOfficioSeats;
 use App\Actions\Responsibilities\AuthorizeDutyAssignment;
 use App\Casts\StudyLanguages;
-use App\Contracts\ImageMediaOwner;
 use App\Contracts\LockedByArchive;
 use App\Enums\DegreeEnum;
 use App\Enums\StudyLanguage;
@@ -15,7 +14,7 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
-use App\Models\Traits\HasImageMedia;
+use App\Models\Traits\HasImageSlots;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
 use App\Models\User;
@@ -42,7 +41,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Support\LogOptions;
-use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Staudenmeir\EloquentHasManyDeep\HasManyDeep;
 use Staudenmeir\EloquentHasManyDeep\HasRelationships;
@@ -73,7 +71,10 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Model|null $dutiable
  * @property-read Duty|null $duty
  * @property-read array $translatable_columns_from
- * @property-read MediaCollection<int, Media> $media
+ * @property int|null $photo_media_id
+ * @property int|null $curator_lead_photo_media_id
+ * @property-read Media|null $photoMedia
+ * @property-read Media|null $curatorLeadPhotoMedia
  * @property-write list<string>|null $study_program_ids
  * @property-read Collection<int, StudyProgram> $studyPrograms
  * @property-read Tenant|null $tenant
@@ -119,10 +120,10 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
     'description',
     'use_original_duty_name',
 ])]
-#[Hidden(['ended_by_institution_deactivation'])]
-class Dutiable extends MorphPivot implements ImageMediaOwner, LockedByArchive
+#[Hidden(['ended_by_institution_deactivation', 'photo_media_id', 'curator_lead_photo_media_id', 'photoMedia', 'curatorLeadPhotoMedia'])]
+class Dutiable extends MorphPivot implements LockedByArchive
 {
-    use HasFactory, HasImageMedia, HasRelationships, HasTranslations, HasUlids, LogsModelActivity;
+    use HasFactory, HasImageSlots, HasRelationships, HasTranslations, HasUlids, LogsModelActivity;
 
     /** Joining and leaving are logged as relation changes on the duty and the member. */
     protected static array $recordEvents = ['updated'];
@@ -208,6 +209,8 @@ class Dutiable extends MorphPivot implements ImageMediaOwner, LockedByArchive
         return [
             'study_degrees' => AsEnumCollection::of(DegreeEnum::class),
             'languages' => StudyLanguages::class,
+            'photo_media_id' => 'integer',
+            'curator_lead_photo_media_id' => 'integer',
             'start_date' => 'date:Y-m-d',
             'end_date' => 'date:Y-m-d',
             'use_original_duty_name' => 'boolean',
@@ -228,13 +231,25 @@ class Dutiable extends MorphPivot implements ImageMediaOwner, LockedByArchive
         return ['description'];
     }
 
-    /**
-     * A photo for this one assignment, shown instead of the person's own. Loaded through a
-     * relation's pivot, the row must carry its `id` for media to resolve.
-     */
-    public function registerMediaCollections(): void
+    /** @return BelongsTo<Media, $this> */
+    public function photoMedia(): BelongsTo
     {
-        $this->registerImageCollection('photo');
+        return $this->belongsTo(Media::class, 'photo_media_id');
+    }
+
+    /** @return BelongsTo<Media, $this> */
+    public function curatorLeadPhotoMedia(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'curator_lead_photo_media_id');
+    }
+
+    protected function mediaForImageSlot(string $collection): ?Media
+    {
+        return match ($collection) {
+            'photo' => $this->referencedImage('photoMedia', $this->photo_media_id),
+            'curator_lead_photo' => $this->referencedImage('curatorLeadPhotoMedia', $this->curator_lead_photo_media_id),
+            default => null,
+        };
     }
 
     public function imageCacheColumns(): array
@@ -248,6 +263,7 @@ class Dutiable extends MorphPivot implements ImageMediaOwner, LockedByArchive
      */
     public function afterImageMediaChanged(string $collection): void
     {
+        $this->loadMissing(['duty', 'user']);
         if ($this->duty !== null) {
             app(ContactSearchIndexSynchronizer::class)->assignmentChanged($this->duty, $this->user);
         }

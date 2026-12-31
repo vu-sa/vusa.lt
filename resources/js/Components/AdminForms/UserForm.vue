@@ -200,13 +200,7 @@
       </div>
 
       <FormFieldWrapper id="user-picture" :label="$t('forms.fields.picture')">
-        <ImageUpload
-          v-model:image="form.profile_photo_media"
-          mode="media"
-          cropper
-          focal-point
-          preview-aspect="4/3"
-        />
+        <PersonPhotoField v-model:image="form.profile_photo_media" :user-id="user.id" />
       </FormFieldWrapper>
     </FormPanel>
 
@@ -253,9 +247,9 @@ import { computed, ref } from 'vue';
 import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
 
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
+import PersonPhotoField from '@/Components/AdminForms/PersonPhotoField.vue';
 import { useDuplicateUserCheck } from '@/Components/AdminForms/useDuplicateUserCheck';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
-import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormCheckboxRow, FormPanel } from '@/Components/Patterns';
 import CollectionSelectDialog from '@/Components/Pickers/CollectionSelectDialog.vue';

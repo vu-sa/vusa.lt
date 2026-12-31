@@ -65,7 +65,7 @@ class BuildDutiableTimeline
             ->get(['source_duty_id', 'target_duty_id'])
             ->mapWithKeys(fn ($rule) => [$rule->source_duty_id.':'.$rule->target_duty_id => true])
             ->all();
-        $reviewSources = Dutiable::query()->with(['duty.institution', 'duty.exOfficioTargetDuties', 'derivedDutiables.media'])
+        $reviewSources = Dutiable::query()->with(['duty.institution', 'duty.exOfficioTargetDuties'])
             ->whereIn('dutiable_id', $rows->pluck('dutiable_id'))->whereNull('via_dutiable_id')
             ->where('ended_by_institution_deactivation', false)
             ->whereHas('duty.exOfficioTargetDuties', fn ($query) => $query->whereKey($rows->pluck('duty_id')))

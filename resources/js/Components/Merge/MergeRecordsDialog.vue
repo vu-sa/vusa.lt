@@ -114,7 +114,7 @@
         </Alert>
         <slot v-if="targetId" name="details" :target-id />
         <p
-          v-if="type === 'institutions' && submissionError"
+          v-if="(type === 'institutions' || type === 'duties') && submissionError"
           role="alert"
           class="text-sm text-destructive"
         >

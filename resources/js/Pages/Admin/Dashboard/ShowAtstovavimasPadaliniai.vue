@@ -116,7 +116,7 @@
     </section>
     <p v-else class="border-t border-border pt-3 text-sm text-muted-foreground">
       {{ $t('visak.overview.timeline.phone_note') }}
-      <Link :href="route('meetings.index')" class="text-foreground underline underline-offset-4">
+      <Link :href="route('meetings.index')" class="text-foreground u-link">
         {{ $t('visak.overview.timeline.phone_link') }}
       </Link>
     </p>

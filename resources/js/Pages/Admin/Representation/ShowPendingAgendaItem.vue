@@ -10,7 +10,7 @@
     <template #subtitle>
       <Link
         :href="route('institutions.show', institution.id)"
-        class="relative text-foreground underline decoration-foreground/40 underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-3 hover:decoration-foreground"
+        class="relative text-foreground u-link before:absolute before:inset-x-0 before:-inset-y-3"
       >
         {{ institution.name }}
       </Link>

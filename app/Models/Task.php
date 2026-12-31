@@ -50,9 +50,11 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @method static Builder<static>|Task fromPastTermOf(\App\Models\User $user)
  * @method static Builder<static>|Task inTenants(array<int, int|string> $tenantIds, array<class-string<Model>, array<int, int|string>> $taskableTenantIds)
  * @method static Builder<static>|Task incomplete()
+ * @method static Builder<static>|Task later()
  * @method static Builder<static>|Task newModelQuery()
  * @method static Builder<static>|Task newQuery()
  * @method static Builder<static>|Task notFromPastTermOf(\App\Models\User $user)
+ * @method static Builder<static>|Task notLater()
  * @method static Builder<static>|Task overdue()
  * @method static Builder<static>|Task query()
  * @method static Builder<static>|Task withListingRelations()
@@ -85,6 +87,12 @@ class Task extends Model implements LockedByArchive
             'metadata' => 'array',
         ];
     }
+
+    /** A person's own list leaves tasks due after this many days for later. */
+    public const int UPCOMING_DAYS = 14;
+
+    /** Someone assigned these or waits for the answer, so they show whatever their deadline. */
+    private const array NEVER_LATER = [ActionType::Manual, ActionType::Approval];
 
     /** Pickup and return can genuinely be scheduled at midnight. */
     private const array TIMED_AT_MIDNIGHT = [ActionType::Pickup, ActionType::Return];
@@ -120,6 +128,7 @@ class Task extends Model implements LockedByArchive
             $counts = $user->tasks()
                 ->whereNull('completed_at')
                 ->notFromPastTermOf($user)
+                ->notLater()
                 ->toBase()
                 ->selectRaw('count(*) as tasks_count')
                 ->selectRaw("sum(case when {$overdue} then 1 else 0 end) as overdue_tasks_count", $bindings)
@@ -171,6 +180,35 @@ class Task extends Model implements LockedByArchive
     protected function notFromPastTermOf(Builder $query, User $user): void
     {
         $query->whereNot(fn (Builder $task) => $task->fromPastTermOf($user));
+    }
+
+    /**
+     * Automatic tasks whose deadline is still too far away to ask the person about.
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function later(Builder $query): void
+    {
+        $query->whereNotNull('action_type')
+            ->whereNotIn('action_type', self::NEVER_LATER)
+            ->where('due_date', '>=', self::laterFrom());
+    }
+
+    /** @param  Builder<static>  $query */
+    #[Scope]
+    protected function notLater(Builder $query): void
+    {
+        $query->where(fn (Builder $task) => $task
+            ->whereNull('due_date')
+            ->orWhere('due_date', '<', self::laterFrom())
+            ->orWhereNull('action_type')
+            ->orWhereIn('action_type', self::NEVER_LATER));
+    }
+
+    private static function laterFrom(): Carbon
+    {
+        return today()->addDays(self::UPCOMING_DAYS + 1);
     }
 
     /** @param  Builder<static>  $query */

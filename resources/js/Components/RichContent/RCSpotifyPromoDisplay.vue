@@ -86,6 +86,8 @@
                 @click="$emit('claim-inline-field', bodyFieldId)"
               />
             </template>
+            <!-- v-html: sanitized on render (ContentPart::renderTiptapHtml) -->
+            <div v-else-if="bodyHtml" class="rc-prose tracking-normal" v-html="bodyHtml" />
             <RichContentTiptapHTML v-else-if="hasBody" :json_content="content.body" />
           </div>
 
@@ -179,13 +181,14 @@
 <script setup lang="ts">
 import { useDark, useMounted } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, defineAsyncComponent } from 'vue';
+import { computed, defineAsyncComponent, inject } from 'vue';
 import IconHeadphones from '~icons/fluent/headphones24-regular';
 import SpotifyIcon from '~icons/simple-icons/spotify';
 
 import MediaImage from '@/Components/Brand/MediaImage.vue';
 import { EyebrowLabel } from '@/Components/Public/Base';
 import type { SpotifyEmbed } from '@/Types/contentParts';
+import { publishedContentKey } from '@/Types/media';
 
 import type { BandResolution } from './bandLayout';
 import RCAddPlaceholder from './Editor/Fullscreen/RCAddPlaceholder.vue';
@@ -193,8 +196,8 @@ import RCInlineText from './Editor/Fullscreen/RCInlineText.vue';
 import { isMixcloudUrl, toMixcloudEmbedUrl, toSpotifyEmbedUrl } from './embedUrl';
 import HeroButtons from './RCHeroSection/HeroButtons.vue';
 import HeroButtonsEditable from './RCHeroSection/HeroButtonsEditable.vue';
-import RichContentTiptapHTML from './RichContentTiptapHTML.vue';
 
+const RichContentTiptapHTML = defineAsyncComponent(() => import('./RichContentTiptapHTML.vue'));
 const TiptapEditor = defineAsyncComponent(() => import('@/Components/TipTap/TiptapEditor.vue'));
 
 const props = defineProps<{
@@ -223,6 +226,9 @@ const hasBody = computed(() => {
   const body = content.value.body as { content?: unknown[] } | undefined;
   return Array.isArray(body?.content) && body.content.length > 0;
 });
+
+const isPublished = inject(publishedContentKey, false);
+const bodyHtml = computed(() => (isPublished ? props.element.rendered_texts?.body : undefined));
 
 const isMixcloud = computed(() => isMixcloudUrl(content.value.url));
 

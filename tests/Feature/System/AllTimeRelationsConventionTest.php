@@ -209,7 +209,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // PermissionScope and record tenant reads; a User record keeps all-time tenants on purpose (alumni management).
     'app/Policies/Traits/HasCommonChecks.php' => ['->tenants' => 2, "'tenants'" => 2, '->duties' => 1],
     // Fail-closed historical containment, blocking tenant names, and the actor's ModelAuthorizer scope.
-    'app/Policies/UserPolicy.php' => ['->tenants' => 7, "'tenants'" => 1],
+    'app/Policies/UserPolicy.php' => ['->tenants' => 8, "'tenants'" => 1, "'duties" => 5, '->duties' => 1],
     // Duty route names and route patterns for admin navigation.
     'app/Services/AdminNavigation/AdminNavigationCatalog.php' => ["'duties" => 6, '->duties' => 2, '->users' => 2],
     // Agenda item tenants are the meeting's institution tenants.
@@ -223,7 +223,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Reservation participants come from reservation_user.
     'app/Services/CommentableMentionResolver.php' => ['->users' => 1],
     // Contact payload groups duties already loaded with current holders.
-    'app/Services/ContactPresentationService.php' => ["'duties" => 4],
+    'app/Services/ContactPresentationService.php' => ["'duties" => 5],
     // Refreshes search documents for past and present holders and their duties.
     'app/Services/ContactSearchIndexSynchronizer.php' => ['->users' => 1, '->duties' => 1],
     // Institution duty catalog; holders come from current_users.
@@ -233,7 +233,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Siblings show current holders, and the assignment picker resolves quota eligibility for holders from every selectable period.
     'app/Services/Duties/DutyPanelPresenter.php' => ['->duties' => 1, '->users' => 2],
     // Duty record shows every term, and duty rows include the home tenant.
-    'app/Services/Duties/DutyPresenter.php' => ['->tenants' => 1, "'tenants'" => 3, '->users' => 2, "'users'" => 1],
+    'app/Services/Duties/DutyPresenter.php' => ['->tenants' => 1, "'tenants'" => 3, '->users' => 3, "'users'" => 1],
     // Duty-update permission key and its resolved tenant options.
     'app/Services/DutyResponsibilityPresenter.php' => ["'tenants'" => 1, "'duties" => 1],
     // Reads permission-scoped tenants for file directories.

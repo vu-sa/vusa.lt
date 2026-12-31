@@ -7,7 +7,6 @@ use App\Helpers\ContentHelper;
 use App\Http\Controllers\PublicController;
 use App\Models\Calendar;
 use App\Models\Content;
-use App\Models\ContentPart;
 use App\Models\Institution;
 use App\Models\Navigation;
 use App\Models\News;
@@ -58,33 +57,14 @@ class PublicPageController extends PublicController
             description: __($this->tenant->isMain() ? 'seo.default_description' : 'seo.unit_default_description', ['tenant' => $this->tenant->shortname]),
         );
 
-        $resolvedParts = $this->resolveContentParts($content);
-        $firstNewsImageUrl = $this->firstNewsImageUrl($content, $resolvedParts);
-
-        if ($firstNewsImageUrl !== null) {
-            Head::link('preload', $firstNewsImageUrl, ['as' => 'image', 'fetchpriority' => 'high']);
-        }
-
         Head::schema($this->getWebSiteSchema($this->tenant));
 
         return Inertia::render('Public/HomePage', [
             'tenantSwitchTarget' => 'same-page',
             'heading' => $heading,
             'content' => $content,
-            'resolvedParts' => (object) $resolvedParts,
+            'resolvedParts' => (object) $this->resolveContentParts($content),
         ]);
-    }
-
-    /**
-     * The first news card's image, preloaded as the likely LCP element.
-     *
-     * @param  array<int, array<string, mixed>>  $resolvedParts
-     */
-    private function firstNewsImageUrl(?Content $content, array $resolvedParts): ?string
-    {
-        $newsPart = $content?->parts->first(fn (ContentPart $part) => $part->type === 'news');
-
-        return $newsPart ? ($resolvedParts[$newsPart->id]['items'][0]['image'] ?? null) : null;
     }
 
     private function homepageContentForLocale(?Tenant $tenant, string $locale): ?Content
