@@ -210,7 +210,7 @@ export const StagingToasts = meta.story({
       await screen.findByRole('dialog', { name: 'Apsimesti nariu' }),
     ).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 3000 });
     await expect(screen.getByRole('button', { name: 'Pasirinkti' })).toBeInTheDocument();
   },
 });

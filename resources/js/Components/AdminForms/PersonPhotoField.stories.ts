@@ -49,7 +49,8 @@ export const Choosing = meta.story({
     await userEvent.click(tiles[2]!);
     await waitFor(() => expect(dialog.getByText('Niekur nenaudojama')).toBeVisible());
     await userEvent.click(dialog.getByRole('button', { name: 'Pasirinkti' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // Reka UI keeps the dialog mounted until its 200ms exit animation fires `animationend`.
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 3000 });
     await expect(canvasElement.querySelector('img')).toHaveAttribute('src', personPhotos[2]!.url);
   },
 });
