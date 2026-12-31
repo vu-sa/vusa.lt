@@ -35,7 +35,6 @@ class SurveyTemplateApiController extends ApiController
         ]);
     }
 
-    #[Authorize('viewAny', SurveyTemplate::class)]
     public function choices(SurveyTemplateChoicesRequest $request): JsonResponse
     {
         // Authorized in SurveyTemplateChoicesRequest: the selected survey or padalinys must be accessible.

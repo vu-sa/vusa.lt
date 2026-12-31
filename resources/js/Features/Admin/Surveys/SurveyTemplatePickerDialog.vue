@@ -1,6 +1,9 @@
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="max-w-lg" data-testid="template-picker-dialog">
+    <DialogContent
+      class="max-h-[calc(100dvh-2rem)] max-w-lg overflow-y-auto"
+      data-testid="template-picker-dialog"
+    >
       <DialogHeader>
         <DialogTitle>{{ entityText('choose', 'surveyTemplate') }}</DialogTitle>
         <DialogDescription>{{
@@ -28,6 +31,7 @@
             :model-value="search"
             @update:model-value="search = String($event)"
             class="pl-9"
+            :aria-label="entityText('search', 'surveyTemplate')"
             :placeholder="entityText('search', 'surveyTemplate')"
             data-testid="template-picker-search"
           />

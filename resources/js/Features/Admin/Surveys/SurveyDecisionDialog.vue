@@ -44,6 +44,7 @@
           <Textarea
             id="survey-decision-notes"
             :model-value="notes"
+            maxlength="1000"
             @update:model-value="notes = String($event)"
             rows="3"
             @input="notesError = undefined"
@@ -195,6 +196,9 @@ function submit(): void {
           return;
         }
         emit('done');
+      },
+      onError: (errors) => {
+        notesError.value = errors.notes;
       },
       onFinish: () => {
         processing.value = false;

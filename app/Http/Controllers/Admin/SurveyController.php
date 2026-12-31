@@ -13,6 +13,7 @@ use App\Enums\SurveyScale;
 use App\Enums\SurveyStatus;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\IndexSurveyRequest;
+use App\Http\Requests\RequestSurveyApprovalRequest;
 use App\Http\Requests\StoreSurveyRequest;
 use App\Http\Requests\SyncSurveyQuestionsRequest;
 use App\Http\Requests\UpdateSurveyRequest;
@@ -80,7 +81,7 @@ class SurveyController extends AdminController
             'survey' => SurveyPresenter::show($survey, $request->user()),
             'questionTypes' => SurveyQuestionType::options(),
             'scales' => SurveyScale::options(),
-            'comparison' => SurveyComparisonService::for($survey)->result(),
+            'comparison' => Inertia::defer(fn () => SurveyComparisonService::for($survey)->result()),
             'limeSurveyConfigured' => $client->isConfigured(),
         ]);
     }
@@ -141,9 +142,9 @@ class SurveyController extends AdminController
     }
 
     #[Authorize('requestApproval', 'survey')]
-    public function requestApproval(Request $request, Survey $survey, RequestSurveyApproval $submit): RedirectResponse
+    public function requestApproval(RequestSurveyApprovalRequest $request, Survey $survey, RequestSurveyApproval $submit): RedirectResponse
     {
-        $error = $submit->execute($survey, $request->user());
+        $error = $submit->execute($survey, $request->user(), $request->integer('revision'));
 
         return $error === null
             ? back()->with('success', __('surveys.flash.approval_requested'))

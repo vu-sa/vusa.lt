@@ -42,6 +42,6 @@ VALUES ('vusa', '{"add":["css/vusa.css"]}', '{"add":["scripts/vusa.js"]}', '{}',
 SQL
 
 # LimeSurvey publishes theme assets to tmp/assets once; drop them so edits show.
-docker compose exec -T limesurvey sh -c 'rm -rf tmp/assets/*' 
+docker compose exec -T limesurvey sh -c 'rm -rf tmp/assets/*'
 
 echo "Done. Admin: $URL/index.php/admin (log in as vusa-app / vusa-local)"

@@ -66,7 +66,7 @@ function surveyTree(array $questions): array
         array_keys($questions),
     );
 
-    return ['sections' => [surveySectionInput('Bendra', $questions)]];
+    return ['revision' => 0, 'sections' => [surveySectionInput('Bendra', $questions)]];
 }
 
 beforeEach(function (): void {
@@ -178,6 +178,7 @@ describe('authorized access', function (): void {
 
     test('round-trips survey dates as Vilnius wall time', function (string $start, string $end): void {
         $attributes = [
+            'revision' => 0,
             'tenant_id' => $this->tenant->id,
             'name' => ['lt' => 'Apklausa'],
             'starts_at' => $start,
@@ -417,7 +418,7 @@ test('survey sync accepts multiple copies of the same section and question keys'
     $sectionLink = ['version_id' => $version->id, 'key' => $source['key']];
     $questionLink = ['version_id' => $version->id, 'key' => $source['questions'][0]['key']];
 
-    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => [
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['revision' => 0, 'sections' => [
         surveySectionInput('A', [surveyQuestionInput('one', 'K1', ['template' => $questionLink])], ['template' => $sectionLink]),
         surveySectionInput('B', [surveyQuestionInput('two', 'K2', ['template' => $questionLink])], ['template' => $sectionLink]),
     ]])->assertSessionHasNoErrors();
@@ -436,7 +437,7 @@ test('existing provenance survives edits, moving questions and moving the survey
         'template_key' => $source['questions'][0]['key'],
     ]);
 
-    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => [
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['revision' => 0, 'sections' => [
         surveySectionInput('first', [], ['id' => $first->id, 'template' => null]),
         surveySectionInput('second', [surveyQuestionInput('key', 'Edited', [
             'id' => $question->id,
@@ -446,6 +447,7 @@ test('existing provenance survives edits, moving questions and moving the survey
 
     $destination = Tenant::factory()->create();
     asUser(makeSurveyManager($this->tenant, '*'))->patch(route('surveys.update', $this->survey), [
+        'revision' => 1,
         'tenant_id' => $destination->id,
         'name' => ['lt' => 'Apklausa'],
     ])->assertSessionHasNoErrors();
@@ -579,7 +581,7 @@ test('sync keeps ids across code swaps and section moves and returns references 
     $first->update(['next_section_id' => $removed->id]);
     $condition = ['match' => 'all', 'rules' => [['question' => 'decider', 'operator' => 'is', 'value' => 'A1']]];
 
-    $payload = ['sections' => [
+    $payload = ['revision' => 0, 'sections' => [
         surveySectionInput('first', [
             surveyQuestionInput('decider', 'K2', [
                 'id' => $decider->id,
@@ -618,7 +620,7 @@ test('sync keeps ids across code swaps and section moves and returns references 
                 'question_id' => $decider->id, 'row' => null, 'operator' => 'is', 'value' => 'A1',
             ]));
 
-    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => [
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['revision' => 1, 'sections' => [
         surveySectionInput('first', [surveyQuestionInput('moved', 'K1', ['id' => $moved->id])], ['id' => $first->id]),
     ]])->assertSessionHasNoErrors();
 
@@ -663,7 +665,7 @@ test('sync refuses references to removed sections and questions before making ch
     $first = $this->survey->sections()->sole();
     $second = SurveySection::factory()->for($this->survey)->create();
     $question = SurveyQuestion::factory()->for($this->survey)->create(['survey_section_id' => $second->id]);
-    $payload = ['sections' => [surveySectionInput('first', [
+    $payload = ['revision' => 0, 'sections' => [surveySectionInput('first', [
         surveyQuestionInput('kept', 'K1', [
             'visible_if' => ['match' => 'all', 'rules' => [['question' => 'removed-question', 'operator' => 'answered', 'value' => null]]],
         ]),
@@ -682,7 +684,7 @@ test('sync refuses references to removed sections and questions before making ch
 });
 
 test('sync requires at least one section and a Lithuanian title', function (): void {
-    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => []])->assertSessionHasErrors('sections');
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['revision' => 0, 'sections' => []])->assertSessionHasErrors('sections');
     asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), [
         'sections' => [surveySectionInput('draft', [], ['title' => ['en' => 'Title']])],
     ])->assertSessionHasErrors('sections.0.title.lt');
@@ -696,7 +698,7 @@ test('sync validates visibility operators and values against the earlier questio
     $codes = SurveyQuestionType::from($type)->hasScale() ? ['1', '2', 'NA'] : ['A1', 'A2'];
     $options = array_map(fn (string $code): array => ['code' => $code, 'label' => ['lt' => $code]], $codes);
     $rule = array_replace(['question' => 'source', 'operator' => $operator, 'value' => $value], $ruleChanges);
-    $payload = ['sections' => [
+    $payload = ['revision' => 0, 'sections' => [
         surveySectionInput('source-section', [surveyQuestionInput('source', 'K1', [
             'type' => $type, 'options' => $options, 'has_other' => $hasOther,
             'rows' => [['code' => 'R1', 'label' => ['lt' => 'Teiginys']]],
@@ -784,7 +786,7 @@ test('sync validates a section decision and each branch destination and code', f
         'cross-kind duplicate key' => $section['questions'][0]['key'] = 'first',
     };
 
-    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => [
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['revision' => 0, 'sections' => [
         $section,
         surveySectionInput('second', [surveyQuestionInput('outside', 'K3')]),
     ]])->assertSessionHasErrors('sections.0.'.$error);
@@ -832,7 +834,7 @@ test('a question keeps only the fields its type uses', function (): void {
 test('a yes or no question with a branch for each answer leaves no default path', function (): void {
     $decider = surveyQuestionInput('decider', 'K1', ['type' => 'yes_no', 'is_required' => true]);
 
-    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => [
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['revision' => 0, 'sections' => [
         surveySectionInput('first', [$decider], ['decides_by' => 'decider', 'branches' => [
             ['code' => 'Y', 'to' => ['type' => 'section', 'key' => 'third']],
             ['code' => 'N', 'to' => ['type' => 'end']],
@@ -849,12 +851,12 @@ test('a yes or no question with a branch for each answer leaves no default path'
 test('sync answers malformed and repeated ids with a validation error', function (): void {
     $section = $this->survey->sections()->sole();
 
-    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => [
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['revision' => 0, 'sections' => [
         surveySectionInput('first', [], ['id' => $section->id]),
         surveySectionInput('second', [], ['id' => []]),
     ]])->assertSessionHasErrors('sections.1.id');
 
-    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => [
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['revision' => 0, 'sections' => [
         surveySectionInput('first', [], ['id' => $section->id]),
         surveySectionInput('second', [], ['id' => strtoupper($section->id)]),
     ]])->assertSessionHasErrors('sections.1.id');
@@ -867,4 +869,18 @@ test('sync refuses a tree based on an outdated copy instead of deleting what ano
         ->assertSessionHasErrors('revision');
 
     expect($this->survey->questions()->count())->toBe(1)->and($this->survey->fresh()->content_revision)->toBe(1);
+});
+
+test('settings invalidate old question saves and approval submissions', function (): void {
+    $attributes = ['tenant_id' => $this->tenant->id, 'name' => ['lt' => 'Naujas pavadinimas'], 'revision' => 0];
+
+    asUser($this->admin)->patch(route('surveys.update', $this->survey), $attributes)->assertSessionHasNoErrors();
+    expect($this->survey->fresh()->content_revision)->toBe(1);
+
+    asUser($this->admin)->patch(route('surveys.update', $this->survey), $attributes)->assertSessionHasErrors('revision');
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), surveyTree([]))->assertSessionHasErrors('revision');
+    asUser($this->admin)->put(route('surveys.syncQuestions', $this->survey), ['sections' => surveyTree([])['sections']])->assertSessionHasErrors('revision');
+    asUser($this->admin)->post(route('surveys.requestApproval', $this->survey), ['revision' => 0])
+        ->assertSessionHas('error', __('surveys.validation.survey_revision'));
+    expect($this->survey->fresh()->status)->toBe(SurveyStatus::Draft);
 });

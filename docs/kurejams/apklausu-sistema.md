@@ -26,25 +26,25 @@ tests:
 
 ## Dvi sistemos {#dvi-sistemos}
 
-| Mano VU SA | LimeSurvey 7 |
-|---|---|
-| Apklausos tekstai, klausimai, šablonai | Respondento puslapiai |
-| Kas gali kurti ir kas tvirtina | Atsakymai |
-| Būsena ir atsakymų **skaičius** | Pradžios ir pabaigos laikas paskelbus |
+| Mano VU SA                             | LimeSurvey 7                          |
+| -------------------------------------- | ------------------------------------- |
+| Apklausos tekstai, klausimai, šablonai | Respondento puslapiai                 |
+| Kas gali kurti ir kas tvirtina         | Atsakymai                             |
+| Būsena ir atsakymų **skaičius**        | Pradžios ir pabaigos laikas paskelbus |
 
 Atsakymai gaunami tik juos žiūrint ir niekur neišsaugomi (žr. [Rezultatai](#rezultatai)). LimeSurvey užrakina paskelbtos apklausos
 klausimus, todėl tvirtinama prieš paskelbimą.
 
 ## Duomenys {#duomenys}
 
-| Modelis | Kas tai |
-|---|---|
-| `Survey` | Apklausa: padalinys, tekstai (LT ir EN), laikas, anonimiškumas, viešas sąrašas, būsena |
-| `SurveySection` | Skiltis: pavadinimas, įvadas ir kas po jos. Apklausa visada turi bent vieną |
-| `SurveyQuestion` | Skilties klausimas. Visas medis išsaugomas vienu kartu, o ID išlieka |
-| `SurveyTemplate` | Klausimo, skilties ar apklausos šablonas. Tuščias `tenant_id` – bendras visiems padaliniams |
-| `SurveyTemplateVersion` | Paskelbta versija: visas medis JSON. Niekada nekeičiama |
-| `Approval` | Sprendimas; bendra lentelė su rezervacijomis |
+| Modelis                 | Kas tai                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| `Survey`                | Apklausa: padalinys, tekstai (LT ir EN), laikas, anonimiškumas, viešas sąrašas, būsena      |
+| `SurveySection`         | Skiltis: pavadinimas, įvadas ir kas po jos. Apklausa visada turi bent vieną                 |
+| `SurveyQuestion`        | Skilties klausimas. Visas medis išsaugomas vienu kartu, o ID išlieka                        |
+| `SurveyTemplate`        | Klausimo, skilties ar apklausos šablonas. Tuščias `tenant_id` – bendras visiems padaliniams |
+| `SurveyTemplateVersion` | Paskelbta versija: visas medis JSON. Niekada nekeičiama                                     |
+| `Approval`              | Sprendimas; bendra lentelė su rezervacijomis                                                |
 
 Šablonas į apklausą **kopijuojamas**. Apklausa, skiltis ir klausimas turi `survey_template_version_id`, o
 skiltis ir klausimas – dar ir `template_key`, nuolatinį mazgo raktą, vienodą visose versijose.
@@ -79,10 +79,10 @@ niekas nesaugoma. ID nelyginami: sąlygos ir keliai prieš lyginant perrašomi �
 
 Taisyklės saugomos kaip duomenys, niekada kaip formulės.
 
-| Kur | Laukas |
-|---|---|
+| Kur       | Laukas                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------- |
 | Klausimas | `visible_if`: `{match, rules: [{question_id, row?, operator, value}]}`, tik ankstesni klausimai |
-| Skiltis | `next_section_id`, `ends_survey`, `decides_by_question_id`, `branches` |
+| Skiltis   | `next_section_id`, `ends_survey`, `decides_by_question_id`, `branches`                          |
 
 `SurveyFlow` iš skilčių sudaro grafą, `RelevanceCompiler` paverčia jį LimeSurvey sąlygomis, o
 `RuleEvaluator` tas pačias taisykles pritaiko gautam atsakymui. Skilties sąlyga yra visų kelių į ją
@@ -120,7 +120,13 @@ Apklausos puslapyje **Gali tvirtinti** rodomas tas pats sąrašas. Juodraštyje 
 lyg apklausą teiktų ją atsivertęs žmogus. Kai tvirtintojai pasikeičia, atviras užduotis perskirsto
 `SurveyReviewTaskSynchronizer`.
 
-Kurti, keisti ir trinti leidžia `surveys.*` teisės; šablonai naudoja tas pačias.
+Kurti, keisti ir trinti leidžia `surveys.*` teisės. Apklausų autoriai gali pasirinkti padalinio
+ir bendruosius paskelbtus šablonus. Šablonų bibliotekai atverti reikia skaitymo teisės.
+
+Diegiant esamoje duomenų bazėje `permissions:sync` prideda leidimų pavadinimus.
+Teisių matricoje pasirinktoms rolėms suteik tik jų darbui reikalingas `surveys.*` teises ir paskirk
+apklausų tvirtinimo atsakomybę tinkamoms pareigybėms. `ResponsibilitySeeder` yra pradinis pavyzdys,
+nes visas jo paleidimas perrašo atitinkamų rolių leidimų rinkinius.
 
 ## Istorija {#istorija}
 

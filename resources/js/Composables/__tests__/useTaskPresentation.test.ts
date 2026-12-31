@@ -94,11 +94,15 @@ describe('links', () => {
   });
 
   it('links a survey task to its survey page', () => {
-    expect(getTaskableUrl(makeTask({
-      taskable_type: 'survey',
-      taskable_id: 'survey-42',
-      taskable: { id: 'survey-42', name: 'Rudens apklausa' },
-    }))).toContain('surveys.show');
+    expect(
+      getTaskableUrl(
+        makeTask({
+          taskable_type: 'survey',
+          taskable_id: 'survey-42',
+          taskable: { id: 'survey-42', name: 'Rudens apklausa' },
+        }),
+      ),
+    ).toContain('surveys.show');
   });
 
   it('opens the add-item flow only for an agenda creation task', () => {

@@ -63,7 +63,7 @@ test('submitting creates a review task and notifies the current approver', funct
     $futureApprover = makeSurveyApprover($this->tenant);
     $futureApprover->dutiables()->firstOrFail()->update(['start_date' => today()->addDay()]);
 
-    asUser($submitter)->post(route('surveys.requestApproval', $this->survey))
+    asUser($submitter)->post(route('surveys.requestApproval', $this->survey), ['revision' => $this->survey->fresh()->content_revision])
         ->assertRedirect()->assertSessionHas('success');
 
     $survey = $this->survey->fresh();
@@ -94,7 +94,7 @@ test('an open survey review follows the current purpose holder into their task l
     $replacement = makeUser($this->tenant);
     $reviewDuty = $original->current_duties()->firstOrFail();
     $replacement->dutiables()->create(['duty_id' => $reviewDuty->id, 'start_date' => today()->addDay()]);
-    asUser($submitter)->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('success');
+    asUser($submitter)->post(route('surveys.requestApproval', $this->survey), ['revision' => $this->survey->fresh()->content_revision])->assertSessionHas('success');
     $task = $this->survey->tasks()->sole();
 
     $original->dutiables()->where('duty_id', $reviewDuty->id)->firstOrFail()
@@ -140,7 +140,7 @@ test('the survey page names who can decide, leaving out the author and the submi
     $shows($author, [$colleague, $approver]);
     $shows($colleague, [$approver]);
 
-    asUser($colleague)->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('success');
+    asUser($colleague)->post(route('surveys.requestApproval', $this->survey), ['revision' => $this->survey->fresh()->content_revision])->assertSessionHas('success');
     $shows($author, [$approver]);
 
     $this->survey->fresh()->forceFill(['status' => SurveyStatus::Approved])->save();
@@ -153,7 +153,7 @@ test('a survey without questions cannot be submitted', function (): void {
     makeSurveyApprover($this->tenant);
     $empty = Survey::factory()->for($this->tenant)->create();
 
-    asUser(makeSurveySubmitter($this->tenant))->post(route('surveys.requestApproval', $empty))
+    asUser(makeSurveySubmitter($this->tenant))->post(route('surveys.requestApproval', $empty), ['revision' => $empty->fresh()->content_revision])
         ->assertRedirect()->assertSessionHas('error', __('surveys.flash.empty_sections', ['sections' => $empty->sections()->sole()->title]));
 
     expect($empty->fresh()->status)->toBe(SurveyStatus::Draft);
@@ -168,7 +168,7 @@ test('a survey cannot be submitted when its author and submitter are the only lo
     makeSurveyApprover(Tenant::factory()->create());
     $this->survey->createdBy()->associate($author)->save();
 
-    asUser($submitter)->post(route('surveys.requestApproval', $this->survey))
+    asUser($submitter)->post(route('surveys.requestApproval', $this->survey), ['revision' => $this->survey->fresh()->content_revision])
         ->assertRedirect()->assertSessionHas('error', __('surveys.flash.no_approver'));
 
     expect($this->survey->fresh()->status)->toBe(SurveyStatus::Draft)
@@ -230,7 +230,7 @@ test('a super admin can submit with nobody to ask and approve their own survey',
     $admin = makeAdminUser($this->tenant);
     $this->survey->forceFill(['created_by_id' => $admin->id])->save();
 
-    asUser($admin)->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('success');
+    asUser($admin)->post(route('surveys.requestApproval', $this->survey), ['revision' => $this->survey->fresh()->content_revision])->assertSessionHas('success');
     asUser($admin)->post(route('approvals.store'), [
         'approvable_type' => 'survey',
         'approvable_id' => $this->survey->id,
@@ -246,7 +246,7 @@ test('super admins are never asked to review', function (): void {
     $admin = makeAdminUser($this->tenant);
     $approver = makeSurveyApprover($this->tenant);
 
-    asUser(makeSurveySubmitter($this->tenant))->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('success');
+    asUser(makeSurveySubmitter($this->tenant))->post(route('surveys.requestApproval', $this->survey), ['revision' => $this->survey->fresh()->content_revision])->assertSessionHas('success');
 
     expect($this->survey->tasks()->sole()->users->modelKeys())->toBe([$approver->id]);
     Notification::assertNotSentTo($admin, ApprovalRequestedNotification::class);
@@ -263,7 +263,7 @@ test('reconciling a survey nobody can be asked about creates no empty task', fun
 test('the history shows the questions, the submission and the decision with who made them', function (): void {
     $submitter = makeSurveySubmitter($this->tenant);
     $approver = makeSurveyApprover($this->tenant);
-    $payload = ['sections' => [[
+    $payload = ['revision' => 0, 'sections' => [[
         'id' => $this->survey->sections()->sole()->id,
         'key' => 'group',
         'title' => ['lt' => 'Grupė'],
@@ -274,9 +274,10 @@ test('the history shows the questions, the submission and the decision with who 
     ]]];
 
     asUser($submitter)->put(route('surveys.syncQuestions', $this->survey), $payload)->assertSessionHasNoErrors();
+    $payload['revision'] = 1;
     $payload['sections'][0]['questions'][0]['id'] = $this->survey->questions()->sole()->id;
     asUser($submitter)->put(route('surveys.syncQuestions', $this->survey), $payload)->assertSessionHasNoErrors();
-    asUser($submitter)->post(route('surveys.requestApproval', $this->survey));
+    asUser($submitter)->post(route('surveys.requestApproval', $this->survey), ['revision' => $this->survey->fresh()->content_revision]);
     asUser($approver)->post(route('approvals.store'), [
         'approvable_type' => 'survey', 'approvable_id' => $this->survey->id, 'decision' => 'approved', 'submission' => 1,
     ])->assertSessionHas('success');
@@ -320,12 +321,12 @@ test('a decision requires the current submission even after the author resubmits
     $this->survey->createdBy()->associate($author)->save();
     $target = ['approvable_type' => 'survey', 'approvable_id' => $this->survey->id];
 
-    asUser($author)->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('success');
+    asUser($author)->post(route('surveys.requestApproval', $this->survey), ['revision' => $this->survey->fresh()->content_revision])->assertSessionHas('success');
     asUser($firstReviewer)->get(route('surveys.show', $this->survey))
         ->assertInertia(fn (Assert $page) => $page->where('survey.submission', 1));
     asUser($secondReviewer)->post(route('approvals.store'), $target + ['decision' => 'rejected', 'submission' => 1])
         ->assertSessionHas('success');
-    asUser($author)->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('success');
+    asUser($author)->post(route('surveys.requestApproval', $this->survey), ['revision' => $this->survey->fresh()->content_revision])->assertSessionHas('success');
 
     asUser($firstReviewer)->post(route('approvals.store'), $target + ['decision' => 'approved', 'submission' => 1])
         ->assertSessionHas('error', __('surveys.flash.stale_submission'));
@@ -345,7 +346,7 @@ test('resubmission clears the earlier decision and the same approver may review 
     $approver = makeSurveyApprover($this->tenant);
     $submitter = makeSurveySubmitter($this->tenant);
 
-    asUser($submitter)->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('success');
+    asUser($submitter)->post(route('surveys.requestApproval', $this->survey), ['revision' => $this->survey->fresh()->content_revision])->assertSessionHas('success');
     $earlier = $this->approvals->approve($this->survey, $approver, $decision, submission: 1);
 
     expect($this->survey->fresh()->status)->toBe($afterDecision)
@@ -353,7 +354,7 @@ test('resubmission clears the earlier decision and the same approver may review 
         ->and($this->survey->tasks()->sole()->completed_at)->not->toBeNull();
     Queue::assertNotPushed(PublishSurveyToLimeSurveyJob::class);
 
-    asUser($submitter)->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('success');
+    asUser($submitter)->post(route('surveys.requestApproval', $this->survey), ['revision' => $this->survey->fresh()->content_revision])->assertSessionHas('success');
 
     $resubmitted = $this->survey->fresh();
     $reverted = $earlier->fresh();
@@ -394,7 +395,7 @@ test('submitting names sections that have no questions or cannot be reached', fu
     SurveyQuestion::factory()->for($this->survey)->create(['survey_section_id' => $skipped->id]);
     SurveySection::factory()->for($this->survey)->create(['title' => ['lt' => 'Tuščias']]);
 
-    asUser($submitter)->post(route('surveys.requestApproval', $this->survey))->assertSessionHas('error', implode(' ', [
+    asUser($submitter)->post(route('surveys.requestApproval', $this->survey), ['revision' => $this->survey->fresh()->content_revision])->assertSessionHas('error', implode(' ', [
         __('surveys.flash.empty_sections', ['sections' => 'Tuščias']),
         __('surveys.flash.unreachable_sections', ['sections' => 'Nepasiekiamas, Tuščias']),
     ]));
@@ -418,7 +419,7 @@ test('submitting rejects a relevance expression longer than LimeSurvey can store
         ],
     ]);
 
-    asUser($submitter)->post(route('surveys.requestApproval', $this->survey))
+    asUser($submitter)->post(route('surveys.requestApproval', $this->survey), ['revision' => $this->survey->fresh()->content_revision])
         ->assertSessionHas('error', __('surveys.flash.relevance_too_long'));
 
     expect($this->survey->fresh()->status)->toBe(SurveyStatus::Draft);

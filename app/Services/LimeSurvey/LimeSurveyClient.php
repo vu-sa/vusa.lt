@@ -173,38 +173,18 @@ class LimeSurveyClient
         return is_array($questions) ? array_values($questions) : [];
     }
 
-    public function questionRelevance(int $questionId): ?string
-    {
-        $result = $this->call('get_question_properties', [$questionId, ['relevance']]);
-        $relevance = is_array($result) ? ($result['relevance'] ?? null) : null;
-
-        return is_string($relevance) || is_int($relevance) ? (string) $relevance : null;
-    }
-
-    /**
-     * @return list<string>
-     *
-     * @throws LimeSurveyException
+    /** @param list<string> $properties
+     * @return array<string, mixed>
      */
-    public function answerCodes(int $questionId): array
+    public function questionProperties(int $questionId, array $properties): array
     {
-        $result = $this->call('get_question_properties', [$questionId, ['answeroptions']]);
-        $options = is_array($result) ? ($result['answeroptions'] ?? []) : [];
+        if ($properties === []) {
+            return [];
+        }
 
-        return is_array($options) ? array_map(strval(...), array_keys($options)) : [];
-    }
+        $result = $this->call('get_question_properties', [$questionId, $properties]);
 
-    /**
-     * @return array<string, string>
-     *
-     * @throws LimeSurveyException
-     */
-    public function questionAttributes(int $questionId): array
-    {
-        $result = $this->call('get_question_properties', [$questionId, ['attributes']]);
-        $attributes = is_array($result) ? ($result['attributes'] ?? []) : [];
-
-        return is_array($attributes) ? array_map(strval(...), array_filter($attributes, is_scalar(...))) : [];
+        return is_array($result) ? $result : [];
     }
 
     /**

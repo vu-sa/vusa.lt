@@ -16,14 +16,14 @@ final readonly class SyncSurveyQuestions
 {
     public function __construct(private WriteSurveyTree $write) {}
 
-    /** @param array{sections: list<array<string, mixed>>, revision?: int} $tree */
+    /** @param array{sections: list<array<string, mixed>>, revision: int} $tree */
     public function execute(Survey $survey, User $actor, array $tree): void
     {
         DB::transaction(function () use ($survey, $actor, $tree): void {
             $locked = Survey::query()->lockForUpdate()->findOrFail($survey->id);
             Gate::forUser($actor)->authorize('update', $locked);
 
-            if (isset($tree['revision']) && $locked->content_revision !== (int) $tree['revision']) {
+            if ($locked->content_revision !== (int) $tree['revision']) {
                 throw ValidationException::withMessages(['revision' => __('surveys.validation.survey_revision')]);
             }
 

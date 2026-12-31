@@ -6,6 +6,7 @@ use App\Enums\SurveyStatus;
 use App\Models\Survey;
 use App\Services\LimeSurvey\LimeSurveyClient;
 use App\Services\LimeSurvey\LimeSurveyException;
+use App\Services\LimeSurvey\LimeSurveyLssBuilder;
 use App\Services\LimeSurvey\LimeSurveyTime;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -40,15 +41,21 @@ class SyncSurveyStatsJob implements ShouldBeUnique, ShouldQueue
         }
 
         try {
-            $remote = $client->findSurvey($surveyId, ['active', 'expires']);
+            $remote = $client->findSurvey($surveyId, ['active', 'expires', 'admin']);
         } catch (LimeSurveyException $exception) {
             report($exception);
 
             return;
         }
 
+        if ($remote !== null && ($remote['admin'] ?? null) !== LimeSurveyLssBuilder::marker($this->survey)) {
+            report(new LimeSurveyException("LimeSurvey survey {$surveyId} is not this survey.", LimeSurveyException::CHANGED));
+
+            return;
+        }
+
         $attributes = [];
-        $summary = $client->getSummary($surveyId);
+        $summary = $remote === null ? null : $client->getSummary($surveyId);
 
         if ($summary !== null) {
             $attributes = ['response_stats' => $summary, 'stats_synced_at' => now()];

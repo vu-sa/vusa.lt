@@ -20,9 +20,11 @@ class SurveyTemplatePolicy extends ModelPolicy
     /** Whoever may write a survey in the padalinys may read what they would copy into it. */
     public function useInSurvey(User $user, SurveyTemplate $template): bool
     {
-        return $this->view($user, $template) || ($template->tenant_id !== null && array_any(
+        return $this->view($user, $template) || ($template->is_active && array_any(
             ['surveys.create.padalinys', 'surveys.update.padalinys'],
-            fn (string $permission): bool => $this->authorizer->tenants($user, $permission)->contains('id', $template->tenant_id),
+            fn (string $permission): bool => $template->tenant_id === null
+                ? $this->authorizer->allows($user, $permission)
+                : $this->authorizer->tenants($user, $permission)->contains('id', $template->tenant_id),
         ));
     }
 }

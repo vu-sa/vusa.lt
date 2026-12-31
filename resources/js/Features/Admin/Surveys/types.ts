@@ -101,6 +101,7 @@ export interface SurveyRow {
 }
 
 export interface SurveyEdit {
+  content_revision: number;
   id: string;
   tenant_id: number;
   name: LocalizedText;

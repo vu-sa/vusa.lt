@@ -39,7 +39,7 @@
           voice="sentence"
           :disabled="isFetching"
           data-testid="check-again"
-          @click="execute()"
+          @click="refreshResults"
         >
           <RefreshCw :class="['size-4', isFetching && 'animate-spin']" aria-hidden="true" />
           {{ $t('surveys.results.refresh') }}
@@ -87,7 +87,7 @@
           voice="sentence"
           :disabled="isFetching"
           data-testid="refresh-results"
-          @click="execute()"
+          @click="refreshResults"
         >
           <RefreshCw :class="['size-4', isFetching && 'animate-spin']" aria-hidden="true" />
           {{ $t('surveys.results.refresh') }}
@@ -98,6 +98,7 @@
         v-if="view === 'responses'"
         :survey-id
         :initial-total="data.completed"
+        :refresh-version
       />
       <template v-else>
         <section v-for="section in data.sections" :key="section.id">
@@ -147,11 +148,17 @@ type ResultView = 'statistics' | 'responses';
 
 const locale = getActiveLanguage();
 const view = ref<ResultView>('statistics');
+const refreshVersion = ref(0);
 
 const { data, error, isFetching, execute } = useApi<SurveyResultsData>(
   route('api.v1.admin.surveys.results.index', { survey: props.surveyId }),
   { showErrorToast: false, updateDataOnError: true },
 );
+
+function refreshResults(): void {
+  refreshVersion.value++;
+  void execute();
+}
 
 const viewOptions = computed<{ value: ResultView; label: string }[]>(() => [
   { value: 'statistics', label: $t('shell.sections.statistika') },

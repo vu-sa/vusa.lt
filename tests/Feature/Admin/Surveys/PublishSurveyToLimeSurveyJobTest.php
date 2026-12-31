@@ -352,3 +352,15 @@ test('statistics close a survey once it has expired', function (): void {
     app()->call([new SyncSurveyStatsJob($survey->fresh()), 'handle']);
     expect($survey->fresh()->status)->toBe(SurveyStatus::Closed);
 });
+
+test('statistics do not adopt a different remote survey under the same id', function (): void {
+    runPublishJob($this->survey);
+    $survey = $this->survey->fresh();
+    $this->limeSurvey->surveys[$survey->limesurvey_survey_id]['properties']['admin'] = 'another survey';
+    $this->limeSurvey->surveys[$survey->limesurvey_survey_id]['properties']['active'] = 'N';
+
+    app()->call([new SyncSurveyStatsJob($survey), 'handle']);
+
+    expect($survey->fresh()->status)->toBe(SurveyStatus::Active)
+        ->and($survey->fresh()->response_stats)->toBe($survey->response_stats);
+});

@@ -15,11 +15,15 @@ class RequestSurveyApproval
 {
     public function __construct(private ApprovalService $approvals) {}
 
-    public function execute(Survey $survey, User $submitter): ?string
+    public function execute(Survey $survey, User $submitter, int $revision): ?string
     {
-        return DB::transaction(function () use ($survey, $submitter): ?string {
+        return DB::transaction(function () use ($survey, $submitter, $revision): ?string {
             $locked = Survey::query()->lockForUpdate()->findOrFail($survey->id);
             Gate::forUser($submitter)->authorize('requestApproval', $locked);
+
+            if ($locked->content_revision !== $revision) {
+                return __('surveys.validation.survey_revision');
+            }
 
             $error = SurveyFlowValidation::check(new SurveyFlow($locked->sections()->with('questions')->get()));
             if ($error !== null) {

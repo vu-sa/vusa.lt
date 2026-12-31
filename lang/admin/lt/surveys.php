@@ -216,6 +216,7 @@ return [
     ],
 
     'editor' => [
+        'reload_discards_draft' => 'Įkėlus iš naujo neišsaugotus pakeitimus pakeis dabartinė versija.',
         'missing_fields' => 'Trūksta laukų: :count',
         'untitled_question' => 'Be klausimo teksto',
         'untitled_section' => 'Be pavadinimo',
@@ -423,7 +424,7 @@ return [
     'validation' => [
         'template_one_section' => 'Šablone turi būti tik viena skiltis.',
         'template_one_question' => 'Klausimo šablone turi būti vienas klausimas be rodymo sąlygų ir perėjimų.',
-        'survey_revision' => 'Apklausos klausimai pakeisti kitame lange. Įkelk juos iš naujo, kad neperrašytum pakeitimų.',
+        'survey_revision' => 'Apklausos juodraštis pakeistas kitame lange. Prieš išsaugant ar pateikiant įkelk naujausią versiją.',
         'template_revision' => 'Šablonas jau pakeistas. Įkelk iš naujo ir bandyk dar kartą.',
         'template_unchanged' => 'Nuo :number versijos niekas nepasikeitė.',
         'template_stale_version' => 'Paskelbta naujesnė šablono versija. Pasirink šabloną dar kartą.',

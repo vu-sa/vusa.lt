@@ -158,7 +158,7 @@
                 <label
                   v-for="choice in valueChoicesFor(rule)"
                   :key="choice.code"
-                  class="flex min-h-9 cursor-pointer items-center gap-2 text-sm text-foreground"
+                  class="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-foreground"
                 >
                   <Checkbox
                     :model-value="Array.isArray(rule.value) && rule.value.includes(choice.code)"

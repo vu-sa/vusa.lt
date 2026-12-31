@@ -351,6 +351,8 @@ describe('SurveyQuestionsEditor', () => {
       'Šablonas jau pakeistas.',
     );
     await wrapper.get('[data-testid="reload-stale-revision"]').trigger('click');
+    expect(router.reload).not.toHaveBeenCalled();
+    await wrapper.get('[data-slot="confirm-dialog-action"]').trigger('click');
     expect(router.reload).toHaveBeenCalledTimes(1);
   });
 

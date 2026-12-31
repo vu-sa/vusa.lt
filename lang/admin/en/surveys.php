@@ -216,6 +216,7 @@ return [
     ],
 
     'editor' => [
+        'reload_discards_draft' => 'Reloading will replace your unsaved edits with the current version.',
         'missing_fields' => 'Missing fields: :count',
         'untitled_question' => 'Untitled question',
         'untitled_section' => 'Untitled section',
@@ -423,7 +424,7 @@ return [
     'validation' => [
         'template_one_section' => 'The template must contain exactly one section.',
         'template_one_question' => 'A question template needs one question with no visibility conditions or section routing.',
-        'survey_revision' => 'The survey questions were changed elsewhere. Reload them so you do not overwrite the changes.',
+        'survey_revision' => 'The survey draft changed elsewhere. Reload the latest version before saving or submitting it.',
         'template_revision' => 'The template has changed. Reload and try again.',
         'template_unchanged' => 'No changes since version :number.',
         'template_stale_version' => 'A newer version is available. Pick the template again.',

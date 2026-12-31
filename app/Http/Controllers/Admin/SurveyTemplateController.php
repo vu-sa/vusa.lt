@@ -96,7 +96,7 @@ class SurveyTemplateController extends AdminController
                 ? GetTenantsForUpserts::execute($user, 'surveys.update.padalinys', $this->authorizer)->values()->all()
                 : [],
             'canShareGlobally' => $can['update'] && $this->authorizer->allows($user, 'surveys.update.*'),
-            'usage' => $usage->forViewer($surveyTemplate, $user),
+            'usage' => Inertia::optional(fn () => $usage->forViewer($surveyTemplate, $user)),
         ]);
     }
 

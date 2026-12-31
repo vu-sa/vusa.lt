@@ -64,7 +64,8 @@
       </template>
 
       <template #usage>
-        <SurveyTemplateUsageTab :usage />
+        <SurveyTemplateUsageTab v-if="usage" :usage />
+        <Skeleton v-else class="h-24 w-full" />
       </template>
 
       <template #versions>
@@ -128,7 +129,7 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { Pencil, Send, Trash2 } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { SurveyTemplateIcon } from '@/Components/icons';
 import RecordPage, {
@@ -137,6 +138,7 @@ import RecordPage, {
   type RecordPageSection,
 } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, RecordAlert, StatusBadge } from '@/Components/Patterns';
+import { Skeleton } from '@/Components/ui/skeleton';
 import { surveyTemplateStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import {
   SURVEY_TEMPLATE_KIND_KEYS,
@@ -173,11 +175,16 @@ const props = defineProps<{
   scales: SurveyScaleOptions;
   assignableTenants: TenantOption[];
   canShareGlobally: boolean;
-  usage: SurveyTemplateUsageData;
+  usage?: SurveyTemplateUsageData;
 }>();
 
 const page = usePage();
 const currentSection = ref('content');
+watch(currentSection, (section) => {
+  if (section === 'usage' && props.usage === undefined) {
+    router.reload({ only: ['usage'] });
+  }
+});
 const detailsOpen = ref(false);
 const publishOpen = ref(false);
 const deleteOpen = ref(false);
@@ -299,12 +306,13 @@ const recordFacts = computed<RecordFact[]>(() => {
   return facts;
 });
 
-const usageCount = computed(
-  () =>
-    props.usage.surveys.length +
-    props.usage.hidden_count +
-    props.usage.templates.length +
-    props.usage.hidden_template_count,
+const usageCount = computed(() =>
+  props.usage === undefined
+    ? undefined
+    : props.usage.surveys.length +
+      props.usage.hidden_count +
+      props.usage.templates.length +
+      props.usage.hidden_template_count,
 );
 
 const tabs = computed<RecordPageSection[]>(() => [

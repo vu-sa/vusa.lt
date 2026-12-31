@@ -157,12 +157,13 @@ final class SurveyPresenter
         return ['id' => $user->id, 'name' => $user->name, 'profile_photo_path' => $user->profile_photo_path];
     }
 
-    /** @return array{id: string, tenant_id: int, name: array{lt: string, en: string}, description: array{lt: string, en: string}, welcome_text: array{lt: string, en: string}, starts_at: string|null, ends_at: string|null, is_anonymous: bool, is_listed: bool, created_at: string|null, updated_at: string|null} */
+    /** @return array{id: string, tenant_id: int, content_revision: int, name: array{lt: string, en: string}, description: array{lt: string, en: string}, welcome_text: array{lt: string, en: string}, starts_at: string|null, ends_at: string|null, is_anonymous: bool, is_listed: bool, created_at: string|null, updated_at: string|null} */
     public static function edit(Survey $survey): array
     {
         return [
             'id' => $survey->id,
             'tenant_id' => $survey->tenant_id,
+            'content_revision' => $survey->content_revision,
             'name' => SurveyTree::translations($survey->getTranslations('name')),
             'description' => SurveyTree::translations($survey->getTranslations('description')),
             'welcome_text' => SurveyTree::translations($survey->getTranslations('welcome_text')),

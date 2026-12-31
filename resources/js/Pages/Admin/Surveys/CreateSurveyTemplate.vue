@@ -23,34 +23,31 @@
       required
       :error="form.errors.kind"
     >
-      <div
-        id="template-kind"
-        role="radiogroup"
+      <RadioGroup
+        :model-value="form.kind"
+        @update:model-value="setKind"
         :aria-label="$t('surveys.fields.kind')"
         class="grid gap-3 sm:grid-cols-3"
         data-testid="template-kind-choices"
       >
-        <button
+        <label
           v-for="option in kindChoices"
           :key="option.value"
-          type="button"
-          role="radio"
-          :aria-checked="form.kind === option.value"
-          :class="[
-            controlVariants({ active: form.kind === option.value, voice: 'sentence' }),
-            'h-auto min-h-11 flex-col items-start justify-start gap-1 p-3.5 text-left font-normal',
-          ]"
-          :data-testid="`template-kind-${option.value}`"
-          @click="form.kind = option.value"
+          class="flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-input p-3.5"
         >
-          <span class="text-sm font-semibold text-foreground">
-            {{ option.title }}
+          <RadioGroupItem
+            :value="option.value"
+            :data-testid="`template-kind-${option.value}`"
+            class="mt-0.5"
+          />
+          <span>
+            <span class="block text-sm font-semibold text-foreground">{{ option.title }}</span>
+            <span class="block text-xs leading-relaxed text-muted-foreground">{{
+              option.description
+            }}</span>
           </span>
-          <span class="text-xs leading-relaxed text-muted-foreground">
-            {{ option.description }}
-          </span>
-        </button>
-      </div>
+        </label>
+      </RadioGroup>
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -125,9 +122,9 @@ import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { pickDefaultTenantId } from '@/Components/AdminForms/TenantSelectField.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormPanel } from '@/Components/Patterns';
-import { controlVariants } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
+import { RadioGroup, RadioGroupItem } from '@/Components/ui/radio-group';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 import {
   emptyLocalizedText,
@@ -174,6 +171,13 @@ const kindChoices = computed(() =>
     description: $t(`surveys.template.kind_description.${kind}`),
   })),
 );
+
+function setKind(value: unknown): void {
+  const match = kindChoices.value.find((choice) => choice.value === value);
+  if (match) {
+    form.kind = match.value;
+  }
+}
 
 const tenantOptions = computed(() =>
   props.assignableTenants.map((tenant) => ({

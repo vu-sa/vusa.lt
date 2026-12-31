@@ -37,41 +37,41 @@ Naujos skiltys **Apklausos** ir **Šablonai** darbo srityje **Organizacija**.
 
 ## Kurį įrankį rinktis {#kuri-iranki-rinktis}
 
-| Reikia | Įrankis |
-|---|---|
-| Anoniminės ar viešos studentų apklausos | Apklausa |
+| Reikia                                                    | Įrankis                                        |
+| --------------------------------------------------------- | ---------------------------------------------- |
+| Anoniminės ar viešos studentų apklausos                   | Apklausa                                       |
 | Registracijos į renginį ar prašymo su vardu ir kontaktais | [Forma](/organizacija/formos-ir-registracijos) |
-| Greito balsavimo tarp kolegų prie įrašo | Apklausa [komentaruose](/visak/komentarai) |
+| Greito balsavimo tarp kolegų prie įrašo                   | Apklausa [komentaruose](/visak/komentarai)     |
 
 ## Kaip tai veikia
 
 ### Būsenos {#busenos}
 
-| Būsena | Ką reiškia |
-|---|---|
-| Juodraštis | Apklausa rengiama, viską galima keisti |
-| Laukia patvirtinimo | Pateikta tvirtinti, keisti nebegalima |
-| Atmesta | Grąžinta taisyti; ją galima pakeisti ir pateikti iš naujo |
-| Patvirtinta | Ruošiama paskelbti |
-| Vykdoma | Paskelbta; atsakymai priimami nuo pradžios iki pabaigos datos |
-| Baigta | Atsakymai nebepriimami |
+| Būsena              | Ką reiškia                                                    |
+| ------------------- | ------------------------------------------------------------- |
+| Juodraštis          | Apklausa rengiama, viską galima keisti                        |
+| Laukia patvirtinimo | Pateikta tvirtinti, keisti nebegalima                         |
+| Atmesta             | Grąžinta taisyti; ją galima pakeisti ir pateikti iš naujo     |
+| Patvirtinta         | Ruošiama paskelbti                                            |
+| Vykdoma             | Paskelbta; atsakymai priimami nuo pradžios iki pabaigos datos |
+| Baigta              | Atsakymai nebepriimami                                        |
 
 Jei paskelbti nepavyksta, apklausa lieka patvirtinta, o jos puslapyje rodoma klaida ir mygtukas
 **Bandyti paskelbti dar kartą**. Pakartojus antra tos pačios apklausos kopija nesukuriama.
 
 ### Klausimai {#klausimai}
 
-| Tipas | Kam tinka |
-|---|---|
-| Trumpas, ilgas tekstas | Atsakymui savais žodžiais |
-| Vienas pasirinkimas, išskleidžiamas sąrašas | Vienam variantui; sąrašas – kai variantų daug |
-| Keli pasirinkimai | Keliems variantams |
-| Taip / Ne | Trumpam atsakymui |
-| Vertinimas 1–5 | Skaičiui be pavadinimų |
-| Likerto skalė | Vienam teiginiui su įvardytais taškais |
-| Likerto skalė keliems teiginiams | Lentelei: keli teiginiai, ta pati skalė |
-| Skaičius | Skaičiui; galima nurodyti ribas ir leisti tik sveikuosius |
-| Data | Datai |
+| Tipas                                       | Kam tinka                                                 |
+| ------------------------------------------- | --------------------------------------------------------- |
+| Trumpas, ilgas tekstas                      | Atsakymui savais žodžiais                                 |
+| Vienas pasirinkimas, išskleidžiamas sąrašas | Vienam variantui; sąrašas – kai variantų daug             |
+| Keli pasirinkimai                           | Keliems variantams                                        |
+| Taip / Ne                                   | Trumpam atsakymui                                         |
+| Vertinimas 1–5                              | Skaičiui be pavadinimų                                    |
+| Likerto skalė                               | Vienam teiginiui su įvardytais taškais                    |
+| Likerto skalė keliems teiginiams            | Lentelei: keli teiginiai, ta pati skalė                   |
+| Skaičius                                    | Skaičiui; galima nurodyti ribas ir leisti tik sveikuosius |
+| Data                                        | Datai                                                     |
 
 Prie pasirinkimų galima leisti įrašyti savo atsakymą (**Kita**). Skalei yra paruošti sutikimo,
 pasitenkinimo, dažnumo ir kokybės variantai; jų tekstai nukopijuojami į klausimą, todėl juos galima
@@ -180,23 +180,24 @@ apklausa sąraše nerodoma, bet ją gali pildyti kiekvienas, turintis nuorodą. 
 2. Skirtuke **Klausimai** pridėk klausimų arba pasirink juos iš šablonų. Jei reikia, pridėk skilčių ir sąlygų.
    Paspausk **Išsaugoti klausimus**.
 3. Paspausk **Teikti tvirtinti**.
-4. Patvirtinus apklausą, jos puslapyje atsiranda **Atidaryti apklausą**, o ⋯ meniu – nuoroda dalytis.
-5. Atsakymus žiūrėk skirtuke **Rezultatai**.
+
+Jei kolega pakeitė juodraštį, prieš išsaugant ar pateikiant reikia peržiūrėti naujausią versiją.
+Klausimų redaktorius paprašys patvirtinti, jei įkeliant iš naujo būtų prarasti tavo pakeitimai. 4. Patvirtinus apklausą, jos puslapyje atsiranda **Atidaryti apklausą**, o ⋯ meniu – nuoroda dalytis. 5. Atsakymus žiūrėk skirtuke **Rezultatai**.
 
 Atmestos apklausos puslapyje matoma tvirtintojo pastaba. Ankstesni sprendimai lieka skirtuke
 **Patvirtinimas**.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Kas gali |
-|---|---|
-| Kurti, keisti ir teikti apklausas | Turintys apklausų teises savo padalinyje |
-| Tvirtinti | Einantys atsakomybę **Apklausų tvirtinimas** apklausos padalinyje |
-| Tvirtinti bet kurią apklausą, įskaitant savo | Platformos administratorius (-ė) |
-| Matyti rezultatus | Autorius (-ė), kol mato apklausą; turintys teisę keisti padalinio apklausas; platformos administratorius (-ė) |
-| Kurti ir keisti padalinio šablonus | Turintys apklausų teises savo padalinyje |
-| Kurti ir keisti visiems padaliniams bendrus šablonus | Turintys apklausų teises visuose padaliniuose |
-| Ištrinti paskelbtą apklausą | Niekas: jos atsakymai lieka LimeSurvey |
+| Veiksmas                                             | Kas gali                                                                                                      |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Kurti, keisti ir teikti apklausas                    | Turintys apklausų teises savo padalinyje                                                                      |
+| Tvirtinti                                            | Einantys atsakomybę **Apklausų tvirtinimas** apklausos padalinyje                                             |
+| Tvirtinti bet kurią apklausą, įskaitant savo         | Platformos administratorius (-ė)                                                                              |
+| Matyti rezultatus                                    | Autorius (-ė), kol mato apklausą; turintys teisę keisti padalinio apklausas; platformos administratorius (-ė) |
+| Kurti ir keisti padalinio šablonus                   | Turintys apklausų teises savo padalinyje                                                                      |
+| Kurti ir keisti visiems padaliniams bendrus šablonus | Turintys apklausų teises visuose padaliniuose                                                                 |
+| Ištrinti paskelbtą apklausą                          | Niekas: jos atsakymai lieka LimeSurvey                                                                        |
 
 Apklausos puslapyje **Gali tvirtinti** rodo, kas gali priimti sprendimą. Sąraše nėra apklausos
 autoriaus ir to, kas ją pateikia. Jei jame nieko nėra, apklausą pateikti gali tik platformos

@@ -471,14 +471,28 @@ export function useSurveyEditor(options: UseSurveyEditorOptions) {
   }
 
   function reloadFromServer(): void {
-    forceAcceptNextServerSync = true;
-    clearStoredDraft(toValue(options.draftKey));
-    form.clearErrors();
-    router.reload({
-      onFinish: () => {
-        forceAcceptNextServerSync = false;
-      },
-    });
+    const reload = () => {
+      forceAcceptNextServerSync = true;
+      router.reload({
+        onSuccess: () => form.clearErrors(),
+        onFinish: () => {
+          forceAcceptNextServerSync = false;
+        },
+      });
+    };
+
+    if (!isDirty.value) {
+      reload();
+      return;
+    }
+
+    pendingConfirm.value = {
+      title: $t('surveys.actions.discard_changes'),
+      description: $t('surveys.editor.reload_discards_draft'),
+      confirmLabel: $t('surveys.actions.discard_changes'),
+      items: [],
+      run: reload,
+    };
   }
 
   function saveQuestions(onSaved?: () => void): void {

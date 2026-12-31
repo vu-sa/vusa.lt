@@ -1,3 +1,5 @@
+import { expect, userEvent, within } from 'storybook/test';
+
 import preview from '#storybook/preview';
 import { tenants } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
@@ -25,7 +27,18 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Default = meta.story();
+export const Default = meta.story({
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const question = canvas.getByTestId('template-kind-question');
+    const section = canvas.getByTestId('template-kind-section');
+
+    question.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(section).toHaveFocus();
+    await expect(section).toHaveAttribute('aria-checked', 'true');
+  },
+});
 
 export const TenantScopedOnly = meta.story({
   args: {

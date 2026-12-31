@@ -246,7 +246,7 @@ const props = defineProps<{
   survey: SurveyDetail;
   questionTypes: QuestionTypeOption[];
   scales: SurveyScaleOptions;
-  comparison: SurveyComparisonData | null;
+  comparison?: SurveyComparisonData | null;
   limeSurveyConfigured: boolean;
 }>();
 
@@ -271,6 +271,7 @@ const questionsState = useSurveyEditor({
   revision: () => props.survey.content_revision,
   extraPayload: (_settings, revision) => ({ revision }),
   onValidationError: () => {
+    questionsView.value = 'survey';
     currentSection.value = 'questions';
   },
 });
@@ -530,6 +531,7 @@ const nextActions = computed<RecordNextAction[]>(() => {
 });
 
 function openQuestionsAndAdd(): void {
+  questionsView.value = 'survey';
   currentSection.value = 'questions';
   questionsState.addQuestion();
 }
@@ -540,7 +542,11 @@ function openDecision(choice: SurveyDecisionChoice): void {
 }
 
 function postRequestApproval(): void {
-  router.post(route('surveys.requestApproval', props.survey.id), {}, { preserveScroll: true });
+  router.post(
+    route('surveys.requestApproval', props.survey.id),
+    { revision: questionsState.currentRevision() },
+    { preserveScroll: true },
+  );
 }
 
 function saveAndRequestApproval(): void {

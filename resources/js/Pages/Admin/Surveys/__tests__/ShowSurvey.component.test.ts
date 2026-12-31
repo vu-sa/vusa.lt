@@ -203,7 +203,7 @@ describe('ShowSurvey', () => {
     await submitButton!.trigger('click');
     expect(router.post).toHaveBeenCalledWith(
       expect.stringContaining('/mocked-route/surveys.requestApproval'),
-      {},
+      { revision: 0 },
       expect.objectContaining({ preserveScroll: true }),
     );
 
@@ -399,7 +399,7 @@ describe('ShowSurvey', () => {
     );
     expect(router.post).toHaveBeenCalledWith(
       expect.stringContaining('/mocked-route/surveys.requestApproval'),
-      {},
+      { revision: 1 },
       expect.objectContaining({ preserveScroll: true }),
     );
   });

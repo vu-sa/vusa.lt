@@ -6,6 +6,7 @@ use App\Models\Survey;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class UpdateSurvey
 {
@@ -16,7 +17,16 @@ class UpdateSurvey
             $locked = Survey::query()->lockForUpdate()->findOrFail($survey->id);
             Gate::forUser($actor)->authorize('update', $locked);
 
-            $locked->update($attributes);
+            if ($locked->content_revision !== (int) $attributes['revision']) {
+                throw ValidationException::withMessages(['revision' => __('surveys.validation.survey_revision')]);
+            }
+
+            unset($attributes['revision']);
+            $locked->fill($attributes);
+            if ($locked->isDirty()) {
+                $locked->content_revision++;
+                $locked->save();
+            }
         });
     }
 }

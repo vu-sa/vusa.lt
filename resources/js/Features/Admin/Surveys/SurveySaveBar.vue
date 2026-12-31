@@ -39,7 +39,7 @@
       <Button
         v-if="isDirty"
         type="button"
-        variant="brand"
+        variant="outline"
         voice="sentence"
         :disabled="processing"
         data-testid="save-questions"

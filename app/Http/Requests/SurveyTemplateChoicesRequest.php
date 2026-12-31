@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\SurveyTemplateKind;
 use App\Models\Survey;
+use App\Models\SurveyTemplate;
 use App\Services\ModelAuthorizer;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -23,7 +24,8 @@ class SurveyTemplateChoicesRequest extends FormRequest
 
         $tenantId = $this->input('tenant_id');
         if (filter_var($tenantId, FILTER_VALIDATE_INT) === false) {
-            return true;
+            return $this->user()->can('viewAny', SurveyTemplate::class)
+                || $this->user()->can('create', Survey::class);
         }
 
         foreach (['surveys.read.padalinys', 'surveys.create.padalinys', 'surveys.update.padalinys'] as $permission) {

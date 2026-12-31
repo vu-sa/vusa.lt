@@ -100,7 +100,7 @@
 <script setup lang="ts">
 import { ArrowLeft, ArrowRight } from '@lucide/vue';
 import { trans as $t, getActiveLanguage } from 'laravel-vue-i18n';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { RecordAlert, SectionHeading } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
@@ -113,6 +113,7 @@ import type { SurveyResponseResult } from './types';
 const props = defineProps<{
   surveyId: string;
   initialTotal: number;
+  refreshVersion?: number;
 }>();
 
 const locale = getActiveLanguage();
@@ -133,6 +134,11 @@ const {
   showErrorToast: false,
   updateDataOnError: true,
 });
+
+watch(
+  () => props.refreshVersion,
+  () => void execute(),
+);
 
 /** Null while another response is on its way, so a number never stands over someone else's answers. */
 const data = computed(() =>

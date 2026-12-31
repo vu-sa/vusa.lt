@@ -12,7 +12,7 @@ class SyncSurveyQuestionsRequest extends FormRequest
 
     public function rules(): array
     {
-        return [...$this->treeRules(), 'revision' => ['sometimes', 'integer', 'min:0']];
+        return [...$this->treeRules(), 'revision' => ['required', 'integer', 'min:0']];
     }
 
     /** @return list<\Closure(Validator): void> */

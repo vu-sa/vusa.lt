@@ -190,31 +190,39 @@ class PublishSurvey
             && (string) ($row['gid'] ?? '') === $groupId
             && ($row['mandatory'] ?? null) === ($question->is_required ? 'Y' : 'N');
 
-        $matchesDetails = $matchesBasics
-            && (string) ($row['relevance'] ?? $this->client->questionRelevance($qid)) === $expectedRelevance
-            && $this->attributesMatch($question, $qid)
-            && $this->optionsMatch($question, $row, $remote->where('parent_qid', $row['qid'])->pluck('title')->all());
+        if (! $matchesBasics) {
+            $this->questionMismatch($surveyId);
+        }
 
-        if (! $matchesDetails) {
+        $expectedAttributes = LimeSurveyLssBuilder::attributes($question);
+        $properties = array_keys(array_filter([
+            'relevance' => ! isset($row['relevance']),
+            'attributes' => $expectedAttributes !== [],
+            'answeroptions' => $question->type->hasAnswerOptions(),
+        ]));
+        $details = $this->client->questionProperties($qid, $properties);
+        $answers = $details['answeroptions'] ?? [];
+        $subquestions = $remote->where('parent_qid', $row['qid'])->pluck('title')->all();
+
+        if ((string) ($row['relevance'] ?? $details['relevance'] ?? '') !== $expectedRelevance
+            || ! $this->attributesMatch($expectedAttributes, $details['attributes'] ?? null)
+            || ! $this->optionsMatch($question, is_array($answers) ? array_keys($answers) : [], $subquestions)) {
             $this->questionMismatch($surveyId);
         }
     }
 
-    private function optionsMatch(SurveyQuestion $question, array $row, array $subquestions): bool
+    private function attributesMatch(array $expected, mixed $actual): bool
+    {
+        return $expected === [] || (is_array($actual) && array_intersect_key($actual, $expected) == $expected);
+    }
+
+    private function optionsMatch(SurveyQuestion $question, array $answers, array $subquestions): bool
     {
         $options = array_column($question->normalizedOptions(), 'code');
         $isMultiple = $question->type === SurveyQuestionType::MultipleChoice;
-        $answers = $question->type->hasAnswerOptions() ? $this->client->answerCodes((int) $row['qid']) : [];
 
         return $this->sameCodes($isMultiple ? $options : array_column($question->normalizedRows(), 'code'), $subquestions)
             && $this->sameCodes($isMultiple ? [] : $options, $answers);
-    }
-
-    private function attributesMatch(SurveyQuestion $question, int $questionId): bool
-    {
-        $expected = LimeSurveyLssBuilder::attributes($question);
-
-        return $expected === [] || array_intersect_key($this->client->questionAttributes($questionId), $expected) == $expected;
     }
 
     private function sameCodes(array $expected, array $actual): bool

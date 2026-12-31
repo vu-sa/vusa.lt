@@ -100,37 +100,38 @@
         />
       </div>
 
-      <div>
+      <FormFieldWrapper
+        :id="`survey-s-${sectionIndex}-title`"
+        :label="$t('surveys.fields.section_title')"
+        :error="titleError"
+        v-slot="{ controlAttrs }"
+      >
         <Input
-          :id="`survey-s-${sectionIndex}-title`"
+          v-bind="controlAttrs"
           :model-value="section.title[locale]"
           @update:model-value="section.title[locale] = String($event)"
           :class="['font-medium', isLightSingle && 'text-sm']"
-          :aria-label="$t('surveys.fields.section_title')"
-          :aria-invalid="Boolean(titleError)"
           data-testid="section-title-input"
         />
         <OtherLocaleText :value="section.title" :locale />
-        <p v-if="titleError" class="mt-1 text-xs text-destructive">
-          {{ titleError }}
-        </p>
-      </div>
+      </FormFieldWrapper>
 
-      <div v-if="showIntro">
+      <FormFieldWrapper
+        v-if="showIntro"
+        :id="`survey-s-${sectionIndex}-intro`"
+        :label="$t('surveys.fields.section_intro')"
+        :error="introError"
+        v-slot="{ controlAttrs }"
+      >
         <Textarea
-          :id="`survey-s-${sectionIndex}-intro`"
+          v-bind="controlAttrs"
           :model-value="section.intro[locale]"
           @update:model-value="section.intro[locale] = String($event)"
           rows="2"
-          :aria-label="$t('surveys.fields.section_intro')"
-          :aria-invalid="Boolean(introError)"
           data-testid="section-intro-input"
         />
         <OtherLocaleText :value="section.intro" :locale />
-        <p v-if="introError" class="mt-1 text-xs text-destructive">
-          {{ introError }}
-        </p>
-      </div>
+      </FormFieldWrapper>
       <div v-else>
         <Button
           type="button"
@@ -163,7 +164,11 @@
         :question-types
         :scales
         :sections
-        :earlier-groups="earlierQuestionsFor(sections, sectionIndex, questionIndex, locale, $t)"
+        :earlier-groups="
+          expandedKey === question.localKey
+            ? earlierQuestionsFor(sections, sectionIndex, questionIndex, locale, $t)
+            : []
+        "
         :is-decider="section.decidesByKey === question.localKey"
         :visibility-summary="
           summarizeVisibility(question.visible_if, sections, locale, typeMap, $t)
@@ -256,6 +261,7 @@ import { ArrowDown, ArrowUp, Library, MoreHorizontal, Plus, Trash2 } from '@luci
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
+import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { Button } from '@/Components/ui/button';
 import {
   DropdownMenu,

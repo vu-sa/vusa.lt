@@ -556,14 +556,16 @@ test('usage counts distinct surveys and hides inaccessible records', function ()
     $hiddenTarget->forceFill(['draft' => $draft])->save();
 
     asUser($editor)->get(route('surveyTemplates.show', $template))->assertInertia(fn (Assert $page) => $page
-        ->has('usage.surveys', 1)
-        ->where('usage.surveys.0.id', $local->id)
-        ->where('usage.surveys.0.kind', 'survey')
-        ->where('usage.surveys.0.version_number', 1)
-        ->where('usage.hidden_count', 1)
-        ->has('usage.templates', 1)
-        ->where('usage.templates.0.id', $localTarget->id)
-        ->where('usage.hidden_template_count', 1));
+        ->missing('usage')
+        ->reloadOnly('usage', fn (Assert $page) => $page
+            ->has('usage.surveys', 1)
+            ->where('usage.surveys.0.id', $local->id)
+            ->where('usage.surveys.0.kind', 'survey')
+            ->where('usage.surveys.0.version_number', 1)
+            ->where('usage.hidden_count', 1)
+            ->has('usage.templates', 1)
+            ->where('usage.templates.0.id', $localTarget->id)
+            ->where('usage.hidden_template_count', 1)));
 });
 
 test('survey creation refuses versions that are unavailable or not survey templates', function (string $case): void {

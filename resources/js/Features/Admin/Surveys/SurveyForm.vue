@@ -170,6 +170,7 @@ import type {
 } from './types';
 
 export interface SurveyFormData {
+  revision?: number;
   tenant_id: number | null;
   survey_template_version_id: string | null;
   name: LocalizedText;
@@ -197,6 +198,7 @@ const isEditing = computed(() => Boolean(props.survey?.id));
 const activeLocale = ref<SurveyLocale>('lt');
 
 const form = useForm<SurveyFormData>({
+  ...(isEditing.value ? { revision: props.survey?.content_revision ?? 0 } : {}),
   tenant_id: props.survey?.tenant_id ?? pickDefaultTenantId(props.assignableTenants),
   survey_template_version_id: null,
   name: emptyLocalizedText(props.survey?.name),
