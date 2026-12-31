@@ -11,7 +11,6 @@ return [
     'back_to_survey' => 'Back to survey',
 
     'template' => [
-        'singular' => 'Template',
         'shared' => 'Shared',
         'shared_hint' => 'Visible and usable across all tenants.',
         'published' => 'Published',

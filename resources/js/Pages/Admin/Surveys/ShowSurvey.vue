@@ -346,7 +346,7 @@ const recordFacts = computed<RecordFact[]>(() => {
   }
 
   if (props.survey.template) {
-    list.push({ key: 'template', label: $t('surveys.template.singular') });
+    list.push({ key: 'template', label: $t('search.facets.template') });
   }
 
   if (props.comparison) {

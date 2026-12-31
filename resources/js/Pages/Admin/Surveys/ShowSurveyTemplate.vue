@@ -6,7 +6,7 @@
       :history-subject="{ type: 'survey_template', id: template.id }"
       entity-type="surveyTemplate"
       :title="templateTitle"
-      :eyebrow="$t('surveys.template.singular')"
+      :eyebrow="$t('search.facets.template')"
       :eyebrow-icon="SurveyTemplateIcon"
       :eyebrow-suffix="$t(SURVEY_TEMPLATE_KIND_KEYS[kind])"
       :status="templateStatus"

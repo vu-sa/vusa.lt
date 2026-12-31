@@ -11,7 +11,6 @@ return [
     'back_to_survey' => 'Į apklausą',
 
     'template' => [
-        'singular' => 'Šablonas',
         'shared' => 'Bendras',
         'shared_hint' => 'Matomas ir naudojamas visuose padaliniuose.',
         'published' => 'Paskelbtas',
