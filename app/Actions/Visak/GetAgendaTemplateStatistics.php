@@ -15,11 +15,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Templated items are private, so each viewer gets only those they may open, uncached. The title can name a person.
+ * Templated items may be private, so each viewer gets only those they may open, uncached. The title can name a person.
  *
  * @phpstan-type TemplateRecord array{title: string, url: string, date: string, institution: string, tenant_id: int|null, values: array<string, string|null>, decision: string|null, student_vote: string|null, passed: 'waiting'|'listed'|null}
  * @phpstan-type TemplateDimension array{key: string, label: string, options: list<array{value: string, label: string}>}
- * @phpstan-type TemplateStatistics array{key: string, label: string, dimensions: list<TemplateDimension>, items: list<TemplateRecord>, plain: int}
+ * @phpstan-type TemplateStatistics array{key: string, label: string, dimensions: list<TemplateDimension>, items: list<TemplateRecord>, plain: int|null}
  */
 class GetAgendaTemplateStatistics
 {
@@ -57,7 +57,7 @@ class GetAgendaTemplateStatistics
                 'label' => $template->label(),
                 'dimensions' => $dimensions,
                 'items' => self::records($actor, $items()->where('template', $template)->with(PendingAgendaItems::ITEM_RELATIONS)->get(), $offering, $groupable),
-                'plain' => $items()->whereNull('template')->count(),
+                'plain' => $template->definition()->countsPlainItems() ? $items()->whereNull('template')->count() : null,
             ];
         }
 

@@ -697,6 +697,8 @@ export const agendaRows = agendaTypes.map(([title, type], index) => {
     id: `agenda-${index + 1}`,
     title,
     type,
+    template: 'none',
+    institution_type_ids: [1],
     order: index + 1,
     is_private: index === 4,
     brought_by_students: voted,

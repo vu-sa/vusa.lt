@@ -8,6 +8,7 @@ return [
     'facet_only' => 'Only this',
     'facet_none_is_all' => 'With nothing ticked, everything is shown.',
     'facets' => [
+        'template' => 'Template',
         'activity' => 'Activity',
         'lendable' => 'Lendable',
         'vote_alignment' => 'Vote alignment',

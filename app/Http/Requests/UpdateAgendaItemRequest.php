@@ -54,6 +54,8 @@ class UpdateAgendaItemRequest extends FormRequest
 
         $rules = [
             'template' => ['bail', 'nullable', 'string', Rule::in(array_column($allowedTemplates, 'value'))],
+            // Set by the list, whose rows may be older than a colleague's choice of template.
+            'only_plain' => 'sometimes|boolean',
             // Lithuanian is the source language; English stays optional.
             // A save may carry only the English text; the stored Lithuanian one then stays.
             ...($this->sendsOnlyEnglishTitle() ? ['title' => 'array:en'] : [

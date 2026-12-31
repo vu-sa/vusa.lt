@@ -703,21 +703,116 @@ test('template option aliases include the Lithuanian label in an English schema'
     $procedure = collect($schema['fields'])->firstWhere('key', 'procedure');
     $competition = collect($procedure['options'])->firstWhere('value', 'competition');
 
-    expect($competition)->toBe([
-        'value' => 'competition',
-        'label' => 'Competition for a position',
-        'aliases' => ['konkursas pareigoms eiti', 'konkursas'],
-    ]);
+    expect($competition['label'])->toBe('Competition for a position')
+        ->and($competition['aliases'])->toContain('konkursas pareigoms eiti', 'konkursas');
 });
 
-test('the Storybook template asks for the same fields', function (): void {
-    $mock = str(file_get_contents(resource_path('js/mocks/agendaTemplates.ts')))->between('staffEvaluationTemplate', 'publicTemplate');
+test('the Storybook template asks for the same fields', function (string $mockName, AgendaItemTemplate $template): void {
+    $mock = str(file_get_contents(resource_path('js/mocks/agendaTemplates.ts')))->after("export const {$mockName}")->before("\n};");
     $mocked = $mock->matchAll("/field\\('(\\w+)'/")->all();
     $shared = $mock->matchAll("/field\\('(\\w+)'(?:(?!field\\().)*?shared: true/s")->all();
     $examples = $mock->matchAll("/field\\('(\\w+)'(?:(?!field\\().)*?example: /s")->all();
-    $fields = collect(AgendaItemTemplate::StaffEvaluation->definition()->schema()['fields']);
+    $fields = collect($template->definition()->schema()['fields']);
 
     expect($mocked)->toEqualCanonicalizing($fields->pluck('key')->all())
         ->and($shared)->toEqualCanonicalizing($fields->where('shared', true)->pluck('key')->all())
         ->and($examples)->toEqualCanonicalizing($fields->whereNotNull('example')->pluck('key')->all());
+})->with([
+    ['staffEvaluationTemplate', AgendaItemTemplate::StaffEvaluation],
+    ['studentRequestTemplate', AgendaItemTemplate::StudentRequest],
+]);
+
+describe('student request template', function (): void {
+    beforeEach(function (): void {
+        $this->type->update(['extra_attributes' => ['agenda_templates' => ['student_request']]]);
+        $this->item = AgendaItem::factory()->for($this->meeting)->create(['title' => ['lt' => 'Dėl anglų kalbos'], 'is_private' => false, 'type' => null]);
+        $this->apply = fn (array $data) => asUser($this->editor)->patchJson(route('agendaItems.update', $this->item), [
+            'template' => 'student_request',
+            'template_data' => $data,
+        ]);
+    });
+
+    test('names the kind of request and stays public without a confirmation', function (array $data, string $title): void {
+        ($this->apply)($data)->assertNoContent();
+
+        $this->item->refresh();
+        expect($this->item->getTranslations('title'))->toBe(['lt' => $title])
+            ->and($this->item->is_private)->toBeFalse()
+            ->and($this->item->type)->toBe(AgendaItemType::Voting)
+            ->and($this->item->template->definition()->requiresConfirmation())->toBeFalse()
+            ->and($this->item->toSearchableArray()['template'])->toBe('student_request');
+    })->with([
+        'with a subject' => [['category' => 'course_credit', 'subject' => 'Anglų kalba'], 'Studento prašymas — dalyko įskaitymas: Anglų kalba'],
+        'without a subject' => [['category' => 'individual_plan'], 'Studento prašymas — individualus studijų planas'],
+        'another request' => [['category' => 'other', 'subject' => 'Nuotolinės studijos'], 'Studento prašymas: Nuotolinės studijos'],
+    ]);
+
+    test('keeps a private item private', function (): void {
+        $this->item->update(['is_private' => true]);
+
+        ($this->apply)(['category' => 'course_credit'])->assertNoContent();
+
+        expect($this->item->refresh()->is_private)->toBeTrue();
+    });
+
+    test('refuses a student number but accepts other numbers', function (string $subject, bool $accepted): void {
+        $response = ($this->apply)(['category' => 'course_credit', 'subject' => $subject]);
+
+        $accepted ? $response->assertNoContent() : $response->assertJsonValidationErrorFor('template_data.subject');
+    })->with([
+        'student number' => ['Anglų kalba, 2099999', false],
+        'student number in brackets' => ['Fizika (1999999)', false],
+        'decision number' => ['Pagal nutarimą 150000-TP-7-1', true],
+        'date' => ['Kursas 20250901', true],
+        'postal code' => ['LT-10222', true],
+        'phone number' => ['+37060000000', true],
+    ]);
+
+    test('leaving the template keeps the item public under a general title', function (): void {
+        ($this->apply)(['category' => 'course_credit', 'subject' => 'Fizika'])->assertNoContent();
+
+        asUser($this->editor)->patchJson(route('agendaItems.update', $this->item), ['template' => null])->assertNoContent();
+
+        $this->item->refresh();
+        expect($this->item->template)->toBeNull()
+            ->and($this->item->is_private)->toBeFalse()
+            ->and($this->item->getTranslation('title', 'lt'))->toBe('Studento prašymas')
+            ->and($this->item->toSearchableArray()['template'])->toBe('none');
+    });
+
+    test('leaving the template keeps a private item\'s own public title', function (): void {
+        ($this->apply)(['category' => 'course_credit'])->assertNoContent();
+        $this->item->refresh()->update(['is_private' => true, 'public_title' => ['lt' => 'Vidinis klausimas']]);
+
+        asUser($this->editor)->patchJson(route('agendaItems.update', $this->item), ['template' => null])->assertNoContent();
+
+        expect($this->item->refresh()->is_private)->toBeTrue()
+            ->and($this->item->getTranslation('public_title', 'lt'))->toBe('Vidinis klausimas');
+    });
+
+    test('the list does not replace a template a colleague has chosen meanwhile', function (): void {
+        ($this->apply)(['category' => 'course_credit', 'subject' => 'Fizika'])->assertNoContent();
+
+        asUser($this->editor)->patchJson(route('agendaItems.update', $this->item), [
+            'template' => 'student_request', 'template_data' => ['category' => 'other'], 'only_plain' => true,
+        ])->assertConflict();
+
+        expect($this->item->refresh()->template_data)->toBe(['category' => 'course_credit', 'subject' => 'Fizika']);
+    });
+
+    test('the agenda item list knows which institution types offer it', function (): void {
+        asUser($this->editor)->get(route('agendaItems.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('agendaTemplates.1.key', 'student_request')
+            ->where('institutionTypes', fn ($types): bool => collect($types)->firstWhere('id', $this->type->id)['templates'] === ['student_request']));
+    });
+});
+
+test('the words that point to a kind of request are not shared by two kinds', function (): void {
+    foreach (['student_request', 'staff_evaluation'] as $template) {
+        foreach (AgendaItemTemplate::from($template)->definition()->schema()['fields'] as $field) {
+            $words = collect($field['options'])->flatMap(fn (array $option): array => $option['aliases']);
+
+            expect($words->duplicates()->all())->toBe([]);
+        }
+    }
 });

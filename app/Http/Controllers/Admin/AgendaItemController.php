@@ -22,6 +22,7 @@ use App\Services\AgendaItemPresenter;
 use App\Services\LiveRecordChanges;
 use App\Services\MeetingCompletionService;
 use App\Services\MeetingRepresentativeResolver;
+use App\Services\Meetings\AgendaItemIndexPresenter;
 use App\Services\Meetings\MeetingPanelPresenter;
 use App\Services\Meetings\PendingAgendaItemsPresenter;
 use App\Services\Typesense\MeetingSearchLock;
@@ -48,6 +49,8 @@ class AgendaItemController extends AdminController
     {
         return Inertia::render('Admin/Representation/IndexAgendaItem', [
             'defaultTenantShortnames' => GetUserTenantShortnames::execute($request->user()),
+            'agendaTemplates' => AgendaItemIndexPresenter::templates(),
+            'institutionTypes' => AgendaItemIndexPresenter::institutionTypes(),
         ]);
     }
 
@@ -251,6 +254,7 @@ class AgendaItemController extends AdminController
             // Route binding can predate a template change made by another editor.
             $boundTemplate = $agendaItem->template;
             $agendaItem->refresh();
+            abort_if($request->boolean('only_plain') && $agendaItem->template !== null, 409, __('agenda_templates.validation.already_templated'));
             $validated = $request->safe();
             $templateWasRemoved = $boundTemplate !== null && $agendaItem->template === null;
             if (! $templateWasRemoved || ! $validated->has('template_data')) {
@@ -258,7 +262,7 @@ class AgendaItemController extends AdminController
             }
             $ignored = $request->ignoredTemplateFields($agendaItem->template?->definition());
 
-            $agendaItem->fill($validated->except(['template', 'votes', 'known_vote_ids', ...$ignored]));
+            $agendaItem->fill($validated->except(['template', 'only_plain', 'votes', 'known_vote_ids', ...$ignored]));
 
             if (! $validated->has('votes')) {
                 $agendaItem->save();

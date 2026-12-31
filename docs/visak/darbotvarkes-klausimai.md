@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Darbotvarkės klausimai
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-31
 tests:
   - tests/Feature/Meetings/AgendaItemConfirmationTest.php
   - tests/Feature/Meetings/PendingAgendaItemsTest.php
@@ -10,6 +10,8 @@ tests:
   - resources/js/Components/AgendaItems/__tests__/PendingAgendaItems.component.test.ts
   - tests/Feature/Meetings/AgendaItemTemplateTest.php
   - resources/js/Components/AgendaItems/__tests__/AgendaItemTemplateFields.component.test.ts
+  - resources/js/Components/AgendaItems/__tests__/agendaTemplates.test.ts
+  - resources/js/Components/AgendaItems/__tests__/ApplyTemplateSheet.component.test.ts
   - tests/Feature/Permissions/MeetingPermissionsTest.php
   - tests/Feature/Admin/Search/SearchVisibilityParityTest.php
   - tests/Browser/AgendaItemPrivacyTest.php
@@ -330,10 +332,57 @@ Klausimus galima ir **įklijuoti**: pasirink, pagal kurį šabloną pildomos eil
 eilutėje parašytos pareigos, procedūra ar laikas (pvz., „Vardas Pavardė, docentas, atestacija“),
 jie užpildomi automatiškai.
 
+#### Studento prašymas {#studento-prasymas}
+
+<ChangelogNote date="2026-12-31" title="Šablonas „Studento prašymas“">
+
+Studentų prašymus galima suskirstyti pagal tai, ko prašoma.
+
+</ChangelogNote>
+
+Šablonas **Studento prašymas** skirtas klausimams, kai svarstomas konkretus studento prašymas. Lauke
+**Ko prašoma** pasirink:
+
+- **Dalyko įskaitymas** arba **Praktikos įskaitymas**;
+- **Praktikos vieta ar atlikimas**;
+- **Individualus studijų planas**;
+- **Baigiamojo darbo tema ar vadovas**;
+- **Kitas prašymas**, pavyzdžiui, studijuoti nuotoliu.
+
+Lauke **Kas įskaitoma ar keičiama** galima patikslinti, pavyzdžiui, „Anglų kalba (IELTS)“. Klausimas gali būti
+viešas, todėl studento vardo nerašyk, o su studento numeriu šio lauko išsaugoti nepavyks. Prireikus klausimą
+pažymėk privačiu. Šio šablono klausimų tvirtinti nereikia, ir jie neperduodami kitai institucijai.
+
+Jei į studento numerį panašus skaičius yra paprasto viešo klausimo pavadinime ar svarstymo eigoje, forma tai
+primena, bet išsaugoti leidžia.
+
+#### Šablono pritaikymas esamiems klausimams {#pritaikyti-sablona}
+
+<ChangelogNote date="2026-12-31" title="Šablonas esamiems klausimams">
+
+Šablonas siūlomas pagal pavadinimą, o sąraše jį galima pritaikyti keliems klausimams iš eilės.
+
+</ChangelogNote>
+
+Jei paprasto klausimo pavadinimas atitinka šabloną, klausimo puslapyje rodomas mygtukas **Naudoti šabloną**.
+Atpažinti laukai užpildomi, bet juos patikrink: išsaugojus senas pavadinimas pakeičiamas sudarytu pagal šabloną.
+
+Keliems klausimams iš eilės:
+
+1. Atidaryk **Darbotvarkės klausimai** ir, jei reikia, filtruok pagal **Šablonas** → **Be šablono** ir
+   **Institucijos tipas**.
+2. Pažymėk klausimus. Pažymėti galima tik tuos, kuriuos gali redaguoti ir kurių institucijai siūlomas šablonas.
+3. Spausk **Pritaikyti šabloną** ir, jei tinka keli, pasirink vieną.
+4. Kiekvienam klausimui užpildyk laukus ir spausk **Išsaugoti ir toliau** arba **Praleisti**.
+
+Uždarius langą, jau išsaugoti klausimai lieka su šablonu, o kiti nepasikeičia.
+
+#### Šablono keitimas {#keisti-sablona}
+
 Jau sukurto klausimo šabloną galima pakeisti: meniu **⋯** → **Keisti šabloną**. Jei klausimas jau turėjo
 svarstymo eigą ar studentų poziciją, kurias pakeičia šablono laukai, senas tekstas lieka klausimo puslapyje
 (**Ankstesnė svarstymo eiga**, **Ankstesnė studentų pozicija**). Atsisakius šablono,
-jo laukai ištrinami, pavadinimas pakeičiamas bendru, o klausimas lieka privatus.
+jo laukai ištrinami, pavadinimas pakeičiamas bendru, o privatus klausimas lieka privatus.
 
 Kokie šablonai siūlomi, platformos administratorius pažymi institucijos tipo formoje. Ten pat,
 paspaudus akies ženkliuką, matyti šablono laukai, privatumas, klausimo tipai ir ar klausimą reikia

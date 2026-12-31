@@ -2,6 +2,7 @@ import type { PendingAgendaItem } from '@/Types/PendingAgendaItem';
 import type { ParsedAgendaLine } from '@/Utils/parseAgendaText';
 
 import {
+  recogniseOptions,
   templateDataFor,
   templateFieldGroups,
   type AgendaTemplateData,
@@ -42,37 +43,26 @@ export function newAgendaRow(schema: AgendaTemplateSchema | null): TemplatedAgen
     : { key, kind: 'other', title: '', is_private: false };
 }
 
-/** A pasted line as a row to check: options it names are chosen, the rest goes to the first text field. */
+/** A pasted line as a row to check. It stays a plain item when the template recognises nothing in it. */
 export function agendaRowFromLine(
   schema: AgendaTemplateSchema,
   line: ParsedAgendaLine,
   isPrivate = false,
 ): TemplatedAgendaRow {
-  const data = templateDataFor(schema, null);
-  const { identity } = templateFieldGroups(schema);
-  let rest = line.title;
+  const { data, rest } = recogniseOptions(schema, line.title);
+  const text = templateFieldGroups(schema).identity.find(({ kind }) => kind !== 'select');
+  // An optional text of an item that may be public would take the person's name from the line.
+  if (text && (schema.always_private || text.required)) data[text.key] = rest || null;
 
-  for (const field of identity.filter(({ kind }) => kind === 'select')) {
-    // Longest first, or "jaunesnysis asistentas" would be read as "asistentas".
-    const names = field.options
-      .flatMap((option) =>
-        [option.label, ...option.aliases].map((name) => ({ name, value: option.value })),
-      )
-      .sort((a, b) => b.name.length - a.name.length);
-    for (const { name, value } of names) {
-      const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const pattern = new RegExp(`(?<!\\p{L})${escaped}(?!\\p{L})`, 'iu');
-      if (pattern.test(rest)) {
-        data[field.key] = value;
-        rest = rest.replace(pattern, '');
-        break;
-      }
-    }
-  }
-
-  const text = identity.find(({ kind }) => kind !== 'select');
-  if (text) {
-    data[text.key] = rest.replace(/^[\s,;:()–—-]+|[\s,;:()–—-]+$/g, '') || null;
+  if (line.title && !Object.values(data).some(Boolean)) {
+    return {
+      key: `row-new-${seed++}`,
+      kind: 'other',
+      title: line.title,
+      startTime: line.startTime,
+      endTime: line.endTime,
+      is_private: isPrivate,
+    };
   }
 
   return {

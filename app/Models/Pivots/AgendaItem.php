@@ -228,15 +228,17 @@ class AgendaItem extends Pivot implements Commentable, LockedByArchive
     private function convertToGenericItem(AgendaItemTemplate $previous): void
     {
         $definition = $previous->definition();
+        $generic = ['lt' => $definition->publicTitle('lt'), 'en' => $definition->publicTitle('en')];
         if ($definition->alwaysPrivate()) {
             $this->is_private = true;
         }
+        if ($definition->alwaysPrivate() || blank($this->getTranslation('public_title', 'lt', false))) {
+            $this->public_title = $generic;
+        }
 
-        $generic = ['lt' => $definition->publicTitle('lt'), 'en' => $definition->publicTitle('en')];
         $this->template_data = null;
         $this->setTranslations('title', []);
         $this->title = $generic;
-        $this->public_title = $generic;
     }
 
     private function applyTemplatePrivacy(AgendaTemplateDefinition $definition, bool $switchingTemplate): void
@@ -469,6 +471,7 @@ class AgendaItem extends Pivot implements Commentable, LockedByArchive
 
             // New fields
             'type' => $typeValue,
+            'template' => $this->template->value ?? 'none',
             'student_position' => $this->getTranslation('student_position', 'lt'),
             'has_student_position' => collect($this->getTranslations('student_position'))->contains(fn ($text): bool => trim((string) $text) !== ''),
             'brought_by_students' => (bool) $this->brought_by_students,

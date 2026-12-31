@@ -15,6 +15,7 @@
     @cancel="load"
     @submit="save"
   >
+    <CurrentAgendaTitle v-if="convertedTitle" :title="convertedTitle" />
     <template v-if="templateSchema && draft.template_data">
       <AgendaItemTemplateFields
         v-model="draft.template_data"
@@ -40,6 +41,11 @@
         rows="2"
         class="text-base"
         :placeholder="FIELD_EXAMPLES.agendaItem[locale]"
+      />
+      <StudentNumberWarning
+        v-if="!draft.is_private"
+        class="mt-1.5"
+        :texts="[draft.title.lt, draft.title.en]"
       />
     </FormFieldWrapper>
 
@@ -103,6 +109,11 @@
       :hint="textHint('discussion')"
     >
       <Textarea id="agenda-item-description" v-model="draft.description[locale]" rows="5" />
+      <StudentNumberWarning
+        v-if="!draft.is_private && !templateSchema?.always_private"
+        class="mt-1.5"
+        :texts="[draft.description.lt, draft.description.en]"
+      />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -116,6 +127,11 @@
         v-model="draft.student_position[locale]"
         rows="5"
       />
+      <StudentNumberWarning
+        v-if="!draft.is_private && !templateSchema?.always_private"
+        class="mt-1.5"
+        :texts="[draft.student_position.lt, draft.student_position.en]"
+      />
     </FormFieldWrapper>
 
     <p
@@ -127,7 +143,11 @@
       {{ $t('agenda_templates.ui.always_private') }}
     </p>
 
-    <div v-else class="space-y-3 border-y border-border py-4" data-slot="agenda-item-privacy">
+    <div
+      v-else-if="!staysPrivate"
+      class="space-y-3 border-y border-border py-4"
+      data-slot="agenda-item-privacy"
+    >
       <label
         for="agenda-item-private"
         class="flex cursor-pointer items-center gap-3 text-sm pointer-coarse:min-h-11"
@@ -222,10 +242,13 @@ import {
   type AgendaItemType,
 } from '@/Components/AgendaItems/agendaItemTypes';
 import {
+  dataFromTitle,
   templateDataFor,
   templateFieldGroups,
   type AgendaTemplateSchema,
 } from '@/Components/AgendaItems/agendaTemplates';
+import CurrentAgendaTitle from '@/Components/AgendaItems/CurrentAgendaTitle.vue';
+import StudentNumberWarning from '@/Components/AgendaItems/StudentNumberWarning.vue';
 import { SheetForm } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
@@ -319,6 +342,11 @@ const startingType = (): AgendaItemType | null => {
   return !schema || (type && schema.types.includes(type)) ? type : schema.default_type;
 };
 
+const startingData = (schema: AgendaTemplateSchema) =>
+  props.form.template
+    ? templateDataFor(schema, props.form.template_data)
+    : dataFromTitle(schema, props.form.title.lt ?? '');
+
 const fromForm = (): TextDraft =>
   clone({
     title: props.form.title,
@@ -333,7 +361,7 @@ const fromForm = (): TextDraft =>
     end_time: props.form.end_time,
     template: props.templateSchema ? props.templateSchema.key : props.form.template,
     template_data: props.templateSchema
-      ? templateDataFor(props.templateSchema, props.form.template_data)
+      ? startingData(props.templateSchema)
       : props.form.template_data,
   });
 
@@ -352,11 +380,23 @@ const draftType = computed<AgendaItemType | ''>({
 const baseline = ref(JSON.stringify(draft));
 /** The form as the sheet found it, so saving writes back only what was changed here. */
 let opened = clone(props.form.data());
+/** The title a newly chosen template will replace; kept while saving writes the template into the form. */
+const titleToReplace = () =>
+  props.templateSchema && props.templateSchema.key !== props.form.template
+    ? (props.form.title.lt ?? null)
+    : null;
+const convertedTitle = ref(titleToReplace());
+/** The server keeps a private item private while it moves to another template. */
+const keepsPrivate = () =>
+  Boolean(props.form.template && props.form.is_private && titleToReplace() !== null);
+const staysPrivate = ref(keepsPrivate());
 const locale = ref<'lt' | 'en'>('lt');
 
 const load = () => {
   opened = clone(props.form.data());
   Object.assign(draft, fromForm());
+  convertedTitle.value = titleToReplace();
+  staysPrivate.value = keepsPrivate();
   baseline.value = JSON.stringify(draft);
   locale.value = 'lt';
 };
@@ -374,11 +414,10 @@ const dirty = computed(() => JSON.stringify(draft) !== baseline.value);
 
 const initialFocus = computed(() => {
   if (props.focusField === 'details') {
+    const fields = props.templateSchema ? templateFieldGroups(props.templateSchema).identity : [];
     const field =
-      props.templateSchema &&
-      templateFieldGroups(props.templateSchema).identity.find(
-        (candidate) => candidate.kind !== 'select',
-      );
+      fields.find((candidate) => candidate.required && !draft.template_data?.[candidate.key]) ??
+      fields.find((candidate) => candidate.kind !== 'select');
     return field ? `agenda-item-template-${field.key}` : undefined;
   }
 

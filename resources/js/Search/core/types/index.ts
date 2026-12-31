@@ -253,6 +253,9 @@ export interface AgendaItemSearchResult {
   tenant_shortnames?: string[];
   student_vote?: string;
   type?: string | null;
+  /** A template key, or `none`. */
+  template?: string;
+  institution_type_ids?: number[];
   decision?: string;
   student_benefit?: string;
   vote_alignment_status?: string;

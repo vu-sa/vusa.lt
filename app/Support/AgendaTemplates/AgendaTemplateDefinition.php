@@ -19,6 +19,18 @@ abstract class AgendaTemplateDefinition
     /** @param array<string, string|null> $data */
     abstract public function title(array $data): ?string;
 
+    /** Whether a link between institutions may send these items on to another body. */
+    public function canBePassed(): bool
+    {
+        return true;
+    }
+
+    /** Off where most of the body's items rightly have no template, so counting them says nothing. */
+    public function countsPlainItems(): bool
+    {
+        return true;
+    }
+
     public function passFilterField(): ?string
     {
         return null;

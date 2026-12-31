@@ -11,7 +11,11 @@ import {
   positionTexts,
 } from '@/mocks/agendaHandoffFixtures';
 import { openHandoffThread } from '@/mocks/agendaHandoffStory';
-import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
+import {
+  publicTemplate,
+  staffEvaluationTemplate,
+  studentRequestTemplate,
+} from '@/mocks/agendaTemplates';
 import { agendaItemComments } from '@/mocks/commentFixtures';
 import { router } from '@/mocks/inertia.storybook';
 import { inDocsFrame } from '@/mocks/overlayStory';
@@ -322,6 +326,11 @@ const scenarios = {
     page: { siblingAgendaItems: siblings(1) },
   },
   many: { label: 'Item 2 of 24', page: { siblingAgendaItems: siblings(24) } },
+  suggested_template: {
+    label: 'Ordinary, but its title fits a template',
+    item: { title: { lt: 'Dėl užsienio kalbos dalyko įskaitymo', en: '' }, is_private: false },
+    page: { meetingAgendaTemplateSchemas: [studentRequestTemplate] },
+  },
   templated: {
     label: 'Filled in from a template',
     item: voting([vote(0, 'positive', 'negative', null)], {
@@ -822,6 +831,28 @@ export const LeavingUnsaved = meta.story({
     await waitFor(() =>
       expect(within(question).getByRole('button', { name: 'Likti' })).toBeVisible(),
     );
+  },
+});
+
+/** The suggestion opens the form already filled in; closing it changes nothing. */
+export const SuggestedTemplate = meta.story({
+  tags: ['variant'],
+  args: { state: 'suggested_template' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    const suggestion = { name: 'Naudoti šabloną „Studento prašymas“' };
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', suggestion));
+    const dialog = await screen.findByRole('dialog', { name: 'Redaguoti klausimą' });
+    await waitFor(() => expect(within(dialog).getByLabelText(/Ko prašoma/)).toBeVisible());
+    await expect(within(dialog).getByLabelText(/Ko prašoma/)).toHaveValue('course_credit');
+    await expect(within(dialog).getByLabelText(/Kas įskaitoma/)).toHaveValue('');
+    await expect(within(dialog).getByTestId('current-agenda-title')).toHaveTextContent(
+      'Dėl užsienio kalbos dalyko įskaitymo',
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Atšaukti' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await expect(canvas.getByRole('button', suggestion)).toBeVisible();
   },
 });
 

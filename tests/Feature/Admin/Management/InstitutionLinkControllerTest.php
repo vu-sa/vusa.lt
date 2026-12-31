@@ -7,6 +7,7 @@ use App\Models\InstitutionType;
 use App\Models\InstitutionTypeLink;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Institutions\InstitutionPassTemplatesPresenter;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -196,3 +197,12 @@ test('both link forms reject unknown templates, filter keys and option values', 
     'value' => [['staff_evaluation' => ['position' => ['profesorius']]], 'passes.staff_evaluation.position.0'],
     'not a list' => [['staff_evaluation' => ['position' => ['key' => 'professor']]], 'passes.staff_evaluation.position'],
 ]);
+
+test('a template whose items stay with their body cannot be passed on', function (): void {
+    asUser($this->manager)->post(route('institutions.links.store', $this->institution), [
+        'kind' => 'related', 'mutual' => false, 'other_institution_id' => $this->other->id, 'direction' => 'outgoing',
+        'passes' => ['student_request' => []],
+    ])->assertSessionHasErrors('passes');
+
+    expect(array_column(InstitutionPassTemplatesPresenter::options(true), 'key'))->toBe(['staff_evaluation']);
+});

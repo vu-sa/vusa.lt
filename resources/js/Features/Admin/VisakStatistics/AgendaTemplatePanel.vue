@@ -32,7 +32,7 @@
         {{ $t('visak.statistics.panels.template.split') }}
       </p>
       <p>{{ $t('visak.statistics.panels.template.access') }}</p>
-      <p v-if="template.plain > 0">
+      <p v-if="template.plain">
         {{ $t('visak.statistics.panels.template.plain_note') }}
       </p>
     </template>
@@ -105,7 +105,7 @@ const figures = computed(() => {
     },
     { key: 'waiting', value: String(waiting), shown: waiting > 0 },
     { key: 'listed', value: String(listed), shown: listed > 0 },
-    { key: 'plain', value: String(plain), shown: plain > 0 },
+    { key: 'plain', value: String(plain ?? 0), shown: Boolean(plain) },
   ]
     .filter(({ shown }) => shown)
     .map(({ key, value }) => ({ key, value, label: text(key) }));

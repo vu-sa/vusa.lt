@@ -149,3 +149,15 @@ describe('institution activity filter', () => {
     }
   });
 });
+
+describe('agenda item facets', () => {
+  it('filters by template and institution type', () => {
+    const config = getCollectionFacetConfig('agenda_items');
+    const fields = config?.fields.map(({ field }) => field);
+
+    expect(config?.facetBy.split(',')).toEqual(
+      expect.arrayContaining(['template', 'institution_type_ids']),
+    );
+    expect(fields).toEqual(expect.arrayContaining(['template', 'institution_type_ids']));
+  });
+});

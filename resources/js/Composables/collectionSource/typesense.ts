@@ -31,6 +31,8 @@ interface TypesenseSourceOptions {
   syncToUrl?: boolean;
   /** Offers only these facets, e.g. not the institution's type inside that institution's record. */
   facetFields?: string[];
+  /** Fields indexed as ids: their option search reads the labels here, since the index knows only the ids. */
+  localFacetSearch?: string[];
 }
 
 export function useTypesenseCollectionSource<T = unknown>(
@@ -72,7 +74,7 @@ export function useTypesenseCollectionSource<T = unknown>(
       .filter((facet) => !options.facetFields || options.facetFields.includes(facet.field))
       .map((facet) => ({
         field: facet.field,
-        remote: true,
+        remote: !options.localFacetSearch?.includes(facet.field),
         label: trans(facet.label),
         type: facet.type as CollectionFacet['type'],
         values: facet.values.map((value) => ({
