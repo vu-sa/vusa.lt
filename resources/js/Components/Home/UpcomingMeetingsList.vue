@@ -48,11 +48,7 @@
             </CollectionRowList>
           </div>
           <!-- The payload is capped; the rest live in the meetings collection. -->
-          <Link
-            v-if="href && allCount > meetings.length"
-            :href
-            class="text-sm underline underline-offset-4"
-          >
+          <Link v-if="href && allCount > meetings.length" :href class="text-sm u-link">
             {{ entityText('all', 'meeting') }}
           </Link>
         </DialogContent>

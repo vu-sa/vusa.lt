@@ -173,7 +173,7 @@
 
       <FormPanel :title="$t('reservations.cart.more_about')" :icon="Info">
         <a
-          class="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-4"
+          class="inline-flex items-center gap-1.5 text-sm font-medium u-link"
           target="_blank"
           rel="noopener noreferrer"
           :href="reservationGuideUrl"
@@ -182,7 +182,7 @@
           {{ $t('Rezervacijų atmintinė') }}
         </a>
         <a
-          class="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-4"
+          class="inline-flex items-center gap-1.5 text-sm font-medium u-link"
           target="_blank"
           rel="noopener noreferrer"
           :href="rulesHref"

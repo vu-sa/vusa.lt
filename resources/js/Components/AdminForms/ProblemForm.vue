@@ -28,10 +28,7 @@
     <div class="space-y-4">
       <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">
         {{ $t('problems.internal_support.guidance') }}
-        <Link
-          :href="route('mySupportRequests.index')"
-          class="text-brand underline underline-offset-4"
-        >
+        <Link :href="route('mySupportRequests.index')" class="text-brand u-link">
           {{ $t('problems.internal_support.link') }}
         </Link>
       </p>

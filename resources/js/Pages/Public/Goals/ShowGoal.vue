@@ -65,7 +65,7 @@
               <li v-if="step.meeting_url">
                 <SmartLink
                   :href="step.meeting_url"
-                  class="inline-flex min-h-11 items-center gap-1 text-muted-foreground underline underline-offset-4 hover:text-brand sm:min-h-0"
+                  class="inline-flex min-h-11 items-center gap-1 text-muted-foreground u-link hover:text-brand sm:min-h-0"
                 >
                   {{ $t('goals.public.meeting') }}
                 </SmartLink>
@@ -75,7 +75,7 @@
                   :href="safeHref(step.document.url)"
                   target="_blank"
                   rel="noopener"
-                  class="inline-flex min-h-11 items-center gap-1 text-muted-foreground underline underline-offset-4 hover:text-brand sm:min-h-0"
+                  class="inline-flex min-h-11 items-center gap-1 text-muted-foreground u-link hover:text-brand sm:min-h-0"
                 >
                   {{ step.document.title }}
                 </a>
@@ -85,7 +85,7 @@
                   :href="safeHref(step.url)"
                   target="_blank"
                   rel="noopener"
-                  class="inline-flex min-h-11 items-center gap-1 text-muted-foreground underline underline-offset-4 hover:text-brand sm:min-h-0"
+                  class="inline-flex min-h-11 items-center gap-1 text-muted-foreground u-link hover:text-brand sm:min-h-0"
                 >
                   {{ $t('goals.public.link') }}
                 </a>

@@ -17,7 +17,7 @@
       >
       <button
         type="button"
-        class="relative text-foreground underline underline-offset-4 u-touch"
+        class="relative text-foreground u-link u-touch"
         data-testid="save-retry"
         @click="$emit('retry')"
       >

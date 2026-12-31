@@ -19,7 +19,7 @@
                 <component
                   :is="term.duty.id ? Link : 'span'"
                   :href="term.duty.id ? route('duties.show', term.duty.id) : undefined"
-                  :class="term.duty.id && 'text-foreground underline underline-offset-2'"
+                  :class="term.duty.id && 'text-foreground u-link'"
                 >
                   <InflectedDutyName
                     :name="term.duty.name"

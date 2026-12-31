@@ -83,7 +83,7 @@
             <button
               v-if="titleOverflows || titleExpanded"
               type="button"
-              class="mt-1 text-left text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground pointer-coarse:min-h-11"
+              class="mt-1 text-left text-sm text-muted-foreground u-link hover:text-foreground pointer-coarse:min-h-11"
               :aria-expanded="titleExpanded"
               data-testid="record-title-toggle"
               @click="titleExpanded = !titleExpanded"

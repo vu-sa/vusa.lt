@@ -43,7 +43,7 @@
         <a
           v-if="duty.email"
           :href="`mailto:${duty.email}`"
-          class="underline underline-offset-4 pointer-coarse:relative pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-3.5"
+          class="u-link pointer-coarse:relative pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-3.5"
         >
           {{ duty.email }}
         </a>

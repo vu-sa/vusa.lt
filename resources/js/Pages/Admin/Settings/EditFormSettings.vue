@@ -43,7 +43,7 @@
             {{ $t('settings.form_settings.recipients_description') }}
             <Link
               :href="route('responsibilities.show', memberRegistration.responsibility.id)"
-              class="underline underline-offset-4"
+              class="u-link"
             >
               {{ $t('settings.form_settings.recipients_link') }}
             </Link>

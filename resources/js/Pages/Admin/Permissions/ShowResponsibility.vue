@@ -31,7 +31,7 @@
           <Link
             v-if="canManageSettings"
             :href="route('settings.purposes.edit')"
-            class="ml-1 underline underline-offset-4"
+            class="ml-1 u-link"
           >
             {{ $t('responsibilities.page.purpose_settings') }}
           </Link>

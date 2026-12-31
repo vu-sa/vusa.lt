@@ -220,7 +220,7 @@
                 type="button"
                 variant="link"
                 size="sm"
-                class="h-auto p-0 text-inherit underline"
+                class="h-auto p-0 text-inherit u-link"
                 @click="form.show_table_of_contents = false"
               >
                 {{ $t('Išjungti turinio lentelę') }}

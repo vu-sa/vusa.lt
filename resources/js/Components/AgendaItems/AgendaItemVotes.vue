@@ -150,7 +150,7 @@
                 <button
                   v-if="vote[row.key] !== null && vote[row.key] !== undefined"
                   type="button"
-                  class="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground pointer-coarse:min-h-11"
+                  class="text-xs text-muted-foreground u-link hover:text-foreground pointer-coarse:min-h-11"
                   :data-testid="`vote-${row.key}-clear`"
                   @click="answer(vote, row.key, null)"
                 >

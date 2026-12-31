@@ -12,7 +12,7 @@
     <Link
       v-if="data.article"
       :href="data.article.url"
-      class="mt-1 block font-medium text-brand underline"
+      class="mt-1 block font-medium text-brand u-link"
       data-testid="structure-node-article"
       @click.stop
     >
@@ -23,7 +23,7 @@
       rel="noopener noreferrer"
       :href="data.url"
       target="_blank"
-      class="mt-1 inline-block text-brand underline"
+      class="mt-1 inline-block text-brand u-link"
       @click.stop
       >{{ $t('Nuoroda') }}</a
     >

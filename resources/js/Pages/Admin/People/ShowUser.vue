@@ -25,19 +25,14 @@
     </template>
 
     <template #fact-email>
-      <a v-if="user.email" :href="`mailto:${user.email}`" class="underline underline-offset-4">{{
-        user.email
-      }}</a>
+      <a v-if="user.email" :href="`mailto:${user.email}`" class="u-link">{{ user.email }}</a>
       <span v-else>—</span>
     </template>
 
     <template #fact-phone>
-      <a
-        v-if="user.phone"
-        :href="`tel:${user.phone}`"
-        class="tabular-nums underline underline-offset-4"
-        >{{ user.phone }}</a
-      >
+      <a v-if="user.phone" :href="`tel:${user.phone}`" class="tabular-nums u-link">{{
+        user.phone
+      }}</a>
       <span v-else>—</span>
     </template>
 

@@ -239,7 +239,7 @@
             :href="privacyUrl"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-foreground underline underline-offset-2 hover:text-brand"
+            class="text-foreground u-link hover:text-brand"
           >
             {{ $t('auth.privacy_policy') }} </a
           >.

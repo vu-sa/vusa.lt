@@ -49,7 +49,7 @@
             :href="filesDocsHref"
             target="_blank"
             rel="noopener"
-            class="underline underline-offset-4 hover:text-foreground"
+            class="u-link hover:text-foreground"
             >{{ $t('Plačiau') }}</a
           >
         </p>

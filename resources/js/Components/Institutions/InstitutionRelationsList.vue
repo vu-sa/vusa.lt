@@ -71,7 +71,7 @@
           :href="relationsDocsHref"
           target="_blank"
           rel="noopener noreferrer"
-          class="underline underline-offset-4 hover:text-foreground"
+          class="u-link hover:text-foreground"
           >{{ $t('Plačiau') }}</a
         >
       </p>
