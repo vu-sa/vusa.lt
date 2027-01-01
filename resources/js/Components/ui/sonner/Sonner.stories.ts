@@ -6,6 +6,7 @@ import { toast } from 'vue-sonner';
 import 'vue-sonner/style.css';
 
 import preview from '#storybook/preview';
+import { showNotificationToast } from '@/Components/Notifications/notificationToast';
 import { Button } from '@/Components/ui/button';
 import { usePersistentToast } from '@/Composables/usePersistentToast';
 import { inDocsFrame } from '@/mocks/overlayStory';
@@ -111,6 +112,24 @@ const meta = preview.type<{ args: SonnerStoryArgs }>().meta({
           duration: args.duration,
         });
 
+      const showRealtimeNotification = () =>
+        showNotificationToast(
+          {
+            id: 'story-realtime',
+            type: 'App\\Notifications\\MeetingCreatedNotification',
+            data: {
+              category: 'meeting',
+              modelClass: 'MEETING',
+              title: 'Naujas posėdis: Fizikos studijų programos komitetas',
+              body: 'Institucijos posėdis vyks 2026-11-05 15:00.',
+              url: '/mano/meetings/1',
+            },
+            created_at: '2026-11-01T10:00:00Z',
+            read_at: null,
+          },
+          { duration: args.duration, navigate: () => undefined },
+        );
+
       const dismissAll = () => toast.dismiss();
 
       return {
@@ -122,6 +141,7 @@ const meta = preview.type<{ args: SonnerStoryArgs }>().meta({
         showError,
         showWithAction,
         showLongText,
+        showRealtimeNotification,
         dismissAll,
       };
     },
@@ -135,6 +155,7 @@ const meta = preview.type<{ args: SonnerStoryArgs }>().meta({
           <Button type="button" variant="destructive-outline" @click="showError">Klaida</Button>
           <Button type="button" variant="outline" @click="showWithAction">Su veiksmu</Button>
           <Button type="button" variant="outline" @click="showLongText">Ilgas tekstas</Button>
+          <Button type="button" variant="outline" @click="showRealtimeNotification">Pranešimas</Button>
           <Button type="button" variant="ghost" @click="dismissAll">Išvalyti visus</Button>
         </div>
         <Toaster
@@ -162,6 +183,22 @@ export const ActionToast = meta.story({
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Su veiksmu' }));
     await waitFor(() => expect(screen.getByText('Įrašas perkeltas į šiukšliadėžę')).toBeVisible());
     await expect(screen.getByRole('button', { name: 'Atšaukti' })).toBeVisible();
+  },
+});
+
+/** Raises an incoming realtime notification through the shared toast chrome. */
+export const RealtimeNotification = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Pranešimas' }));
+    await waitFor(() =>
+      expect(screen.getByText('Naujas posėdis: Fizikos studijų programos komitetas')).toBeVisible(),
+    );
+    await expect(screen.getByText('Institucijos posėdis vyks 2026-11-05 15:00.')).toBeVisible();
+    await expect(screen.getByRole('button', { name: 'Atidaryti' })).toBeVisible();
   },
 });
 
