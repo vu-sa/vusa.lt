@@ -6,6 +6,7 @@ export interface AssignmentDuty {
   name?: unknown;
   email?: string | null;
   description?: unknown;
+  contacts_grouping?: string | null;
   institution?: { name?: unknown } | null;
   types?: { id?: number | string | null }[] | null;
 }

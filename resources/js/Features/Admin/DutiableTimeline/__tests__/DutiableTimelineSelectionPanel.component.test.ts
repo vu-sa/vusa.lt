@@ -233,12 +233,17 @@ describe('DutiableTimelineSelectionPanel extras', () => {
   it('spells out the details a merge or delete would take with it', () => {
     const wrapper = mountPanel(
       makeRow({
-        extras: { email: 'pirmininkas@vusa.lt', study_program: 'Programų sistemos' },
+        extras: {
+          email: 'pirmininkas@vusa.lt',
+          study_program: 'Programų sistemos',
+          study_program_note: '1 grupė',
+        },
       }),
     );
 
     expect(wrapper.text()).toContain('pirmininkas@vusa.lt');
     expect(wrapper.text()).toContain('Programų sistemos');
+    expect(wrapper.text()).toContain('1 grupė');
   });
 });
 

@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
 use App\Services\Media\PersonPhotos;
 use App\Support\Dutiables\DutiablePeriods;
+use App\Support\Dutiables\StudyScopeKey;
 use App\Support\MorphMap;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -162,13 +163,15 @@ class DutiableController extends AdminController
         $endDate = array_key_exists('end_date', $data) ? $data['end_date'] : $term->end_date?->toDateString();
         $tenantId = array_key_exists('tenant_id', $data) ? $data['tenant_id'] : $term->tenant_id;
         $attribute = $moving ? 'duty_id' : (array_key_exists('tenant_id', $data) ? 'tenant_id' : 'end_date');
+        $scopeKey = $duty->allowsConcurrentTerms() ? StudyScopeKey::forAttributes($data, $term) : null;
         if ($moving) {
             $tenantId = $assignments->validateTermMove($term, $source, $duty, $data['start_date'] ?? null, $endDate, $tenantId, $actor,
-                explicitTenant: array_key_exists('tenant_id', $data));
+                explicitTenant: array_key_exists('tenant_id', $data), scopeKey: $scopeKey);
             $data['duty_id'] = $duty->id;
             $data['tenant_id'] = $tenantId;
-        } elseif (Arr::hasAny($data, ['start_date', 'end_date', 'tenant_id'])) {
-            $assignments->validateTermEdit($term, $data['start_date'] ?? null, $endDate, $tenantId, $attribute);
+        } elseif (Arr::hasAny($data, ['start_date', 'end_date', 'tenant_id'])
+            || ($duty->allowsConcurrentTerms() && Arr::hasAny($data, ['study_program_ids', 'study_degrees', 'study_program_note']))) {
+            $assignments->validateTermEdit($term, $data['start_date'] ?? null, $endDate, $tenantId, $attribute, scopeKey: $scopeKey);
         }
         $windows = $assignments->addedSeatPeriods($term, $data['start_date'] ?? null, $endDate, $tenantId, $moving ? $duty->id : null);
 

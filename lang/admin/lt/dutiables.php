@@ -253,6 +253,7 @@ return [
         'global_responsibility' => 'Narius į šias pareigas gali paskirti tik atsakomybių administratorius.',
         'self_responsibility' => 'Save gali paskirti tik į pareigas, kurių atsakomybes gali suteikti.',
         'already_assigned' => 'Šis narys tuo laikotarpiu jau eina šias pareigas.',
+        'duplicate_scope' => 'Nurodyk kitą studijų programą arba pastabą, nes toks priskyrimas jau yra.',
         'duty_deleted' => 'Ši pareigybė ištrinta, todėl narių priskirti negalima.',
         'move_hint' => 'Perkeliamas visas laikotarpis: datos, nuotrauka, studijų programos ir aprašymas lieka.',
         'move_ex_officio' => 'Ex officio pareigybės laikotarpis priklauso nuo pirminio laikotarpio, todėl jo perkelti negalima.',
@@ -294,10 +295,6 @@ return [
     ],
     'split' => [
         'action' => 'Atskirti ankstesnę istoriją',
-        'question' => 'Kodėl keičiama institucija?',
-        'move' => 'Taisau klaidą',
-        'reorganised' => 'Institucija pertvarkyta',
-        'move_hint' => 'Buvę nariai persikels kartu su pareigybe.',
         'split_hint' => 'Buvę nariai liks ankstesnėje institucijoje, archyvuotoje pareigybėje.',
         'previous_institution' => 'Ankstesnė institucija',
         'preview' => 'Perkeliama laikotarpių: :moved, dalijama: :split.',

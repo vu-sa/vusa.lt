@@ -95,7 +95,7 @@ class UpdateDutiableRequest extends FormRequest
             'study_program_ids' => ['nullable', 'array', 'list', 'max:20'],
             'study_program_ids.*' => ['required', 'ulid', 'distinct:ignore_case', $studyProgramExists],
             'study_degrees' => ['nullable', 'array', 'list'],
-            'study_degrees.*' => ['required', 'distinct', Rule::enum(DegreeEnum::class)->except(DegreeEnum::OTHER)],
+            'study_degrees.*' => ['required', 'distinct', Rule::enum(DegreeEnum::class)->only(DegreeEnum::wholeLevels())],
             'study_program_note' => 'nullable|array',
             'study_program_note.lt' => 'nullable|string|max:100',
             'study_program_note.en' => 'nullable|string|max:100',

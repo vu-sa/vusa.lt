@@ -253,6 +253,7 @@ return [
         'global_responsibility' => 'Only a responsibility administrator can assign members to this duty.',
         'self_responsibility' => 'You can assign yourself only to duties whose responsibilities you can grant.',
         'already_assigned' => 'This member already holds this duty during that period.',
+        'duplicate_scope' => 'Choose a different study programme or note, because this assignment already exists.',
         'duty_deleted' => 'This duty has been deleted, so members cannot be assigned to it.',
         'move_hint' => 'The whole duty period moves: its dates, photo, study programmes and description stay.',
         'move_ex_officio' => 'An ex officio duty period follows its source and cannot be moved.',
@@ -294,10 +295,6 @@ return [
     ],
     'split' => [
         'action' => 'Separate earlier history',
-        'question' => 'Why is the institution changing?',
-        'move' => 'Fixing a mistake',
-        'reorganised' => 'Institution reorganised',
-        'move_hint' => 'Former members will move with the duty.',
         'split_hint' => 'Former members will stay with the previous institution, in an archived duty.',
         'previous_institution' => 'Previous institution',
         'preview' => 'Duty periods moved: :moved, split: :split.',

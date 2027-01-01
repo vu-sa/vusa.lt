@@ -9,7 +9,16 @@ import {
 
 import ShowDuty from './ShowDuty.vue';
 
-const makeHolder = (id: string, name: string, startDate: string, endDate: string | null) => ({
+const makeHolder = (
+  id: string,
+  name: string,
+  startDate: string,
+  endDate: string | null,
+  overrides: {
+    study_programs?: { id: string; name: string; degree: string; languages: string[] | null }[];
+    study_program_note?: string | null;
+  } = {},
+) => ({
   id,
   name,
   email: endDate ? null : `${id}@vusa.lt`,
@@ -28,12 +37,16 @@ const makeHolder = (id: string, name: string, startDate: string, endDate: string
     via_dutiable_id: null,
     tenant_id: null,
     tenant: null,
-    study_programs: [],
+    study_programs: overrides.study_programs ?? [],
     study_degrees: [],
+    study_program_note: overrides.study_program_note ?? null,
   },
 });
 
-const holder = makeHolder('user-1', 'Ona Onaitė', dayAt(-90), null);
+const holder = makeHolder('user-1', 'Ona Onaitė', dayAt(-90), null, {
+  study_programs: [{ id: 'sp-1', name: 'Programų sistemos', degree: 'BA', languages: ['lt'] }],
+  study_program_note: '1 grupė',
+});
 
 const cadences = [
   { id: 'c-2025', label: '2025–2026', start_date: '2025-07-01', end_date: '2026-06-30' },

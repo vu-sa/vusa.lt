@@ -13,6 +13,7 @@ enum DegreeEnum: string
     case PHD = 'PHD';
     case INTEGRATED_STUDIES = 'INTEGRATED_STUDIES';
     case PROFESSIONAL_PEDAGOGY = 'PROFESSIONAL_PEDAGOGY';
+    case MINOR_STUDIES = 'MINOR_STUDIES';
     case OTHER = 'OTHER';
 
     public function label(): string
@@ -23,8 +24,25 @@ enum DegreeEnum: string
             self::PHD => 'PhD',
             self::INTEGRATED_STUDIES => 'Integrated Studies',
             self::PROFESSIONAL_PEDAGOGY => 'Professional Pedagogy',
+            self::MINOR_STUDIES => 'Minor Studies',
             self::OTHER => 'Other',
         };
+    }
+
+    /**
+     * Degrees that can be assigned as a whole-level curator scope (individual-only types like minor studies are excluded).
+     *
+     * @return list<self>
+     */
+    public static function wholeLevels(): array
+    {
+        return [
+            self::BA,
+            self::INTEGRATED_STUDIES,
+            self::MA,
+            self::PROFESSIONAL_PEDAGOGY,
+            self::PHD,
+        ];
     }
 
     /**
@@ -38,6 +56,7 @@ enum DegreeEnum: string
             ['label' => 'Daktaras (PhD)', 'value' => self::PHD->value],
             ['label' => 'Vientisosios studijos (Integrated Studies)', 'value' => self::INTEGRATED_STUDIES->value],
             ['label' => 'Profesinės pedagogikos studijos (Professional Pedagogy)', 'value' => self::PROFESSIONAL_PEDAGOGY->value],
+            ['label' => 'Gretutinės studijos (Minor Studies)', 'value' => self::MINOR_STUDIES->value],
             ['label' => 'Kita (Other)', 'value' => self::OTHER->value],
         ];
     }

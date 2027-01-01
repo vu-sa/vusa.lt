@@ -115,6 +115,7 @@ const RUNTIME_TRANSLATION_KEYS = [
     'sistema\.maintenance\.actions\.[^.]+\.(?:label|description)' => 'resources/js/Pages/Admin/SystemStatus.vue',
     'sistema\.overview\.(?:checks|statuses)\.[^.]+' => 'resources/js/Pages/Admin/Dashboard/ShowSistema.vue',
     'study_levels\.all\.(?:BA|INTEGRATED_STUDIES|MA|PHD|PROFESSIONAL_PEDAGOGY)' => 'app/Actions/Dutiables/BuildDutiableTimeline.php',
+    'study_levels\.level\.(?:BA|INTEGRATED_STUDIES|MA|MINOR_STUDIES|PHD|PROFESSIONAL_PEDAGOGY)' => 'resources/js/Utils/studyLevels.ts',
     'svetaine\.overview\.traffic\.(?:down|flat|up)' => 'resources/js/Pages/Admin/Dashboard/ShowSvetaine.vue',
     'tasks\.collection\.types\.(?:agenda_completion|agenda_creation|approval|manual|periodicity_gap|pickup|return)' => 'resources/js/Pages/Admin/Tasks/IndexTask.vue',
     'tutorials\.admin_home\.[^.]+\.(?:title|description)' => 'resources/js/Pages/Admin/ShowAdminHome.vue',

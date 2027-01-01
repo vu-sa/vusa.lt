@@ -394,7 +394,7 @@ describe('per-assignment extras', function (): void {
         )->firstWhere('id', $row->id);
 
         expect($payload['extras']['email'])->toBe('pirmininkas@vusa.lt')
-            ->and($payload['extras']['study_program'])->toBe('Programų sistemos, Visos magistrantūros programos')
+            ->and($payload['extras']['study_program'])->toBe('Programų sistemos, Visos magistrantūros')
             // Tags stripped: the chart shows a tooltip, not rendered rich text.
             ->and($payload['extras']['description'])->toBe('Atstovauja MIF studentams');
     });
@@ -421,8 +421,33 @@ describe('per-assignment extras', function (): void {
 
         expect($payload['editable'])->toBeFalse()
             ->and($payload['extras'] ?? [])->not->toHaveKey('email')
-            ->and($payload['extras'] ?? [])->not->toHaveKey('study_program_note')
+            ->and($payload['extras']['study_program_note'])->toBe('1 grupė')
             ->and($payload['extras'] ?? [])->not->toHaveKey('description');
+    });
+
+    test('concurrent terms with different study programme notes on a study-programme duty do not trigger an overlap error', function (): void {
+        $duty = Duty::factory()->for($this->institution)->create(['contacts_grouping' => 'study_program']);
+        $user = makeUser($this->tenant);
+        $program = StudyProgram::factory()->for($this->tenant)->create();
+
+        $first = Dutiable::factory()->forDuty($duty)->forUser($user)->withStudyProgram($program)->create([
+            'start_date' => '2025-09-01',
+            'end_date' => null,
+            'study_program_note' => ['lt' => '1 grupė', 'en' => 'Group 1'],
+        ]);
+        $second = Dutiable::factory()->forDuty($duty)->forUser($user)->withStudyProgram($program)->create([
+            'start_date' => '2025-09-01',
+            'end_date' => null,
+            'study_program_note' => ['lt' => '2 grupė', 'en' => 'Group 2'],
+        ]);
+
+        $diagnostics = asUser($this->dutyManager)
+            ->getJson(timelineUrl('duty', $duty->id))
+            ->assertOk()
+            ->json('data.diagnostics');
+
+        expect(collect($diagnostics)->where('kind', 'overlap')->all())->toBe([])
+            ->and([$first->id, $second->id])->toHaveCount(2);
     });
 
     test('the study programme note rides along with the programme', function (): void {

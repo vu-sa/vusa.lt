@@ -38,6 +38,8 @@ export const emptyStudyDetails = (): StudyDetails => ({
 });
 
 export interface UserChange {
+  /** Unique client key for this row; defaults to `userId` and differs for concurrent additions. */
+  id?: string;
   userId: string;
   userName: string;
   userEmail?: string | null;
@@ -56,6 +58,8 @@ export interface UserChange {
   /** Already holds this duty: their running term gains what they take over, and its dates stay. */
   continues?: boolean;
   nextTerm?: boolean;
+  /** Concurrent term for someone already on this study-programme-grouped duty or added again. */
+  concurrent?: boolean;
   /** Added on their own before any handover, so undoing one keeps them. */
   standsAlone?: boolean;
   /** On a removal: it exists only because of a handover, so undoing the handover undoes it. */
@@ -236,6 +240,14 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     })) as DutyUserWizardState;
 
   const cadences = ref<DutyCadenceDates[]>([]);
+  let changeSeq = 0;
+  const changeKey = (change: Pick<UserChange, 'id' | 'userId'>) => change.id ?? change.userId;
+  const findChangeIndex = (idOrUserId: string) => {
+    const byId = state.userChanges.findIndex((c) => changeKey(c) === idOrUserId);
+
+    return byId !== -1 ? byId : state.userChanges.findIndex((c) => c.userId === idOrUserId);
+  };
+  const allowsConcurrentTerms = computed(() => state.duty?.contacts_grouping === 'study_program');
   const quota = computed(() =>
     options.assignmentQuotas?.find((item) => item.duty_id === state.duty?.id),
   );
@@ -270,15 +282,92 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
   /** Without a quota the user acts for the duty's own padalinys, so seats another padalinys filled are not theirs to change. */
   const isManageable = (pivot?: HolderPivot) =>
     !pivot?.via_dutiable_id && (Boolean(quota.value) || pivot?.tenant_id == null);
-  /** The manual term a holder's row describes: the running one, else the next to start. */
-  const holderTerm = (userId: string): HolderTerm | undefined => {
-    const terms = holderRows.value
+  /** All manageable terms of a holder, earliest first. */
+  const holderTerms = (userId: string): HolderTerm[] =>
+    holderRows.value
       .filter((row) => row.id === userId)
       .map((row) => (row as unknown as { pivot: HolderTerm }).pivot)
       .sort((a, b) => a.start_date.localeCompare(b.start_date));
 
+  /** The manual term a holder's row describes: the running one, else the next to start. */
+  const holderTerm = (userId: string): HolderTerm | undefined => {
+    const terms = holderTerms(userId);
+
     return terms.find(isManageable) ?? terms.find((term) => !term.via_dutiable_id) ?? terms[0];
   };
+  const studyScopeKey = (details?: StudyDetails | null): string =>
+    JSON.stringify({
+      programs: [...new Set((details?.studyProgramIds ?? []).map((id) => id.toLowerCase()))].sort(),
+      degrees: [...new Set(details?.studyDegrees ?? [])].sort(),
+      note: { lt: (details?.note.lt ?? '').trim(), en: (details?.note.en ?? '').trim() },
+    });
+  const periodsOverlap = (
+    aStart: string,
+    aEnd: string | null | undefined,
+    bStart: string,
+    bEnd: string | null | undefined,
+  ): boolean => (!bEnd || aStart <= bEnd) && (!aEnd || bStart <= aEnd);
+  const detailsOfTerm = (term?: HolderTerm): StudyDetails => ({
+    studyProgramIds: (term?.study_programs ?? []).map((program) => program.id),
+    studyDegrees: [...(term?.study_degrees ?? [])],
+    languages: term?.languages?.length ? ([...term.languages] as StudyLanguage[]) : null,
+    note: { lt: term?.study_program_note?.lt ?? '', en: term?.study_program_note?.en ?? '' },
+  });
+  const duplicateScopeIds = computed(() => {
+    const duplicates = new Set<string>();
+    if (!allowsConcurrentTerms.value) return duplicates;
+
+    const removals = new Map(
+      state.userChanges
+        .filter((change) => change.action === 'remove')
+        .map((change) => [change.userId, change.endDate ?? addDaysIso(todayIso(), -1)]),
+    );
+    const additions = state.userChanges.filter(
+      (change) => change.action === 'add' && !change.continues,
+    );
+
+    for (let i = 0; i < additions.length; i++) {
+      const current = additions[i]!;
+      const start = current.startDate ?? state.sharedDates.startDate;
+      const end = current.endDate ?? null;
+      const key = studyScopeKey(current.details);
+
+      const existingMatch = holderTerms(current.userId)
+        .filter(isManageable)
+        .some((term) => {
+          const termStart = term.start_date.slice(0, 10);
+          const removedEnd = removals.get(current.userId);
+          const rawEnd = term.end_date?.slice(0, 10) ?? null;
+          const termEnd = removedEnd && (!rawEnd || removedEnd < rawEnd) ? removedEnd : rawEnd;
+          if (termEnd !== null && termEnd < termStart) return false;
+
+          return (
+            periodsOverlap(start, end, termStart, termEnd) &&
+            studyScopeKey(detailsOfTerm(term)) === key
+          );
+        });
+
+      if (existingMatch) {
+        duplicates.add(changeKey(current));
+      }
+
+      for (let j = i + 1; j < additions.length; j++) {
+        const other = additions[j]!;
+        if (other.userId !== current.userId) continue;
+        const otherStart = other.startDate ?? state.sharedDates.startDate;
+        const otherEnd = other.endDate ?? null;
+        if (
+          periodsOverlap(start, end, otherStart, otherEnd) &&
+          studyScopeKey(other.details) === key
+        ) {
+          duplicates.add(changeKey(current));
+          duplicates.add(changeKey(other));
+        }
+      }
+    }
+
+    return duplicates;
+  });
   const holderIds = computed(() => new Set(currentUsers.value.map((user) => user.id)));
   const hasHolderChange = (userId: string) =>
     state.userChanges.some(
@@ -591,6 +680,12 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       return false;
     }
 
+    if (duplicateScopeIds.value.size > 0) {
+      setStepError(3, 'duplicate_scope', [$t('dutiables.assign.duplicate_scope')]);
+      state.validation.users = false;
+      return false;
+    }
+
     state.validation.users = true;
     return true;
   };
@@ -600,7 +695,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     const stepKeys: Record<number, string[]> = {
       1: ['institution_id'],
       2: ['duty_id'],
-      3: ['start_date', 'end_date', 'date_range', 'new_users', 'users'],
+      3: ['start_date', 'end_date', 'date_range', 'new_users', 'users', 'duplicate_scope'],
       4: [],
     };
 
@@ -687,30 +782,40 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     // A successor takes the seat being freed, so a full quota does not stop a handover.
     if (quotaReached.value && !options.replacesUserIds?.length) return;
 
-    const nextTerm = holderIds.value.has(user.id) && !options.replacesUserIds?.length;
+    const isHandover = Boolean(options.replacesUserIds?.length);
+    const concurrentMode = allowsConcurrentTerms.value && !isHandover;
+    const nextTerm = !concurrentMode && holderIds.value.has(user.id) && !isHandover;
     if (nextTerm && !canBookNextTerm(user.id)) return;
 
     const startDate =
       options.startDate || (nextTerm ? nextTermStart(user.id) : state.sharedDates.startDate);
     const { details, replacesUserIds, isNewUser, photo } = options;
+    const alreadyPresent =
+      holderIds.value.has(user.id) ||
+      state.userChanges.some((change) => change.userId === user.id && change.action === 'add');
     const dates = {
       startDate,
       startDateEdited: Boolean(options.startDate),
       endDate:
         options.endDate === undefined ? additionEndDate({ startDate, nextTerm }) : options.endDate,
       nextTerm,
+      concurrent: concurrentMode && alreadyPresent,
       endDateEdited: options.endDate !== undefined,
       details,
       replacesUserIds,
-      standsAlone: !replacesUserIds?.length,
+      standsAlone: !isHandover,
       isNewUser,
       photo,
     };
-    const existing = state.userChanges.find((change) => change.userId === user.id);
+    const existing = concurrentMode
+      ? undefined
+      : state.userChanges.find((change) => change.userId === user.id);
     if (existing) {
       Object.assign(existing, { action: 'add', ...dates });
     } else {
+      const hasSameId = state.userChanges.some((change) => changeKey(change) === user.id);
       state.userChanges.push({
+        id: hasSameId ? `${user.id}#${++changeSeq}` : user.id,
         userId: user.id,
         userName: user.name,
         userEmail: user.email,
@@ -786,16 +891,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     }
   }
 
-  const termDetails = (userId: string): StudyDetails => {
-    const term = holderTerm(userId);
-
-    return {
-      studyProgramIds: (term?.study_programs ?? []).map((program) => program.id),
-      studyDegrees: [...(term?.study_degrees ?? [])],
-      languages: term?.languages?.length ? ([...term.languages] as StudyLanguage[]) : null,
-      note: { lt: term?.study_program_note?.lt ?? '', en: term?.study_program_note?.en ?? '' },
-    };
-  };
+  const termDetails = (userId: string): StudyDetails => detailsOfTerm(holderTerm(userId));
 
   /** What the outgoing holders leave together, which is what their one successor starts with. */
   const combinedDetails = (parts: StudyDetails[]): StudyDetails => {
@@ -949,8 +1045,8 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     validateUsers();
   };
 
-  const removeUserChange = (userId: string) => {
-    const index = state.userChanges.findIndex((c) => c.userId === userId);
+  const removeUserChange = (idOrUserId: string) => {
+    const index = findChangeIndex(idOrUserId);
     if (index !== -1) {
       const [removed] = state.userChanges.splice(index, 1);
       if (removed?.replacesUserIds?.length) {
@@ -958,18 +1054,24 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
           (change) => !(change.fromHandover && removed.replacesUserIds!.includes(change.userId)),
         );
       }
-      for (const change of state.userChanges) {
-        // Keeping the outgoing holder after all leaves the successor as an ordinary addition.
-        if (change.replacesUserIds)
-          change.replacesUserIds = change.replacesUserIds.filter((id) => id !== userId);
+      if (removed) {
+        for (const change of state.userChanges) {
+          // Keeping the outgoing holder after all leaves the successor as an ordinary addition.
+          if (change.replacesUserIds)
+            change.replacesUserIds = change.replacesUserIds.filter((id) => id !== removed.userId);
+        }
+        if (!state.userChanges.some((change) => change.userId === removed.userId)) {
+          state.newUsersToCreate = state.newUsersToCreate.filter(
+            (user) => user.temp_id !== removed.userId,
+          );
+        }
       }
-      state.newUsersToCreate = state.newUsersToCreate.filter((user) => user.temp_id !== userId);
     }
     validateUsers();
   };
 
-  const updateUserChange = (userId: string, updates: Partial<UserChange>) => {
-    const index = state.userChanges.findIndex((c) => c.userId === userId);
+  const updateUserChange = (idOrUserId: string, updates: Partial<UserChange>) => {
+    const index = findChangeIndex(idOrUserId);
     if (index !== -1) {
       const existing = state.userChanges[index]!;
       if ('endDate' in updates && (updates.endDate ?? null) !== (existing.endDate ?? null)) {
@@ -984,7 +1086,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
       }
       Object.assign(existing, updates);
       if (existing.action === 'remove' && existing.endDate)
-        existing.endDate = cappedEnd(userId, existing.endDate);
+        existing.endDate = cappedEnd(existing.userId, existing.endDate);
       if (existing.action === 'add' && 'startDate' in updates) {
         if (!existing.endDateEdited) existing.endDate = additionEndDate(existing);
         syncHandover(existing);
@@ -1094,6 +1196,8 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     // Computed
     totalSteps,
     canProceedToNext,
+    allowsConcurrentTerms,
+    duplicateScopeIds,
     currentUsers,
     holderFacts,
     quota,
@@ -1122,6 +1226,8 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     removeUserChange,
     updateUserChange,
     holderTerm,
+    holderTerms,
+    detailsOfTerm,
     termDetails,
     handOver,
     undoHandover,

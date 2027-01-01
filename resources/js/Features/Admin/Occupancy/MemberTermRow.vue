@@ -111,6 +111,7 @@ const props = defineProps<{
       additional_photo_focal_point?: string | null;
       study_programs?: { name?: string }[];
       study_degrees?: string[];
+      study_program_note?: string | { lt?: string | null; en?: string | null } | null;
     };
   };
   canManage: boolean;

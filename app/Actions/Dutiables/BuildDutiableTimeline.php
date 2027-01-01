@@ -299,7 +299,7 @@ class BuildDutiableTimeline
                 ...array_map(fn (string $degree) => __("study_levels.all.$degree"), $row->studyDegreeValues()),
             ]) ?: null,
             'languages' => $row->languages?->values()->all(),
-            'study_program_note' => $editable ? $row->study_program_note : null,
+            'study_program_note' => $row->study_program_note,
             'photo' => $row->additional_photo,
             'description' => $editable && filled($row->description) ? strip_tags((string) $row->description) : null,
             'original_duty_name' => $row->use_original_duty_name ? true : null,

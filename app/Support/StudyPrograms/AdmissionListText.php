@@ -104,7 +104,7 @@ final class AdmissionListText
 
         $anchors = [];
         foreach ($lines as $offset => $line) {
-            if (preg_match('/^(?:\d+\.?\s+)?([0-9]{3,4}[A-Z0-9]{5,6})(?:\s+(.*))?$/D', $line, $match)) {
+            if (preg_match('/^(?:\d+\.?\s+)?('.OfficialStudyProgram::CODE_BODY.')(?:\s+(.*))?$/D', $line, $match)) {
                 $anchors[$offset] = [$match[1], self::stripColumns($match[2] ?? '')];
             }
         }
@@ -150,13 +150,15 @@ final class AdmissionListText
                 : StudyLanguage::ordered([...$previous->languages, ...$languages]);
         }
 
-        $degree = match (substr($code, 0, 3)) {
-            '612', '618' => DegreeEnum::BA,
-            '621', '628' => DegreeEnum::MA,
-            '601' => DegreeEnum::INTEGRATED_STUDIES,
-            '631' => DegreeEnum::PROFESSIONAL_PEDAGOGY,
-            default => null,
-        };
+        $degree = preg_match(OfficialStudyProgram::MINOR_CODE_PATTERN, $code) === 1
+            ? DegreeEnum::MINOR_STUDIES
+            : match (substr($code, 0, 3)) {
+                '612', '618' => DegreeEnum::BA,
+                '621', '628' => DegreeEnum::MA,
+                '601' => DegreeEnum::INTEGRATED_STUDIES,
+                '631' => DegreeEnum::PROFESSIONAL_PEDAGOGY,
+                default => null,
+            };
         $programs[$code] = new OfficialStudyProgram($code, $name, null, $degree, $tenantAlias, languages: $languages, languageNote: $note);
     }
 

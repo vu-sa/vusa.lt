@@ -117,6 +117,7 @@ export enum DegreeEnum {
     PHD = 'PHD',
     INTEGRATED_STUDIES = 'INTEGRATED_STUDIES',
     PROFESSIONAL_PEDAGOGY = 'PROFESSIONAL_PEDAGOGY',
+    MINOR_STUDIES = 'MINOR_STUDIES',
     OTHER = 'OTHER',
 }
 export enum DocumentContentStatus {

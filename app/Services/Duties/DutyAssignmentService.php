@@ -13,6 +13,7 @@ use App\Support\Archive\ArchiveLock;
 use App\Support\Dutiables\DutiablePeriods;
 use App\Support\Dutiables\DutiableQuotaPeriods;
 use App\Support\Dutiables\DutyAssignmentActor;
+use App\Support\Dutiables\StudyScopeKey;
 use App\Support\MorphMap;
 use Closure;
 use DateTimeInterface;
@@ -83,8 +84,10 @@ class DutyAssignmentService
 
             $this->validateDateOrder($attributes['start_date'], $end, $dateAttribute);
 
-            if ($this->manualTerms($duty->id, $userId, $tenantId)
-                ->overlapping($attributes['start_date'], $end)->lockForUpdate()->first(['id']) !== null) {
+            if ($this->hasConflictingOverlap(
+                $duty, $userId, $tenantId, $attributes['start_date'], $end,
+                StudyScopeKey::forAttributes($attributes), lock: true,
+            )) {
                 throw ValidationException::withMessages(['user_id' => __('dutiables.assign.already_assigned')]);
             }
 
@@ -171,7 +174,7 @@ class DutyAssignmentService
         return $result;
     }
 
-    public function validateTermMove(Dutiable $row, Duty $source, Duty $target, ?string $startDate, ?string $endDate, ?int $tenantId, User $actor, bool $explicitTenant): ?int
+    public function validateTermMove(Dutiable $row, Duty $source, Duty $target, ?string $startDate, ?string $endDate, ?int $tenantId, User $actor, bool $explicitTenant, ?string $scopeKey = null): ?int
     {
         if ($row->via_dutiable_id !== null) {
             throw ValidationException::withMessages(['duty_id' => __('dutiables.assign.move_ex_officio')]);
@@ -196,7 +199,7 @@ class DutyAssignmentService
 
         $tenantId = $this->movedTenant($target, $member, $actor, $tenantId, $explicitTenant);
 
-        $this->validateTermEdit($row, $startDate, $endDate, $tenantId, 'duty_id', $target->id);
+        $this->validateTermEdit($row, $startDate, $endDate, $tenantId, 'duty_id', $target->id, $scopeKey);
         AssignBaseTerm::requireCoverageForMove($row, $target, $startDate ?? $row->start_date->toDateString(), $endDate);
         AssignBaseTerm::requireNestedCoverageWithout($row);
 
@@ -226,21 +229,59 @@ class DutyAssignmentService
         return $tenantId;
     }
 
-    public function validateTermEdit(Dutiable $row, ?string $startDate, ?string $endDate, ?int $tenantId, string $attribute, ?string $targetDutyId = null): void
+    public function validateTermEdit(Dutiable $row, ?string $startDate, ?string $endDate, ?int $tenantId, string $attribute, ?string $targetDutyId = null, ?string $scopeKey = null): void
     {
         $start = $startDate === null ? $row->start_date->toDateString() : Carbon::parse($startDate)->toDateString();
         $end = $endDate === null ? null : Carbon::parse($endDate)->toDateString();
         $this->validateDateOrder($start, $end, $attribute);
 
+        if ($row->via_dutiable_id !== null || ($targetDutyId === null && $row->dutiable_type !== MorphMap::alias(User::class))) {
+            return;
+        }
+
+        $duty = $targetDutyId !== null ? Duty::withTrashed()->find($targetDutyId) : $row->duty;
+        $allowsConcurrent = $duty?->allowsConcurrentTerms() ?? false;
         $terms = $targetDutyId === null
             ? $this->manualTerms($row->duty_id, $row->dutiable_id, $tenantId)
             : Dutiable::query()->where('duty_id', $targetDutyId)->where('dutiable_type', $row->dutiable_type)->where('dutiable_id', $row->dutiable_id);
 
-        if ($row->via_dutiable_id === null && ($targetDutyId !== null || $row->dutiable_type === MorphMap::alias(User::class))
-            && $terms
-                ->whereKeyNot($row->id)->overlapping($start, $end)->lockForUpdate()->first(['id']) !== null) {
+        $query = $terms->whereKeyNot($row->id)->overlapping($start, $end)->lockForUpdate();
+        if (! $allowsConcurrent) {
+            if ($query->first(['id']) !== null) {
+                throw ValidationException::withMessages([$attribute => __('dutiables.assign.already_assigned')]);
+            }
+
+            return;
+        }
+
+        $incomingScope = $scopeKey ?? StudyScopeKey::forTerm($row);
+        if ($query->with('studyPrograms')->get()->contains(fn (Dutiable $existing): bool => StudyScopeKey::forTerm($existing) === $incomingScope)) {
             throw ValidationException::withMessages([$attribute => __('dutiables.assign.already_assigned')]);
         }
+    }
+
+    /**
+     * Checks whether a manual term in [$start, $end] collides with an existing manual term.
+     * Study-programme-grouped duties allow concurrent terms as long as their study scope or note differs.
+     */
+    public function hasConflictingOverlap(Duty $duty, string $userId, ?int $tenantId, string $start, ?string $end, ?string $scopeKey = null, ?string $ignoreId = null, bool $lock = false): bool
+    {
+        $query = $this->manualTerms($duty->id, $userId, $tenantId)
+            ->when($ignoreId !== null, fn (Builder $q) => $q->whereKeyNot($ignoreId))
+            ->overlapping($start, $end);
+
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        if (! $duty->allowsConcurrentTerms()) {
+            return $query->first(['id']) !== null;
+        }
+
+        $targetScope = $scopeKey ?? StudyScopeKey::forAttributes([]);
+
+        return $query->with('studyPrograms')->get()
+            ->contains(fn (Dutiable $existing): bool => StudyScopeKey::forTerm($existing) === $targetScope);
     }
 
     private function validateDateOrder(string $startDate, ?string $endDate, string $attribute): void

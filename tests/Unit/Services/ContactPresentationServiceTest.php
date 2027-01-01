@@ -154,3 +154,24 @@ test('a curator with a second, unassigned term stays findable in that language',
     expect(array_column($sections, 'key'))->toBe(['program:p', 'other'])
         ->and($sections[1]['people'])->toBe([['contact_id' => 'one', 'languages' => ['en']]]);
 });
+
+test('curator sections keep term-specific notes per section for concurrent terms', function (): void {
+    $sections = ContactPresentationService::curatorSections(['one' => [
+        [
+            'study_programs' => [['id' => 'ps', 'name' => 'Programų sistemos', 'degree' => 'BA']],
+            'study_degrees' => [],
+            'languages' => ['lt'],
+            'study_program_note' => '1 grupė',
+        ],
+        [
+            'study_programs' => [['id' => 'inf', 'name' => 'Informatika', 'degree' => 'BA']],
+            'study_degrees' => [],
+            'languages' => ['lt'],
+            'study_program_note' => '3 grupė',
+        ],
+    ]], 'lt');
+
+    $byKey = collect($sections)->keyBy('key');
+    expect($byKey['program:ps']['people'][0]['note'])->toBe('1 grupė')
+        ->and($byKey['program:inf']['people'][0]['note'])->toBe('3 grupė');
+});

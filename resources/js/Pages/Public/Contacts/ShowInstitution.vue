@@ -120,7 +120,7 @@
                 "
                 @click="contactLanguage = option.value"
               >
-                <LocaleFlag v-if="option.value !== 'all'" :locale="option.value" />
+                <LocaleFlag v-if="option.value === 'en'" locale="en" />
                 {{ option.label }}
               </button>
             </div>
@@ -129,25 +129,6 @@
 
         <!-- Empty state -->
         <EmptyContactsState v-if="!hasAnyContacts" :student-rep-form-info />
-
-        <section
-          v-if="curatorLeads?.length"
-          data-testid="curator-leads"
-          :class="[SECTION_ROW_CLASS, contacts.length > 0 && 'mb-6 border-b border-border pb-8']"
-        >
-          <h3 class="text-lg leading-tight font-bold text-foreground">
-            {{ $t('contacts.curator_leads') }}
-          </h3>
-          <ul class="grid grid-cols-1 content-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <li v-for="lead in curatorLeads" :key="lead.id">
-              <ContactCard
-                :contact="lead"
-                :duties="(lead.duties ?? []) as ContactDuty[]"
-                :section="LEADS_SECTION"
-              />
-            </li>
-          </ul>
-        </section>
 
         <div v-if="shownSections.length > 0" data-testid="curator-sections">
           <section
@@ -172,6 +153,7 @@
                   :contact="person.contact"
                   :duties="(person.contact.duties ?? []) as ContactDuty[]"
                   :section
+                  :section-note="person.note ?? null"
                   mentoring
                 />
               </li>
@@ -189,6 +171,25 @@
             />
           </li>
         </ul>
+
+        <section
+          v-if="curatorLeads?.length"
+          data-testid="curator-leads"
+          :class="[SECTION_ROW_CLASS, contacts.length > 0 && 'mt-6 border-t border-border pt-8']"
+        >
+          <h3 class="text-lg leading-tight font-bold text-foreground">
+            {{ $t('contacts.curator_leads') }}
+          </h3>
+          <ul class="grid grid-cols-1 content-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <li v-for="lead in curatorLeads" :key="lead.id">
+              <ContactCard
+                :contact="lead"
+                :duties="(lead.duties ?? []) as ContactDuty[]"
+                :section="LEADS_SECTION"
+              />
+            </li>
+          </ul>
+        </section>
       </div>
     </section>
 
@@ -230,7 +231,7 @@ import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcru
 import type { ContactDuty, CuratorSection } from '@/Types/contacts';
 import { safeHref } from '@/Utils/safeHref';
 import { MENTORING_LANGUAGES, type MentoringLanguage } from '@/Utils/studyLanguages';
-import { studyLevelLabel, wholeLevelLabel } from '@/Utils/studyLevels';
+import { publicWholeLevelLabel, studyLevelLabel } from '@/Utils/studyLevels';
 
 interface StudentRepFormInfo {
   formPath: string;
@@ -298,7 +299,7 @@ const shownSections = computed(() => {
 });
 
 const sectionTitle = (section: CuratorSection): string => {
-  if (section.kind === 'level') return wholeLevelLabel(section.degree ?? '');
+  if (section.kind === 'level') return publicWholeLevelLabel(section.degree ?? '');
 
   return section.kind === 'program' ? (section.name ?? '') : $t('Kiti kuratoriai');
 };

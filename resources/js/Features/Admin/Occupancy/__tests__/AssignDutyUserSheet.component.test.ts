@@ -536,7 +536,7 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(publicWrapper.attributes('inert')).toBeDefined();
       expect(publicWrapper.find('[data-slot="public-contact-card"]').exists()).toBe(true);
       expect(publicWrapper.text()).toContain('Ieva Petrauskaitė');
-      expect(publicWrapper.text()).toMatch(/contacts\.curator\s*contacts\.mentor/);
+      expect(publicWrapper.text()).toContain('contacts.curator · contacts.mentor');
       expect(publicWrapper.text()).toContain('Ekonomika, 1 grupė');
       expect(publicWrapper.text()).toContain('duty@vusa.lt');
       expect(preview.get('[data-testid="assign-preview-description"]').text()).toContain(

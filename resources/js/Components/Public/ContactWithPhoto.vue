@@ -49,19 +49,12 @@
             class="flex items-center gap-1 text-sm leading-relaxed text-muted-foreground"
           >
             <span class="min-w-0">
-              <span
-                v-if="mentoringLabels(duty).length > 0"
-                data-testid="contact-duty-mentoring"
-                class="inline-flex flex-wrap items-center gap-x-3 align-middle"
-              >
-                <span
-                  v-for="label in mentoringLabels(duty)"
-                  :key="label.language"
-                  class="inline-flex items-center gap-1.5"
-                >
-                  <LocaleFlag :locale="label.language" />
-                  {{ label.text }}
-                </span>
+              <span v-if="mentoringLabels(duty).length > 0" data-testid="contact-duty-mentoring">
+                {{
+                  mentoringLabels(duty)
+                    .map((label) => label.text)
+                    .join(' · ')
+                }}
               </span>
               <span v-else class="relative min-w-0">{{ inflectedDutyName(duty) }}</span>
               <span
@@ -188,10 +181,9 @@ import { stripHtml } from '@/Utils/html';
 import { safeHref } from '@/Utils/safeHref';
 import { changeDutyNameEndings, type DutyPronouns } from '@/Utils/String';
 import { MENTORING_LANGUAGES, type MentoringLanguage } from '@/Utils/studyLanguages';
-import { wholeLevelLabel } from '@/Utils/studyLevels';
+import { publicWholeLevelLabel } from '@/Utils/studyLevels';
 
 import InfoPopover from '../Shared/InfoPopover.vue';
-import LocaleFlag from '../Shared/LocaleFlag.vue';
 import { contactPhoto, type ContactWithPhoto } from './Institutions/contactPhoto';
 
 const props = defineProps<{
@@ -205,7 +197,9 @@ const props = defineProps<{
   compact?: boolean;
   /** The section the card stands in; its heading already names this programme or level. */
   section?: CuratorSection;
-  /** Among curators the unit's duty names all repeat, so a flag with Kuratorius or Mentor replaces them. */
+  /** Note specific to the section's term(s), when a curator holds separate terms across sections. */
+  sectionNote?: string | null;
+  /** Among curators the unit's duty names all repeat, so Kuratorius / Mentor replaces them. */
   mentoring?: boolean;
 }>();
 
@@ -295,15 +289,17 @@ const showAdditionalInfo = (duty: ContactDuty) => {
   const scope = [
     ...(duty.pivot?.study_degrees ?? [])
       .filter((degree) => section?.key !== `level:${degree}`)
-      .map(wholeLevelLabel),
+      .map(publicWholeLevelLabel),
     ...(duty.pivot?.study_programs ?? [])
       .filter((program) => section?.key !== `program:${program.id}`)
       .map((program) => program.name),
   ];
   const programs = scope.join(', ');
+  const note =
+    section && props.sectionNote !== undefined ? props.sectionNote : duty.pivot?.study_program_note;
   const parts = [
     section && programs ? $t('contacts.also_programs', { programs }) : programs,
-    duty.pivot?.study_program_note,
+    note,
   ].filter(Boolean);
 
   return parts.length > 0 ? `(${parts.join(', ')})` : null;
