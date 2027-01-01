@@ -19,6 +19,7 @@ return [
             'background_work' => 'Fono darbai',
             'digest' => 'Suvestinių laiškai',
             'mail' => 'Paštas',
+            'external_sites' => 'Kitos sistemos',
             'key_expiry' => 'Raktų galiojimas',
         ],
         'statuses' => [
@@ -45,6 +46,13 @@ return [
             'skipped' => 'Praleista',
             'late' => 'Vėluoja',
         ],
+    ],
+    'external_sites' => [
+        'open' => 'Atverti UptimeRobot',
+        'uptime' => 'Veikė per 30 d.',
+        'last_outage' => 'Paskutinis sutrikimas',
+        'unavailable' => 'Nepavyko gauti UptimeRobot duomenų.',
+        'last_data' => 'Paskutiniai duomenys: :date',
     ],
     'key_expiry' => [
         'expired' => 'Bent vienas raktas nebegalioja.',

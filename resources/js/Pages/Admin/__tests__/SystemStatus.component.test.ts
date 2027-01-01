@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vite-plus/test';
 import { ref } from 'vue';
 
 import { ConfirmDialog } from '@/Components/Patterns';
+import { unavailableSites } from '@/Features/Admin/SystemStatus/externalSitesFixtures';
 import SystemStatus from '@/Pages/Admin/SystemStatus.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -59,7 +60,14 @@ describe('SystemStatus', () => {
 
     expect(router.reload).toHaveBeenCalledOnce();
     expect(router.reload).toHaveBeenCalledWith({
-      only: ['status', 'deviceMetrics', 'listMetrics', 'lastUpdated', 'maintenanceRuns'],
+      only: [
+        'status',
+        'externalSites',
+        'deviceMetrics',
+        'listMetrics',
+        'lastUpdated',
+        'maintenanceRuns',
+      ],
     });
   });
 
@@ -130,6 +138,30 @@ describe('SystemStatus', () => {
     });
 
     expect(wrapper.find('[data-testid="background-problems"]').exists()).toBe(false);
+  });
+
+  it('lists the monitored sites with links to UptimeRobot and never shows a stale site as working', () => {
+    const wrapper = mount(SystemStatus, {
+      props: { ...props, externalSites: unavailableSites },
+    });
+    const section = wrapper.get('[data-testid="external-sites"]');
+
+    expect(section.findAll('a').map((link) => link.attributes('href'))).toEqual([
+      'https://dashboard.uptimerobot.com/monitors',
+      'https://dashboard.uptimerobot.com/monitors/1',
+      'https://dashboard.uptimerobot.com/monitors/2',
+      'https://dashboard.uptimerobot.com/monitors/3',
+      'https://dashboard.uptimerobot.com/monitors/4',
+    ]);
+    expect(section.text()).toContain('Nežinoma');
+    expect(section.text()).not.toContain('Veikia');
+    expect(section.text()).toContain('sistema.external_sites.unavailable');
+  });
+
+  it('hides the monitored sites when UptimeRobot is not configured', () => {
+    const wrapper = mount(SystemStatus, { props: { ...props, externalSites: null } });
+
+    expect(wrapper.find('[data-testid="external-sites"]').exists()).toBe(false);
   });
 
   it('shows the device split with a row per day', () => {

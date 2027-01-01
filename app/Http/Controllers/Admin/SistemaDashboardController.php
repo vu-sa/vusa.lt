@@ -11,6 +11,7 @@ use App\Models\SupportRequest;
 use App\Models\User;
 use App\Services\KeyExpiryService;
 use App\Services\ModelAuthorizer;
+use App\Services\Monitoring\UptimeRobotClient;
 use App\Services\SystemMonitorService;
 use App\Services\TanstackTableService;
 use Inertia\Inertia;
@@ -33,6 +34,7 @@ class SistemaDashboardController extends AdminController
         private readonly ModelAuthorizer $authorizer,
         private readonly TanstackTableService $tableService,
         private readonly KeyExpiryService $keyExpiry,
+        private readonly UptimeRobotClient $uptimeRobot,
     ) {}
 
     public function index()
@@ -96,6 +98,11 @@ class SistemaDashboardController extends AdminController
         if ($includeKeyExpiry) {
             $checks[] = 'key_expiry';
             $status['key_expiry'] = $this->keyExpiry->status();
+        }
+
+        if ($this->uptimeRobot->reportsOutage()) {
+            $checks[] = 'external_sites';
+            $status['external_sites'] = ['status' => 'error'];
         }
 
         return collect($checks)

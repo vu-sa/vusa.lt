@@ -6,7 +6,14 @@
         class="u-touch"
         @click="
           router.reload({
-            only: ['status', 'deviceMetrics', 'listMetrics', 'lastUpdated', 'maintenanceRuns'],
+            only: [
+              'status',
+              'externalSites',
+              'deviceMetrics',
+              'listMetrics',
+              'lastUpdated',
+              'maintenanceRuns',
+            ],
           })
         "
       >
@@ -59,6 +66,13 @@
         {{ $t('Paskutinis atnaujinimas') }}: {{ formattedUpdatedAt }}
       </p>
     </template>
+
+    <Deferred data="externalSites">
+      <template #fallback>
+        <Skeleton class="h-40 w-full" />
+      </template>
+      <ExternalSites v-if="externalSites" :sites="externalSites" />
+    </Deferred>
 
     <section v-if="workProblems.length" data-testid="background-problems" class="space-y-4">
       <h2 class="text-lg font-semibold text-foreground">
@@ -328,7 +342,7 @@
 </template>
 
 <script setup lang="ts">
-import { Link, router, usePoll } from '@inertiajs/vue3';
+import { Deferred, Link, router, usePoll } from '@inertiajs/vue3';
 import {
   CircleCheck,
   CircleDashed,
@@ -346,6 +360,7 @@ import { RuledGrid } from '@/Components/Brand';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import { ConfirmDialog, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
+import { Skeleton } from '@/Components/ui/skeleton';
 import {
   Table,
   TableBody,
@@ -356,6 +371,9 @@ import {
 } from '@/Components/ui/table';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import type { StatusPresentation } from '@/Constants/statusIcons';
+import ExternalSites, {
+  type ExternalSitesOverview,
+} from '@/Features/Admin/SystemStatus/ExternalSites.vue';
 
 const { formatNearDate } = useDateFormatter();
 
@@ -425,6 +443,7 @@ interface MaintenanceRun {
 const props = defineProps<{
   status?: Record<string, ServiceStatus>;
   lastUpdated: string;
+  externalSites?: ExternalSitesOverview | null;
   deviceMetrics?: DeviceMetrics;
   listMetrics?: ListMetrics;
   maintenanceActions?: MaintenanceAction[];
@@ -601,6 +620,7 @@ const runMaintenance = () => {
     { action },
     {
       preserveScroll: true,
+      except: ['externalSites'],
       onFinish: () => {
         runningAction.value = null;
       },
