@@ -2,7 +2,7 @@ import { usePage } from '@inertiajs/vue3';
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { toast } from 'vue-sonner';
 
-import { apiRequest } from '@/Composables/apiRequest';
+import { apiRequest, onApiMutation } from '@/Composables/apiRequest';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
@@ -147,6 +147,32 @@ describe('apiRequest', () => {
     await expect(apiRequest('/api/v1/admin/x', { signal: controller.signal })).rejects.toThrow(
       'Aborted',
     );
+  });
+
+  test('notifies mutation listeners only on successful non-GET requests', async () => {
+    const listener = vi.fn();
+    const stop = onApiMutation(listener);
+
+    mockFetch.mockResolvedValueOnce(respond({ success: true, data: {} }));
+    await apiRequest('/api/v1/admin/x');
+    expect(listener).not.toHaveBeenCalled();
+
+    mockFetch.mockResolvedValueOnce(respond({ success: false }, 422));
+    await apiRequest('/api/v1/admin/x', { method: 'PATCH', body: {} });
+    expect(listener).not.toHaveBeenCalled();
+
+    mockFetch.mockResolvedValueOnce(respond({ success: true, data: {} }));
+    await apiRequest('/api/v1/admin/x', { method: 'PATCH', body: {}, invalidatesCache: false });
+    expect(listener).not.toHaveBeenCalled();
+
+    mockFetch.mockResolvedValueOnce(respond({ success: true, data: {} }));
+    await apiRequest('/api/v1/admin/x', { method: 'PATCH', body: {} });
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    stop();
+    mockFetch.mockResolvedValueOnce(respond({ success: true, data: {} }));
+    await apiRequest('/api/v1/admin/x', { method: 'DELETE' });
+    expect(listener).toHaveBeenCalledTimes(1);
   });
 
   test('toasts the server message when asked to', async () => {

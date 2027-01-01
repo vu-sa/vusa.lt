@@ -6,6 +6,7 @@ use App\Models\Page;
 use App\Models\Tenant;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -452,4 +453,58 @@ describe('list view counts', function (): void {
             ->getJson(route('api.v1.admin.analytics.views', ['type' => 'news', 'ids' => range(1, 101)]))
             ->assertStatus(422);
     });
+});
+
+test('serves stale umami overview while refreshing after the response and preserves it when refresh fails', function (): void {
+    $tenant = Tenant::query()->first();
+    $user = makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
+    $url = route('api.v1.admin.analytics.overview', ['tenant_id' => $tenant->id]);
+
+    $this->travelTo('2026-08-10 12:00:00');
+    fakeUmami();
+
+    asUser($user)->getJson($url)
+        ->assertSuccessful()
+        ->assertJsonPath('data.totals.pageviews', 120);
+
+    // Move into the stale-while-revalidate window (past 10m fresh, within 60m stale).
+    $this->travel(15)->minutes();
+    Http::swap(new Factory);
+    Http::fake([
+        'http://umami.test/api/auth/login' => Http::response(['token' => 'test-token']),
+        'http://umami.test/api/websites/*/stats*' => Http::response(null, 500),
+        'http://umami.test/api/websites/*/pageviews*' => Http::response(['pageviews' => [], 'sessions' => []]),
+        'http://umami.test/api/websites/*/metrics*' => Http::response([]),
+    ]);
+
+    // First stale request returns the cached 120 and defers a failing refresh; stale data is preserved.
+    asUser($user)->getJson($url)
+        ->assertSuccessful()
+        ->assertJsonPath('data.totals.pageviews', 120);
+
+    // Next request still sees the preserved 120 rather than blanking the dashboard.
+    asUser($user)->getJson($url)
+        ->assertSuccessful()
+        ->assertJsonPath('data.totals.pageviews', 120);
+
+    // Once Umami recovers, the deferred refresh updates the cached value for subsequent requests.
+    $this->travel(15)->minutes();
+    Http::swap(new Factory);
+    fakeUmami([
+        'http://umami.test/api/websites/*/stats*' => Http::response([
+            'pageviews' => 450,
+            'visitors' => 80,
+            'visits' => 95,
+            'bounces' => 10,
+            'totaltime' => 9000,
+        ]),
+    ]);
+
+    asUser($user)->getJson($url)
+        ->assertSuccessful()
+        ->assertJsonPath('data.totals.pageviews', 120);
+
+    asUser($user)->getJson($url)
+        ->assertSuccessful()
+        ->assertJsonPath('data.totals.pageviews', 450);
 });

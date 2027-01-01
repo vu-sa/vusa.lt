@@ -451,6 +451,64 @@ it('refreshes every loaded page and swaps the rows in once', async () => {
   expect(new URLSearchParams(window.location.search).get('pages')).toBe('2');
 });
 
+it('refreshes facet counts with refresh_facets=1 only after facets were opened', async () => {
+  localStorage.clear();
+  window.history.replaceState({}, '', '/mano/duties');
+  const requestedUrls: string[] = [];
+  let archivedCount = 3;
+  stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(async (requested: string) => {
+      requestedUrls.push(requested);
+      const url = new URL(requested, window.location.origin);
+      const includeFacets = url.searchParams.get('include_facets') === '1';
+      return {
+        ok: true,
+        json: async () => ({
+          success: true,
+          data: {
+            items: [],
+            total: 0,
+            per_page: 20,
+            current_page: 1,
+            last_page: 1,
+            ...(includeFacets ? { facets: { status: { archived: archivedCount } } } : {}),
+          },
+        }),
+      };
+    }),
+  );
+
+  const source = useDatabaseCollectionSource<{ id: string }>({
+    endpoint: '/api/v1/admin/duties',
+    initial: { items: [], total: 0, perPage: 20, currentPage: 1, lastPage: 1 },
+    sortOptions: [],
+    defaultSort: 'name:asc',
+    facets: [
+      {
+        field: 'status',
+        label: 'Status',
+        single: true,
+        values: [{ value: 'archived', label: 'A' }],
+      },
+    ],
+  });
+
+  // Before facets are opened, refresh only reloads rows.
+  source.refresh();
+  await vi.waitFor(() => expect(requestedUrls).toHaveLength(1));
+  expect(requestedUrls[0]).not.toContain('include_facets=1');
+
+  // Once opened, a subsequent refresh re-fetches facets with refresh_facets=1.
+  source.loadFacets?.();
+  await vi.waitFor(() => expect(source.facets.value[0]?.values[0]?.count).toBe(3));
+
+  archivedCount = 2;
+  source.refresh();
+  await vi.waitFor(() => expect(source.facets.value[0]?.values[0]?.count).toBe(2));
+  expect(requestedUrls.some((url) => url.includes('refresh_facets=1'))).toBe(true);
+});
+
 describe('useDatabaseCollectionSource sort options', () => {
   it('follows a label that changes after mount, as translations loaded late do', () => {
     const label = ref('tasks.collection.sort_due');

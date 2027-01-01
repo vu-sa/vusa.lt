@@ -48,7 +48,7 @@ final class CollectionFacetCounts
         }
 
         $baseInput = collect($request->query())
-            ->except(['page', 'per_page', 'sorting', 'include_facets', 'facet_values', 'facet_single'])
+            ->except(['page', 'per_page', 'sorting', 'include_facets', 'facet_values', 'facet_single', 'refresh_facets'])
             ->all();
         $cacheKey = 'collection-facets:'.md5(implode('|', [
             (string) $request->user()?->getAuthIdentifier(),
@@ -58,7 +58,7 @@ final class CollectionFacetCounts
             json_encode($single),
         ]));
 
-        return Cache::remember($cacheKey, self::CACHE_SECONDS, function () use ($request, $requested, $single, $baseInput, $query): array {
+        $compute = static function () use ($request, $requested, $single, $baseInput, $query): array {
             $counts = [];
 
             foreach ($requested as $field => $values) {
@@ -72,7 +72,16 @@ final class CollectionFacetCounts
             }
 
             return $counts;
-        });
+        };
+
+        if ($request->boolean('refresh_facets')) {
+            $counts = $compute();
+            Cache::put($cacheKey, $counts, self::CACHE_SECONDS);
+
+            return $counts;
+        }
+
+        return Cache::remember($cacheKey, self::CACHE_SECONDS, $compute);
     }
 
     /**

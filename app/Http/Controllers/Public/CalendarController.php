@@ -96,8 +96,12 @@ class CalendarController extends PublicController
     {
         $locale = app()->getLocale();
 
-        return Cache::tags(['calendar'])->remember("calendar_filter_options_{$locale}", 3600,
-            fn () => $this->queryFilterOptions());
+        return Cache::tags(['calendar'])->flexible(
+            "calendar_filter_options_{$locale}",
+            [3600, 86400],
+            fn () => $this->queryFilterOptions(),
+            lock: ['seconds' => 30],
+        );
     }
 
     /**

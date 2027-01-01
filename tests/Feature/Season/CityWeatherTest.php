@@ -3,7 +3,9 @@
 use App\Models\Tenant;
 use App\Services\CityWeather;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\Http;
 
 pest()->use(RefreshDatabase::class);
@@ -102,4 +104,29 @@ test('signed-in people can ask for a VU city\'s weather, and only those cities',
 
 test('guests get no weather', function (): void {
     $this->getJson(route('api.v1.admin.weather.show'))->assertUnauthorized();
+});
+
+test('serves stale weather while refreshing in the background and preserves it if meteo.lt fails', function (): void {
+    fakeObservations(observation('2026-12-10 12:00:00', ['airTemperature' => -4.2]));
+    $weather = app(CityWeather::class);
+
+    expect($weather->current())->temperature->toBe(-4.2);
+
+    // Enter stale window (past 10m, within 60m) while meteo.lt transiently fails.
+    $this->travel(15)->minutes();
+    Http::swap(new Factory);
+    Http::fake(['api.meteo.lt/*' => Http::response('', 500)]);
+
+    expect($weather->current())->temperature->toBe(-4.2);
+    app(DeferredCallbackCollection::class)->invoke();
+    expect($weather->current())->temperature->toBe(-4.2);
+
+    // Once meteo.lt recovers, the deferred refresh replaces the cached temperature.
+    $this->travel(15)->minutes();
+    Http::swap(new Factory);
+    fakeObservations(observation('2026-12-10 12:30:00', ['airTemperature' => 1.5]));
+
+    expect($weather->current())->temperature->toBe(-4.2);
+    app(DeferredCallbackCollection::class)->invoke();
+    expect($weather->current())->temperature->toBe(1.5);
 });

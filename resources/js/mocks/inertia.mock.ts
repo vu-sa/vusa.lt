@@ -9,6 +9,7 @@ export const {
   useRemember,
   usePoll,
   router,
+  http,
   useForm,
   useHttp,
   Head,

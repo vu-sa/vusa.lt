@@ -18,7 +18,6 @@ use App\Services\TanstackTableService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
@@ -107,8 +106,6 @@ class BannerController extends AdminController
             $syncImage->fromValidated($banner, 'image', $request->validated(), 'image_media', $request->user());
         });
 
-        Cache::forget('banners-'.$banner->tenant_id);
-
         return redirect($redirect->url($request->user(), $banner, 'banners.edit', 'update', 'banners.index'))
             ->with('success', $this->entityMessage('created', 'banner'));
     }
@@ -141,8 +138,6 @@ class BannerController extends AdminController
             $syncImage->fromValidated($banner, 'image', $request->validated(), 'image_media', $request->user());
         });
 
-        Cache::forget('banners-'.$banner->tenant_id);
-
         return back()->with('success', $this->entityMessage('updated', 'banner'));
     }
 
@@ -151,8 +146,6 @@ class BannerController extends AdminController
     {
         $banner->is_active = $request->validated('is_active');
         $banner->save();
-
-        Cache::forget('banners-'.$banner->tenant_id);
 
         return back()->with('success', $this->entityMessage('updated', 'banner'));
     }

@@ -21,6 +21,7 @@ use App\Services\RepStatisticsCache;
 use Carbon\CarbonImmutable;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 
@@ -297,4 +298,28 @@ test('the 14-day figure is recomputed together with the current one', function (
     $meeting->update(['created_at' => '2026-09-01 09:00:00']);
 
     expect($reports->report([$this->tenant->id])['metrics'][0])->toMatchArray(['now' => 100.0, 'previous' => 100.0]);
+});
+
+test('serves stale statistics during the flexible window and refreshes after the response', function (): void {
+    $this->travelTo('2026-09-20 12:00:00');
+    $value = 1;
+    $read = function () use (&$value): int {
+        return RepStatisticsCache::remember('probe:flexible', function () use (&$value): int {
+            return $value;
+        }, tenantIds: [$this->tenant->id]);
+    };
+
+    expect($read())->toBe(1);
+
+    // Still fresh inside 10 minutes.
+    $value = 2;
+    $this->travel(5)->minutes();
+    expect($read())->toBe(1);
+
+    // Past 10 minutes (within 60 minutes): returns stale 1 now, refreshes to 2 on deferred callback.
+    $this->travel(10)->minutes();
+    expect($read())->toBe(1);
+
+    app(DeferredCallbackCollection::class)->invoke();
+    expect($read())->toBe(2);
 });

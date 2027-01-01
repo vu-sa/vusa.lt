@@ -41,14 +41,16 @@ describe('Sitemap Index', function (): void {
             ->toContain('/sitemap-news-google.xml');
     });
 
-    it('serves cached index timestamps until the cache expires', function (): void {
+    it('serves cached index timestamps and refreshes in the background once stale', function (): void {
         $this->freezeTime();
         $initial = $this->get('/sitemap.xml')->assertOk()->getContent();
 
         $this->travel(5)->minutes();
         expect($this->get('/sitemap.xml')->assertOk()->getContent())->toBe($initial);
 
+        // Past the 1h fresh window: serves stale immediately while refreshing after the response.
         $this->travel(1)->hours();
+        expect($this->get('/sitemap.xml')->assertOk()->getContent())->toBe($initial);
         expect($this->get('/sitemap.xml')->assertOk()->getContent())->not->toBe($initial);
     });
 });

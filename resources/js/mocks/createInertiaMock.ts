@@ -222,10 +222,40 @@ export function createInertiaMock(spy: SpyFactory) {
     }),
   );
 
+  const httpRequestHandlers: Array<(config: unknown) => unknown> = [];
+  const httpResponseHandlers: Array<(response: unknown) => unknown> = [];
+  const httpErrorHandlers: Array<(error: unknown) => unknown> = [];
+  const registerHandler = <T>(list: Array<(arg: T) => unknown>, handler: (arg: T) => unknown) => {
+    list.push(handler);
+    return () => {
+      const index = list.indexOf(handler);
+      if (index > -1) list.splice(index, 1);
+    };
+  };
+  const http = {
+    onRequest: spy((handler: (config: unknown) => unknown) =>
+      registerHandler(httpRequestHandlers, handler),
+    ),
+    onResponse: spy((handler: (response: unknown) => unknown) =>
+      registerHandler(httpResponseHandlers, handler),
+    ),
+    onError: spy((handler: (error: unknown) => unknown) =>
+      registerHandler(httpErrorHandlers, handler),
+    ),
+    __triggerRequest: (config: unknown) =>
+      [...httpRequestHandlers].reduce((current, handler) => handler(current) ?? current, config),
+    __triggerResponse: (response: unknown) =>
+      [...httpResponseHandlers].reduce((current, handler) => handler(current) ?? current, response),
+    __triggerError: (error: unknown) => {
+      [...httpErrorHandlers].forEach((handler) => handler(error));
+    },
+  };
+
   return {
     useRemember,
     usePoll,
     router,
+    http,
     useForm,
     useHttp,
     Head,
