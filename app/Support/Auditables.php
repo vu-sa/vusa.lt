@@ -39,6 +39,8 @@ use App\Models\Step;
 use App\Models\StudyProgram;
 use App\Models\StudySet;
 use App\Models\StudySetCourse;
+use App\Models\Survey;
+use App\Models\SurveyTemplate;
 use App\Models\Tenant;
 use App\Models\Training;
 use App\Models\User;
@@ -85,6 +87,8 @@ class Auditables
         'study_program' => StudyProgram::class,
         'study_set' => StudySet::class,
         'form' => Form::class,
+        'survey' => Survey::class,
+        'survey_template' => SurveyTemplate::class,
         'agendaItem' => AgendaItem::class,
         'knowledgeItem' => KnowledgeItem::class,
         'knowledgeSection' => KnowledgeSection::class,

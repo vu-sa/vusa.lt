@@ -30,7 +30,7 @@ A future-dated term grants its permissions immediately, on purpose: `User::curre
 
 ## Policies that bind super admins too
 `Gate::before` in `AuthServiceProvider` grants a super admin everything except the models it lists
-(`Goal`, `LearningStep`), whose policies enforce invariants. Add a model there when its policy must hold for everyone.
+(`Goal`, `LearningStep`, `Survey`), whose policies enforce invariants. Add a model there when its policy must hold for everyone.
 
 ## Baseline versus grant
 What every signed-in member may do belongs in the **policy**, with a sentence in `lang/admin/{lt,en}/access.php` (`baseline.<resource>`, add the resource to `BaselineAccess::RESOURCES`) shown as the lock hint in the matrix. If the permission would grant nothing beyond it, add the name to `BaselineAccess::RETIRED_PERMISSIONS` (the cell shows "Visi nariai") or, for a single dead combination, to `PermissionCatalog::UNGRANTABLE` (the cell shows "–"). Describe every automatic grant a policy gives (own record, assignee, participant, author); the editor is where people learn what a responsibility adds.

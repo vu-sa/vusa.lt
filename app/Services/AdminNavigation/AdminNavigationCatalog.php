@@ -31,6 +31,8 @@ use App\Models\Role;
 use App\Models\StudyProgram;
 use App\Models\StudySet;
 use App\Models\SupportRequest;
+use App\Models\Survey;
+use App\Models\SurveyTemplate;
 use App\Models\Tag;
 use App\Models\Task;
 use App\Models\Tenant;
@@ -51,7 +53,7 @@ use Illuminate\Support\Facades\Cache;
 class AdminNavigationCatalog
 {
     /** Bump the suffix when the payload shape or a gate changes, so a deploy never serves the old menu from cache. */
-    public const string CACHE_PREFIX = 'admin-navigation-v30-';
+    public const string CACHE_PREFIX = 'admin-navigation-v31-';
 
     /** Canonical workspace order shared by the shell and the permission matrix editor. */
     public const array WORKSPACE_KEYS = ['pradzia', 'atstovavimas', 'rezervacijos', 'svetaine', 'organizacija', 'sistema', 'wiki'];
@@ -468,7 +470,11 @@ class AdminNavigationCatalog
                     'institucijos',
                 ],
                 ['padaliniai', 'studiju_programos'],
-                ['formos', 'konferencijos'],
+                [
+                    'formos',
+                    new MenuItem('apklausos', 'shell.sections.apklausos', ['apklausos', 'apklausu_sablonai']),
+                    'konferencijos',
+                ],
             ],
             sections: [
                 $this->usersSection(),
@@ -489,6 +495,8 @@ class AdminNavigationCatalog
                 ),
                 new Section('konferencijos', 'shell.sections.konferencijos', 'mailingLists.index', [], 'mailing_list', Visibility::can('viewAny', MailingList::class), descriptionKey: 'shell.section_descriptions.konferencijos'),
                 new Section('formos', 'shell.sections.formos', 'forms.index', [], 'form', Visibility::can('viewAny', Form::class), descriptionKey: 'shell.section_descriptions.formos'),
+                new Section('apklausos', 'shell.sections.apklausos', 'surveys.index', [], 'survey', Visibility::can('viewAny', Survey::class), descriptionKey: 'shell.section_descriptions.apklausos'),
+                new Section('apklausu_sablonai', 'shell.sections.apklausu_sablonai', 'surveyTemplates.index', [], null, Visibility::can('viewAny', SurveyTemplate::class), descriptionKey: 'shell.section_descriptions.apklausu_sablonai'),
                 ...$this->registrationSections($user),
             ],
             overview: new Section('apzvalga', 'shell.sections.apzvalga', 'dashboard.organizacija', [], null, Visibility::always()),
@@ -497,6 +505,8 @@ class AdminNavigationCatalog
                 CreateAction::route('new_duty', 'shell.actions.new_duty.title', null, 'duty', 'duties.create', Visibility::can('create', Duty::class), paletteOnly: true),
                 CreateAction::route('new_study_program', 'shell.actions.new_study_program.title', null, 'study_program', 'studyPrograms.create', Visibility::can('create', StudyProgram::class), paletteOnly: true),
                 CreateAction::route('new_form', 'shell.actions.new_form.title', null, 'form', 'forms.create', Visibility::can('create', Form::class), paletteOnly: true),
+                CreateAction::route('new_survey', 'shell.actions.new_survey.title', null, 'survey', 'surveys.create', Visibility::can('create', Survey::class)),
+                CreateAction::route('new_survey_template', 'shell.actions.new_survey_template.title', null, 'survey', 'surveyTemplates.create', Visibility::can('create', SurveyTemplate::class)),
                 CreateAction::route('new_mailing_list', 'shell.actions.new_mailing_list.title', null, 'mailing_list', 'mailingLists.create', Visibility::can('create', MailingList::class), paletteOnly: true),
                 CreateAction::route('new_tenant', 'shell.actions.new_tenant.title', null, 'tenant', 'tenants.create', Visibility::can('create', Tenant::class), paletteOnly: true),
                 CreateAction::route('duty_update', 'shell.actions.duty_update.title', 'shell.actions.duty_update.description', 'duty', 'duties.updateUsersWizard', Visibility::can('create', Duty::class), createsRecord: false),

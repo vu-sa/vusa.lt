@@ -10,8 +10,10 @@ import {
   GraduationCap,
   Image,
   LayoutGrid,
+  Library,
   List,
   ListChecks,
+  ListTodo,
   Mails,
   Menu,
   MessageCircleWarning,
@@ -59,6 +61,8 @@ export const ReservationResourceIcon = Box;
 export const ResourceIcon = Box;
 export const RoleIcon = SquareUser;
 export const StudyProgramIcon = GraduationCap;
+export const SurveyIcon = ListTodo;
+export const SurveyTemplateIcon = Library;
 export const TagIcon = Tag;
 export const TaskIcon = ListChecks;
 export const TenantIcon = UserSearch;

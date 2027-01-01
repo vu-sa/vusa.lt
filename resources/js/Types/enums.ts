@@ -314,6 +314,7 @@ export enum ModelEnum {
     ROLE = 'role',
     STUDY_PROGRAM = 'study_program',
     STUDY_SET = 'study_set',
+    SURVEY = 'survey',
     TAG = 'tag',
     TASK = 'task',
     TENANT = 'tenant',
@@ -382,6 +383,7 @@ export enum ResponsibilityPurpose {
     StudentRepCoordination = 'student_rep_coordination',
     MemberRegistration = 'member_registration',
     ReservationHandling = 'reservation_handling',
+    SurveyApproval = 'survey_approval',
 }
 export enum ResponsibilityScope {
     Institution = 'institution',
@@ -472,6 +474,38 @@ export enum SupportRequestVisibility {
     Private = 'private',
     Roles = 'roles',
     Public = 'public',
+}
+export enum SurveyQuestionType {
+    ShortText = 'short_text',
+    LongText = 'long_text',
+    SingleChoice = 'single_choice',
+    Dropdown = 'dropdown',
+    MultipleChoice = 'multiple_choice',
+    YesNo = 'yes_no',
+    FivePoint = 'five_point',
+    Likert = 'likert',
+    LikertMatrix = 'likert_matrix',
+    Number = 'number',
+    Date = 'date',
+}
+export enum SurveyScale {
+    Agreement = 'agreement',
+    Satisfaction = 'satisfaction',
+    Frequency = 'frequency',
+    Quality = 'quality',
+}
+export enum SurveyStatus {
+    Draft = 'draft',
+    PendingApproval = 'pending_approval',
+    Approved = 'approved',
+    Rejected = 'rejected',
+    Active = 'active',
+    Closed = 'closed',
+}
+export enum SurveyTemplateKind {
+    Question = 'question',
+    Section = 'section',
+    Survey = 'survey',
 }
 export enum SystemDutyType {
     Coordinator = 'coordinator',

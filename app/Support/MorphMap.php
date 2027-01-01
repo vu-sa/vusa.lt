@@ -13,8 +13,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  *
  * Spelling is `Str::snake(class_basename())`, matching {@see ModelEnum} and the frontend.
  * Never re-spell an existing alias without a data migration — the alias *is* the stored value.
- * `requireMorphMap()` is deliberately off. Merging a branch cut before the map, and the rest of
- * the rules: `.ai/rules/support.md`.
+ * `requireMorphMap()` is deliberately off; the rest of the rules: `.ai/rules/support.md`.
  */
 final class MorphMap
 {
@@ -108,6 +107,11 @@ final class MorphMap
         'support_request_type' => Models\SupportRequestType::class,
         'support_service' => Models\SupportService::class,
         'step' => Models\Step::class,
+        'survey' => Models\Survey::class,
+        'survey_question' => Models\SurveyQuestion::class,
+        'survey_template' => Models\SurveyTemplate::class,
+        'survey_template_version' => Models\SurveyTemplateVersion::class,
+        'survey_section' => Models\SurveySection::class,
         'tag' => Models\Tag::class,
         'taggable' => Models\Taggable::class,
         'task' => Models\Task::class,
@@ -153,7 +157,7 @@ final class MorphMap
     }
 
     /**
-     * The class an alias resolves to, or null — `survey` has no class yet, and historic rows
+     * The class an alias resolves to, or null. Historic rows
      * can outlive theirs.
      *
      * @return class-string|null

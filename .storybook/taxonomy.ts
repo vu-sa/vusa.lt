@@ -346,6 +346,23 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
         'Form block settings',
       ],
     },
+    Surveys: {
+      icon: 'FormIcon',
+      entries: [
+        'Survey list',
+        'Survey',
+        'Survey form',
+        'Survey template list',
+        'Survey template',
+        'Survey template form',
+        'Survey template details form',
+        'Survey questions editor',
+        'Survey decision',
+        'Survey template picker',
+        'Survey results',
+        'Survey comparison',
+      ],
+    },
     'Types and categories': {
       icon: 'CategoryIcon',
       entries: [

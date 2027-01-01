@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Contracts\Approvable;
 use App\Enums\ApprovalDecision;
+use App\Enums\ModelEnum;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\Approvals\BacktrackApprovalsRequest;
 use App\Http\Requests\Approvals\BulkStoreApprovalRequest;
@@ -49,7 +50,8 @@ class ApprovalController extends AdminController
                 $validated['notes'] ?? null,
                 $validated['step'] ?? null,
                 $validated['quantity'] ?? null,
-                $validated['expected_state'],
+                expectedState: $validated['expected_state'] ?? null,
+                submission: isset($validated['submission']) ? (int) $validated['submission'] : null,
             );
 
             $message = match ($decision) {
@@ -70,6 +72,10 @@ class ApprovalController extends AdminController
     public function bulkStore(BulkStoreApprovalRequest $request)
     {
         $validated = $request->validated();
+
+        if ($validated['approvable_type'] === ModelEnum::SURVEY->value) {
+            return back()->with('error', __('surveys.flash.single_decision_only'));
+        }
 
         $decision = ApprovalDecision::from($validated['decision']);
         $user = auth()->user();
@@ -120,6 +126,10 @@ class ApprovalController extends AdminController
     public function resolve(ResolveApprovalsRequest $request)
     {
         $validated = $request->validated();
+
+        if ($validated['approvable_type'] === ModelEnum::SURVEY->value) {
+            return back()->with('error', __('surveys.flash.single_decision_only'));
+        }
 
         $user = auth()->user();
         $notes = $validated['notes'] ?? null;

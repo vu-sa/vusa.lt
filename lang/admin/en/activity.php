@@ -8,6 +8,7 @@ return [
         'updated' => 'Updated',
         'deleted' => 'Deleted',
         'restored' => 'Restored',
+        'results_viewed' => 'Results viewed',
         'relation_updated' => 'Relations changed',
         'content_reordered' => 'Content blocks reordered',
     ],

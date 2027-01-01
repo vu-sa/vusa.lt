@@ -236,6 +236,7 @@ class Task extends Model implements LockedByArchive
         'institution',
         'meeting',
         'reservation',
+        'survey',
         'user',
     ];
 
@@ -246,6 +247,7 @@ class Task extends Model implements LockedByArchive
         Institution::class => 'institutions.read.padalinys',
         Meeting::class => 'meetings.read.padalinys',
         Reservation::class => 'reservations.read.padalinys',
+        Survey::class => 'surveys.read.padalinys',
     ];
 
     public function taskable(): MorphTo
@@ -313,7 +315,7 @@ class Task extends Model implements LockedByArchive
             return $tenantIds === [] ? new Collection : Tenant::query()->whereKey($tenantIds)->get();
         }
 
-        if ($taskable instanceof Reservation) {
+        if ($taskable instanceof Reservation || $taskable instanceof Survey) {
             return $taskable->owningTenants();
         }
 
@@ -341,6 +343,7 @@ class Task extends Model implements LockedByArchive
                 Institution::class => ['tenant'],
                 Meeting::class => ['tenants'],
                 Reservation::class => Reservation::TENANT_RELATIONS,
+                Survey::class => ['tenant'],
             ]),
         ]);
     }
@@ -366,6 +369,8 @@ class Task extends Model implements LockedByArchive
                                 ->withoutGlobalScope(SoftDeletingScope::class)
                                 ->whereIn('institutions.tenant_id', $ids)),
                         Reservation::class => $taskable->inTenants($ids),
+                        Survey::class => $taskable->withoutGlobalScope(SoftDeletingScope::class)
+                            ->whereIn('surveys.tenant_id', $ids),
                     });
                 }
             }

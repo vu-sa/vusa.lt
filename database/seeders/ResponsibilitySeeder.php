@@ -26,6 +26,8 @@ class ResponsibilitySeeder extends Seeder
 
     public const string RESERVATIONS = 'rezervaciju-administravimas';
 
+    public const string SURVEY_APPROVAL = 'apklausu-tvirtinimas';
+
     public const string MEMBER_REGISTRATION = 'Narių registracijos duomenų gavėjas';
 
     public const string PROBLEMS = 'Problemų redaktorius';
@@ -111,6 +113,7 @@ class ResponsibilitySeeder extends Seeder
                     'resources.{create,update,delete}.padalinys',
                     'studyPrograms.{create,read,update,delete}.padalinys',
                     'studySets.{create,read,update,delete}.padalinys',
+                    'surveys.{create,read,update,delete}.padalinys',
                     'tasks.{create,read,update,delete}.padalinys',
                     'users.{create,read,update,delete}.padalinys',
                 ],
@@ -138,6 +141,7 @@ class ResponsibilitySeeder extends Seeder
                     'quickLinks.{create,read,update,delete}.padalinys',
                     'studyPrograms.{create,read,update,delete}.padalinys',
                     'studySets.{create,read,update,delete}.padalinys',
+                    'surveys.{create,read,update,delete}.padalinys',
                     'users.{create,read,update,delete}.padalinys',
                 ],
             ],
@@ -159,6 +163,7 @@ class ResponsibilitySeeder extends Seeder
                     'problems.{create,update,delete}.padalinys',
                     'studyPrograms.{create,read,update,delete}.padalinys',
                     'studySets.{create,read,update,delete}.padalinys',
+                    'surveys.{create,read,update,delete}.padalinys',
                     'tasks.{read,delete}.padalinys',
                     'users.{create,read,update,delete}.padalinys',
                 ],
@@ -220,6 +225,7 @@ class ResponsibilitySeeder extends Seeder
                     'problems.{create,update}.padalinys',
                     'reservations.{read,update,delete}.padalinys',
                     'resources.{create,update,delete}.padalinys',
+                    'surveys.{create,read,update,delete}.padalinys',
                     'users.{create,read,update,delete}.padalinys',
                 ],
             ],
@@ -235,6 +241,7 @@ class ResponsibilitySeeder extends Seeder
                     'mailingLists.read.*',
                     'meetings.read.*',
                     'studyPrograms.read.*',
+                    'surveys.read.*',
                     'tasks.read.*',
                     'users.read.*',
                 ],
@@ -273,8 +280,17 @@ class ResponsibilitySeeder extends Seeder
                     'settings.read.*',
                     'studyPrograms.read.*',
                     'studySets.read.*',
+                    'surveys.read.*',
                     'tasks.read.*',
                     'users.read.*',
+                ],
+            ],
+            self::SURVEY_APPROVAL => [
+                'title' => ['lt' => 'Apklausų tvirtinimas', 'en' => 'Survey approval'],
+                'description' => ['lt' => 'Peržiūrėti, tvirtinti arba atmesti padalinio apklausas prieš jas paskelbiant „LimeSurvey“.'],
+                'purpose' => ResponsibilityPurpose::SurveyApproval,
+                'permissions' => [
+                    'surveys.read.padalinys',
                 ],
             ],
             self::FULL_ADMIN => [
@@ -310,6 +326,7 @@ class ResponsibilitySeeder extends Seeder
                     'settings.read.*',
                     'studyPrograms.{create,read,update,delete,forceDelete}.*',
                     'studySets.{create,read,update,delete,forceDelete}.*',
+                    'surveys.{create,read,update,delete,forceDelete}.*',
                     'tags.{create,read,update,delete,forceDelete}.*',
                     'tasks.{create,read,update,delete}.*',
                     'users.{create,read,update,delete,forceDelete}.*',

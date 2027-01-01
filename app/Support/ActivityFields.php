@@ -27,6 +27,7 @@ use App\Models\Role;
 use App\Models\StudyProgram;
 use App\Models\StudySet;
 use App\Models\StudySetCourse;
+use App\Models\Survey;
 use App\Models\Tenant;
 use App\Models\Training;
 use App\Models\User;
@@ -55,6 +56,12 @@ class ActivityFields
             'description' => 'diff',
             'solution' => 'diff',
             'steps_taken' => 'diff',
+            'status' => 'enum',
+        ],
+        Survey::class => [
+            'description' => 'diff',
+            'welcome_text' => 'diff',
+            'questions' => 'diff',
             'status' => 'enum',
         ],
         AgendaItemNote::class => [
@@ -119,6 +126,9 @@ class ActivityFields
     public const RELATIONS = [
         Problem::class => [
             'responsible_user_id' => [User::class, 'name'],
+        ],
+        Survey::class => [
+            'submitted_by_id' => [User::class, 'name'],
         ],
         Duty::class => [
             'institution_id' => [Institution::class, 'name'],

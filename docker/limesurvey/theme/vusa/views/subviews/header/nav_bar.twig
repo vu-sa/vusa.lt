@@ -1,0 +1,17 @@
+{% if not aSurveyInfo.popupPreview %}
+    {% set bEn = aSurveyInfo.languagecode == 'en' %}
+    <header role="banner" id="survey-nav" class="vu-header">
+        <div class="vu-header__inner">
+            <a class="vu-wordmark" href="https://www.vusa.lt/{{ bEn ? 'en' : 'lt' }}">
+                <span class="vu-wordmark__primary">{{ bEn ? 'Vilnius University' : 'Vilniaus universiteto' }}</span>
+                <span class="vu-wordmark__secondary">{{ bEn ? 'Students’ Representation' : 'Studentų atstovybė' }}</span>
+            </a>
+            <ul class="vu-header__actions">
+                {{ include('./subviews/navigation/save_links.twig') }}
+                {{ include('./subviews/navigation/clearall_links.twig') }}
+                {{ include('./subviews/navigation/question_index_menu.twig') }}
+                {{ include('./subviews/navigation/language_changer_top_menu.twig') }}
+            </ul>
+        </div>
+    </header>
+{% endif %}

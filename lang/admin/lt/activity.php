@@ -8,6 +8,7 @@ return [
         'updated' => 'Atnaujinta',
         'deleted' => 'Ištrinta',
         'restored' => 'Atkurta',
+        'results_viewed' => 'Peržiūrėti rezultatai',
         'relation_updated' => 'Ryšiai pakeisti',
         'content_reordered' => 'Turinio blokai pertvarkyti',
     ],

@@ -78,6 +78,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Actions/GetResourceManagers.php' => ['->duties' => 1],
     // ModelAuthorizer supplies the tenants for the upsert permission.
     'app/Actions/GetTenantsForUpserts.php' => ['->tenants' => 1],
+    // Responsibility resolver selects the duties that approve surveys for this tenant.
+    'app/Actions/Surveys/GetSurveyApprovers.php' => ['->duties' => 1],
     // Duty record route.
     'app/Actions/GetUserAccessSummary.php' => ["'duties" => 1],
     // Catalog foreign keys moved as a unit, including ended and trashed records.
@@ -204,6 +206,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Policies/MeetingPolicy.php' => ["'tenants'" => 1, '->duties' => 2, "'duties" => 1],
     // Reservation participants come from reservation_user.
     'app/Policies/ReservationPolicy.php' => ['->users' => 4],
+    // Padaliniai where the actor may write surveys.
+    'app/Policies/SurveyTemplatePolicy.php' => ['->tenants' => 1],
     // Task assignees come from task_user; tenantsFor() reads the task's or its subject's owning units.
     'app/Policies/TaskPolicy.php' => ['->tenants' => 1, "'tenants'" => 1, '->users' => 2],
     // PermissionScope and record tenant reads; a User record keeps all-time tenants on purpose (alumni management).
@@ -289,6 +293,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/StagingAccountScrubber.php' => ["'users'" => 3],
     // Queue statistics field for waiting users.
     'app/Services/SystemMonitorService.php' => ['->users' => 1],
+    // The viewer's survey-read tenant scope.
+    'app/Services/Surveys/SurveyAccessService.php' => ['->tenants' => 1],
     // Relation name checks qualify the tenant ID in scoped table queries.
     'app/Services/TanstackTableService.php' => ["'tenants'" => 1],
     // Typesense collection names and a duty-read permission key.
@@ -321,6 +327,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Tasks/Synchronizers/ReservationReviewTaskSynchronizer.php' => ['->users' => 3, "'users'" => 1],
     // Syncs reservation participants from reservation_user to task assignees in task_user.
     'app/Tasks/Synchronizers/ReservationTaskSynchronizer.php' => ['->users' => 3, "'users'" => 2],
+    // Stores current survey reviewers in task_user.
+    'app/Tasks/Synchronizers/SurveyReviewTaskSynchronizer.php' => ['->users' => 1],
 ];
 
 test('default-named term relation references stay within the justified allowance', function (): void {

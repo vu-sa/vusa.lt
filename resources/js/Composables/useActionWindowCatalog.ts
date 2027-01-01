@@ -18,6 +18,7 @@ import {
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
+import { SurveyIcon, SurveyTemplateIcon } from '@/Components/icons';
 import type { ScreenId } from '@/Composables/useActionWindow';
 import type { PageProps } from '@/Types/index';
 import { changeDutyNameEndings } from '@/Utils/String';
@@ -66,6 +67,8 @@ const ACTION_ICONS: Record<string, LucideIcon> = {
   duty_update: UserCog,
   curator_update: GraduationCap,
   duty_periods: CalendarRange,
+  new_survey: SurveyIcon,
+  new_survey_template: SurveyTemplateIcon,
 };
 
 const PERSONA_DEFINITIONS: PersonaDefinition[] = [
@@ -89,7 +92,15 @@ const PERSONA_DEFINITIONS: PersonaDefinition[] = [
     titleKey: 'action_window.personas.coordinator.title',
     descriptionKey: 'action_window.personas.coordinator.description',
     icon: Settings2,
-    actionKeys: ['ask_activity', 'new_goal', 'duty_update', 'curator_update', 'duty_periods'],
+    actionKeys: [
+      'ask_activity',
+      'new_goal',
+      'duty_update',
+      'curator_update',
+      'duty_periods',
+      'new_survey',
+      'new_survey_template',
+    ],
     companion: () => ({
       key: 'manage_info',
       title: $t('action_window.actions.manage_info.title'),

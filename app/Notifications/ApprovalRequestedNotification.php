@@ -3,7 +3,9 @@
 namespace App\Notifications;
 
 use App\Contracts\Approvable;
+use App\Enums\ModelEnum;
 use App\Enums\NotificationType;
+use App\Models\Survey;
 use App\Notifications\Concerns\NamesObjectInTitle;
 use Illuminate\Database\Eloquent\Model;
 
@@ -42,7 +44,7 @@ class ApprovalRequestedNotification extends BaseNotification
 
     public function modelClass(): ?string
     {
-        return 'RESERVATION';
+        return $this->approvable instanceof Survey ? ModelEnum::SURVEY->name : ModelEnum::RESERVATION->name;
     }
 
     public function subject(): ?array

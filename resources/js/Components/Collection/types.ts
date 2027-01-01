@@ -45,6 +45,8 @@ export type TrashResource =
   | 'resources'
   | 'studyPrograms'
   | 'studySets'
+  | 'surveys'
+  | 'surveyTemplates'
   | 'tags'
   | 'users';
 

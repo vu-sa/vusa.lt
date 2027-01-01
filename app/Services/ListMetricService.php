@@ -43,6 +43,8 @@ class ListMetricService
         'study-programs',
         'study-sets',
         'supportRequests',
+        'surveys',
+        'surveyTemplates',
         'tags',
         'tasks-mine',
         'tasks-tenant',

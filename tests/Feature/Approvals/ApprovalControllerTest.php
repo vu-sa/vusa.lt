@@ -306,6 +306,22 @@ test('resending a handover advances the item once', function (bool $bulk): void 
         ->and($item->approvals()->count())->toBe(1);
 })->with(['single' => false, 'bulk' => true]);
 
+test('a stale decision on a closed item says it already changed', function (string $state, bool $bulk): void {
+    $item = $this->reservationResource;
+    $item->update(['state' => $state]);
+    $id = (string) $item->id;
+    $payload = ['approvable_type' => 'reservation_resource', 'decision' => 'approved', 'step' => 1];
+    $payload += $bulk
+        ? ['approvable_ids' => [$id], 'expected_states' => [$id => 'reserved']]
+        : ['approvable_id' => $id, 'expected_state' => 'reserved'];
+
+    asUser($this->resourceManager)->post(route($bulk ? 'approvals.bulkStore' : 'approvals.store'), $payload)
+        ->assertSessionHas('error', __('reservations.messages.item_already_changed'));
+
+    expect($item->refresh()->state->getValue())->toBe($state)
+        ->and($item->approvals()->count())->toBe(0);
+})->with(['returned', 'cancelled', 'rejected'])->with(['single' => false, 'bulk' => true]);
+
 test('decision endpoints require the state of every selected item', function (string $action, bool $incomplete): void {
     $id = (string) $this->reservationResource->id;
     $payload = ['approvable_type' => 'reservation_resource', 'decision' => 'approved'];
